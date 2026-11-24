@@ -1,0 +1,3589 @@
+import hashlib
+import hmac
+import json
+import os
+import re
+import time
+import secrets
+import random
+import base64
+import mimetypes
+import asyncio
+import aiohttp
+
+from pathlib import Path
+from urllib.parse import parse_qsl, quote
+from decimal import Decimal
+
+import aiosqlite
+from fastapi import FastAPI, Header, HTTPException, Depends
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+
+BOT_TOKEN = os.getenv('BOT_TOKEN', '').strip()
+DB_PATH = os.getenv('DB_PATH', 'jakoni.sqlite3')
+BOT_USERNAME = os.getenv(
+    'BOT_USERNAME',
+    'jakonigifts_bot'
+).strip().lstrip('@')
+
+BASE_DIR = Path(__file__).parent
+WEB_DIR = BASE_DIR / 'webapp'
+
+app = FastAPI(title='JAKONI Mini App')
+
+WEB_DIR.mkdir(parents=True, exist_ok=True)
+
+# Локальная база изображений предметов. Найденные изображения сохраняются
+# в webapp/skins и далее отдаются самим приложением, а не с чужого CDN.
+SKIN_IMAGE_DIR = WEB_DIR / 'skins'
+SKIN_IMAGE_DIR.mkdir(parents=True, exist_ok=True)
+_skin_image_locks = {}
+
+app.mount(
+    '/static',
+    StaticFiles(directory=WEB_DIR),
+    name='static'
+)
+
+
+# =========================================================
+# КЕЙСЫ
+# =========================================================
+
+CASES = [{'id': 'starter',
+  'case_image_url': '/static/cases/case1.png',
+  'name': 'ПЕРВЫЙ ДРОП',
+  'emoji': '🟣',
+  'case_market_name': 'Kilowatt Case',
+  'price': 3600,
+  'lo': 300,
+  'hi': 6000,
+  'color': '#8065ff',
+  'items': [('Glock-18 | Moonrise', 'Pistol', 300, 300),
+            ('MP9 | Starlight Protector', 'SMG', 589, 589),
+            ('P250 | Cassette', 'Pistol', 878, 878),
+            ('Nova | Caged Steel', 'Shotgun', 1167, 1167),
+            ('UMP-45 | Exposure', 'SMG', 1456, 1456),
+            ('USP-S | Ticket to Hell', 'Pistol', 1744, 1744),
+            ('M4A1-S | Night Terror', 'Rifle', 2033, 2033),
+            ('AK-47 | Slate', 'Rifle', 2322, 2322),
+            ('AWP | Atheris', 'Sniper', 2611, 2611),
+            ('AK-47 | Redline', 'Rifle', 2900, 2900),
+            ('Five-SeveN | Scrawl', 'Pistol', 3100, 3100),
+            ('MAC-10 | Ensnared', 'SMG', 3825, 3825),
+            ('Galil AR | Connexion', 'Rifle', 4550, 4550),
+            ('Desert Eagle | Light Rail', 'Pistol', 5275, 5275),
+            ('M4A4 | Magnesium', 'Rifle', 6000, 6000)]},
+ {'id': 'bronze',
+  'case_image_url': '/static/cases/case2.png',
+  'name': 'БРОНЗОВЫЙ РЕЙД',
+  'emoji': '🥉',
+  'case_market_name': 'Recoil Case',
+  'price': 8040,
+  'lo': 700,
+  'hi': 13000,
+  'color': '#b9784b',
+  'items': [('MAC-10 | Sakkaku', 'SMG', 700, 700),
+            ('Five-SeveN | Angry Mob', 'Pistol', 1356, 1356),
+            ('M4A4 | Tooth Fairy', 'Rifle', 2011, 2011),
+            ('AK-47 | Ice Coaled', 'Rifle', 2667, 2667),
+            ('AWP | Chromatic Aberration', 'Sniper', 3322, 3322),
+            ('USP-S | Printstream', 'Pistol', 3978, 3978),
+            ('Desert Eagle | Printstream', 'Pistol', 4633, 4633),
+            ('AK-47 | Nightwish', 'Rifle', 5289, 5289),
+            ('M4A1-S | Printstream', 'Rifle', 5944, 5944),
+            ('AWP | Asiimov', 'Sniper', 6600, 6600),
+            ('P90 | Shallow Grave', 'SMG', 6800, 6800),
+            ('Glock-18 | Snack Attack', 'Pistol', 8350, 8350),
+            ('FAMAS | Rapid Eye Movement', 'Rifle', 9900, 9900),
+            ('M4A4 | Neo-Noir', 'Rifle', 11450, 11450),
+            ('AK-47 | Phantom Disruptor', 'Rifle', 13000, 13000)]},
+ {'id': 'silver',
+  'case_image_url': '/static/cases/case3.png',
+  'name': 'СЕРЕБРЯНЫЙ АРСЕНАЛ',
+  'emoji': '🥈',
+  'case_market_name': 'Fracture Case',
+  'price': 11880,
+  'lo': 1800,
+  'hi': 18000,
+  'color': '#9aa9c6',
+  'items': [('P90 | Neoqueen', 'SMG', 1800, 1800),
+            ('Glock-18 | Vogue', 'Pistol', 2689, 2689),
+            ('M4A4 | Neo-Noir', 'Rifle', 3578, 3578),
+            ('AK-47 | Frontside Misty', 'Rifle', 4467, 4467),
+            ('AWP | Neo-Noir', 'Sniper', 5356, 5356),
+            ('Desert Eagle | Code Red', 'Pistol', 6244, 6244),
+            ('AK-47 | The Empress', 'Rifle', 7133, 7133),
+            ('M4A1-S | Hyper Beast', 'Rifle', 8022, 8022),
+            ('USP-S | Kill Confirmed', 'Pistol', 8911, 8911),
+            ('AK-47 | Vulcan', 'Rifle', 9800, 9800),
+            ('M4A4 | The Emperor', 'Rifle', 10000, 10000),
+            ('AWP | Wildfire', 'Sniper', 12000, 12000),
+            ('Desert Eagle | Kumicho Dragon', 'Pistol', 14000, 14000),
+            ('AK-47 | Neon Revolution', 'Rifle', 16000, 16000),
+            ('M4A1-S | Mecha Industries', 'Rifle', 18000, 18000)]},
+ {'id': 'gold',
+  'case_image_url': '/static/cases/case4.png',
+  'name': 'ЗОЛОТОЙ СЕЙФ',
+  'emoji': '🥇',
+  'case_market_name': 'Dreams & Nightmares Case',
+  'price': 22680,
+  'lo': 3500,
+  'hi': 34000,
+  'color': '#e7b85c',
+  'items': [('FAMAS | Mecha Industries', 'Rifle', 3500, 3500),
+            ('AWP | Chromatic Aberration', 'Sniper', 5200, 5200),
+            ('M4A4 | The Emperor', 'Rifle', 6900, 6900),
+            ('AK-47 | Bloodsport', 'Rifle', 8600, 8600),
+            ('Desert Eagle | Blaze', 'Pistol', 10300, 10300),
+            ('AWP | Containment Breach', 'Sniper', 12000, 12000),
+            ('M4A1-S | Golden Coil', 'Rifle', 13700, 13700),
+            ('AK-47 | Fire Serpent', 'Rifle', 15400, 15400),
+            ('★ Bayonet | Lore', 'Knife', 17100, 17100),
+            ('★ Karambit | Doppler', 'Knife', 18800, 18800),
+            ('★ Shadow Daggers | Fade', 'Knife', 19000, 19000),
+            ('★ Gut Knife | Marble Fade', 'Knife', 22750, 22750),
+            ('★ Huntsman Knife | Slaughter', 'Knife', 26500, 26500),
+            ('★ Bowie Knife | Tiger Tooth', 'Knife', 30250, 30250),
+            ('★ Flip Knife | Lore', 'Knife', 34000, 34000)]},
+ {'id': 'platinum',
+  'case_image_url': '/static/cases/case5.png',
+  'name': 'ПЛАТИНОВЫЙ КОНТРАКТ',
+  'emoji': '💠',
+  'case_market_name': 'Spectrum 2 Case',
+  'price': 39960,
+  'lo': 6900,
+  'hi': 62000,
+  'color': '#6ed8e7',
+  'items': [('AWP | Duality', 'Sniper', 6900, 6900),
+            ('AK-47 | Head Shot', 'Rifle', 9822, 9822),
+            ('M4A1-S | Printstream', 'Rifle', 12744, 12744),
+            ('★ Shadow Daggers | Doppler', 'Knife', 15667, 15667),
+            ('★ Gut Knife | Fade', 'Knife', 18589, 18589),
+            ('★ Huntsman Knife | Slaughter', 'Knife', 21511, 21511),
+            ('★ Bowie Knife | Doppler', 'Knife', 24433, 24433),
+            ('★ Bayonet | Fade', 'Knife', 27356, 27356),
+            ('★ Butterfly Knife | Crimson Web', 'Knife', 30278, 30278),
+            ('★ Karambit | Fade', 'Knife', 33200, 33200),
+            ('★ Falchion Knife | Doppler', 'Knife', 33400, 33400),
+            ('★ Ursus Knife | Fade', 'Knife', 40550, 40550),
+            ('★ Talon Knife | Ultraviolet', 'Knife', 47700, 47700),
+            ('★ Flip Knife | Tiger Tooth', 'Knife', 54850, 54850),
+            ('★ Navaja Knife | Doppler', 'Knife', 62000, 62000)]},
+ {'id': 'diamond',
+  'case_image_url': '/static/cases/case6.png',
+  'name': 'АЛМАЗНЫЙ УРОВЕНЬ',
+  'emoji': '💎',
+  'case_market_name': 'Gamma Case',
+  'price': 93240,
+  'lo': 13000,
+  'hi': 130000,
+  'color': '#67c9ff',
+  'items': [('★ Navaja Knife | Marble Fade', 'Knife', 13000, 13000),
+            ('★ Ursus Knife | Doppler', 'Knife', 20178, 20178),
+            ('★ Falchion Knife | Fade', 'Knife', 27356, 27356),
+            ('★ Flip Knife | Doppler', 'Knife', 34533, 34533),
+            ('★ Talon Knife | Tiger Tooth', 'Knife', 41711, 41711),
+            ('★ M9 Bayonet | Lore', 'Knife', 48889, 48889),
+            ('★ Butterfly Knife | Slaughter', 'Knife', 56067, 56067),
+            ('★ Karambit | Doppler', 'Knife', 63244, 63244),
+            ('★ Butterfly Knife | Fade', 'Knife', 70422, 70422),
+            ('★ M9 Bayonet | Sapphire', 'Knife', 77600, 77600),
+            ('★ Bayonet | Gamma Doppler', 'Knife', 77800, 77800),
+            ('★ Huntsman Knife | Fade', 'Knife', 90850, 90850),
+            ('★ Stiletto Knife | Doppler', 'Knife', 103900, 103900),
+            ('★ Skeleton Knife | Crimson Web', 'Knife', 116950, 116950),
+            ('★ Classic Knife | Fade', 'Knife', 130000, 130000)]},
+ {'id': 'elite',
+  'case_image_url': '/static/cases/case7.png',
+  'name': 'ЭЛИТНЫЙ ЛУТ',
+  'emoji': '👑',
+  'case_market_name': 'Glove Case',
+  'price': 119880,
+  'lo': 23000,
+  'hi': 190000,
+  'color': '#e58bff',
+  'items': [('★ Specialist Gloves | Marble Fade', 'Gloves', 23000, 23000),
+            ('★ Driver Gloves | Snow Leopard', 'Gloves', 31533, 31533),
+            ('★ Sport Gloves | Omega', 'Gloves', 40067, 40067),
+            ('★ Butterfly Knife | Tiger Tooth', 'Knife', 48600, 48600),
+            ('★ Karambit | Lore', 'Knife', 57133, 57133),
+            ('★ M9 Bayonet | Gamma Doppler', 'Knife', 65667, 65667),
+            ('★ Sport Gloves | Vice', 'Gloves', 74200, 74200),
+            ('★ Butterfly Knife | Doppler Ruby', 'Knife', 82733, 82733),
+            ('★ Karambit | Doppler Sapphire', 'Knife', 91267, 91267),
+            ('★ Butterfly Knife | Doppler Sapphire', 'Knife', 99800, 99800),
+            ('★ Sport Gloves | Pandora’s Box', 'Gloves', 100000, 100000),
+            ('★ Driver Gloves | King Snake', 'Gloves', 122500, 122500),
+            ('★ Moto Gloves | Spearmint', 'Gloves', 145000, 145000),
+            ('★ Specialist Gloves | Fade', 'Gloves', 167500, 167500),
+            ('★ Hand Wraps | Cobalt Skulls', 'Gloves', 190000, 190000)]},
+ {'id': 'jackpot',
+  'case_image_url': '/static/cases/case8.png',
+  'name': 'ДЖЕКПОТ 777',
+  'emoji': '🔥',
+  'case_market_name': 'CS:GO Weapon Case',
+  'price': 360000,
+  'lo': 45000,
+  'hi': 560000,
+  'color': '#ff6b7d',
+  'items': [('★ Sport Gloves | Scarlet Shamagh', 'Gloves', 45000, 45000),
+            ('★ Specialist Gloves | Tiger Strike', 'Gloves', 73322, 73322),
+            ('★ Butterfly Knife | Marble Fade', 'Knife', 101644, 101644),
+            ('★ Karambit | Crimson Web', 'Knife', 129967, 129967),
+            ('★ M9 Bayonet | Doppler Ruby', 'Knife', 158289, 158289),
+            ('★ Butterfly Knife | Doppler Emerald', 'Knife', 186611, 186611),
+            ('★ Karambit | Doppler Ruby', 'Knife', 214933, 214933),
+            ('★ Sport Gloves | Vice', 'Gloves', 243256, 243256),
+            ('★ Butterfly Knife | Fade', 'Knife', 271578, 271578),
+            ('★ Karambit | Doppler Sapphire', 'Knife', 299900, 299900),
+            ('★ Sport Gloves | Pandora’s Box', 'Gloves', 300100, 300100),
+            ('★ Driver Gloves | King Snake', 'Gloves', 365075, 365075),
+            ('★ Butterfly Knife | Doppler Black Pearl', 'Knife', 430050, 430050),
+            ('★ M9 Bayonet | Sapphire', 'Knife', 495025, 495025),
+            ('★ Karambit | Gamma Doppler Emerald', 'Knife', 560000, 560000)]}]
+
+
+PROMO_FREE_CASE = {'id': 'promo_free',
+ 'case_image_url': '/static/cases/case9.png',
+ 'name': 'БЕСПЛАТНЫЙ ПРОМО-КЕЙС',
+ 'emoji': '🎁',
+ 'price': 0,
+ 'lo': 500,
+ 'hi': 7000,
+ 'color': '#b12cff',
+ 'case_market_name': 'Operation Broken Fang Case',
+ 'items': [('MAC-10 | Disco Tech', 'SMG', 500, 964),
+           ('AK-47 | Slate', 'Rifle', 964, 1428),
+           ('USP-S | Printstream', 'Pistol', 1428, 1892),
+           ('M4A1-S | Decimator', 'Rifle', 1892, 2357),
+           ('AWP | Atheris', 'Sniper', 2357, 2821),
+           ('AK-47 | Neon Rider', 'Rifle', 2821, 3285),
+           ('M4A1-S | Printstream', 'Rifle', 3285, 3750),
+           ('AWP | Asiimov', 'Sniper', 3750, 4214),
+           ('AK-47 | The Empress', 'Rifle', 4214, 4678),
+           ('★ Falchion Knife | Fade', 'Knife', 4678, 5142),
+           ('Five-SeveN | Hyper Beast', 'Pistol', 5142, 5607),
+           ('Galil AR | Chatterbox', 'Rifle', 5607, 6071),
+           ('Desert Eagle | Kumicho Dragon', 'Pistol', 6071, 6535),
+           ('M4A4 | The Emperor', 'Rifle', 6535, 7000),
+           ('★ Gut Knife | Fade', 'Knife', 7000, 7000)]}
+
+DAILY_FREE_CASE = {'id': 'daily_free',
+ 'case_image_url': '',
+ 'name': 'ЕЖЕДНЕВНЫЙ БЕСПЛАТНЫЙ КЕЙС',
+ 'emoji': '🎉',
+ 'price': 0,
+ 'lo': 1400,
+ 'hi': 10500,
+ 'color': '#35d6a2',
+ 'case_market_name': 'Snakebite Case',
+ 'items': [('MAC-10 | Disco Tech', 'SMG', 1400, 1400),
+           ('AK-47 | Slate', 'Rifle', 2050, 2050),
+           ('USP-S | Printstream', 'Pistol', 2700, 2700),
+           ('M4A1-S | Decimator', 'Rifle', 3350, 3350),
+           ('AWP | Atheris', 'Sniper', 4000, 4000),
+           ('AK-47 | Neon Rider', 'Rifle', 4650, 4650),
+           ('M4A1-S | Printstream', 'Rifle', 5300, 5300),
+           ('AWP | Asiimov', 'Sniper', 5950, 5950),
+           ('AK-47 | The Empress', 'Rifle', 6600, 6600),
+           ('★ Falchion Knife | Fade', 'Knife', 7250, 7250),
+           ('Five-SeveN | Hyper Beast', 'Pistol', 7900, 7900),
+           ('Galil AR | Chatterbox', 'Rifle', 8550, 8550),
+           ('Desert Eagle | Kumicho Dragon', 'Pistol', 9200, 9200),
+           ('M4A4 | The Emperor', 'Rifle', 9850, 9850),
+           ('★ Gut Knife | Fade', 'Knife', 10500, 10500)]}
+
+
+# =========================================================
+# STEAM И КАТАЛОГ ИЗОБРАЖЕНИЙ CS2
+# =========================================================
+
+STEAM_APP_ID = 730
+STEAM_CURRENCY = 5
+STEAM_COUNTRY = 'RU'
+
+PRICE_CACHE_TTL = 100 * 365 * 24 * 60 * 60  # Успешный снимок цены фиксируется практически навсегда
+IMAGE_CACHE_TTL = 12 * 60 * 60
+
+STEAM_CATALOG_URL = (
+    'https://raw.githubusercontent.com/ByMykel/CSGO-API/'
+    'main/public/api/en/skins_not_grouped.json'
+)
+STEAM_CATALOG_GROUPED_URL = (
+    'https://raw.githubusercontent.com/ByMykel/CSGO-API/'
+    'main/public/api/en/skins.json'
+)
+STEAM_CASE_CATALOG_URL = (
+    'https://raw.githubusercontent.com/ByMykel/CSGO-API/'
+    'main/public/api/en/crates.json'
+)
+STEAM_CATALOG_FALLBACK_URL = (
+    'https://raw.githubusercontent.com/ByMykel/CSGO-API/'
+    'main/public/api/en/all.json'
+)
+
+_steam_semaphore = asyncio.Semaphore(4)
+_steam_lock = asyncio.Lock()
+_steam_requests = []
+
+_catalog_lock = asyncio.Lock()
+_catalog_loaded_at = 0
+_catalog_images = {}
+_case_images = {}
+# Кэш изображений кейсов: обязательно объявляем до первого запроса /api/cases.
+_case_catalog_loaded_at = 0
+_case_catalog_images = {}
+_upgrade_population_task = None
+_upgrade_image_retry_at = 0
+
+# JAKONI economy policy. Amounts are stored in cents (1 🌑 = 100 cents).
+PAID_CASE_TARGET_RTP = 0.625       # 62.5% expected item value / case cost
+UPGRADE_TARGET_RTP = 0.50          # midpoint of the requested 40–60% band
+UPGRADE_COMMISSION = 0.15          # 15% commission on expected upgrade return
+WITHDRAW_MIN_VALUE_CENTS = 8500    # minimum item value: 85 🌑
+WITHDRAW_COOLDOWN_SECONDS = 24 * 60 * 60
+
+def case_item_weights(case):
+    """Choose case-drop weights around a controlled expected item value.
+
+    Paid cases target 62.5% of their price on average. Expensive items receive
+    exponentially lower weights; the tilt is calibrated against the actual
+    item value ranges and never depends on client-side data.
+    """
+    items = case.get('items', [])
+    means = [max(1.0, (int(x[2]) + int(x[3])) / 2) for x in items]
+    if not items:
+        return []
+    price = int(case.get('price') or 0)
+    if price <= 0:
+        return [1.0 / (v ** 1.35) for v in means]
+
+    desired = price * PAID_CASE_TARGET_RTP
+    low, high = min(means), max(means)
+    desired = min(high, max(low, desired))
+    span = max(1.0, high - low)
+
+    # Find exponential tilt so weighted mean is as close as possible to target.
+    def weighted_mean(k):
+        weights = [pow(2.718281828, max(-60.0, min(60.0, -k * (v-low) / span))) for v in means]
+        total = sum(weights) or 1.0
+        return sum(v*w for v, w in zip(means, weights)) / total
+
+    left, right = -30.0, 30.0
+    for _ in range(64):
+        mid = (left + right) / 2
+        if weighted_mean(mid) > desired:
+            left = mid
+        else:
+            right = mid
+    k = (left + right) / 2
+    return [pow(2.718281828, max(-60.0, min(60.0, -k * (v-low) / span))) for v in means]
+
+
+def case_item_chances(case):
+    weights = case_item_weights(case)
+    total = sum(weights) or 1
+    return [w * 100 / total for w in weights]
+
+
+def normalize_item_name(name):
+    name = str(name or '').strip()
+    name = name.replace('Pandora’s Box', "Pandora's Box")
+    name = re.sub(r'\s+', ' ', name)
+    return name.casefold()
+
+
+def _skin_image_filename(name, url):
+    """Stable filename for a skin; name is preferred so CDN URL changes do not duplicate it."""
+    import hashlib
+    key = normalize_item_name(name) or str(url or '')
+    return hashlib.sha256(key.encode('utf-8')).hexdigest()[:32]
+
+
+async def cache_skin_image(url, name='skin'):
+    """Return a usable image URL without downloading 170 files during an API request.
+
+    Remote CS2 CDN URLs are intentionally returned as-is: the Telegram WebView can
+    request them concurrently and use its HTTP cache. The old implementation opened
+    a new aiohttp session and downloaded each image serially from upgrade_targets,
+    which made the catalog appear slowly and often timed out halfway through.
+    Local images remain supported for bundled case artwork.
+    """
+    url = str(url or '').strip()
+    if not url:
+        return ''
+    if url.startswith('/static/'):
+        local_path = WEB_DIR / url.removeprefix('/static/')
+        return url if local_path.is_file() else ''
+    if url.startswith(('https://', 'http://')):
+        return url
+    return ''
+
+
+def market_hash_name(name, kind):
+    clean = name.replace('Pandora’s Box', "Pandora's Box")
+
+    clean = re.sub(
+        r' Doppler (?:Ruby|Sapphire|Emerald)$',
+        ' Doppler',
+        clean
+    )
+
+    special = (
+        'Doppler',
+        'Fade',
+        'Blaze',
+        'Marble Fade',
+        'Tiger Tooth',
+        'Sapphire',
+        'Emerald',
+        'Gamma Doppler',
+        'Lore'
+    )
+
+    wear = (
+        'Factory New'
+        if any(x in clean for x in special)
+        else 'Field-Tested'
+    )
+
+    return f'{clean} ({wear})'
+
+
+def fallback_value(item):
+    name, kind, lo, hi = item
+    return max(1, int(lo + (hi - lo) * 0.35))
+
+
+def pick_item(case):
+    item = random.choices(
+        case['items'],
+        weights=case_item_weights(case),
+        k=1
+    )[0]
+
+    name, kind, lo, hi = item
+
+    floor = max(case['lo'], lo)
+    ceiling = min(case['hi'], hi)
+
+    value = random.randint(
+        floor,
+        max(floor, ceiling)
+    )
+
+    return {
+        'name': name,
+        'kind': kind,
+        'value': value,
+        'image': ''
+    }
+
+
+async def load_image_catalog(force=False):
+    """Load CS2 skin images from the current ByMykel API formats.
+
+    skins_not_grouped.json contains market_hash_name variants, while
+    skins.json contains grouped base names and wear variants. We accept both
+    formats and never replace a working cache with an empty/invalid response.
+    """
+    global _catalog_loaded_at, _catalog_images
+
+    now = time.time()
+    if not force and _catalog_images and now - _catalog_loaded_at < IMAGE_CACHE_TTL:
+        return _catalog_images
+
+    async with _catalog_lock:
+        now = time.time()
+        if not force and _catalog_images and now - _catalog_loaded_at < IMAGE_CACHE_TTL:
+            return _catalog_images
+
+        images = {}
+        timeout = aiohttp.ClientTimeout(total=40, connect=10, sock_read=25)
+        urls = (STEAM_CATALOG_URL, STEAM_CATALOG_GROUPED_URL, STEAM_CATALOG_FALLBACK_URL)
+
+        try:
+            async with aiohttp.ClientSession(
+                timeout=timeout,
+                headers={'User-Agent': 'Mozilla/5.0 JAKONI-STARS/2.0'}
+            ) as session:
+                for catalog_url in urls:
+                    try:
+                        async with session.get(catalog_url) as resp:
+                            if resp.status != 200:
+                                print(f'[JAKONI] Skin catalog HTTP {resp.status}: {catalog_url}')
+                                continue
+                            data = await resp.json(content_type=None)
+                    except Exception as exc:
+                        print(f'[JAKONI] Skin catalog request failed: {type(exc).__name__}: {exc}')
+                        continue
+
+                    # all.json is an object keyed by item id; normalize it to rows.
+                    if isinstance(data, dict):
+                        rows = [v for v in data.values() if isinstance(v, dict)]
+                    elif isinstance(data, list):
+                        rows = data
+                    else:
+                        continue
+
+                    for item in rows:
+                        if not isinstance(item, dict):
+                            continue
+                        name = str(item.get('market_hash_name') or item.get('name') or '').strip()
+                        image = str(item.get('image') or item.get('image_url') or item.get('thumbnail') or '').strip()
+                        if not name or not image or not image.startswith(('https://', 'http://')):
+                            continue
+
+                        # Exact market name (with wear) and base display name.
+                        images.setdefault(normalize_item_name(name), image)
+                        short_name = re.sub(
+                            r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$',
+                            '', name, flags=re.IGNORECASE
+                        )
+                        images.setdefault(normalize_item_name(short_name), image)
+
+                        # Grouped skins expose wear variants in a separate array.
+                        wears = item.get('wears') or []
+                        if isinstance(wears, list):
+                            for wear in wears:
+                                if isinstance(wear, dict):
+                                    wear_name = str(wear.get('name') or wear.get('market_hash_name') or '').strip()
+                                    wear_image = str(wear.get('image') or image).strip()
+                                else:
+                                    wear_name = str(wear or '').strip()
+                                    wear_image = image
+                                if wear_name:
+                                    variant = wear_name if '(' in wear_name else f'{short_name} ({wear_name})'
+                                    images.setdefault(normalize_item_name(variant), wear_image)
+
+                    # The ungrouped catalog contains the complete wear-specific list.
+                    # Stop here once it supplied a substantial catalog instead of
+                    # downloading the much larger grouped/all.json files on every cold start.
+                    if catalog_url == STEAM_CATALOG_URL and len(images) >= 1000:
+                        break
+
+            if images:
+                _catalog_images = images
+                _catalog_loaded_at = time.time()
+                print(f'[JAKONI] CS2 skin image catalog loaded: {len(images)} names.')
+            else:
+                print('[JAKONI] CS2 skin image catalog returned no usable images.')
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            print(f'[JAKONI] Skin image catalog failed: {type(exc).__name__}: {exc}')
+
+    return _catalog_images
+
+
+async def load_case_image_catalog(force=False):
+    global _case_catalog_loaded_at
+    global _case_catalog_images
+    now = time.time()
+    if not force and _case_catalog_images and now - _case_catalog_loaded_at < IMAGE_CACHE_TTL:
+        return _case_catalog_images
+    try:
+        timeout = aiohttp.ClientTimeout(total=25)
+        async with aiohttp.ClientSession(timeout=timeout, headers={'User-Agent': 'JAKONI-STARS/1.0'}) as session:
+            async with session.get(STEAM_CASE_CATALOG_URL) as resp:
+                if resp.status != 200:
+                    return _case_catalog_images
+                data = await resp.json(content_type=None)
+        images = {}
+        if isinstance(data, list):
+            for item in data:
+                if not isinstance(item, dict):
+                    continue
+                name = str(item.get('name') or item.get('market_hash_name') or '').strip()
+                image = str(item.get('image') or item.get('image_url') or '').strip()
+                if name and image:
+                    images[normalize_item_name(name)] = image
+        if images:
+            _case_catalog_images = images
+            _case_catalog_loaded_at = time.time()
+    except Exception:
+        pass
+    return _case_catalog_images
+
+
+async def get_case_image(case_name):
+    images = await load_case_image_catalog()
+    wanted = normalize_item_name(case_name)
+    if wanted in images:
+        return await cache_skin_image(images[wanted], case_name)
+    aliases = {
+        'ПЕРВЫЙ ДРОП': 'CS:GO Weapon Case',
+        'БРОНЗОВЫЙ РЕЙД': 'Prisma Case',
+        'СЕРЕБРЯНЫЙ АРСЕНАЛ': 'Spectrum 2 Case',
+        'ЗОЛОТОЙ СЕЙФ': 'Dreams & Nightmares Case',
+        'ПЛАТИНОВЫЙ КОНТРАКТ': 'Fracture Case',
+        'АЛМАЗНЫЙ УРОВЕНЬ': 'Gamma Case',
+        'ЭЛИТНЫЙ ЛУТ': 'Operation Breakout Weapon Case',
+        'ДЖЕКПОТ 777': 'Chroma Case',
+        'БЕСПЛАТНЫЙ ПРОМО-КЕЙС': 'Operation Broken Fang Case',
+    }
+    alias = aliases.get(str(case_name))
+    if alias and normalize_item_name(alias) in images:
+        return await cache_skin_image(images[normalize_item_name(alias)], alias)
+    if alias:
+        try:
+            hash_name = f'{alias}'
+            timeout = aiohttp.ClientTimeout(total=12)
+            async with aiohttp.ClientSession(timeout=timeout, headers={'User-Agent': 'Mozilla/5.0'}) as session:
+                image = await fetch_steam_image(session, hash_name)
+            if image:
+                return await cache_skin_image(image, alias)
+        except Exception:
+            pass
+    return ''
+
+
+async def get_catalog_image(hash_name):
+    """Resolve a skin image by exact market name, base name or normalized alias."""
+    images = await load_image_catalog()
+    raw_name = str(hash_name or '').strip()
+    if not raw_name:
+        return ''
+
+    key = normalize_item_name(raw_name)
+    image = images.get(key, '')
+
+    # Remove wear and StatTrak/Souvenir prefixes/suffixes for catalog matching.
+    candidates = [
+        re.sub(
+            r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$',
+            '', raw_name, flags=re.IGNORECASE
+        ),
+        re.sub(r'^StatTrak™?\s+', '', raw_name, flags=re.IGNORECASE),
+        re.sub(r'^Souvenir\s+', '', raw_name, flags=re.IGNORECASE),
+    ]
+    for candidate in candidates:
+        if image:
+            break
+        image = images.get(normalize_item_name(candidate), '')
+
+    # Some grouped entries store a base skin name while the market name has
+    # an extra wear suffix. Compare normalized base names as a final fallback.
+    if not image:
+        wanted = normalize_item_name(candidates[0])
+        for catalog_name, catalog_image in images.items():
+            if catalog_name == wanted or catalog_name.startswith(wanted + ' ('):
+                image = catalog_image
+                break
+
+    return await cache_skin_image(image, raw_name) if image else ''
+
+
+def parse_steam_price(value):
+    if not value:
+        return None
+
+    raw = str(value).replace('\xa0', ' ').replace(' ', '')
+    raw = re.sub(r'[^0-9,.]', '', raw)
+
+    if not raw:
+        return None
+
+    if ',' in raw and '.' in raw:
+        dec = ',' if raw.rfind(',') > raw.rfind('.') else '.'
+        thousands = '.' if dec == ',' else ','
+        raw = raw.replace(thousands, '').replace(dec, '.')
+
+    elif ',' in raw or '.' in raw:
+        sep = ',' if ',' in raw else '.'
+        tail = raw.rsplit(sep, 1)[-1]
+
+        if len(tail) in (1, 2):
+            raw = raw.replace(sep, '.')
+        else:
+            raw = raw.replace(sep, '')
+
+    try:
+        amount = Decimal(raw)
+
+        if amount <= 0:
+            return None
+
+        return int(amount * 100)
+
+    except Exception:
+        return None
+
+
+async def steam_request_slot():
+    async with _steam_lock:
+        now = time.time()
+
+        while _steam_requests and now - _steam_requests[0] >= 60:
+            _steam_requests.pop(0)
+
+        if len(_steam_requests) >= 18:
+            await asyncio.sleep(
+                max(
+                    0.1,
+                    60 - (now - _steam_requests[0]) + 0.1
+                )
+            )
+
+            now = time.time()
+
+            while _steam_requests and now - _steam_requests[0] >= 60:
+                _steam_requests.pop(0)
+
+        _steam_requests.append(time.time())
+
+
+async def fetch_steam_image(session, hash_name, app_id=STEAM_APP_ID):
+    # Сначала используем публичный Steam Market search/render API.
+    # Он возвращает icon_url даже тогда, когда HTML карточки не содержит og:image.
+    try:
+        search_url = 'https://steamcommunity.com/market/search/render/'
+        params = {
+            'query': str(hash_name), 'start': '0', 'count': '10',
+            'search_descriptions': '0', 'sort_column': 'popular',
+            'sort_dir': 'desc', 'appid': str(int(app_id)),
+            'norender': '1'
+        }
+        async with session.get(
+            search_url, params=params,
+            headers={'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json'},
+            timeout=aiohttp.ClientTimeout(total=12)
+        ) as resp:
+            if resp.status == 200:
+                payload = await resp.json(content_type=None)
+                results = payload.get('results') or [] if isinstance(payload, dict) else []
+                wanted = normalize_item_name(hash_name)
+                chosen = None
+                for result in results:
+                    result_name = result.get('hash_name') or result.get('name') or ''
+                    if normalize_item_name(result_name) == wanted:
+                        chosen = result
+                        break
+                if chosen is None and results:
+                    chosen = results[0]
+                if chosen:
+                    desc = chosen.get('asset_description') or {}
+                    icon = desc.get('icon_url') or chosen.get('icon_url') or ''
+                    if not icon:
+                        assets = chosen.get('assets') or {}
+                        app_assets = assets.get(str(int(app_id))) or assets.get(int(app_id)) or {}
+                        for context in app_assets.values() if isinstance(app_assets, dict) else []:
+                            if isinstance(context, dict):
+                                for asset in context.values():
+                                    if isinstance(asset, dict):
+                                        icon = (asset.get('description') or {}).get('icon_url', '')
+                                        if icon:
+                                            break
+                            if icon:
+                                break
+                    if icon:
+                        return 'https://community.cloudflare.steamstatic.com/economy/image/' + icon.lstrip('/')
+    except Exception:
+        pass
+
+    # Резерв: HTML страницы конкретного лота.
+    url = f'https://steamcommunity.com/market/listings/{int(app_id)}/{quote(hash_name, safe="")}'
+    try:
+        async with session.get(url, headers={'User-Agent': 'Mozilla/5.0', 'Accept-Language': 'en-US,en;q=0.9'}, timeout=aiohttp.ClientTimeout(total=12)) as resp:
+            if resp.status != 200:
+                return ''
+            page = await resp.text(errors='ignore')
+            match = re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)', page, re.I)
+            if not match:
+                match = re.search(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image', page, re.I)
+            return match.group(1).replace('&amp;', '&') if match else ''
+    except Exception:
+        return ''
+
+
+async def get_steam_market_data(hash_name):
+    now = time.time()
+
+    async with aiosqlite.connect(DB_PATH) as con:
+        cur = await con.execute(
+            '''
+            SELECT price_cents, price_text, image_url, fetched_at, success
+            FROM steam_price_cache
+            WHERE market_hash_name=?
+            ''',
+            (hash_name,)
+        )
+
+        row = await cur.fetchone()
+
+    catalog_image = ''
+
+    if not row or not row[2]:
+        catalog_image = await get_catalog_image(hash_name)
+
+    # Успешный кэш Steam.
+    if row and row[4] and now - row[3] < PRICE_CACHE_TTL:
+        image = row[2] or catalog_image
+
+        if image and not row[2]:
+            async with aiosqlite.connect(DB_PATH) as con:
+                await con.execute(
+                    '''
+                    UPDATE steam_price_cache
+                    SET image_url=?
+                    WHERE market_hash_name=?
+                    ''',
+                    (image, hash_name)
+                )
+                await con.commit()
+
+        return {
+            'price_cents': row[0],
+            'price_text': row[1],
+            'image_url': image,
+            'fetched_at': row[3],
+            'success': True,
+            'source': 'steam'
+        }
+
+    # Отрицательный кэш цены, но изображение всё равно доступно.
+    if row and not row[4] and now - row[3] < 900:
+        image = row[2] or catalog_image
+
+        return {
+            'price_cents': None,
+            'price_text': 'Цена Steam пока недоступна',
+            'image_url': image,
+            'fetched_at': row[3],
+            'success': False,
+            'source': 'estimate'
+        }
+
+    async with _steam_semaphore:
+        await steam_request_slot()
+
+        try:
+            timeout = aiohttp.ClientTimeout(total=15)
+
+            async with aiohttp.ClientSession(
+                timeout=timeout,
+                headers={'User-Agent': 'Mozilla/5.0'}
+            ) as session:
+
+                params = {
+                    'country': STEAM_COUNTRY,
+                    'currency': str(STEAM_CURRENCY),
+                    'appid': str(STEAM_APP_ID),
+                    'market_hash_name': hash_name
+                }
+
+                async with session.get(
+                    'https://steamcommunity.com/market/priceoverview/',
+                    params=params
+                ) as resp:
+
+                    if resp.status != 200:
+                        raise RuntimeError('Steam HTTP error')
+
+                    data = await resp.json(content_type=None)
+
+                if data.get('success') is not True:
+                    raise RuntimeError('Steam price unavailable')
+
+                price_text = (
+                    data.get('lowest_price')
+                    or data.get('median_price')
+                    or ''
+                )
+
+                price_cents = parse_steam_price(price_text)
+
+                if not price_cents:
+                    raise RuntimeError('Invalid Steam price')
+
+                image = (
+                    catalog_image
+                    or (row[2] if row and row[2] else '')
+                )
+
+                if not image:
+                    image = await fetch_steam_image(
+                        session,
+                        hash_name
+                    )
+
+                fetched = time.time()
+
+                async with aiosqlite.connect(DB_PATH) as con:
+                    await con.execute(
+                        '''
+                        INSERT INTO steam_price_cache
+                        (
+                            market_hash_name,
+                            price_cents,
+                            price_text,
+                            image_url,
+                            fetched_at,
+                            success
+                        )
+                        VALUES (?, ?, ?, ?, ?, 1)
+
+                        ON CONFLICT(market_hash_name)
+                        DO UPDATE SET
+                            price_cents=excluded.price_cents,
+                            price_text=excluded.price_text,
+                            image_url=CASE
+                                WHEN excluded.image_url=''
+                                THEN steam_price_cache.image_url
+                                ELSE excluded.image_url
+                            END,
+                            fetched_at=excluded.fetched_at,
+                            success=1
+                        ''',
+                        (
+                            hash_name,
+                            price_cents,
+                            price_text,
+                            image,
+                            fetched
+                        )
+                    )
+
+                    await con.commit()
+
+                return {
+                    'price_cents': price_cents,
+                    'price_text': price_text,
+                    'image_url': image,
+                    'fetched_at': fetched,
+                    'success': True,
+                    'source': 'steam'
+                }
+
+        except Exception:
+            if row and row[0]:
+                image = row[2] or catalog_image
+
+                return {
+                    'price_cents': row[0],
+                    'price_text': row[1] or 'Кэш Steam',
+                    'image_url': image,
+                    'fetched_at': row[3],
+                    'success': True,
+                    'stale': True,
+                    'source': 'steam_cache'
+                }
+
+            failed_at = time.time()
+
+            async with aiosqlite.connect(DB_PATH) as con:
+                await con.execute(
+                    '''
+                    INSERT INTO steam_price_cache
+                    (
+                        market_hash_name,
+                        price_cents,
+                        price_text,
+                        image_url,
+                        fetched_at,
+                        success
+                    )
+                    VALUES (?, NULL, ?, ?, ?, 0)
+
+                    ON CONFLICT(market_hash_name)
+                    DO UPDATE SET
+                        fetched_at=excluded.fetched_at,
+                        success=0,
+                        image_url=CASE
+                            WHEN excluded.image_url=''
+                            THEN steam_price_cache.image_url
+                            ELSE excluded.image_url
+                        END
+                    ''',
+                    (
+                        hash_name,
+                        'Цена Steam пока недоступна',
+                        catalog_image,
+                        failed_at
+                    )
+                )
+
+                await con.commit()
+
+            return {
+                'price_cents': None,
+                'price_text': 'Цена Steam пока недоступна',
+                'image_url': catalog_image,
+                'fetched_at': failed_at,
+                'success': False,
+                'source': 'estimate'
+            }
+
+
+async def item_market_record(item):
+    name, kind, lo, hi = item
+    hash_name = market_hash_name(name, kind)
+
+    # Resolve the image from the already-loaded CS2 catalog first. Do not make
+    # the image depend on Steam priceoverview availability or its rate limit.
+    image_url = await get_catalog_image(hash_name)
+    if not image_url:
+        image_url = await get_catalog_image(name)
+
+    # Price lookup is best-effort. Steam rate limits priceoverview requests;
+    # cap the wait so one slow response cannot hold the whole case screen.
+    try:
+        data = await asyncio.wait_for(get_steam_market_data(hash_name), timeout=4.0)
+    except asyncio.TimeoutError:
+        data = {
+            'price_cents': None,
+            'price_text': 'Цена Steam пока недоступна',
+            'image_url': '',
+            'fetched_at': None,
+            'success': False,
+            'source': 'estimate'
+        }
+    except Exception as exc:
+        print(f'[JAKONI] Market data skipped for {hash_name}: {type(exc).__name__}: {exc}')
+        data = {
+            'price_cents': None,
+            'price_text': 'Цена Steam пока недоступна',
+            'image_url': '',
+            'fetched_at': None,
+            'success': False,
+            'source': 'estimate'
+        }
+
+    if not image_url:
+        image_url = data.get('image_url', '') or ''
+    if not image_url:
+        image_url = await get_catalog_image(hash_name) or await get_catalog_image(name)
+
+    if data.get('success') and data.get('price_cents'):
+        value = int(data['price_cents'])
+        price_text = data.get('price_text') or 'Цена Steam'
+        source = data.get('source', 'steam')
+    else:
+        value = fallback_value(item)
+        price_text = 'Оценка JAKONI'
+        source = 'estimate'
+
+    return {
+        'name': name,
+        'display_name': name,
+        'kind': kind,
+        'market_hash_name': hash_name,
+        'price_cents': value,
+        'price_text': price_text,
+        'image_url': image_url,
+        'fetched_at': data.get('fetched_at'),
+        'success': bool(data.get('success')),
+        'price_source': source,
+        'stale': data.get('stale', False),
+        'chance_percent': 0
+    }
+
+
+# =========================================================
+# TELEGRAM AUTH
+# =========================================================
+
+def verify_init_data(init_data: str):
+    if not BOT_TOKEN or not init_data:
+        raise HTTPException(
+            401,
+            'Открой JAKONI из Telegram'
+        )
+
+    data = dict(
+        parse_qsl(
+            init_data,
+            keep_blank_values=True
+        )
+    )
+
+    received = data.pop('hash', None)
+
+    if not received:
+        raise HTTPException(
+            401,
+            'Некорректная Telegram-сессия'
+        )
+
+    check = '\n'.join(
+        f'{k}={v}'
+        for k, v in sorted(data.items())
+    )
+
+    secret = hmac.new(
+        b'WebAppData',
+        BOT_TOKEN.encode(),
+        hashlib.sha256
+    ).digest()
+
+    calculated = hmac.new(
+        secret,
+        check.encode(),
+        hashlib.sha256
+    ).hexdigest()
+
+    if not hmac.compare_digest(calculated, received):
+        raise HTTPException(
+            401,
+            'Проверка Telegram не пройдена'
+        )
+
+    try:
+        auth = int(data.get('auth_date', '0'))
+        user = json.loads(data.get('user', '{}'))
+
+    except Exception:
+        raise HTTPException(
+            401,
+            'Повреждённые данные Telegram'
+        )
+
+    if (
+        not auth
+        or auth > time.time() + 60
+        or time.time() - auth > 86400
+    ):
+        raise HTTPException(
+            401,
+            'Сессия устарела. Перезапусти Mini App.'
+        )
+
+    if not user.get('id'):
+        raise HTTPException(
+            401,
+            'Пользователь Telegram не найден'
+        )
+
+    return user
+
+
+async def authorized_user(
+    x_telegram_init_data: str = Header(default='')
+):
+    return verify_init_data(x_telegram_init_data)
+
+
+# =========================================================
+# DATABASE STARTUP
+# =========================================================
+
+@app.on_event('startup')
+async def startup():
+    WEB_DIR.mkdir(parents=True, exist_ok=True)
+
+    async with aiosqlite.connect(DB_PATH) as con:
+
+        await con.execute('''
+            CREATE TABLE IF NOT EXISTS app_presence (
+                user_id INTEGER PRIMARY KEY,
+                last_seen REAL NOT NULL
+            )
+        ''')
+
+        await con.execute('''
+            CREATE TABLE IF NOT EXISTS app_broadcasts (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                message_text TEXT NOT NULL,
+                target TEXT NOT NULL DEFAULT 'all',
+                media_type TEXT NOT NULL DEFAULT '',
+                media_path TEXT NOT NULL DEFAULT '',
+                media_name TEXT NOT NULL DEFAULT '',
+                buttons_json TEXT NOT NULL DEFAULT '[]',
+                status TEXT NOT NULL DEFAULT 'draft',
+                total INTEGER NOT NULL DEFAULT 0,
+                sent INTEGER NOT NULL DEFAULT 0,
+                failed INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                started_at TEXT,
+                finished_at TEXT
+            )
+        ''')
+        await con.execute('''
+            CREATE TABLE IF NOT EXISTS app_broadcast_recipients (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                broadcast_id INTEGER NOT NULL,
+                user_id INTEGER NOT NULL,
+                status TEXT NOT NULL DEFAULT 'pending',
+                error TEXT NOT NULL DEFAULT '',
+                sent_at TEXT,
+                UNIQUE(broadcast_id,user_id)
+            )
+        ''')
+        # Если процесс перезапустился во время отправки, рассылку можно продолжить из админки.
+        await con.execute("UPDATE app_broadcasts SET status='paused' WHERE status='sending'")
+
+        await con.execute('''
+            CREATE TABLE IF NOT EXISTS drop_feed (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                display_name TEXT NOT NULL,
+                item_name TEXT NOT NULL,
+                item_value INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+
+        # Безопасная миграция: только добавляем колонку.
+        cur = await con.execute(
+            'PRAGMA table_info(drop_feed)'
+        )
+
+        columns = {
+            row[1]
+            for row in await cur.fetchall()
+        }
+
+        if 'item_image' not in columns:
+            await con.execute(
+                '''
+                ALTER TABLE drop_feed
+                ADD COLUMN item_image TEXT NOT NULL DEFAULT ''
+                '''
+            )
+
+        await con.execute('''
+            CREATE TABLE IF NOT EXISTS user_inventory (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                item_name TEXT NOT NULL,
+                item_image TEXT NOT NULL DEFAULT '',
+                value_cents INTEGER NOT NULL DEFAULT 0,
+                status TEXT NOT NULL DEFAULT 'available',
+                source TEXT NOT NULL DEFAULT 'case',
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+
+        await con.execute('''
+            CREATE TABLE IF NOT EXISTS user_settings (
+                user_id INTEGER PRIMARY KEY,
+                steam_trade_url TEXT NOT NULL DEFAULT ''
+            )
+        ''')
+
+        await con.execute('CREATE TABLE IF NOT EXISTS withdraw_limits (user_id INTEGER PRIMARY KEY, last_requested_at REAL NOT NULL)')
+        await con.execute("CREATE TABLE IF NOT EXISTS economy_events (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, event_type TEXT NOT NULL, amount_cents INTEGER NOT NULL DEFAULT 0, details_json TEXT NOT NULL DEFAULT '{}', created_at REAL NOT NULL)")
+
+        await con.execute('''
+            CREATE TABLE IF NOT EXISTS steam_price_cache (
+                market_hash_name TEXT PRIMARY KEY,
+                price_cents INTEGER,
+                price_text TEXT,
+                image_url TEXT NOT NULL DEFAULT '',
+                fetched_at REAL NOT NULL,
+                success INTEGER NOT NULL DEFAULT 0
+            )
+        ''')
+
+        await con.execute('''
+            CREATE TABLE IF NOT EXISTS game_sessions (
+                id TEXT PRIMARY KEY,
+                user_id INTEGER NOT NULL,
+                stake INTEGER NOT NULL,
+                mines INTEGER NOT NULL,
+                mine_cells TEXT NOT NULL,
+                revealed TEXT NOT NULL DEFAULT '[]',
+                status TEXT NOT NULL DEFAULT 'active',
+                created_at REAL NOT NULL
+            )
+        ''')
+
+        await con.execute("""
+            CREATE TABLE IF NOT EXISTS app_tasks (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                description TEXT NOT NULL DEFAULT '',
+                reward_cents INTEGER NOT NULL DEFAULT 0,
+                active INTEGER NOT NULL DEFAULT 1
+            )
+        """)
+        await con.execute("""
+            CREATE TABLE IF NOT EXISTS task_claims (
+                user_id INTEGER NOT NULL,
+                task_id INTEGER NOT NULL,
+                claimed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY(user_id, task_id)
+            )
+        """)
+        await con.execute("""
+            CREATE TABLE IF NOT EXISTS race_prizes (
+                place INTEGER PRIMARY KEY,
+                reward_cents INTEGER NOT NULL DEFAULT 0
+            )
+        """)
+
+        cur = await con.execute('PRAGMA table_info(race_prizes)')
+        race_columns = {row[1] for row in await cur.fetchall()}
+        if 'prize_type' not in race_columns:
+            await con.execute("ALTER TABLE race_prizes ADD COLUMN prize_type TEXT NOT NULL DEFAULT 'coins'")
+        if 'skin_name' not in race_columns:
+            await con.execute("ALTER TABLE race_prizes ADD COLUMN skin_name TEXT NOT NULL DEFAULT ''")
+
+        await con.execute("""
+            CREATE TABLE IF NOT EXISTS daily_case_claims (
+                user_id INTEGER PRIMARY KEY,
+                claimed_at REAL NOT NULL
+            )
+        """)
+
+        await con.execute("""
+            CREATE TABLE IF NOT EXISTS app_case_promo_codes (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                code TEXT NOT NULL UNIQUE,
+                case_id TEXT NOT NULL,
+                max_uses INTEGER NOT NULL DEFAULT 1,
+                uses INTEGER NOT NULL DEFAULT 0,
+                active INTEGER NOT NULL DEFAULT 1,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        await con.execute("""
+            CREATE TABLE IF NOT EXISTS app_case_promo_redemptions (
+                promo_id INTEGER NOT NULL,
+                user_id INTEGER NOT NULL,
+                redeemed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY(promo_id, user_id)
+            )
+        """)
+
+        await con.execute("""
+            CREATE TABLE IF NOT EXISTS upgrade_catalog (
+                market_hash_name TEXT PRIMARY KEY,
+                display_name TEXT NOT NULL,
+                image_url TEXT NOT NULL DEFAULT '',
+                price_cents INTEGER NOT NULL,
+                price_text TEXT NOT NULL DEFAULT 'Steam Market snapshot',
+                fetched_at REAL NOT NULL
+            )
+        """)
+
+        # Миграция старых заданий без потери данных.
+        cur = await con.execute('PRAGMA table_info(app_tasks)')
+        task_columns = {row[1] for row in await cur.fetchall()}
+        if 'task_type' not in task_columns:
+            await con.execute("ALTER TABLE app_tasks ADD COLUMN task_type TEXT NOT NULL DEFAULT 'manual'")
+        if 'channel_username' not in task_columns:
+            await con.execute("ALTER TABLE app_tasks ADD COLUMN channel_username TEXT NOT NULL DEFAULT ''")
+
+        # Создаём строки призов, чтобы админ всегда видел все 10 мест.
+        for place in range(1, 11):
+            await con.execute(
+                'INSERT OR IGNORE INTO race_prizes(place,reward_cents) VALUES(?,?)',
+                (place, 0)
+            )
+
+        await con.execute('''
+            CREATE TABLE IF NOT EXISTS game_actions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                game TEXT NOT NULL,
+                amount INTEGER NOT NULL,
+                detail TEXT NOT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+
+        await con.commit()
+
+    # Первичное заполнение каталога CS2: цены задаются локально и фиксируются в SQLite.
+    global _upgrade_population_task
+    if _upgrade_population_task is None or _upgrade_population_task.done():
+        _upgrade_population_task = asyncio.create_task(populate_upgrade_catalog())
+
+
+# =========================================================
+# MAIN
+# =========================================================
+
+@app.get('/')
+async def index():
+    return FileResponse(
+        WEB_DIR / 'index.html',
+        headers={
+            'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+            'Pragma': 'no-cache',
+            'Expires': '0'
+        }
+    )
+
+
+# =========================================================
+# USER PROFILE
+# =========================================================
+
+@app.get('/api/me')
+async def me(user=Depends(authorized_user)):
+    uid = int(user['id'])
+
+    async with aiosqlite.connect(DB_PATH) as con:
+
+        cur = await con.execute(
+            '''
+            SELECT
+                balance_cents,
+                total_earned_cents,
+                created_at,
+                is_active
+            FROM users
+            WHERE user_id=?
+            ''',
+            (uid,)
+        )
+
+        row = await cur.fetchone()
+
+        if not row:
+            raise HTTPException(
+                404,
+                'Сначала открой бота и нажми /start'
+            )
+
+        bal, earned, created, active = row
+
+        cur = await con.execute(
+            '''
+            SELECT COUNT(*)
+            FROM users
+            WHERE referrer_id=? AND is_active=1
+            ''',
+            (uid,)
+        )
+
+        refs = (await cur.fetchone())[0]
+        cur = await con.execute('SELECT COUNT(*) FROM users WHERE referrer_id=?', (uid,))
+        total_refs = (await cur.fetchone())[0]
+        cur = await con.execute("SELECT COALESCE(SUM(ABS(amount_cents)),0) FROM ledger WHERE user_id=? AND (LOWER(reason) LIKE '%ref%' OR LOWER(reason) LIKE '%реф%')", (uid,))
+        referral_earned = int((await cur.fetchone())[0] or 0)
+
+        cur = await con.execute(
+            '''
+            SELECT COUNT(*)
+            FROM orders
+            WHERE user_id=?
+            ''',
+            (uid,)
+        )
+
+        orders = (await cur.fetchone())[0]
+
+        cur = await con.execute(
+            '''
+            SELECT amount_cents, reason, created_at
+            FROM ledger
+            WHERE user_id=?
+            ORDER BY id DESC
+            LIMIT 10
+            ''',
+            (uid,)
+        )
+
+        hist = await cur.fetchall()
+
+        cur = await con.execute(
+            '''
+            SELECT steam_trade_url
+            FROM user_settings
+            WHERE user_id=?
+            ''',
+            (uid,)
+        )
+
+        st = await cur.fetchone()
+
+    return {
+        'id': uid,
+        'is_admin': uid == 1001346082,
+        'name': user.get('first_name', 'Участник'),
+        'balance_cents': bal,
+        'earned_cents': earned,
+        'is_active': bool(active),
+        'referrals': refs,
+        'referrals_total': total_refs,
+        'referral_earned_cents': referral_earned,
+        'orders': orders,
+        'steam_trade_url': st[0] if st else '',
+        'referral_link': (
+            f'https://t.me/{BOT_USERNAME}?start={uid}'
+            if BOT_USERNAME else ''
+        ),
+        'history': [
+            {
+                'amount_cents': a,
+                'reason': r,
+                'created_at': d
+            }
+            for a, r, d in hist
+        ]
+    }
+
+
+# =========================================================
+# CASES
+# =========================================================
+
+@app.get('/api/cases')
+async def cases(user=Depends(authorized_user)):
+    # The storefront uses real CS case artwork from Steam's public market pages.
+    # Cache the resolved CDN URLs so opening the home page does not hit Steam on every refresh.
+    async def resolve_case_image(case):
+        local_image = case.get('case_image_url', '')
+        if local_image:
+            return local_image
+        key = case.get('case_market_name', '')
+        if not key:
+            return ''
+        if key in _case_images:
+            return _case_images[key]
+        try:
+            timeout = aiohttp.ClientTimeout(total=10)
+            async with aiohttp.ClientSession(timeout=timeout) as session:
+                image = await fetch_steam_image(session, key)
+            if image:
+                image = await cache_skin_image(image, key)
+                _case_images[key] = image
+            return image
+        except Exception:
+            return ''
+
+    storefront_cases = CASES + [PROMO_FREE_CASE, DAILY_FREE_CASE]
+    images = await asyncio.gather(*(resolve_case_image(c) for c in storefront_cases))
+    return {
+        'cases': [
+            {
+                'id': c['id'],
+                'name': c['name'],
+                'emoji': c['emoji'],
+                'case_image_url': images[i] or '',
+                'price_cents': c['price'],
+                'color': c['color'],
+                'items_count': len(c['items']),
+                'promo_only': c['id'] == PROMO_FREE_CASE['id'],
+                'daily_free': c['id'] == DAILY_FREE_CASE['id']
+            }
+            for i, c in enumerate(storefront_cases)
+        ]
+    }
+
+
+@app.get('/api/cases/{case_id}')
+async def case_detail(
+    case_id: str,
+    user=Depends(authorized_user)
+):
+    case = next(
+        (c for c in (CASES + [PROMO_FREE_CASE, DAILY_FREE_CASE]) if c['id'] == case_id),
+        None
+    )
+
+    if not case:
+        raise HTTPException(
+            404,
+            'Кейс не найден'
+        )
+
+    records = await asyncio.gather(
+        *(
+            item_market_record(x)
+            for x in case['items']
+        )
+    )
+
+    chances = case_item_chances(case)
+    for i, record in enumerate(records):
+        record['price_cents'] = fallback_value(case['items'][i])
+        record['chance_percent'] = round(chances[i], 3)
+    prices = [int(x[2]) for x in case['items']] + [int(x[3]) for x in case['items']]
+
+    return {
+        'case': {
+            'id': case['id'],
+            'name': case['name'],
+            'emoji': case['emoji'],
+            'image_url': case.get('case_image_url') or await get_case_image(case['name']),
+            'price_cents': case['price'],
+            'color': case['color'],
+            'min_cents': (
+                min(prices)
+                if prices else case['lo']
+            ),
+            'max_cents': (
+                max(prices)
+                if prices else case['hi']
+            )
+        },
+        'items': records
+    }
+
+
+@app.post('/api/cases/open')
+async def open_case(
+    payload: dict,
+    user=Depends(authorized_user)
+):
+    """Open 1/3/5 paid cases in one atomic server transaction."""
+    uid = int(user['id'])
+    cid = str(payload.get('case_id', '')).strip()
+    count = int(payload.get('count', 1) or 1)
+
+    if count not in (1, 3, 5):
+        raise HTTPException(400, 'Можно открыть только 1, 3 или 5 кейсов')
+
+    case = next((c for c in CASES if c['id'] == cid), None)
+    is_daily_free = cid == DAILY_FREE_CASE['id']
+    if is_daily_free:
+        case = DAILY_FREE_CASE
+    if not case:
+        if cid == PROMO_FREE_CASE['id']:
+            raise HTTPException(400, 'Промо-кейс открывается только через промокод')
+        raise HTTPException(404, 'Кейс не найден')
+    if is_daily_free and count != 1:
+        raise HTTPException(400, 'Бесплатный кейс можно открыть один раз')
+
+    if is_daily_free:
+        async with aiosqlite.connect(DB_PATH) as con:
+            await con.execute('BEGIN IMMEDIATE')
+            cur = await con.execute('SELECT claimed_at FROM daily_case_claims WHERE user_id=?', (uid,))
+            claim = await cur.fetchone()
+            now = time.time()
+            if claim and now - float(claim[0]) < 86400:
+                await con.rollback()
+                left = int(86400 - (now - float(claim[0])))
+                raise HTTPException(429, f'Бесплатный кейс уже открыт. Попробуй через {left // 3600} ч.')
+            await con.execute('INSERT INTO daily_case_claims(user_id,claimed_at) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET claimed_at=excluded.claimed_at', (uid, now))
+            await con.commit()
+    drops = []
+    for _ in range(count):
+        drop = pick_item(case)
+        hash_name = market_hash_name(drop['name'], drop['kind'])
+        market = await get_steam_market_data(hash_name)
+        value = int(drop['value'])
+        price_source = 'case_value'
+        price_text = 'Стоимость JAKONI'
+        image = (market.get('image_url', '') if market else '') or await get_catalog_image(hash_name)
+        if image and not image.startswith('/static/skins/'):
+            image = await cache_skin_image(image, drop['name'])
+        drops.append({
+            'name': drop['name'], 'kind': drop['kind'], 'market_hash_name': hash_name,
+            'value_cents': value, 'image_url': image,
+            'price_source': price_source, 'price_text': price_text
+        })
+
+    total_price = 0 if is_daily_free else int(case['price']) * count
+    async with aiosqlite.connect(DB_PATH) as con:
+        await con.execute('BEGIN IMMEDIATE')
+        cur = await con.execute('SELECT balance_cents FROM users WHERE user_id=? AND is_active=1', (uid,))
+        row = await cur.fetchone()
+        if not row:
+            await con.rollback(); raise HTTPException(403, 'Аккаунт не активен или не найден')
+        if row[0] < total_price:
+            await con.rollback(); raise HTTPException(400, f'Недостаточно JAKONI Moon. Нужно {total_price/100:.2f} 🌑')
+        await con.execute('UPDATE users SET balance_cents=balance_cents-? WHERE user_id=?', (total_price, uid))
+        await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)', (uid, -total_price, f"Открытие {count}× кейса {case['name']}"))
+        if total_price > 0:
+            await con.execute(
+                'INSERT INTO economy_events(user_id,event_type,amount_cents,details_json,created_at) VALUES(?,?,?,?,?)',
+                (uid, 'paid_case_spend', total_price, json.dumps({'case_id': cid, 'count': count}, ensure_ascii=False), time.time())
+            )
+        item_ids = []
+        for drop in drops:
+            cur = await con.execute("""INSERT INTO user_inventory
+                (user_id,item_name,item_image,value_cents,status,source)
+                VALUES(?,?,?,?,?,?)""", (uid, drop['market_hash_name'], drop['image_url'], drop['value_cents'], 'available', f"case:{case['id']}:{drop['price_source']}"))
+            item_ids.append(cur.lastrowid)
+            await con.execute("""INSERT INTO drop_feed
+                (user_id,display_name,item_name,item_value,item_image)
+                VALUES(?,?,?,?,?)""", (uid, user.get('first_name', 'Игрок'), drop['name'], drop['value_cents'], drop['image_url']))
+            await con.execute("""INSERT INTO game_actions(user_id,game,amount,detail)
+                VALUES(?,?,?,?)""", (uid, 'case', -case['price'], json.dumps({'case': cid, 'item': drop['name'], 'value': drop['value_cents'], 'price_source': drop['price_source']}, ensure_ascii=False)))
+        await con.commit()
+
+    result_items = [{
+        'id': item_ids[i], 'name': d['name'], 'kind': d['kind'],
+        'market_hash_name': d['market_hash_name'], 'value_cents': d['value_cents'],
+        'image_url': d['image_url'], 'price_source': d['price_source'], 'price_text': d['price_text']
+    } for i, d in enumerate(drops)]
+    return {'ok': True, 'count': count, 'total_price_cents': total_price,
+            'items': result_items, 'item': result_items[0],
+            'balance_cents': max(0, int(row[0]) - total_price)}
+
+# =========================================================
+# INVENTORY
+# =========================================================
+
+@app.get('/api/inventory')
+async def inventory(user=Depends(authorized_user)):
+    async with aiosqlite.connect(DB_PATH) as con:
+
+        cur = await con.execute(
+            '''
+            SELECT
+                id,
+                item_name,
+                item_image,
+                value_cents,
+                status,
+                created_at
+            FROM user_inventory
+            WHERE user_id=? AND status IN ('available','withdraw_requested')
+            ORDER BY id DESC
+            LIMIT 100
+            ''',
+            (int(user['id']),)
+        )
+
+        rows = await cur.fetchall()
+
+    # Подставляем изображения старым предметам,
+    # у которых ранее image_url был пустым.
+    items = []
+
+    for i, n, img, v, s, d in rows:
+
+        if not img or not str(img).startswith('/static/skins/'):
+            img = await get_catalog_image(n) or await cache_skin_image(img, n)
+
+            if img:
+                async with aiosqlite.connect(DB_PATH) as con:
+                    await con.execute(
+                        '''
+                        UPDATE user_inventory
+                        SET item_image=?
+                        WHERE id=?
+                        ''',
+                        (img, i)
+                    )
+                    await con.commit()
+
+        items.append({
+            'id': i,
+            'name': n,
+            'image': img,
+            'value_cents': v,
+            'status': s,
+            'created_at': d
+        })
+
+    return {
+        'items': items
+    }
+
+
+# =========================================================
+# LIVE FEED
+# =========================================================
+
+@app.get('/api/live')
+async def live(user=Depends(authorized_user)):
+    now = time.time()
+
+    async with aiosqlite.connect(DB_PATH) as con:
+
+        cur = await con.execute(
+            '''
+            SELECT COUNT(*)
+            FROM app_presence
+            WHERE last_seen>=?
+            ''',
+            (now - 90,)
+        )
+
+        online = (await cur.fetchone())[0]
+
+        cur = await con.execute(
+            '''
+            SELECT
+                display_name,
+                item_name,
+                item_value,
+                created_at,
+                item_image
+            FROM drop_feed
+            ORDER BY id DESC
+            LIMIT 30
+            '''
+        )
+
+        rows = await cur.fetchall()
+
+    drops = []
+
+    for n, i, v, d, img in rows:
+
+        if not img or not str(img).startswith('/static/skins/'):
+            img = await get_catalog_image(i) or await cache_skin_image(img, i)
+
+        drops.append({
+            'name': n,
+            'item': i,
+            'value': v,
+            'created_at': d,
+            'image': img
+        })
+
+    return {
+        'online': online,
+        'drops': drops
+    }
+
+
+@app.post('/api/presence')
+async def presence(user=Depends(authorized_user)):
+    async with aiosqlite.connect(DB_PATH) as con:
+
+        await con.execute(
+            '''
+            INSERT INTO app_presence(
+                user_id,
+                last_seen
+            )
+            VALUES(?,?)
+
+            ON CONFLICT(user_id)
+            DO UPDATE SET
+                last_seen=excluded.last_seen
+            ''',
+            (
+                int(user['id']),
+                time.time()
+            )
+        )
+
+        await con.commit()
+
+    return {
+        'ok': True
+    }
+
+
+# =========================================================
+# UPGRADE CATALOG: 170 CS2 SKINS
+# Prices are fixed JAKONI Moon snapshots in the 30..600 range.
+# price_cents stores hundredths: 30.00 -> 3000, 600.00 -> 60000.
+# =========================================================
+async def populate_upgrade_catalog():
+    """Keep exactly 170 CS2 skins in the upgrade catalog; no Dota 2 entries."""
+    try:
+        # Keep an already-correct catalog stable. Rebuild old mixed catalogs and
+        # catalogs whose prices were created with the previous wider range.
+        async with aiosqlite.connect(DB_PATH) as con:
+            cur = await con.execute('''
+                SELECT COUNT(*),
+                       SUM(CASE WHEN market_hash_name LIKE 'DOTA2::%' THEN 1 ELSE 0 END),
+                       MIN(price_cents), MAX(price_cents)
+                FROM upgrade_catalog
+            ''')
+            row = await cur.fetchone()
+            count = int(row[0] or 0)
+            dota_count = int(row[1] or 0)
+            min_price = int(row[2] or 0)
+            max_price = int(row[3] or 0)
+
+            catalog_is_current = (
+                count == 170 and dota_count == 0
+                and 3000 <= min_price <= 60000
+                and 3000 <= max_price <= 60000
+            )
+            if catalog_is_current:
+                cur = await con.execute(
+                    "SELECT market_hash_name FROM upgrade_catalog "
+                    "WHERE image_url='' OR image_url IS NULL"
+                )
+                missing = [r[0] for r in await cur.fetchall()]
+                if not missing:
+                    return
+                image_map = await load_image_catalog()
+                updates = []
+                for name in missing:
+                    image = image_map.get(normalize_item_name(name), '')
+                    if not image:
+                        base = re.sub(
+                            r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$',
+                            '', str(name), flags=re.IGNORECASE
+                        )
+                        image = image_map.get(normalize_item_name(base), '')
+                    if image:
+                        updates.append((image, name))
+                if updates:
+                    await con.executemany(
+                        "UPDATE upgrade_catalog SET image_url=? "
+                        "WHERE market_hash_name=? AND (image_url IS NULL OR image_url='')",
+                        updates
+                    )
+                    await con.commit()
+                    print(f'[JAKONI] Upgrade CS2 images repaired: {len(updates)}/{len(missing)}')
+                return
+
+        timeout = aiohttp.ClientTimeout(total=150, connect=12, sock_read=25)
+        connector = aiohttp.TCPConnector(limit=8, ttl_dns_cache=300)
+        headers = {'User-Agent': 'Mozilla/5.0 JAKONI-UP/3.0'}
+        async with aiohttp.ClientSession(timeout=timeout, connector=connector, headers=headers) as session:
+            candidates = []
+            seen = set()
+            # The ungrouped feed is preferred. Supplement it with grouped/full
+            # feeds only when the first source is temporarily incomplete.
+            for catalog_url in (STEAM_CATALOG_URL, STEAM_CATALOG_GROUPED_URL, STEAM_CATALOG_FALLBACK_URL):
+                try:
+                    async with session.get(catalog_url) as resp:
+                        if resp.status != 200:
+                            print(f'[JAKONI] Upgrade CS2 catalog HTTP {resp.status}: {catalog_url}')
+                            continue
+                        data = await resp.json(content_type=None)
+                except Exception as exc:
+                    print(f'[JAKONI] Upgrade CS2 catalog request failed: {type(exc).__name__}: {exc}')
+                    continue
+
+                if isinstance(data, dict):
+                    rows = [v for v in data.values() if isinstance(v, dict)]
+                elif isinstance(data, list):
+                    rows = data
+                else:
+                    continue
+
+                for item in rows:
+                    if not isinstance(item, dict):
+                        continue
+                    name = str(item.get('market_hash_name') or item.get('name') or '').strip()
+                    image = str(item.get('image') or item.get('image_url') or item.get('thumbnail') or '').strip()
+                    if not name or not image.startswith(('https://', 'http://')):
+                        continue
+                    if '(Souvenir' in name or '(StatTrak™' in name or '(StatTrak' in name:
+                        continue
+                    key = normalize_item_name(name)
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    display = re.sub(
+                        r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$',
+                        '', name, flags=re.IGNORECASE
+                    )
+                    candidates.append((name, display, image))
+
+                if len(candidates) >= 170:
+                    break
+
+        if len(candidates) < 170:
+            raise RuntimeError(f'Only {len(candidates)} CS2 skins with images found; 170 required')
+
+        rng = random.SystemRandom()
+        rng.shuffle(candidates)
+        now = time.time()
+        entries = []
+        for name, display, image in candidates[:170]:
+            fixed_price = rng.randint(3000, 60000)
+            entries.append((name, display, image, fixed_price,
+                            f'{fixed_price / 100:.2f} 🌑 · CS2', now))
+
+        async with aiosqlite.connect(DB_PATH) as con:
+            await con.execute('BEGIN IMMEDIATE')
+            await con.execute('DELETE FROM upgrade_catalog')
+            await con.executemany('''
+                INSERT INTO upgrade_catalog
+                (market_hash_name,display_name,image_url,price_cents,price_text,fetched_at)
+                VALUES(?,?,?,?,?,?)
+            ''', entries)
+            await con.commit()
+
+        print('[JAKONI] Upgrade catalog loaded: 170 CS2 skins; prices 30.00–600.00 🌑; Dota 2 removed.')
+    except asyncio.CancelledError:
+        raise
+    except Exception as exc:
+        print(f'[JAKONI] upgrade catalogue initialization failed: {type(exc).__name__}: {exc}')
+
+
+# =========================================================
+# UPGRADE TARGETS
+# =========================================================
+
+@app.get('/api/upgrade/targets')
+async def upgrade_targets(user=Depends(authorized_user)):
+    async with aiosqlite.connect(DB_PATH) as con:
+        cur = await con.execute('''
+            SELECT market_hash_name, display_name, price_cents, price_text, image_url
+            FROM upgrade_catalog
+            ORDER BY price_cents ASC
+        ''')
+        rows = await cur.fetchall()
+        cur = await con.execute('''
+            SELECT COUNT(*),
+                   SUM(CASE WHEN market_hash_name LIKE 'DOTA2::%' THEN 1 ELSE 0 END),
+                   MIN(price_cents), MAX(price_cents)
+            FROM upgrade_catalog
+        ''')
+        stats = await cur.fetchone()
+        count = int(stats[0] or 0)
+        dota_count = int(stats[1] or 0)
+        min_price = int(stats[2] or 0)
+        max_price = int(stats[3] or 0)
+    global _upgrade_population_task, _upgrade_image_retry_at
+    has_missing_images = any(not (r[4] or '').strip() for r in rows)
+    invalid_catalog = (count != 170 or dota_count > 0 or min_price < 3000 or max_price > 60000)
+    retry_allowed = invalid_catalog or (has_missing_images and time.time() >= _upgrade_image_retry_at)
+    if retry_allowed and (_upgrade_population_task is None or _upgrade_population_task.done()):
+        # Retry missing images at most once per 15 minutes; do not hammer Steam on every screen refresh.
+        _upgrade_image_retry_at = time.time() + 900
+        _upgrade_population_task = asyncio.create_task(populate_upgrade_catalog())
+    # Hide legacy Dota rows immediately while the new CS2-only catalog is built.
+    rows = [r for r in rows if not str(r[0]).startswith('DOTA2::')]
+    target_rows = []
+    # Image URLs are resolved from in-memory catalog and returned directly.
+    # Browser/WebView loads them in parallel; no per-item HTTP download here.
+    image_map = await load_image_catalog()
+    for r in rows:
+        image = (r[4] or '').strip()
+        if not image:
+            image = image_map.get(normalize_item_name(r[0]), '')
+        if not image:
+            display_key = normalize_item_name(r[1] or r[0])
+            image = image_map.get(display_key, '')
+            if not image:
+                base_key = re.sub(
+                    r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$',
+                    '', str(r[0]), flags=re.IGNORECASE
+                )
+                image = image_map.get(normalize_item_name(base_key), '')
+        target_rows.append({
+            'name': r[0], 'display_name': r[1], 'value_cents': r[2],
+            'price_text': r[3], 'image_url': image, 'price_source': 'fixed_catalog'
+        })
+    return {
+        'targets': target_rows,
+        'catalog_count': len(rows),
+        'catalog_goal': 170,
+        'catalog_loading': invalid_catalog
+    }
+
+
+# =========================================================
+# UPGRADE
+# =========================================================
+
+@app.post('/api/upgrade')
+async def upgrade(
+    payload: dict,
+    user=Depends(authorized_user)
+):
+    uid = int(user['id'])
+
+    src = int(payload.get('item_id', 0))
+    target = str(payload.get('target_name', ''))
+
+    async with aiosqlite.connect(DB_PATH) as con:
+        cur = await con.execute(
+            'SELECT display_name, price_cents, image_url FROM upgrade_catalog WHERE market_hash_name=?',
+            (target,)
+        )
+        target_item = await cur.fetchone()
+
+    if not target_item:
+        raise HTTPException(404, 'Целевой предмет не найден в зафиксированном каталоге')
+
+    # Используем неизменяемый снимок Steam из upgrade_catalog.
+    target_display_name = target_item[0]
+    target_value = int(target_item[1])
+    image = target_item[2] or await get_catalog_image(target)
+    if image and not image.startswith('/static/skins/'):
+        image = await cache_skin_image(image, target_display_name)
+    price_source = 'fixed_catalog'
+
+    if target_value < 3000 or target_value > 60000:
+        raise HTTPException(
+            400,
+            'Для апгрейда доступны цели стоимостью от 5 до 6000 JAKONI Moon'
+        )
+
+    async with aiosqlite.connect(DB_PATH) as con:
+
+        await con.execute('BEGIN IMMEDIATE')
+
+        cur = await con.execute(
+            '''
+            SELECT
+                id,
+                item_name,
+                value_cents
+            FROM user_inventory
+            WHERE id=?
+            AND user_id=?
+            AND status='available'
+            ''',
+            (src, uid)
+        )
+
+        item = await cur.fetchone()
+
+        if not item:
+            await con.rollback()
+
+            raise HTTPException(
+                404,
+                'Предмет не найден или уже использован'
+            )
+
+        # 50% gross RTP midpoint, then 15% commission on expected return.
+        # Example 50 -> 100 🌑: chance = 21.25%, effective RTP = 42.5%.
+        raw_chance = (int(item[2]) * UPGRADE_TARGET_RTP * (1.0 - UPGRADE_COMMISSION) / target_value) * 100
+        chance_bps = max(1, min(9000, int(round(raw_chance * 100))))
+        chance = round(chance_bps / 100, 2)
+
+        # Result is generated only on the server using cryptographic randomness.
+        win = secrets.randbelow(10000) < chance_bps
+
+        await con.execute(
+            '''
+            UPDATE user_inventory
+            SET status='consumed'
+            WHERE id=?
+            ''',
+            (src,)
+        )
+
+        new_id = None
+
+        if win:
+
+            cur = await con.execute(
+                '''
+                INSERT INTO user_inventory
+                (
+                    user_id,
+                    item_name,
+                    item_image,
+                    value_cents,
+                    status,
+                    source
+                )
+                VALUES(?,?,?,?,?,?)
+                ''',
+                (
+                    uid,
+                    target_display_name,
+                    image,
+                    target_value,
+                    'available',
+                    f'upgrade:{price_source}'
+                )
+            )
+
+            new_id = cur.lastrowid
+
+            await con.execute(
+                '''
+                INSERT INTO drop_feed
+                (
+                    user_id,
+                    display_name,
+                    item_name,
+                    item_value,
+                    item_image
+                )
+                VALUES(?,?,?,?,?)
+                ''',
+                (
+                    uid,
+                    user.get('first_name', 'Игрок'),
+                    target_item[0],
+                    target_value,
+                    image
+                )
+            )
+
+        await con.execute(
+            'INSERT INTO economy_events(user_id,event_type,amount_cents,details_json,created_at) VALUES(?,?,?,?,?)',
+            (uid, 'upgrade_attempt', int(item[2]), json.dumps({'target_value_cents': target_value, 'chance_percent': chance, 'commission_percent': int(UPGRADE_COMMISSION*100), 'win': win}, ensure_ascii=False), time.time())
+        )
+
+        await con.execute(
+            '''
+            INSERT INTO game_actions(
+                user_id,
+                game,
+                amount,
+                detail
+            )
+            VALUES(?,?,?,?)
+            ''',
+            (
+                uid,
+                'upgrade',
+                0,
+                json.dumps(
+                    {
+                        'source': item[1],
+                        'target': target,
+                        'chance': chance,
+                        'win': win,
+                        'price_source': price_source
+                    },
+                    ensure_ascii=False
+                )
+            )
+        )
+
+        await con.commit()
+
+    target_result = None
+
+    if win:
+        target_result = {
+            'id': new_id,
+            'name': target,
+            'display_name': target_display_name,
+            'image_url': image,
+            'value_cents': target_value,
+            'price_source': price_source
+        }
+
+    return {
+        'ok': True,
+        'win': win,
+        'chance': chance,
+        'target': target if win else None,
+        'target_item': target_result,
+        'item_id': new_id,
+        'price_source': price_source,
+        'message': (
+            'Апгрейд успешен!'
+            if win
+            else 'Не повезло — предмет потерян.'
+        )
+    }
+
+
+# =========================================================
+# MINES
+# =========================================================
+
+@app.post('/api/mines/start')
+async def mines_start(
+    payload: dict,
+    user=Depends(authorized_user)
+):
+    uid = int(user['id'])
+
+    stake = int(payload.get('stake', 0))
+    mines = int(payload.get('mines', 3))
+
+    if (
+        stake < 100
+        or stake > 100000
+        or mines < 2
+        or mines > 24
+    ):
+        raise HTTPException(
+            400,
+            'Ставка: от 1 до 1000 🌑. Мин: от 2 до 24.'
+        )
+
+    sid = secrets.token_urlsafe(12)
+
+    cells = secrets.SystemRandom().sample(
+        range(25),
+        mines
+    )
+
+    async with aiosqlite.connect(DB_PATH) as con:
+
+        await con.execute('BEGIN IMMEDIATE')
+
+        cur = await con.execute(
+            '''
+            SELECT balance_cents
+            FROM users
+            WHERE user_id=? AND is_active=1
+            ''',
+            (uid,)
+        )
+
+        row = await cur.fetchone()
+
+        if not row:
+            await con.rollback()
+
+            raise HTTPException(
+                403,
+                'Аккаунт не активен'
+            )
+
+        if row[0] < stake:
+            await con.rollback()
+
+            raise HTTPException(
+                400,
+                'Недостаточно JAKONI Moon'
+            )
+
+        await con.execute(
+            '''
+            UPDATE users
+            SET balance_cents=balance_cents-?
+            WHERE user_id=?
+            ''',
+            (stake, uid)
+        )
+
+        await con.execute(
+            '''
+            INSERT INTO ledger(
+                user_id,
+                amount_cents,
+                reason
+            )
+            VALUES(?,?,?)
+            ''',
+            (
+                uid,
+                -stake,
+                'Игра «Мины» — ставка'
+            )
+        )
+
+        await con.execute(
+            '''
+            INSERT INTO game_sessions
+            (
+                id,
+                user_id,
+                stake,
+                mines,
+                mine_cells,
+                revealed,
+                status,
+                created_at
+            )
+            VALUES(?,?,?,?,?,?,?,?)
+            ''',
+            (
+                sid,
+                uid,
+                stake,
+                mines,
+                json.dumps(cells),
+                '[]',
+                'active',
+                time.time()
+            )
+        )
+
+        await con.commit()
+
+    return {
+        'session_id': sid,
+        'stake': stake,
+        'mines': mines,
+        'revealed': [],
+        'multiplier': 1.0,
+        'balance_cents': row[0] - stake
+    }
+
+
+@app.post('/api/mines/reveal')
+async def mines_reveal(
+    payload: dict,
+    user=Depends(authorized_user)
+):
+    uid = int(user['id'])
+
+    sid = str(payload.get('session_id', ''))
+    cell = int(payload.get('cell', -1))
+
+    if cell < 0 or cell > 24:
+        raise HTTPException(
+            400,
+            'Неверная клетка'
+        )
+
+    async with aiosqlite.connect(DB_PATH) as con:
+
+        await con.execute('BEGIN IMMEDIATE')
+
+        cur = await con.execute(
+            '''
+            SELECT
+                stake,
+                mines,
+                mine_cells,
+                revealed,
+                status
+            FROM game_sessions
+            WHERE id=? AND user_id=?
+            ''',
+            (sid, uid)
+        )
+
+        row = await cur.fetchone()
+
+        if not row or row[4] != 'active':
+            await con.rollback()
+
+            raise HTTPException(
+                404,
+                'Активная игра не найдена'
+            )
+
+        stake, mines, mine_json, rev_json, _ = row
+
+        mine_cells = json.loads(mine_json)
+        revealed = json.loads(rev_json)
+
+        if cell in revealed:
+            await con.rollback()
+
+            raise HTTPException(
+                400,
+                'Эта клетка уже открыта'
+            )
+
+        if cell in mine_cells:
+
+            await con.execute(
+                '''
+                UPDATE game_sessions
+                SET status='lost'
+                WHERE id=?
+                ''',
+                (sid,)
+            )
+
+            await con.execute(
+                '''
+                INSERT INTO game_actions(
+                    user_id,
+                    game,
+                    amount,
+                    detail
+                )
+                VALUES(?,?,?,?)
+                ''',
+                (
+                    uid,
+                    'mines',
+                    -stake,
+                    json.dumps({
+                        'result': 'mine',
+                        'cell': cell
+                    })
+                )
+            )
+
+            await con.commit()
+
+            return {
+                'mine': True,
+                'status': 'lost',
+                'revealed': revealed + [cell],
+                'mine_cells': mine_cells,
+                'multiplier': 0,
+                'payout_cents': 0
+            }
+
+        revealed.append(cell)
+
+        await con.execute(
+            '''
+            UPDATE game_sessions
+            SET revealed=?
+            WHERE id=?
+            ''',
+            (
+                json.dumps(revealed),
+                sid
+            )
+        )
+
+        await con.commit()
+
+    safe_total = 25 - mines
+
+    mult = 1.0
+
+    for k in range(1, len(revealed) + 1):
+
+        mult *= (
+            (25 - (k - 1)) /
+            (safe_total - (k - 1))
+        ) * 0.97
+
+    return {
+        'mine': False,
+        'status': 'active',
+        'revealed': revealed,
+        'multiplier': round(mult, 3),
+        'payout_cents': int(stake * mult)
+    }
+
+
+@app.post('/api/mines/cashout')
+async def mines_cashout(
+    payload: dict,
+    user=Depends(authorized_user)
+):
+    uid = int(user['id'])
+
+    sid = str(payload.get('session_id', ''))
+
+    async with aiosqlite.connect(DB_PATH) as con:
+
+        await con.execute('BEGIN IMMEDIATE')
+
+        cur = await con.execute(
+            '''
+            SELECT
+                stake,
+                mines,
+                revealed,
+                status
+            FROM game_sessions
+            WHERE id=? AND user_id=?
+            ''',
+            (sid, uid)
+        )
+
+        row = await cur.fetchone()
+
+        if not row or row[3] != 'active':
+            await con.rollback()
+
+            raise HTTPException(
+                404,
+                'Активная игра не найдена'
+            )
+
+        stake, mines, rev_json, _ = row
+
+        count = len(
+            json.loads(rev_json)
+        )
+
+        if count < 1:
+            await con.rollback()
+
+            raise HTTPException(
+                400,
+                'Открой хотя бы одну безопасную клетку'
+            )
+
+        mult = 1.0
+
+        for k in range(1, count + 1):
+
+            mult *= (
+                (25 - (k - 1)) /
+                (25 - mines - (k - 1))
+            ) * 0.97
+
+        payout = int(stake * mult)
+
+        await con.execute(
+            '''
+            UPDATE game_sessions
+            SET status='cashed_out'
+            WHERE id=?
+            ''',
+            (sid,)
+        )
+
+        await con.execute(
+            '''
+            UPDATE users
+            SET
+                balance_cents=balance_cents+?,
+                total_earned_cents=total_earned_cents+?
+            WHERE user_id=?
+            ''',
+            (
+                payout,
+                payout,
+                uid
+            )
+        )
+
+        await con.execute(
+            '''
+            INSERT INTO ledger(
+                user_id,
+                amount_cents,
+                reason
+            )
+            VALUES(?,?,?)
+            ''',
+            (
+                uid,
+                payout,
+                'Выигрыш в «Мины»'
+            )
+        )
+
+        await con.execute(
+            '''
+            INSERT INTO game_actions(
+                user_id,
+                game,
+                amount,
+                detail
+            )
+            VALUES(?,?,?,?)
+            ''',
+            (
+                uid,
+                'mines',
+                payout,
+                json.dumps({
+                    'result': 'cashout',
+                    'multiplier': round(mult, 3),
+                    'opened': count
+                })
+            )
+        )
+
+        await con.commit()
+
+    return {
+        'ok': True,
+        'payout_cents': payout,
+        'multiplier': round(mult, 3)
+    }
+
+
+# =========================================================
+# STEAM TRADE URL
+# =========================================================
+
+class TradeLink(BaseModel):
+    url: str
+
+
+@app.post('/api/trade-url')
+async def save_trade_url(
+    payload: TradeLink,
+    user=Depends(authorized_user)
+):
+    url = payload.url.strip()
+
+    if url and (
+        len(url) > 500
+        or not re.fullmatch(
+            r'https://steamcommunity\.com/tradeoffer/new/'
+            r'\?partner=\d+&token=[A-Za-z0-9_-]+',
+            url
+        )
+    ):
+        raise HTTPException(
+            400,
+            'Вставь корректную Steam Trade URL'
+        )
+
+    async with aiosqlite.connect(DB_PATH) as con:
+
+        await con.execute(
+            '''
+            INSERT INTO user_settings(
+                user_id,
+                steam_trade_url
+            )
+            VALUES(?,?)
+
+            ON CONFLICT(user_id)
+            DO UPDATE SET
+                steam_trade_url=excluded.steam_trade_url
+            ''',
+            (
+                int(user['id']),
+                url
+            )
+        )
+
+        await con.commit()
+
+    return {
+        'ok': True,
+        'url': url
+    }
+
+
+# =========================================================
+# SELL INVENTORY ITEM
+# =========================================================
+@app.post('/api/inventory/sell')
+async def sell_inventory_item(payload: dict, user=Depends(authorized_user)):
+    uid = int(user['id'])
+    item_id = int(payload.get('item_id', 0))
+    async with aiosqlite.connect(DB_PATH) as con:
+        await con.execute('BEGIN IMMEDIATE')
+        cur = await con.execute('''
+            SELECT item_name, value_cents FROM user_inventory
+            WHERE id=? AND user_id=? AND status='available'
+        ''', (item_id, uid))
+        item = await cur.fetchone()
+        if not item:
+            await con.rollback()
+            raise HTTPException(404, 'Предмет недоступен для продажи')
+        name, value = item
+        await con.execute("UPDATE user_inventory SET status='sold' WHERE id=? AND user_id=?", (item_id, uid))
+        await con.execute('UPDATE users SET balance_cents=balance_cents+?, total_earned_cents=total_earned_cents+? WHERE user_id=?', (value, value, uid))
+        await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)', (uid, value, f'Продажа предмета: {name}'))
+        await con.execute('INSERT INTO game_actions(user_id,game,amount,detail) VALUES(?,?,?,?)', (uid, 'sell', value, json.dumps({'item_id':item_id,'item':name}, ensure_ascii=False)))
+        await con.commit()
+    return {'ok': True, 'sold_cents': value, 'message': f'Предмет продан за {value/100:.2f} 🌑'}
+
+
+# =========================================================
+# WITHDRAW
+# =========================================================
+
+@app.post('/api/withdraw')
+async def withdraw(
+    payload: dict,
+    user=Depends(authorized_user)
+):
+    uid = int(user['id'])
+
+    item_id = int(
+        payload.get('item_id', 0)
+    )
+
+    async with aiosqlite.connect(DB_PATH) as con:
+
+        await con.execute('BEGIN IMMEDIATE')
+
+        cur = await con.execute(
+            'SELECT last_requested_at FROM withdraw_limits WHERE user_id=?',
+            (uid,)
+        )
+        cooldown_row = await cur.fetchone()
+        now_ts = time.time()
+        if cooldown_row and now_ts - float(cooldown_row[0]) < WITHDRAW_COOLDOWN_SECONDS:
+            remaining = int(WITHDRAW_COOLDOWN_SECONDS - (now_ts - float(cooldown_row[0])))
+            await con.rollback()
+            hours, rem = divmod(remaining, 3600)
+            minutes = rem // 60
+            raise HTTPException(429, f'Вывод доступен один раз в 24 часа. Повтори через {hours} ч. {minutes} мин.')
+
+        cur = await con.execute(
+            '''
+            SELECT steam_trade_url
+            FROM user_settings
+            WHERE user_id=?
+            ''',
+            (uid,)
+        )
+
+        s = await cur.fetchone()
+
+        if not s or not s[0]:
+            await con.rollback()
+
+            raise HTTPException(
+                400,
+                'Сначала сохрани Steam Trade URL в инвентаре'
+            )
+
+        cur = await con.execute(
+            '''
+            SELECT item_name,status,value_cents
+            FROM user_inventory
+            WHERE id=? AND user_id=?
+            ''',
+            (
+                item_id,
+                uid
+            )
+        )
+
+        it = await cur.fetchone()
+
+        if not it or it[1] != 'available':
+            await con.rollback()
+
+            raise HTTPException(
+                404,
+                'Предмет недоступен для вывода'
+            )
+
+        if int(it[2] or 0) < WITHDRAW_MIN_VALUE_CENTS:
+            await con.rollback()
+            raise HTTPException(
+                400,
+                'Минимальная стоимость предмета для вывода — 85 🌑.'
+            )
+
+        await con.execute(
+            '''
+            UPDATE user_inventory
+            SET status='withdraw_requested'
+            WHERE id=? AND user_id=? AND status='available'
+            ''',
+            (item_id, uid)
+        )
+
+        await con.execute(
+            'INSERT INTO withdraw_limits(user_id,last_requested_at) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET last_requested_at=excluded.last_requested_at',
+            (uid, now_ts)
+        )
+
+        await con.execute(
+            'INSERT INTO economy_events(user_id,event_type,amount_cents,details_json,created_at) VALUES(?,?,?,?,?)',
+            (uid, 'withdraw_request', int(it[2] or 0), json.dumps({'item_id': item_id}, ensure_ascii=False), now_ts)
+        )
+
+        await con.execute(
+            '''
+            INSERT INTO game_actions(
+                user_id,
+                game,
+                amount,
+                detail
+            )
+            VALUES(?,?,?,?)
+            ''',
+            (
+                uid,
+                'withdraw',
+                0,
+                json.dumps(
+                    {
+                        'item_id': item_id,
+                        'item': it[0]
+                    },
+                    ensure_ascii=False
+                )
+            )
+        )
+
+        await con.commit()
+
+    # Уведомляем администратора после фиксации заявки в базе.
+    if BOT_TOKEN:
+        try:
+            text_msg = (f"📦 Заявка на вывод\nПользователь: {user.get('first_name','Игрок')}\n"
+                        f"Telegram ID: {uid}\nПредмет: {it[0]}\nTrade URL: {s[0]}\n"
+                        f"ID предмета: {item_id}\nПроверь заявку в админ-панели Mini App.")
+            timeout = aiohttp.ClientTimeout(total=8)
+            async with aiohttp.ClientSession(timeout=timeout) as session:
+                await session.post(f'https://api.telegram.org/bot{BOT_TOKEN}/sendMessage',
+                                   json={'chat_id': ADMIN_ID, 'text': text_msg, 'disable_web_page_preview': True})
+        except Exception:
+            pass
+
+    return {'ok': True, 'message': 'Заявка создана. Она будет обработана вручную в течение 24-х часов.'}
+
+# =========================================================
+# TASKS, REFERRAL RACE AND ADMIN
+# =========================================================
+ADMIN_ID = 1001346082
+
+
+def require_admin(user):
+    if int(user.get('id', 0)) != ADMIN_ID:
+        raise HTTPException(403, 'Доступ только для администратора')
+
+
+async def ensure_app_star_promo_schema(con):
+    await con.execute("""CREATE TABLE IF NOT EXISTS app_star_promos (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT NOT NULL UNIQUE,
+        reward_cents INTEGER NOT NULL, max_uses INTEGER NOT NULL,
+        uses INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
+    await con.execute("""CREATE TABLE IF NOT EXISTS app_star_promo_redemptions (
+        promo_id INTEGER NOT NULL, user_id INTEGER NOT NULL,
+        amount_cents INTEGER NOT NULL, redeemed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY(promo_id,user_id))""")
+    await con.commit()
+
+
+@app.get('/api/admin/withdrawals')
+async def admin_withdrawals(user=Depends(authorized_user)):
+    require_admin(user)
+    async with aiosqlite.connect(DB_PATH) as con:
+        cur = await con.execute("""SELECT i.id,i.user_id,i.item_name,i.value_cents,
+            COALESCE(u.first_name,'Игрок'),COALESCE(s.steam_trade_url,'')
+            FROM user_inventory i LEFT JOIN users u ON u.user_id=i.user_id
+            LEFT JOIN user_settings s ON s.user_id=i.user_id
+            WHERE i.status='withdraw_requested' ORDER BY i.id DESC LIMIT 100""")
+        rows=await cur.fetchall()
+    return {'items':[{'id':r[0],'user_id':r[1],'name':r[2],'value_cents':r[3],'user_name':r[4],'trade_url':r[5]} for r in rows]}
+
+
+@app.post('/api/admin/withdrawals/{item_id}')
+async def admin_review_withdrawal(item_id:int,payload:dict,user=Depends(authorized_user)):
+    require_admin(user)
+    action=str(payload.get('action','')).lower()
+    if action not in ('approve','reject'):
+        raise HTTPException(400,'Неизвестное действие')
+    new_status='withdraw_approved' if action=='approve' else 'available'
+    async with aiosqlite.connect(DB_PATH) as con:
+        await con.execute('BEGIN IMMEDIATE')
+        cur=await con.execute("UPDATE user_inventory SET status=? WHERE id=? AND status='withdraw_requested'",(new_status,item_id))
+        if cur.rowcount != 1:
+            await con.rollback(); raise HTTPException(404,'Заявка уже обработана или не найдена')
+        await con.execute('INSERT INTO game_actions(user_id,game,amount,detail) SELECT user_id,?,?,? FROM user_inventory WHERE id=?',
+                          ('withdraw_'+action,0,json.dumps({'item_id':item_id},ensure_ascii=False),item_id))
+        await con.commit()
+    return {'ok':True,'status':new_status}
+
+
+@app.post('/api/star-promocode/redeem')
+async def redeem_star_promocode(payload:dict,user=Depends(authorized_user)):
+    uid=int(user['id']); code=str(payload.get('code','')).strip().upper()[:64]
+    if not code: raise HTTPException(400,'Введи промокод')
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_app_star_promo_schema(con)
+        await con.execute('BEGIN IMMEDIATE')
+        cur=await con.execute('SELECT id,reward_cents,max_uses,uses FROM app_star_promos WHERE code=? AND active=1',(code,)); row=await cur.fetchone()
+        if not row: await con.rollback(); raise HTTPException(404,'Промокод не найден или отключён')
+        if row[3]>=row[2]: await con.rollback(); raise HTTPException(409,'Лимит активаций исчерпан')
+        cur=await con.execute('SELECT 1 FROM app_star_promo_redemptions WHERE promo_id=? AND user_id=?',(row[0],uid))
+        if await cur.fetchone(): await con.rollback(); raise HTTPException(409,'Ты уже активировал этот промокод')
+        await con.execute('INSERT INTO app_star_promo_redemptions(promo_id,user_id,amount_cents) VALUES(?,?,?)',(row[0],uid,row[1]))
+        await con.execute('UPDATE app_star_promos SET uses=uses+1 WHERE id=?',(row[0],))
+        await con.execute('UPDATE users SET balance_cents=balance_cents+?, total_earned_cents=total_earned_cents+? WHERE user_id=?',(row[1],row[1],uid))
+        await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)',(uid,row[1],f'Промокод {code}'))
+        await con.commit()
+    return {'ok':True,'reward_cents':row[1],'message':f'Начислено {row[1]/100:g} 🌑'}
+
+
+@app.get('/api/admin/star-promocodes')
+async def admin_star_promocodes(user=Depends(authorized_user)):
+    require_admin(user)
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_app_star_promo_schema(con)
+        cur=await con.execute('SELECT id,code,reward_cents,max_uses,uses,active FROM app_star_promos ORDER BY id DESC')
+        rows=await cur.fetchall()
+    return {'promocodes':[{'id':r[0],'code':r[1],'reward_cents':r[2],'max_uses':r[3],'uses':r[4],'active':bool(r[5])} for r in rows]}
+
+
+@app.post('/api/admin/star-promocodes')
+async def admin_create_star_promocode(payload:dict,user=Depends(authorized_user)):
+    require_admin(user)
+    code=str(payload.get('code','')).strip().upper()[:64]
+    try: reward=int(round(float(payload.get('amount',0))*100)); uses=int(payload.get('max_uses',0))
+    except (TypeError,ValueError): raise HTTPException(400,'Проверь сумму и количество активаций')
+    if not re.fullmatch(r'[A-Z0-9_-]{3,64}',code): raise HTTPException(400,'Код: A-Z, 0-9, _ или -, от 3 до 64 символов')
+    if reward<1 or reward>100000000 or uses<1 or uses>1000000: raise HTTPException(400,'Сумма или количество активаций вне допустимого диапазона')
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_app_star_promo_schema(con)
+        try: await con.execute('INSERT INTO app_star_promos(code,reward_cents,max_uses) VALUES(?,?,?)',(code,reward,uses)); await con.commit()
+        except aiosqlite.IntegrityError: await con.rollback(); raise HTTPException(409,'Такой промокод уже существует')
+    return {'ok':True,'code':code}
+
+
+async def ensure_task_schema(con):
+    """Idempotent task schema repair for deployments that missed startup migrations."""
+    await con.execute("""CREATE TABLE IF NOT EXISTS app_tasks (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        description TEXT NOT NULL DEFAULT '',
+        reward_cents INTEGER NOT NULL DEFAULT 0,
+        active INTEGER NOT NULL DEFAULT 1
+    )""")
+    cur = await con.execute('PRAGMA table_info(app_tasks)')
+    cols = {row[1] for row in await cur.fetchall()}
+    if 'task_type' not in cols:
+        await con.execute("ALTER TABLE app_tasks ADD COLUMN task_type TEXT NOT NULL DEFAULT 'manual'")
+    if 'channel_username' not in cols:
+        await con.execute("ALTER TABLE app_tasks ADD COLUMN channel_username TEXT NOT NULL DEFAULT ''")
+    await con.execute("""CREATE TABLE IF NOT EXISTS task_claims (
+        user_id INTEGER NOT NULL, task_id INTEGER NOT NULL,
+        claimed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY(user_id, task_id)
+    )""")
+    cur = await con.execute('PRAGMA table_info(task_claims)')
+    claim_cols = {row[1] for row in await cur.fetchall()}
+    if 'user_id' not in claim_cols:
+        await con.execute('ALTER TABLE task_claims ADD COLUMN user_id INTEGER NOT NULL DEFAULT 0')
+    if 'task_id' not in claim_cols:
+        await con.execute('ALTER TABLE task_claims ADD COLUMN task_id INTEGER NOT NULL DEFAULT 0')
+    if 'claimed_at' not in claim_cols:
+        await con.execute("ALTER TABLE task_claims ADD COLUMN claimed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP")
+    await con.commit()
+
+
+async def verify_task_subscription(task, telegram_user_id):
+    channel = str(task[5] or '').strip()
+    if not channel:
+        raise HTTPException(400, 'У задания не указан Telegram-канал')
+    if not BOT_TOKEN:
+        raise HTTPException(503, 'Проверка подписки недоступна: не настроен BOT_TOKEN')
+    if not channel.startswith('@'):
+        channel = '@' + channel.lstrip('@')
+    url = f'https://api.telegram.org/bot{BOT_TOKEN}/getChatMember'
+    try:
+        timeout = aiohttp.ClientTimeout(total=12)
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.get(url, params={'chat_id': channel, 'user_id': int(telegram_user_id)}) as resp:
+                data = await resp.json(content_type=None)
+        if not data.get('ok'):
+            raise HTTPException(400, 'Не удалось проверить канал. Добавь бота администратором канала и проверь @username.')
+        member = data.get('result') or {}
+        status = member.get('status')
+        if status in ('creator', 'administrator', 'member') or (status == 'restricted' and member.get('is_member')):
+            return True
+        return False
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(502, 'Telegram временно не ответил. Попробуй ещё раз.')
+
+
+@app.get('/api/tasks')
+async def get_tasks(user=Depends(authorized_user)):
+    uid = int(user['id'])
+    try:
+        async with aiosqlite.connect(DB_PATH) as con:
+            await ensure_task_schema(con)
+            cur = await con.execute('''
+                SELECT id,title,description,reward_cents,
+                       COALESCE(task_type,'manual'),COALESCE(channel_username,'')
+                FROM app_tasks WHERE active=1 ORDER BY id DESC
+            ''')
+            rows = await cur.fetchall()
+            cur = await con.execute('SELECT task_id FROM task_claims WHERE user_id=?', (uid,))
+            claimed = {int(row[0]) for row in await cur.fetchall()}
+        return {'tasks': [{
+            'id': int(r[0]), 'title': r[1], 'description': r[2],
+            'reward_cents': int(r[3] or 0), 'task_type': r[4],
+            'channel_username': r[5], 'completed': int(r[0]) in claimed
+        } for r in rows]}
+    except Exception as exc:
+        print(f'[JAKONI] GET /api/tasks failed: {type(exc).__name__}: {exc}')
+        raise HTTPException(500, 'Не удалось загрузить задания. Проверь схему app_tasks/task_claims в SQLite.')
+
+
+@app.post('/api/tasks/{task_id}/claim')
+async def claim_task(task_id:int,user=Depends(authorized_user)):
+    uid=int(user['id'])
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_task_schema(con)
+        cur=await con.execute('SELECT id,title,description,reward_cents,task_type,channel_username FROM app_tasks WHERE id=? AND active=1',(task_id,))
+        task=await cur.fetchone()
+        if not task:
+            raise HTTPException(404,'Задание не найдено')
+
+        # Subscription is verified before the claim is created.
+        if task[4] == 'telegram_subscription':
+            if not await verify_task_subscription(task, uid):
+                raise HTTPException(403, 'Подписка не найдена. Подпишись на канал и нажми «Проверить подписку» ещё раз.')
+
+        reward=int(task[3] or 0)
+        reason=f'Награда за задание #{task_id}'
+
+        await con.execute('BEGIN IMMEDIATE')
+        try:
+            cur=await con.execute('SELECT claimed_at FROM task_claims WHERE user_id=? AND task_id=?',(uid,task_id))
+            existing=await cur.fetchone()
+            if existing:
+                # Older deployments used a generic ledger reason and could leave a claim
+                # without the corresponding credit. Repair only when the new task-specific
+                # ledger entry is missing; normal already-paid claims remain idempotent.
+                cur=await con.execute('SELECT 1 FROM ledger WHERE user_id=? AND reason=? LIMIT 1',(uid,reason))
+                already_paid=await cur.fetchone()
+                if not already_paid:
+                    # Legacy versions used the generic reason "Награда за задание".
+                    # If the number of legacy reward entries already covers all claims,
+                    # do not credit the user a second time. Otherwise repair the missing credit.
+                    cur=await con.execute(
+                        "SELECT COUNT(*) FROM ledger WHERE user_id=? AND reason='Награда за задание'",
+                        (uid,)
+                    )
+                    legacy_rewards=int((await cur.fetchone())[0] or 0)
+                    cur=await con.execute('SELECT COUNT(*) FROM task_claims WHERE user_id=?',(uid,))
+                    total_claims=int((await cur.fetchone())[0] or 0)
+                    if legacy_rewards >= total_claims:
+                        already_paid=True
+
+                if already_paid:
+                    await con.rollback()
+                    raise HTTPException(409,'Задание уже выполнено')
+
+                await con.execute('UPDATE users SET balance_cents=balance_cents+?, total_earned_cents=total_earned_cents+? WHERE user_id=?',(reward,reward,uid))
+                await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)',(uid,reward,reason))
+                await con.commit()
+                return {'ok':True,'reward_cents':reward,'repaired':True}
+
+            await con.execute('INSERT INTO task_claims(user_id,task_id) VALUES(?,?)',(uid,task_id))
+            await con.execute('UPDATE users SET balance_cents=balance_cents+?, total_earned_cents=total_earned_cents+? WHERE user_id=?',(reward,reward,uid))
+            await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)',(uid,reward,reason))
+            await con.commit()
+        except HTTPException:
+            raise
+        except Exception as exc:
+            await con.rollback()
+            print(f'[JAKONI] claim_task failed: {type(exc).__name__}: {exc}')
+            raise HTTPException(500,'Не удалось начислить награду. Попробуй ещё раз.')
+
+    return {'ok':True,'reward_cents':reward}
+
+
+@app.get('/api/race')
+async def referral_race(mode: str = 'weekly', user=Depends(authorized_user)):
+    mode = 'all' if mode == 'all' else 'weekly'
+    async with aiosqlite.connect(DB_PATH) as con:
+        if mode == 'weekly':
+            # Count activated referrals created during the last seven days (UTC).
+            date_filter = "AND datetime(r.created_at) >= datetime('now','-7 days')"
+        else:
+            date_filter = ''
+        cur = await con.execute(f"""SELECT u.user_id, COUNT(r.user_id) AS refs
+            FROM users u LEFT JOIN users r ON r.referrer_id=u.user_id AND r.is_active=1 {date_filter}
+            WHERE u.is_active=1 GROUP BY u.user_id
+            ORDER BY refs DESC,u.user_id ASC LIMIT 50""")
+        rows=await cur.fetchall()
+        cur=await con.execute('SELECT place,reward_cents,prize_type,skin_name FROM race_prizes ORDER BY place LIMIT 10')
+        prizes=await cur.fetchall()
+    prize_map={int(x[0]):x for x in prizes}
+    leaderboard=[]
+    for i,row in enumerate(rows):
+        place=i+1; prize=prize_map.get(place,(place,0,'coins',''))
+        refs=int(row[1])
+        leaderboard.append({'place':place,'name':f'Игрок {str(row[0])[-4:]}','referrals':refs,
+            'points':refs*100,'prize_cents':int(prize[1] or 0),'prize_type':prize[2] or 'coins','skin_name':prize[3] or ''})
+    return {'mode':mode,'leaderboard':leaderboard,'prizes':[{'place':p,'reward_cents':v,'prize_type':t or 'coins','skin_name':sn or ''} for p,v,t,sn in prizes]}
+
+
+@app.post('/api/promocode/redeem')
+async def redeem_promocode(payload: dict, user=Depends(authorized_user)):
+    uid = int(user['id'])
+    code = str(payload.get('code', '')).strip().upper()[:64]
+    if not code:
+        raise HTTPException(400, 'Введи промокод')
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_promocode_schema(con)
+        await con.execute('BEGIN IMMEDIATE')
+        cur = await con.execute("SELECT id,code,case_id,max_uses,uses FROM app_case_promo_codes WHERE code=? AND active=1", (code,))
+        promo = await cur.fetchone()
+        if not promo:
+            await con.rollback(); raise HTTPException(404, 'Промокод не найден или отключён')
+        if int(promo[4]) >= int(promo[3]):
+            await con.rollback(); raise HTTPException(409, 'Лимит активаций промокода исчерпан')
+        cur = await con.execute('SELECT 1 FROM app_case_promo_redemptions WHERE promo_id=? AND user_id=?', (promo[0], uid))
+        if await cur.fetchone():
+            await con.rollback(); raise HTTPException(409, 'Ты уже активировал этот промокод')
+        case = next((c for c in (CASES + [PROMO_FREE_CASE, DAILY_FREE_CASE]) if c['id'] == promo[2]), None)
+        if not case and promo[2] == PROMO_FREE_CASE['id']:
+            case = PROMO_FREE_CASE
+        if not case:
+            await con.rollback(); raise HTTPException(400, 'Кейс промокода больше не существует')
+        drop = pick_item(case)
+        hash_name = market_hash_name(drop['name'], drop['kind'])
+        market = await get_steam_market_data(hash_name)
+        value = int(drop['value']); image = (market.get('image_url', '') if market else '') or await get_catalog_image(hash_name); price_source = 'case_value'
+        if image and not image.startswith('/static/skins/'):
+            image = await cache_skin_image(image, drop['name'])
+        await con.execute('INSERT INTO app_case_promo_redemptions(promo_id,user_id) VALUES(?,?)', (promo[0], uid))
+        await con.execute('UPDATE app_case_promo_codes SET uses=uses+1 WHERE id=?', (promo[0],))
+        await con.execute('INSERT INTO user_inventory(user_id,item_name,item_image,value_cents,status,source) VALUES(?,?,?,?,?,?)', (uid, hash_name, image, value, 'available', f'promo:{code}:{price_source}'))
+        await con.execute('INSERT INTO drop_feed(user_id,display_name,item_name,item_value,item_image) VALUES(?,?,?,?,?)', (uid, user.get('first_name', 'Игрок'), drop['name'], value, image))
+        await con.execute('INSERT INTO game_actions(user_id,game,amount,detail) VALUES(?,?,?,?)', (uid, 'promo_case', 0, json.dumps({'code': code, 'case': case['id'], 'item': drop['name'], 'value': value}, ensure_ascii=False)))
+        await con.commit()
+    return {'ok': True, 'code': code, 'case_name': case['name'], 'item': {'name': drop['name'], 'image_url': image, 'value_cents': value}}
+
+
+
+async def ensure_promocode_schema(con):
+    """Создаёт и безопасно мигрирует таблицы промокодов, сохраняя старые записи."""
+    await con.execute('BEGIN IMMEDIATE')
+    try:
+        cur = await con.execute('PRAGMA table_info(race_prizes)')
+        race_columns = {row[1] for row in await cur.fetchall()}
+        if 'prize_type' not in race_columns:
+            await con.execute("ALTER TABLE race_prizes ADD COLUMN prize_type TEXT NOT NULL DEFAULT 'coins'")
+        if 'skin_name' not in race_columns:
+            await con.execute("ALTER TABLE race_prizes ADD COLUMN skin_name TEXT NOT NULL DEFAULT ''")
+
+        await con.execute("""
+            CREATE TABLE IF NOT EXISTS daily_case_claims (
+                user_id INTEGER PRIMARY KEY,
+                claimed_at REAL NOT NULL
+            )
+        """)
+
+        await con.execute("""
+            CREATE TABLE IF NOT EXISTS app_case_promo_codes (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                code TEXT NOT NULL UNIQUE,
+                case_id TEXT NOT NULL,
+                max_uses INTEGER NOT NULL DEFAULT 1,
+                uses INTEGER NOT NULL DEFAULT 0,
+                active INTEGER NOT NULL DEFAULT 1,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+
+        cur = await con.execute('PRAGMA table_info(app_case_promo_codes)')
+        info = await cur.fetchall()
+        columns = {row[1] for row in info}
+        id_is_primary_key = any(row[1] == 'id' and int(row[5] or 0) == 1 for row in info)
+        required = {'id', 'code', 'case_id', 'max_uses', 'uses', 'active', 'created_at'}
+
+        # Старые версии могли создать app_case_promo_codes без id. CREATE TABLE IF NOT EXISTS
+        # такую таблицу не меняет, поэтому пересобираем её в правильном формате.
+        if not required.issubset(columns) or not id_is_primary_key:
+            if 'code' not in columns or 'case_id' not in columns:
+                raise RuntimeError(
+                    'Таблица app_case_promo_codes не содержит обязательные поля code/case_id; '
+                    'автоматическая миграция остановлена для защиты данных.'
+                )
+
+            id_expr = 'id' if 'id' in columns else 'rowid'
+            max_uses_expr = 'COALESCE(max_uses, 1)' if 'max_uses' in columns else '1'
+            uses_expr = 'COALESCE(uses, 0)' if 'uses' in columns else '0'
+            active_expr = 'COALESCE(active, 1)' if 'active' in columns else '1'
+            created_expr = 'COALESCE(created_at, CURRENT_TIMESTAMP)' if 'created_at' in columns else 'CURRENT_TIMESTAMP'
+
+            await con.execute('DROP TABLE IF EXISTS app_case_promo_codes__new')
+            await con.execute("""
+                CREATE TABLE app_case_promo_codes__new (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    code TEXT NOT NULL UNIQUE,
+                    case_id TEXT NOT NULL,
+                    max_uses INTEGER NOT NULL DEFAULT 1,
+                    uses INTEGER NOT NULL DEFAULT 0,
+                    active INTEGER NOT NULL DEFAULT 1,
+                    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                )
+            """)
+            await con.execute(f"""
+                INSERT INTO app_case_promo_codes__new
+                    (id, code, case_id, max_uses, uses, active, created_at)
+                SELECT {id_expr}, code, case_id, {max_uses_expr}, {uses_expr},
+                       {active_expr}, {created_expr}
+                FROM app_case_promo_codes
+                ORDER BY rowid
+            """)
+            await con.execute('DROP TABLE app_case_promo_codes')
+            await con.execute('ALTER TABLE app_case_promo_codes__new RENAME TO app_case_promo_codes')
+
+        await con.execute("""
+            CREATE TABLE IF NOT EXISTS app_case_promo_redemptions (
+                promo_id INTEGER NOT NULL,
+                user_id INTEGER NOT NULL,
+                redeemed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY(promo_id, user_id)
+            )
+        """)
+        await con.commit()
+    except Exception:
+        await con.rollback()
+        raise
+
+
+@app.get('/api/admin/promocodes')
+async def admin_promocodes(user=Depends(authorized_user)):
+    require_admin(user)
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_promocode_schema(con)
+        cur = await con.execute('SELECT id,code,case_id,max_uses,uses,active,created_at FROM app_case_promo_codes ORDER BY id DESC')
+        rows = await cur.fetchall()
+    return {'promocodes': [{'id':r[0],'code':r[1],'case_id':r[2],'max_uses':r[3],'uses':r[4],'active':bool(r[5]),'created_at':r[6]} for r in rows]}
+
+
+@app.post('/api/admin/promocodes')
+async def admin_create_promocode(payload: dict, user=Depends(authorized_user)):
+    require_admin(user)
+    code = str(payload.get('code', '') or '').strip().upper()[:64]
+    case_id = str(payload.get('case_id', '') or '').strip()
+
+    # Number(null) in JS becomes NaN and JSON.stringify(NaN) becomes null.
+    # Never let that reach int() and turn a bad form submission into HTTP 500.
+    raw_max_uses = payload.get('max_uses', 1)
+    try:
+        if raw_max_uses is None or str(raw_max_uses).strip() == '':
+            raise ValueError
+        max_uses = int(raw_max_uses)
+    except (TypeError, ValueError):
+        raise HTTPException(400, 'Количество активаций должно быть целым числом от 1 до 1 000 000')
+
+    if not code or not re.fullmatch(r'[A-Z0-9_-]{3,64}', code):
+        raise HTTPException(400, 'Промокод: только A-Z, 0-9, _ и -; длина 3–64')
+    if not case_id:
+        raise HTTPException(400, 'Выбери кейс для промокода')
+    if case_id != PROMO_FREE_CASE['id'] and not any(c['id'] == case_id for c in CASES):
+        raise HTTPException(400, 'Выбранный кейс не найден')
+    if max_uses < 1 or max_uses > 1000000:
+        raise HTTPException(400, 'Количество активаций должно быть от 1 до 1 000 000')
+
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_promocode_schema(con)
+        cur = None
+        try:
+            cur = await con.execute(
+                'INSERT INTO app_case_promo_codes(code,case_id,max_uses) VALUES(?,?,?)',
+                (code, case_id, max_uses)
+            )
+            await con.commit()
+        except aiosqlite.IntegrityError:
+            await con.rollback()
+            raise HTTPException(409, 'Такой промокод уже существует')
+        except Exception as exc:
+            await con.rollback()
+            # Do not hide unexpected DB errors as a generic 500.
+            raise HTTPException(500, f'Не удалось создать промокод: {exc}')
+    return {'ok': True, 'id': cur.lastrowid, 'code': code, 'case_id': case_id, 'max_uses': max_uses}
+
+
+@app.patch('/api/admin/promocodes/{promo_id}')
+async def admin_update_promocode(promo_id:int, payload:dict, user=Depends(authorized_user)):
+    require_admin(user)
+    active = 1 if payload.get('active', True) else 0
+    async with aiosqlite.connect(DB_PATH) as con:
+        await con.execute('UPDATE app_case_promo_codes SET active=? WHERE id=?', (active,promo_id)); await con.commit()
+    return {'ok': True}
+
+
+@app.get('/api/admin/tasks')
+async def admin_tasks(user=Depends(authorized_user)):
+    require_admin(user)
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_task_schema(con)
+        cur=await con.execute('SELECT id,title,description,reward_cents,active,task_type,channel_username FROM app_tasks ORDER BY id DESC')
+        rows=await cur.fetchall()
+    return {'tasks':[{'id':r[0],'title':r[1],'description':r[2],'reward_cents':r[3],'active':bool(r[4]),'task_type':r[5],'channel_username':r[6]} for r in rows]}
+
+
+@app.post('/api/admin/tasks')
+async def admin_create_task(payload:dict,user=Depends(authorized_user)):
+    require_admin(user)
+    title=str(payload.get('title','')).strip()[:120]
+    description=str(payload.get('description','')).strip()[:500]
+    reward=int(payload.get('reward_cents',0))
+    task_type=str(payload.get('task_type','manual'))
+    channel=str(payload.get('channel_username','')).strip().lstrip('@')
+    if task_type not in ('manual','telegram_subscription'):
+        raise HTTPException(400,'Неизвестный тип задания')
+    if task_type == 'telegram_subscription' and not channel:
+        raise HTTPException(400,'Для проверки подписки укажи username канала')
+    if not title or reward<1 or reward>100000000:
+        raise HTTPException(400,'Укажи название и корректную награду')
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_task_schema(con)
+        cur=await con.execute('INSERT INTO app_tasks(title,description,reward_cents,active,task_type,channel_username) VALUES(?,?,?,1,?,?)',(title,description,reward,task_type,channel))
+        await con.commit()
+        return {'ok':True,'id':cur.lastrowid}
+
+
+@app.patch('/api/admin/tasks/{task_id}')
+async def admin_update_task(task_id:int,payload:dict,user=Depends(authorized_user)):
+    require_admin(user)
+    active=1 if payload.get('active',True) else 0
+    async with aiosqlite.connect(DB_PATH) as con:
+        await con.execute('UPDATE app_tasks SET active=? WHERE id=?',(active,task_id)); await con.commit()
+    return {'ok':True}
+
+
+@app.put('/api/admin/race-prizes')
+async def admin_race_prizes(payload:dict,user=Depends(authorized_user)):
+    require_admin(user)
+    prizes=payload.get('prizes',[])
+    if len(prizes) != 10:
+        raise HTTPException(400,'Нужно передать призы для всех 10 мест')
+    async with aiosqlite.connect(DB_PATH) as con:
+        await con.execute('BEGIN IMMEDIATE')
+        for row in prizes:
+            place=int(row.get('place',0)); reward=int(row.get('reward_cents',0))
+            prize_type=str(row.get('prize_type','coins')).lower()
+            skin_name=str(row.get('skin_name','')).strip()[:160]
+            if not 1<=place<=10 or reward<0 or reward>100000000 or prize_type not in ('coins','skin'):
+                await con.rollback(); raise HTTPException(400,'Некорректный приз')
+            if prize_type=='skin' and not skin_name:
+                await con.rollback(); raise HTTPException(400,f'Укажи название скина для {place} места')
+            await con.execute("INSERT INTO race_prizes(place,reward_cents,prize_type,skin_name) VALUES(?,?,?,?) ON CONFLICT(place) DO UPDATE SET reward_cents=excluded.reward_cents,prize_type=excluded.prize_type,skin_name=excluded.skin_name",(place,reward,prize_type,skin_name))
+        await con.commit()
+    return {'ok':True}
+
+
+# =========================================================
+# ADMIN BROADCAST CENTER
+# =========================================================
+
+BROADCAST_DIR = WEB_DIR / 'broadcasts'
+BROADCAST_DIR.mkdir(parents=True, exist_ok=True)
+_broadcast_jobs = {}
+
+
+def _broadcast_keyboard(buttons):
+    rows = []
+    for item in buttons:
+        label = str(item.get('text', '')).strip()[:64]
+        url = str(item.get('url', '')).strip()
+        if not label or not re.match(r'^https://[^\s]+$', url, re.I):
+            raise HTTPException(400, 'Каждая кнопка должна содержать название и HTTPS-ссылку')
+        rows.append([{'text': label, 'url': url}])
+    if len(rows) > 20:
+        raise HTTPException(400, 'Можно добавить не более 20 кнопок')
+    return {'inline_keyboard': rows} if rows else None
+
+
+async def _telegram_send_broadcast(chat_id, campaign, test=False):
+    if not BOT_TOKEN:
+        raise RuntimeError('На сервере не настроен BOT_TOKEN')
+    buttons = json.loads(campaign['buttons_json'] or '[]')
+    markup = _broadcast_keyboard(buttons) if buttons else None
+    base = f'https://api.telegram.org/bot{BOT_TOKEN}/'
+    timeout = aiohttp.ClientTimeout(total=90)
+    async with aiohttp.ClientSession(timeout=timeout) as session:
+        media_type = campaign['media_type']
+        media_path = campaign['media_path']
+        text = campaign['message_text']
+        if media_type and media_path and Path(media_path).is_file():
+            method = {'photo':'sendPhoto','video':'sendVideo','animation':'sendAnimation'}.get(media_type)
+            if not method:
+                raise RuntimeError('Неизвестный тип вложения')
+            caption = text if len(text) <= 1024 else ''
+            form = aiohttp.FormData()
+            form.add_field('chat_id', str(chat_id))
+            form.add_field('caption', caption)
+            form.add_field('parse_mode', 'HTML')
+            if markup:
+                form.add_field('reply_markup', json.dumps(markup, ensure_ascii=False))
+            with open(media_path, 'rb') as media_file:
+                form.add_field({'photo':'photo','video':'video','animation':'animation'}[media_type], media_file, filename=Path(media_path).name, content_type=mimetypes.guess_type(media_path)[0] or 'application/octet-stream')
+                async with session.post(base + method, data=form) as resp:
+                    data = await resp.json(content_type=None)
+            if not data.get('ok'):
+                raise RuntimeError(str(data.get('description', 'Telegram API error'))[:300])
+            if text and not caption:
+                payload = {'chat_id':chat_id,'text':text,'parse_mode':'HTML','disable_web_page_preview':True}
+                if markup: payload['reply_markup'] = markup
+                async with session.post(base+'sendMessage', json=payload) as resp:
+                    data = await resp.json(content_type=None)
+                if not data.get('ok'):
+                    raise RuntimeError(str(data.get('description', 'Telegram API error'))[:300])
+        else:
+            payload = {'chat_id':chat_id,'text':text,'parse_mode':'HTML','disable_web_page_preview':True}
+            if markup: payload['reply_markup'] = markup
+            async with session.post(base+'sendMessage', json=payload) as resp:
+                data = await resp.json(content_type=None)
+            if not data.get('ok'):
+                raise RuntimeError(str(data.get('description', 'Telegram API error'))[:300])
+
+
+async def _run_broadcast(broadcast_id):
+    try:
+        async with aiosqlite.connect(DB_PATH) as con:
+            con.row_factory = aiosqlite.Row
+            cur = await con.execute('SELECT * FROM app_broadcasts WHERE id=?', (broadcast_id,))
+            campaign = await cur.fetchone()
+            if not campaign: return
+            campaign = dict(campaign)
+            cur = await con.execute("SELECT id,user_id FROM app_broadcast_recipients WHERE broadcast_id=? AND status='pending' ORDER BY id", (broadcast_id,))
+            recipients = await cur.fetchall()
+        for rec in recipients:
+            try:
+                await _telegram_send_broadcast(int(rec['user_id']), campaign)
+                status, error = 'sent', ''
+            except Exception as exc:
+                status, error = 'failed', str(exc)[:300]
+            async with aiosqlite.connect(DB_PATH) as con:
+                await con.execute('UPDATE app_broadcast_recipients SET status=?,error=?,sent_at=CURRENT_TIMESTAMP WHERE id=?', (status,error,rec['id']))
+                if status == 'sent':
+                    await con.execute('UPDATE app_broadcasts SET sent=sent+1 WHERE id=?', (broadcast_id,))
+                else:
+                    await con.execute('UPDATE app_broadcasts SET failed=failed+1 WHERE id=?', (broadcast_id,))
+                await con.commit()
+            # Telegram recommends avoiding bursts; 20 messages/second leaves headroom.
+            await asyncio.sleep(0.05)
+        async with aiosqlite.connect(DB_PATH) as con:
+            await con.execute("UPDATE app_broadcasts SET status='completed',finished_at=CURRENT_TIMESTAMP WHERE id=?", (broadcast_id,))
+            await con.commit()
+    except Exception:
+        async with aiosqlite.connect(DB_PATH) as con:
+            await con.execute("UPDATE app_broadcasts SET status='paused' WHERE id=?", (broadcast_id,))
+            await con.commit()
+    finally:
+        _broadcast_jobs.pop(broadcast_id, None)
+
+
+@app.get('/api/admin/broadcasts')
+async def admin_list_broadcasts(user=Depends(authorized_user)):
+    require_admin(user)
+    async with aiosqlite.connect(DB_PATH) as con:
+        con.row_factory = aiosqlite.Row
+        cur = await con.execute('SELECT id,title,target,status,total,sent,failed,created_at FROM app_broadcasts ORDER BY id DESC LIMIT 30')
+        rows = [dict(r) for r in await cur.fetchall()]
+    return {'campaigns':rows}
+
+
+@app.post('/api/admin/broadcasts')
+async def admin_create_broadcast(payload:dict,user=Depends(authorized_user)):
+    require_admin(user)
+    title = str(payload.get('title','Рассылка')).strip()[:100] or 'Рассылка'
+    message = str(payload.get('text','')).strip()
+    target = str(payload.get('target','all'))
+    media_type = str(payload.get('media_type',''))
+    media_data = str(payload.get('media_data',''))
+    media_name = str(payload.get('media_name','')).strip()[:160]
+    buttons = payload.get('buttons', [])
+    if not message: raise HTTPException(400,'Добавь текст сообщения')
+    if len(message) > 4096: raise HTTPException(400,'Текст не должен превышать 4096 символов')
+    if target not in ('all','active_7d'): raise HTTPException(400,'Неизвестная аудитория')
+    if media_type not in ('','photo','video','animation'): raise HTTPException(400,'Неизвестный тип вложения')
+    if not isinstance(buttons,list): raise HTTPException(400,'Некорректные кнопки')
+    _broadcast_keyboard(buttons) if buttons else None
+    media_path = ''
+    if media_data:
+        try: raw = base64.b64decode(media_data, validate=True)
+        except Exception: raise HTTPException(400,'Не удалось прочитать файл вложения')
+        max_size = 10*1024*1024 if media_type=='photo' else 20*1024*1024
+        if len(raw) > max_size: raise HTTPException(413,'Файл слишком большой для Telegram')
+        ext = Path(media_name).suffix.lower()
+        allowed = { 'photo':{'.jpg','.jpeg','.png'}, 'video':{'.mp4'}, 'animation':{'.gif'} }
+        if ext not in allowed.get(media_type,set()): raise HTTPException(400,'Формат файла не соответствует типу вложения')
+        filename = f'{secrets.token_hex(16)}{ext}'
+        media_path = str(BROADCAST_DIR / filename)
+        Path(media_path).write_bytes(raw)
+    elif media_type:
+        raise HTTPException(400,'Выбран тип вложения, но файл не загружен')
+    async with aiosqlite.connect(DB_PATH) as con:
+        cur = await con.execute('INSERT INTO app_broadcasts(title,message_text,target,media_type,media_path,media_name,buttons_json) VALUES(?,?,?,?,?,?,?)', (title,message,target,media_type,media_path,media_name,json.dumps(buttons,ensure_ascii=False)))
+        await con.commit()
+        return {'ok':True,'id':cur.lastrowid}
+
+
+@app.post('/api/admin/broadcasts/{broadcast_id}/test')
+async def admin_test_broadcast(broadcast_id:int,user=Depends(authorized_user)):
+    require_admin(user)
+    async with aiosqlite.connect(DB_PATH) as con:
+        con.row_factory=aiosqlite.Row
+        cur = await con.execute('SELECT * FROM app_broadcasts WHERE id=?', (broadcast_id,))
+        row = await cur.fetchone()
+    if not row: raise HTTPException(404,'Рассылка не найдена')
+    try: await _telegram_send_broadcast(ADMIN_ID, dict(row), test=True)
+    except Exception as exc: raise HTTPException(502,f'Не удалось отправить тест: {str(exc)[:250]}')
+    return {'ok':True}
+
+
+@app.post('/api/admin/broadcasts/{broadcast_id}/start')
+async def admin_start_broadcast(broadcast_id:int,user=Depends(authorized_user)):
+    require_admin(user)
+    if not BOT_TOKEN: raise HTTPException(503,'На сервере не настроен BOT_TOKEN')
+    if broadcast_id in _broadcast_jobs and not _broadcast_jobs[broadcast_id].done():
+        raise HTTPException(409,'Эта рассылка уже выполняется')
+    async with aiosqlite.connect(DB_PATH) as con:
+        await con.execute('BEGIN IMMEDIATE')
+        cur = await con.execute('SELECT target,status FROM app_broadcasts WHERE id=?', (broadcast_id,))
+        row = await cur.fetchone()
+        if not row: await con.rollback(); raise HTTPException(404,'Рассылка не найдена')
+        if row[1] not in ('draft','paused'): await con.rollback(); raise HTTPException(409,'Эту рассылку нельзя запустить повторно')
+        cur = await con.execute('SELECT COUNT(*) FROM app_broadcast_recipients WHERE broadcast_id=?', (broadcast_id,))
+        existing = (await cur.fetchone())[0]
+        if not existing:
+            if row[0]=='active_7d':
+                cur = await con.execute('SELECT u.user_id FROM users u JOIN app_presence p ON p.user_id=u.user_id WHERE u.is_active=1 AND p.last_seen>=?', (time.time()-7*86400,))
+            else:
+                cur = await con.execute('SELECT user_id FROM users WHERE is_active=1')
+            ids = [int(r[0]) for r in await cur.fetchall()]
+            await con.executemany('INSERT OR IGNORE INTO app_broadcast_recipients(broadcast_id,user_id) VALUES(?,?)', [(broadcast_id,x) for x in ids])
+        cur = await con.execute("SELECT COUNT(*) FROM app_broadcast_recipients WHERE broadcast_id=? AND status='pending'", (broadcast_id,))
+        total_pending = (await cur.fetchone())[0]
+        cur = await con.execute("SELECT COUNT(*) FROM app_broadcast_recipients WHERE broadcast_id=?", (broadcast_id,))
+        total = (await cur.fetchone())[0]
+        if total == 0: await con.rollback(); raise HTTPException(400,'В выбранной аудитории нет пользователей')
+        await con.execute("UPDATE app_broadcasts SET status='sending',total=?,started_at=COALESCE(started_at,CURRENT_TIMESTAMP) WHERE id=?", (total,broadcast_id))
+        await con.commit()
+    task = asyncio.create_task(_run_broadcast(broadcast_id))
+    _broadcast_jobs[broadcast_id] = task
+    return {'ok':True,'total':total,'pending':total_pending}
