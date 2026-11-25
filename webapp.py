@@ -61,7 +61,7 @@ CASES = [
     {'id': 'diamond', 'case_image_url': '/static/cases/case6.png', 'name': 'АЛМАЗНЫЙ УРОВЕНЬ', 'emoji': '💎', 'case_market_name': 'Gamma Case', 'price': 100700, 'lo': 13000, 'hi': 130000, 'color': '#67c9ff', 'items': [('P90 | Элитное снаряжение', 'SMG', 13000, 13000), ('FAMAS | Сержант', 'Rifle', 20100, 20100), ('USP-S | Извилины', 'Pistol', 27358, 27358), ('MP7 | Дух бездны', 'SMG', 34444, 34444), ('AK-47 | Фантомный вредитель', 'Rifle', 41500, 41500), ('M4A1-S | Electrum', 'Rifle', 48670, 48670), ('P250 | Visions', 'Pistol', 56000, 56000), ('M4A1-S | Party Animal', 'Rifle', 62900, 62900), ('Nova | Умная пушка', 'Shotgun', 70000, 70000), ('MP7 | Заклятый враг', 'SMG', 76569, 76569), ('Glock-18 | Реактор', 'Pistol', 77600, 77600), ('M4A1-S | Северный лес', 'Rifle', 91000, 91000), ('AWP | Горячечные грёзы', 'Sniper', 103573, 103573), ('Dual Berettas | Возмездие', 'Pistol', 116752, 116752), ('AUG | Ляпис-лазурь', 'Rifle', 130000, 130000)]},
     {'id': 'elite', 'case_image_url': '/static/cases/case7.png', 'name': 'ЭЛИТНЫЙ ЛУТ', 'emoji': '👑', 'case_market_name': 'Glove Case', 'price': 129500, 'lo': 23000, 'hi': 190000, 'color': '#e58bff', 'items': [('Автомат «Галиль» | Горн войны', 'Rifle', 23000, 23000), ('AWP | Экзоскелет', 'Sniper', 31500, 31500), ('Сувенирный M4A1-S | Северный лес', 'Rifle', 40000, 40000), ('USP-S | Нержавейка', 'Pistol', 48500, 48500), ('AWP | ЛАПКИ', 'Sniper', 56600, 56600), ('AUG | Смертоносные пёсики', 'Rifle', 65560, 65560), ('AK-47 | Steel Delta', 'Rifle', 74194, 74194), ('Desert Eagle | Кровавая паутина', 'Pistol', 83996, 83996), ('SSG 08 | Призрачный фанатик', 'Sniper', 90983, 90983), ('P90 | Спешный скараБей', 'SMG', 99575, 99575), ('Desert Eagle | Ночная буря', 'Pistol', 99999, 99999), ('Tec-9 | Опустошитель', 'Pistol', 121899, 121899), ('USP-S | Чудовищная смесь', 'Pistol', 144990, 144990), ('M4A1-S | Фатальный сбой', 'Rifle', 167134, 167134), ('Desert Eagle | Дракон-предводитель', 'Pistol', 190000, 190000)]},
     {'id': 'jackpot', 'case_image_url': '/static/cases/case8.png', 'name': 'ДЖЕКПОТ 777', 'emoji': '🔥', 'case_market_name': 'CS:GO Weapon Case', 'price': 388800, 'lo': 45000, 'hi': 560000, 'color': '#ff6b7d', 'items': [('AUG | Динамика', 'Rifle', 45000, 45000), ('M4A1-S | Хрусталь', 'Rifle', 72704, 72704), ('AK-47 | Колымага', 'Rifle', 101570, 101570), ('Сувенирный Glock-18 | Ядерный сад', 'Pistol', 129331, 129331), ('USP-S | Спиральный сбой', 'Pistol', 157838, 157838), ('AWP | Чёрный ящик', 'Sniper', 184419, 184419), ('M4A4 | Темукау', 'Rifle', 214944, 214944), ('Glock-18 | Золотой зубок', 'Pistol', 239655, 239655), ('AWP | LongDog', 'Sniper', 271333, 271333), ('★ Обмотки рук | Жираф', 'Gloves', 299900, 299900), ('Сувенирный AK-47 | Плавный переход', 'Rifle', 300100, 300100), ('★ Наваха | Ночная полоса', 'Knife', 364999, 364999), ('★ Медвежий нож | Пиксельный камуфляж «Лес»', 'Knife', 429165, 429165), ('★ Нож Боуи | Чистая вода', 'Knife', 492311, 492311), ('Desert Eagle | Ржавый кобальт', 'Pistol', 560000, 560000)]},
-    {'id': 'farm', 'case_image_url': '', 'name': 'ФАРМ-КЕЙС', 'emoji': '🌱', 'case_market_name': 'Fracture Case', 'price': 1500, 'lo': 44, 'hi': 25000, 'color': '#35d6a2', 'items': [('MP9 | Pine', 'SMG', 44, 44), ('MP7 | Short Ochre', 'SMG', 44, 44), ('Zeus x27 | Swamp DDPAT', 'Other', 44, 44), ('Обрез | Crimson Batik', 'Shotgun', 44, 44), ('Запечатанный граффити | Удар в спину (Лягушачий зелёный)', 'Graffiti', 44, 44), ('SSG 08 | Grey Smoke', 'Sniper', 44, 44), ('P250 | Sleet', 'Pistol', 50, 50), ('Револьвер R8 | Cobalt Grip', 'Pistol', 44, 44), ('AK-47 | Slate', 'Rifle', 25000, 25000)]}
+    {'id': 'farm', 'case_image_url': '/static/cases/case3.png', 'name': 'ФАРМ-КЕЙС', 'emoji': '🌱', 'case_market_name': 'Fracture Case', 'price': 1500, 'lo': 44, 'hi': 25000, 'color': '#35d6a2', 'items': [('MP9 | Pine', 'SMG', 44, 44), ('MP7 | Short Ochre', 'SMG', 44, 44), ('Zeus x27 | Swamp DDPAT', 'Other', 44, 44), ('Обрез | Crimson Batik', 'Shotgun', 44, 44), ('Запечатанный граффити | Удар в спину (Лягушачий зелёный)', 'Graffiti', 44, 44), ('SSG 08 | Grey Smoke', 'Sniper', 44, 44), ('P250 | Sleet', 'Pistol', 50, 50), ('Револьвер R8 | Cobalt Grip', 'Pistol', 44, 44), ('AK-47 | Slate', 'Rifle', 25000, 25000)]}
 ]
 
 PROMO_FREE_CASE = {'id': 'promo_free',
@@ -69,8 +69,8 @@ PROMO_FREE_CASE = {'id': 'promo_free',
  'name': 'БЕСПЛАТНЫЙ ПРОМО-КЕЙС',
  'emoji': '🎁',
  'price': 0,
- 'lo': 500,
- 'hi': 7000,
+ 'lo': 1000,
+ 'hi': 4000,
  'color': '#b12cff',
  'case_market_name': 'Operation Broken Fang Case',
  'items': [('MAC-10 | Disco Tech', 'SMG', 500, 964),
@@ -90,12 +90,12 @@ PROMO_FREE_CASE = {'id': 'promo_free',
            ('★ Gut Knife | Fade', 'Knife', 7000, 7000)]}
 
 DAILY_FREE_CASE = {'id': 'daily_free',
- 'case_image_url': '',
+ 'case_image_url': '/static/cases/daily_free.png',
  'name': 'ЕЖЕДНЕВНЫЙ БЕСПЛАТНЫЙ КЕЙС',
  'emoji': '🎉',
  'price': 0,
- 'lo': 1400,
- 'hi': 10500,
+ 'lo': 1000,
+ 'hi': 5000,
  'color': '#35d6a2',
  'case_market_name': 'Snakebite Case',
  'items': [('MAC-10 | Disco Tech', 'SMG', 1400, 1400),
@@ -165,6 +165,56 @@ WITHDRAW_MIN_VALUE_CENTS = 8500
 WITHDRAW_COOLDOWN_SECONDS = 24 * 60 * 60
 
 
+
+# Stable free-case snapshots: populated once from the real CS2 upgrade catalogue.
+_FREE_CASE_SNAPSHOT = None
+_FREE_CASE_SNAPSHOT_LOCK = asyncio.Lock()
+
+async def ensure_free_case_catalog():
+    global _FREE_CASE_SNAPSHOT
+    if _FREE_CASE_SNAPSHOT is not None:
+        PROMO_FREE_CASE['items'], DAILY_FREE_CASE['items'] = _FREE_CASE_SNAPSHOT
+        return
+    async with _FREE_CASE_SNAPSHOT_LOCK:
+        if _FREE_CASE_SNAPSHOT is not None:
+            PROMO_FREE_CASE['items'], DAILY_FREE_CASE['items'] = _FREE_CASE_SNAPSHOT
+            return
+        async with aiosqlite.connect(DB_PATH) as con:
+            cur = await con.execute(
+                "SELECT market_hash_name, display_name, image_url, price_cents "
+                "FROM upgrade_catalog WHERE price_text LIKE '%Market.CSGO%' "
+                "AND image_url<>'' AND market_hash_name NOT LIKE 'DOTA2::%' "
+                "ORDER BY price_cents ASC, market_hash_name ASC"
+            )
+            rows = await cur.fetchall()
+        def make_items(low, high, excluded):
+            candidates = [r for r in rows if low <= int(r[3]) <= high and r[0] not in excluded]
+            # Evenly spread the fixed selection across the requested price band.
+            if len(candidates) < 10:
+                return []
+            chosen=[]
+            for i in range(10):
+                idx=round(i*(len(candidates)-1)/9)
+                row=candidates[idx]
+                if row[0] not in {x[0] for x in chosen}: chosen.append(row)
+            if len(chosen) != 10:
+                for row in candidates:
+                    if row[0] not in {x[0] for x in chosen}: chosen.append(row)
+                    if len(chosen)==10: break
+            return [(str(r[1] or r[0]), 'CS2', int(r[3]), int(r[3])) for r in chosen]
+        daily=make_items(1000,5000,set())
+        daily_hashes=set()
+        # Match rows back to their canonical market names, not display labels.
+        if daily:
+            names={str(x[0]) for x in daily}
+            daily_hashes={r[0] for r in rows if str(r[1] or r[0]) in names and 1000<=int(r[3])<=5000}
+        promo=make_items(1000,4000,daily_hashes)
+        if len(daily)!=10 or len(promo)!=10:
+            raise HTTPException(503, 'Каталог CS2 ещё загружается. Попробуй открыть бесплатный кейс чуть позже.')
+        _FREE_CASE_SNAPSHOT=(promo,daily)
+        PROMO_FREE_CASE['items'], DAILY_FREE_CASE['items']=promo,daily
+
+
 def case_item_weights(case):
     """Weights: exactly 4% probability mass on break-even/profit items,
     and 96% on ordinary items. Within each group, weights are tilted toward
@@ -175,8 +225,9 @@ def case_item_weights(case):
         return []
     price = int(case.get('price') or 0)
     values = [max(1.0, (int(x[2]) + int(x[3])) / 2) for x in items]
-    winners = [i for i, v in enumerate(values) if v >= price]
-    ordinary = [i for i, v in enumerate(values) if v < price]
+    threshold = 3000 if case.get('id') == 'daily_free' else (2500 if case.get('id') == 'promo_free' else price)
+    winners = [i for i, v in enumerate(values) if v >= threshold]
+    ordinary = [i for i, v in enumerate(values) if v < threshold]
     weights = [0.0] * len(items)
 
     def tilted(indices, target):
@@ -201,7 +252,7 @@ def case_item_weights(case):
 
     if winners and ordinary:
         win=tilted(winners, max(price, sum(values[i] for i in winners)/len(winners)))
-        norm=tilted(ordinary, price * PAID_CASE_TARGET_RTP)
+        norm=tilted(ordinary, (sum(values[i] for i in ordinary)/len(ordinary)) if case.get('id') in ('daily_free','promo_free') else price * PAID_CASE_TARGET_RTP)
         for i,p in win.items(): weights[i]=p*0.04
         for i,p in norm.items(): weights[i]=p*0.96
     elif winners:
@@ -210,7 +261,7 @@ def case_item_weights(case):
     else:
         # No item reaches the opening price: 4% break-even drops are
         # mathematically impossible for this case; all probability stays ordinary.
-        norm=tilted(ordinary, price * PAID_CASE_TARGET_RTP)
+        norm=tilted(ordinary, (sum(values[i] for i in ordinary)/len(ordinary)) if case.get('id') in ('daily_free','promo_free') else price * PAID_CASE_TARGET_RTP)
         for i,p in norm.items(): weights[i]=p
     return weights
 
@@ -282,6 +333,8 @@ async def cache_skin_image(url, name='skin'):
 
 def market_hash_name(name, kind):
     clean = name.replace('Pandora’s Box', "Pandora's Box")
+    if re.search(r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$', clean, re.I):
+        return clean
     # Stickers and graffiti do not have weapon-wear suffixes in Steam market names.
     if str(kind or '').lower() in ('sticker', 'graffiti'):
         return clean
@@ -1139,6 +1192,10 @@ async def startup():
                 steam_trade_url TEXT NOT NULL DEFAULT ''
             )
         ''')
+        cur = await con.execute('PRAGMA table_info(user_settings)')
+        settings_columns = {row[1] for row in await cur.fetchall()}
+        if 'snow_enabled' not in settings_columns:
+            await con.execute('ALTER TABLE user_settings ADD COLUMN snow_enabled INTEGER NOT NULL DEFAULT 1')
 
         await con.execute('CREATE TABLE IF NOT EXISTS withdraw_limits (user_id INTEGER PRIMARY KEY, last_requested_at REAL NOT NULL)')
         await con.execute("CREATE TABLE IF NOT EXISTS economy_events (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, event_type TEXT NOT NULL, amount_cents INTEGER NOT NULL DEFAULT 0, details_json TEXT NOT NULL DEFAULT '{}', created_at REAL NOT NULL)")
@@ -1434,7 +1491,7 @@ async def me(user=Depends(authorized_user)):
 
         cur = await con.execute(
             '''
-            SELECT steam_trade_url
+            SELECT steam_trade_url, snow_enabled
             FROM user_settings
             WHERE user_id=?
             ''',
@@ -1455,6 +1512,7 @@ async def me(user=Depends(authorized_user)):
         'referral_earned_cents': referral_earned,
         'orders': orders,
         'steam_trade_url': st[0] if st else '',
+        'snow_enabled': bool(st[1]) if st and len(st)>1 else True,
         'referral_link': (
             f'https://t.me/{BOT_USERNAME}?start={uid}'
             if BOT_USERNAME else ''
@@ -1606,6 +1664,7 @@ async def battle_pass_buy_premium(user=Depends(authorized_user)):
 
 @app.get('/api/cases')
 async def cases(user=Depends(authorized_user)):
+    await ensure_free_case_catalog()
     # The storefront uses real CS case artwork from Steam's public market pages.
     # Cache the resolved CDN URLs so opening the home page does not hit Steam on every refresh.
     async def resolve_case_image(case):
@@ -1630,7 +1689,12 @@ async def cases(user=Depends(authorized_user)):
 
     storefront_cases = CASES + [PROMO_FREE_CASE, DAILY_FREE_CASE]
     images = await asyncio.gather(*(resolve_case_image(c) for c in storefront_cases))
+    async with aiosqlite.connect(DB_PATH) as con:
+        cur = await con.execute('SELECT claimed_at FROM daily_case_claims WHERE user_id=?', (int(user['id']),))
+        claim = await cur.fetchone()
+    remaining = max(0, int(86400 - (time.time() - float(claim[0])))) if claim else 0
     return {
+        'daily_free_status': {'can_open': remaining <= 0, 'remaining_seconds': remaining, 'next_available_at': (float(claim[0])+86400) if claim else None},
         'cases': [
             {
                 'id': c['id'],
@@ -1653,6 +1717,7 @@ async def case_detail(
     case_id: str,
     user=Depends(authorized_user)
 ):
+    await ensure_free_case_catalog()
     case = next(
         (c for c in (CASES + [PROMO_FREE_CASE, DAILY_FREE_CASE]) if c['id'] == case_id),
         None
@@ -1704,6 +1769,7 @@ async def open_case(
     user=Depends(authorized_user)
 ):
     """Open 1/3/5 paid cases in one atomic server transaction."""
+    await ensure_free_case_catalog()
     uid = int(user['id'])
     cid = str(payload.get('case_id', '')).strip()
     count = int(payload.get('count', 1) or 1)
@@ -1732,8 +1798,8 @@ async def open_case(
                 await con.rollback()
                 left = int(86400 - (now - float(claim[0])))
                 raise HTTPException(429, f'Бесплатный кейс уже открыт. Попробуй через {left // 3600} ч.')
-            await con.execute('INSERT INTO daily_case_claims(user_id,claimed_at) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET claimed_at=excluded.claimed_at', (uid, now))
-            await con.commit()
+            # Claim is written together with the awarded inventory item below.
+            await con.rollback()
     drops = []
     for _ in range(count):
         drop = pick_item(case)
@@ -1754,6 +1820,14 @@ async def open_case(
     total_price = 0 if is_daily_free else int(case['price']) * count
     async with aiosqlite.connect(DB_PATH) as con:
         await con.execute('BEGIN IMMEDIATE')
+        if is_daily_free:
+            cur = await con.execute('SELECT claimed_at FROM daily_case_claims WHERE user_id=?', (uid,))
+            existing_claim = await cur.fetchone()
+            now_claim = time.time()
+            if existing_claim and now_claim - float(existing_claim[0]) < 86400:
+                await con.rollback()
+                left = int(86400 - (now_claim - float(existing_claim[0])))
+                raise HTTPException(429, f'Бесплатный кейс уже открыт. Попробуй через {left // 3600} ч.')
         cur = await con.execute('SELECT balance_cents FROM users WHERE user_id=? AND is_active=1', (uid,))
         row = await cur.fetchone()
         if not row:
@@ -1767,6 +1841,8 @@ async def open_case(
                 'INSERT INTO economy_events(user_id,event_type,amount_cents,details_json,created_at) VALUES(?,?,?,?,?)',
                 (uid, 'paid_case_spend', total_price, json.dumps({'case_id': cid, 'count': count}, ensure_ascii=False), time.time())
             )
+        if is_daily_free:
+            await con.execute('INSERT INTO daily_case_claims(user_id,claimed_at) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET claimed_at=excluded.claimed_at', (uid, time.time()))
         item_ids = []
         for drop in drops:
             cur = await con.execute("""INSERT INTO user_inventory
@@ -2539,6 +2615,15 @@ class TradeLink(BaseModel):
     url: str
 
 
+@app.post('/api/settings/snow')
+async def save_snow_setting(payload: dict, user=Depends(authorized_user)):
+    enabled = 1 if bool(payload.get('enabled', True)) else 0
+    async with aiosqlite.connect(DB_PATH) as con:
+        await con.execute('INSERT INTO user_settings(user_id,steam_trade_url,snow_enabled) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET snow_enabled=excluded.snow_enabled', (int(user['id']), '', enabled))
+        await con.commit()
+    return {'ok': True, 'snow_enabled': bool(enabled)}
+
+
 @app.post('/api/trade-url')
 async def save_trade_url(
     payload: TradeLink,
@@ -3265,6 +3350,7 @@ async def referral_race(mode: str = 'weekly', user=Depends(authorized_user)):
 
 @app.post('/api/promocode/redeem')
 async def redeem_promocode(payload: dict, user=Depends(authorized_user)):
+    await ensure_free_case_catalog()
     uid = int(user['id'])
     code = str(payload.get('code', '')).strip().upper()[:64]
     if not code:
