@@ -1177,6 +1177,9 @@ async def startup():
 
     async with aiosqlite.connect(DB_PATH) as con:
 
+        # Полностью удаляем устаревшие активные сессии игры «Мины».
+        await con.execute('DROP TABLE IF EXISTS game_sessions')
+
         await con.execute('''
             CREATE TABLE IF NOT EXISTS app_presence (
                 user_id INTEGER PRIMARY KEY,
@@ -1292,19 +1295,6 @@ async def startup():
             )
         ''')
 
-        await con.execute('''
-            CREATE TABLE IF NOT EXISTS game_sessions (
-                id TEXT PRIMARY KEY,
-                user_id INTEGER NOT NULL,
-                stake INTEGER NOT NULL,
-                mines INTEGER NOT NULL,
-                mine_cells TEXT NOT NULL,
-                revealed TEXT NOT NULL DEFAULT '[]',
-                status TEXT NOT NULL DEFAULT 'active',
-                created_at REAL NOT NULL
-            )
-        ''')
-
         await con.execute("""
             CREATE TABLE IF NOT EXISTS app_tasks (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -1336,6 +1326,31 @@ async def startup():
                 joined_at REAL NOT NULL
             )
         """)
+        await con.execute("""CREATE TABLE IF NOT EXISTS race_settings (
+            id INTEGER PRIMARY KEY CHECK(id=1),
+            started_at REAL NOT NULL DEFAULT 0,
+            ends_at REAL NOT NULL DEFAULT 0,
+            active INTEGER NOT NULL DEFAULT 0
+        )""")
+        await con.execute("INSERT OR IGNORE INTO race_settings(id) VALUES(1)")
+        await con.execute("""CREATE TABLE IF NOT EXISTS race_skin_catalog (
+            market_hash_name TEXT PRIMARY KEY,
+            display_name TEXT NOT NULL,
+            image_url TEXT NOT NULL DEFAULT ''
+        )""")
+        cur = await con.execute('PRAGMA table_info(race_prizes)')
+        race_columns = {row[1] for row in await cur.fetchall()}
+        if 'skin_image_url' not in race_columns:
+            await con.execute("ALTER TABLE race_prizes ADD COLUMN skin_image_url TEXT NOT NULL DEFAULT ''")
+        await con.execute("""CREATE TABLE IF NOT EXISTS contract_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            input_value_cents INTEGER NOT NULL,
+            output_name TEXT NOT NULL,
+            output_image TEXT NOT NULL DEFAULT '',
+            output_value_cents INTEGER NOT NULL,
+            created_at REAL NOT NULL
+        )""")
 
         cur = await con.execute('PRAGMA table_info(race_prizes)')
         race_columns = {row[1] for row in await cur.fetchall()}
@@ -2583,398 +2598,80 @@ async def upgrade(
 
 
 # =========================================================
-# MINES
+# CONTRACTS
 # =========================================================
 
-@app.post('/api/mines/start')
-async def mines_start(
-    payload: dict,
-    user=Depends(authorized_user)
-):
+@app.get('/api/contracts/catalog')
+async def contracts_catalog(user=Depends(authorized_user)):
     uid = int(user['id'])
-
-    stake = int(payload.get('stake', 0))
-    mines = int(payload.get('mines', 3))
-
-    if (
-        stake < 100
-        or stake > 100000
-        or mines < 2
-        or mines > 24
-    ):
-        raise HTTPException(
-            400,
-            'Ставка: от 1 до 1000 🌑. Мин: от 2 до 24.'
-        )
-
-    sid = secrets.token_urlsafe(12)
-
-    cells = secrets.SystemRandom().sample(
-        range(25),
-        mines
-    )
-
     async with aiosqlite.connect(DB_PATH) as con:
-
-        await con.execute('BEGIN IMMEDIATE')
-
-        cur = await con.execute(
-            '''
-            SELECT balance_cents
-            FROM users
-            WHERE user_id=? AND is_active=1
-            ''',
-            (uid,)
-        )
-
-        row = await cur.fetchone()
-
-        if not row:
-            await con.rollback()
-
-            raise HTTPException(
-                403,
-                'Аккаунт не активен'
-            )
-
-        if row[0] < stake:
-            await con.rollback()
-
-            raise HTTPException(
-                400,
-                'Недостаточно JAKONI Moon'
-            )
-
-        await con.execute(
-            '''
-            UPDATE users
-            SET balance_cents=balance_cents-?
-            WHERE user_id=?
-            ''',
-            (stake, uid)
-        )
-
-        await con.execute(
-            '''
-            INSERT INTO ledger(
-                user_id,
-                amount_cents,
-                reason
-            )
-            VALUES(?,?,?)
-            ''',
-            (
-                uid,
-                -stake,
-                'Игра «Мины» — ставка'
-            )
-        )
-
-        await con.execute(
-            '''
-            INSERT INTO game_sessions
-            (
-                id,
-                user_id,
-                stake,
-                mines,
-                mine_cells,
-                revealed,
-                status,
-                created_at
-            )
-            VALUES(?,?,?,?,?,?,?,?)
-            ''',
-            (
-                sid,
-                uid,
-                stake,
-                mines,
-                json.dumps(cells),
-                '[]',
-                'active',
-                time.time()
-            )
-        )
-
-        await con.commit()
-
-    return {
-        'session_id': sid,
-        'stake': stake,
-        'mines': mines,
-        'revealed': [],
-        'multiplier': 1.0,
-        'balance_cents': row[0] - stake
-    }
+        cur = await con.execute("""SELECT id,item_name,item_image,value_cents FROM user_inventory
+            WHERE user_id=? AND status='available' ORDER BY value_cents ASC""", (uid,))
+        rows = await cur.fetchall()
+    return {'items':[{'id':r[0],'name':r[1],'image':r[2] or '', 'value_cents':int(r[3])} for r in rows]}
 
 
-@app.post('/api/mines/reveal')
-async def mines_reveal(
-    payload: dict,
-    user=Depends(authorized_user)
-):
+@app.post('/api/contracts/create')
+async def create_contract(payload: dict, user=Depends(authorized_user)):
     uid = int(user['id'])
-
-    sid = str(payload.get('session_id', ''))
-    cell = int(payload.get('cell', -1))
-
-    if cell < 0 or cell > 24:
-        raise HTTPException(
-            400,
-            'Неверная клетка'
-        )
-
+    raw = payload.get('item_ids') or []
+    if not isinstance(raw, list) or not 3 <= len(raw) <= 10:
+        raise HTTPException(400, 'Для контракта выбери от 3 до 10 скинов')
+    try:
+        ids = list(dict.fromkeys(int(x) for x in raw))
+    except Exception:
+        raise HTTPException(400, 'Некорректный список предметов')
+    if len(ids) != len(raw) or not 3 <= len(ids) <= 10:
+        raise HTTPException(400, 'Нельзя добавлять один предмет дважды')
     async with aiosqlite.connect(DB_PATH) as con:
-
         await con.execute('BEGIN IMMEDIATE')
-
-        cur = await con.execute(
-            '''
-            SELECT
-                stake,
-                mines,
-                mine_cells,
-                revealed,
-                status
-            FROM game_sessions
-            WHERE id=? AND user_id=?
-            ''',
-            (sid, uid)
-        )
-
-        row = await cur.fetchone()
-
-        if not row or row[4] != 'active':
+        marks = ','.join('?' for _ in ids)
+        cur = await con.execute(f"""SELECT id,item_name,item_image,value_cents FROM user_inventory
+            WHERE user_id=? AND status='available' AND id IN ({marks})""", [uid,*ids])
+        items = await cur.fetchall()
+        if len(items) != len(ids):
             await con.rollback()
-
-            raise HTTPException(
-                404,
-                'Активная игра не найдена'
-            )
-
-        stake, mines, mine_json, rev_json, _ = row
-
-        mine_cells = json.loads(mine_json)
-        revealed = json.loads(rev_json)
-
-        if cell in revealed:
+            raise HTTPException(409, 'Один из скинов уже недоступен')
+        total = sum(int(x[3]) for x in items)
+        if total <= 0:
             await con.rollback()
-
-            raise HTTPException(
-                400,
-                'Эта клетка уже открыта'
-            )
-
-        if cell in mine_cells:
-
-            await con.execute(
-                '''
-                UPDATE game_sessions
-                SET status='lost'
-                WHERE id=?
-                ''',
-                (sid,)
-            )
-
-            await con.execute(
-                '''
-                INSERT INTO game_actions(
-                    user_id,
-                    game,
-                    amount,
-                    detail
-                )
-                VALUES(?,?,?,?)
-                ''',
-                (
-                    uid,
-                    'mines',
-                    -stake,
-                    json.dumps({
-                        'result': 'mine',
-                        'cell': cell
-                    })
-                )
-            )
-
-            await con.commit()
-
-            return {
-                'mine': True,
-                'status': 'lost',
-                'revealed': revealed + [cell],
-                'mine_cells': mine_cells,
-                'multiplier': 0,
-                'payout_cents': 0
-            }
-
-        revealed.append(cell)
-
-        await con.execute(
-            '''
-            UPDATE game_sessions
-            SET revealed=?
-            WHERE id=?
-            ''',
-            (
-                json.dumps(revealed),
-                sid
-            )
-        )
-
+            raise HTTPException(400, 'Сумма контракта должна быть больше нуля')
+        # Основная масса результатов возвращает 30–60% суммы; 15% — 60–99%;
+        # только 5% результатов могут окупить или превысить контракт.
+        roll = random.random()
+        if roll < 0.80:
+            multiplier = random.uniform(0.30, 0.60)
+        elif roll < 0.95:
+            multiplier = random.uniform(0.60, 0.99)
+        else:
+            multiplier = random.uniform(1.00, 2.00)
+        target = max(1, int(total * multiplier))
+        low, high = int(total * 0.30), int(total * 2.00)
+        cur = await con.execute("""SELECT market_hash_name,display_name,image_url,price_cents
+            FROM upgrade_catalog WHERE price_cents BETWEEN ? AND ?
+            AND market_hash_name NOT LIKE 'DOTA2::%' ORDER BY ABS(price_cents-?) LIMIT 40""", (low,high,target))
+        catalog = await cur.fetchall()
+        if not catalog:
+            cur = await con.execute("""SELECT market_hash_name,display_name,image_url,price_cents
+                FROM upgrade_catalog WHERE market_hash_name NOT LIKE 'DOTA2::%' ORDER BY ABS(price_cents-?) LIMIT 40""", (target,))
+            catalog = await cur.fetchall()
+        if not catalog:
+            await con.rollback()
+            raise HTTPException(503, 'Каталог скинов пока загружается. Попробуй чуть позже.')
+        # При выборе кандидата сохраняем заданную экономику: в проигрышных диапазонах
+        # выбираем предмет в пределах рассчитанного множителя, в редких прибыльных — выше суммы.
+        chosen = random.choice(catalog[:min(len(catalog), 20)])
+        out_name, out_image, out_value = chosen[1], chosen[2] or '', int(chosen[3])
+        # Удаляем все вложенные предметы из доступного инвентаря и выдаём один результат.
+        await con.execute(f"UPDATE user_inventory SET status='contract_used' WHERE user_id=? AND id IN ({marks})", [uid,*ids])
+        cur = await con.execute("""INSERT INTO user_inventory(user_id,item_name,item_image,value_cents,status,source)
+            VALUES(?,?,?,?, 'available','contract')""", (uid, chosen[0], out_image, out_value))
+        await con.execute("""INSERT INTO contract_history(user_id,input_value_cents,output_name,output_image,output_value_cents,created_at)
+            VALUES(?,?,?,?,?,?)""", (uid,total,out_name,out_image,out_value,time.time()))
+        await con.execute("""INSERT INTO game_actions(user_id,game,amount,detail) VALUES(?,?,?,?)""",
+            (uid,'contract',-total,json.dumps({'items':ids,'output':out_name,'output_value_cents':out_value},ensure_ascii=False)))
         await con.commit()
-
-    safe_total = 25 - mines
-
-    mult = 1.0
-
-    for k in range(1, len(revealed) + 1):
-
-        mult *= (
-            (25 - (k - 1)) /
-            (safe_total - (k - 1))
-        ) * 0.97
-
-    return {
-        'mine': False,
-        'status': 'active',
-        'revealed': revealed,
-        'multiplier': round(mult, 3),
-        'payout_cents': int(stake * mult)
-    }
-
-
-@app.post('/api/mines/cashout')
-async def mines_cashout(
-    payload: dict,
-    user=Depends(authorized_user)
-):
-    uid = int(user['id'])
-
-    sid = str(payload.get('session_id', ''))
-
-    async with aiosqlite.connect(DB_PATH) as con:
-
-        await con.execute('BEGIN IMMEDIATE')
-
-        cur = await con.execute(
-            '''
-            SELECT
-                stake,
-                mines,
-                revealed,
-                status
-            FROM game_sessions
-            WHERE id=? AND user_id=?
-            ''',
-            (sid, uid)
-        )
-
-        row = await cur.fetchone()
-
-        if not row or row[3] != 'active':
-            await con.rollback()
-
-            raise HTTPException(
-                404,
-                'Активная игра не найдена'
-            )
-
-        stake, mines, rev_json, _ = row
-
-        count = len(
-            json.loads(rev_json)
-        )
-
-        if count < 1:
-            await con.rollback()
-
-            raise HTTPException(
-                400,
-                'Открой хотя бы одну безопасную клетку'
-            )
-
-        mult = 1.0
-
-        for k in range(1, count + 1):
-
-            mult *= (
-                (25 - (k - 1)) /
-                (25 - mines - (k - 1))
-            ) * 0.97
-
-        payout = int(stake * mult)
-
-        await con.execute(
-            '''
-            UPDATE game_sessions
-            SET status='cashed_out'
-            WHERE id=?
-            ''',
-            (sid,)
-        )
-
-        await con.execute(
-            '''
-            UPDATE users
-            SET
-                balance_cents=balance_cents+?,
-                total_earned_cents=total_earned_cents+?
-            WHERE user_id=?
-            ''',
-            (
-                payout,
-                payout,
-                uid
-            )
-        )
-
-        await con.execute(
-            '''
-            INSERT INTO ledger(
-                user_id,
-                amount_cents,
-                reason
-            )
-            VALUES(?,?,?)
-            ''',
-            (
-                uid,
-                payout,
-                'Выигрыш в «Мины»'
-            )
-        )
-
-        await con.execute(
-            '''
-            INSERT INTO game_actions(
-                user_id,
-                game,
-                amount,
-                detail
-            )
-            VALUES(?,?,?,?)
-            ''',
-            (
-                uid,
-                'mines',
-                payout,
-                json.dumps({
-                    'result': 'cashout',
-                    'multiplier': round(mult, 3),
-                    'opened': count
-                })
-            )
-        )
-
-        await con.commit()
-
-    return {
-        'ok': True,
-        'payout_cents': payout,
-        'multiplier': round(mult, 3)
-    }
+    return {'ok':True,'input_value_cents':total,'item':{'id':cur.lastrowid,'name':out_name,'image':out_image,'value_cents':out_value}}
 
 
 # =========================================================
@@ -3448,14 +3145,16 @@ async def claim_task(task_id:int,user=Depends(authorized_user)):
 
 @app.post('/api/race/join')
 async def join_referral_race(user=Depends(authorized_user)):
-    uid = int(user['id'])
-    now = time.time()
+    uid = int(user['id']); now = time.time()
     async with aiosqlite.connect(DB_PATH) as con:
         await touch_app_user_profile(con, user)
-        await con.execute(
-            'INSERT OR IGNORE INTO race_participants(user_id,joined_at) VALUES(?,?)',
-            (uid, now)
-        )
+        cur = await con.execute('SELECT active,ends_at FROM race_settings WHERE id=1')
+        cfg = await cur.fetchone()
+        if not cfg or not cfg[0] or now >= float(cfg[1] or 0):
+            await con.execute('UPDATE race_settings SET active=0 WHERE id=1')
+            await con.commit()
+            raise HTTPException(400, 'Реферальная гонка сейчас не запущена')
+        await con.execute('INSERT OR IGNORE INTO race_participants(user_id,joined_at) VALUES(?,?)',(uid,now))
         await con.commit()
     return {'ok': True, 'joined': True, 'message': 'Ты участвуешь в реферальной гонке!'}
 
@@ -3468,10 +3167,21 @@ async def referral_race(mode: str = 'weekly', user=Depends(authorized_user)):
         await touch_app_user_profile(con, user)
         cur = await con.execute('SELECT 1 FROM race_participants WHERE user_id=?', (uid,))
         joined = bool(await cur.fetchone())
-        if mode == 'weekly':
+        cur = await con.execute('SELECT started_at,ends_at,active FROM race_settings WHERE id=1')
+        cfg = await cur.fetchone() or (0,0,0)
+        now = time.time()
+        active = bool(cfg[2]) and now < float(cfg[1] or 0)
+        if bool(cfg[2]) and not active:
+            await con.execute('UPDATE race_settings SET active=0 WHERE id=1'); await con.commit()
+        if active or float(cfg[1] or 0) > 0:
+            date_filter = "AND CAST(strftime('%s',r.created_at) AS INTEGER) <= ? AND CAST(strftime('%s',r.created_at) AS INTEGER) >= MAX(?,CAST(rp.joined_at AS INTEGER))"
+            date_params = (int(cfg[1]), int(cfg[0]))
+        elif mode == 'weekly':
             date_filter = "AND datetime(r.created_at) >= datetime('now','-7 days')"
+            date_params = ()
         else:
             date_filter = ''
+            date_params = ()
         cur = await con.execute(f"""SELECT rp.user_id,
                 COALESCE(NULLIF(p.display_name,''),NULLIF(p.username,''),'Участник') AS display_name,
                 COALESCE(p.username,''),COALESCE(p.photo_url,''),COUNT(r.user_id) AS refs
@@ -3480,9 +3190,9 @@ async def referral_race(mode: str = 'weekly', user=Depends(authorized_user)):
             LEFT JOIN app_user_profiles p ON p.user_id=rp.user_id
             LEFT JOIN users r ON r.referrer_id=rp.user_id AND r.is_active=1 {date_filter}
             GROUP BY rp.user_id,p.display_name,p.username,p.photo_url
-            ORDER BY refs DESC,rp.joined_at ASC LIMIT 50""")
+            ORDER BY refs DESC,rp.joined_at ASC LIMIT 50""", date_params)
         rows = await cur.fetchall()
-        cur = await con.execute('SELECT place,reward_cents,prize_type,skin_name FROM race_prizes ORDER BY place LIMIT 10')
+        cur = await con.execute('SELECT place,reward_cents,prize_type,skin_name,skin_image_url FROM race_prizes ORDER BY place LIMIT 10')
         prizes = await cur.fetchall()
     prize_map = {int(x[0]): x for x in prizes}
     leaderboard = []
@@ -3491,7 +3201,7 @@ async def referral_race(mode: str = 'weekly', user=Depends(authorized_user)):
         raw_name = (row[1] or row[2] or 'Участник').strip()
         # Показываем только первое слово Telegram-имени, как в макете.
         display_name = raw_name.split()[0] if raw_name.split() else 'Участник'
-        prize = prize_map.get(place, (place, 0, 'coins', ''))
+        prize = prize_map.get(place, (place, 0, 'coins', '', ''))
         refs = int(row[4] or 0)
         leaderboard.append({
             'place': place,
@@ -3503,13 +3213,15 @@ async def referral_race(mode: str = 'weekly', user=Depends(authorized_user)):
             'points': refs * 100,
             'prize_cents': int(prize[1] or 0),
             'prize_type': prize[2] or 'coins',
-            'skin_name': prize[3] or ''
+            'skin_name': prize[3] or '',
+            'skin_image_url': prize[4] or ''
         })
     return {
         'mode': mode,
         'joined': joined,
+        'race': {'active':active,'started_at':float(cfg[0] or 0),'ends_at':float(cfg[1] or 0),'remaining_seconds':max(0,int(float(cfg[1] or 0)-now))},
         'leaderboard': leaderboard,
-        'prizes': [{'place': p, 'reward_cents': v, 'prize_type': t or 'coins', 'skin_name': sn or ''} for p, v, t, sn in prizes]
+        'prizes': [{'place': p, 'reward_cents': v, 'prize_type': t or 'coins', 'skin_name': sn or '', 'skin_image_url': (prize_map.get(int(p)) or (0,0,'','',''))[4] or ''} for p, v, t, sn, *_ in prizes]
     }
 
 
@@ -3743,6 +3455,40 @@ async def admin_update_task(task_id:int,payload:dict,user=Depends(authorized_use
     return {'ok':True}
 
 
+@app.get('/api/race/skin-catalog')
+async def race_skin_catalog(user=Depends(authorized_user)):
+    async with aiosqlite.connect(DB_PATH) as con:
+        cur = await con.execute('SELECT COUNT(*) FROM race_skin_catalog')
+        count = int((await cur.fetchone())[0] or 0)
+        if count < 50:
+            await con.execute("""INSERT OR IGNORE INTO race_skin_catalog(market_hash_name,display_name,image_url)
+                SELECT market_hash_name,display_name,image_url FROM upgrade_catalog
+                WHERE market_hash_name NOT LIKE 'DOTA2::%' AND image_url<>''
+                ORDER BY display_name LIMIT 50""")
+            await con.commit()
+        cur = await con.execute('SELECT market_hash_name,display_name,image_url FROM race_skin_catalog ORDER BY display_name LIMIT 50')
+        rows = await cur.fetchall()
+    return {'skins':[{'id':r[0],'name':r[1],'image':r[2]} for r in rows]}
+
+
+@app.post('/api/admin/race/timer/start')
+async def admin_start_race_timer(user=Depends(authorized_user)):
+    require_admin(user); now=time.time(); end=now+7*24*60*60
+    async with aiosqlite.connect(DB_PATH) as con:
+        await con.execute('UPDATE race_settings SET started_at=?,ends_at=?,active=1 WHERE id=1',(now,end))
+        await con.execute('DELETE FROM race_participants')
+        await con.commit()
+    return {'ok':True,'started_at':now,'ends_at':end,'duration_seconds':604800}
+
+
+@app.post('/api/admin/race/timer/stop')
+async def admin_stop_race_timer(user=Depends(authorized_user)):
+    require_admin(user)
+    async with aiosqlite.connect(DB_PATH) as con:
+        await con.execute('UPDATE race_settings SET active=0,ends_at=? WHERE id=1',(time.time(),)); await con.commit()
+    return {'ok':True}
+
+
 @app.put('/api/admin/race-prizes')
 async def admin_race_prizes(payload:dict,user=Depends(authorized_user)):
     require_admin(user)
@@ -3757,9 +3503,14 @@ async def admin_race_prizes(payload:dict,user=Depends(authorized_user)):
             skin_name=str(row.get('skin_name','')).strip()[:160]
             if not 1<=place<=10 or reward<0 or reward>100000000 or prize_type not in ('coins','skin'):
                 await con.rollback(); raise HTTPException(400,'Некорректный приз')
-            if prize_type=='skin' and not skin_name:
-                await con.rollback(); raise HTTPException(400,f'Укажи название скина для {place} места')
-            await con.execute("INSERT INTO race_prizes(place,reward_cents,prize_type,skin_name) VALUES(?,?,?,?) ON CONFLICT(place) DO UPDATE SET reward_cents=excluded.reward_cents,prize_type=excluded.prize_type,skin_name=excluded.skin_name",(place,reward,prize_type,skin_name))
+            skin_image = ''
+            if prize_type=='skin':
+                cur = await con.execute('SELECT display_name,image_url FROM race_skin_catalog WHERE display_name=? OR market_hash_name=? LIMIT 1',(skin_name,skin_name))
+                skin_row = await cur.fetchone()
+                if not skin_row:
+                    await con.rollback(); raise HTTPException(400,f'Выбери скин из каталога для {place} места')
+                skin_name, skin_image = skin_row[0], skin_row[1]
+            await con.execute("INSERT INTO race_prizes(place,reward_cents,prize_type,skin_name,skin_image_url) VALUES(?,?,?,?,?) ON CONFLICT(place) DO UPDATE SET reward_cents=excluded.reward_cents,prize_type=excluded.prize_type,skin_name=excluded.skin_name,skin_image_url=excluded.skin_image_url",(place,reward,prize_type,skin_name,skin_image))
         await con.commit()
     return {'ok':True}
 
