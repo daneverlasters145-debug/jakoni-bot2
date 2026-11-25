@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#09090d">
+<meta name="theme-color" content="#071a32">
 
 <title>JAKONI UP</title>
 
@@ -1199,6 +1199,23 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
 .daily-name-row{gap:8px}.daily-name-row .task-channel-avatar{width:40px;height:40px;border-radius:12px;font-size:18px}.daily-name-copy p{font-size:10px;line-height:1.22;margin:3px 0}.daily-name-copy strong{font-size:12px}.daily-name-copy small{font-size:9px}.daily-name-action{min-width:82px;padding:8px 8px!important;font-size:10px!important}
 @media(max-width:380px){.nav-btn{font-size:7px}.nav-btn .icon{font-size:17px}.race-skin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+/* JAKONI UP · WINTER EVENT */
+:root{--bg:#061326;--panel:#0b1e36;--panel2:#102945;--border:rgba(120,205,255,.18);--red:#54c9ff;--red2:#80ddff;--purple:#357dca;--blue:#48c8ff;--green:#73e7cf;--gold:#b9eaff;--text:#f2f9ff;--muted:#91aec7}
+body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transparent 55%),#061326}
+.panel,.case-card,.stats-card,.profile-card{border-color:rgba(112,202,255,.18);box-shadow:0 8px 28px rgba(0,10,30,.28)}
+.primary-btn,.nav-btn.active{background:linear-gradient(135deg,#168ed0,#2457a5);box-shadow:0 5px 18px rgba(40,160,230,.2)}
+.case-tag{background:linear-gradient(135deg,#1679b8,#315db0)}
+#snowLayer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:90;contain:strict}
+.snowflake{position:absolute;top:-12px;color:#d9f4ff;opacity:.34;text-shadow:0 0 8px rgba(125,215,255,.55);animation:snowFall linear infinite;will-change:transform}
+@keyframes snowFall{to{transform:translate3d(var(--drift),110vh,0) rotate(260deg)}}
+#liveFeed{position:relative;padding-top:16px}
+#liveFeed:before{content:"";position:absolute;z-index:2;pointer-events:none;left:5px;right:5px;top:0;height:15px;background:repeating-linear-gradient(90deg,transparent 0 17px,rgba(115,210,255,.5) 18px 20px,transparent 21px 35px);border-top:1px solid rgba(135,220,255,.28);filter:drop-shadow(0 0 5px rgba(70,180,255,.3))}
+#liveFeed:after{content:"✦  ·  ✧  ·  ✦  ·  ✧  ·  ✦";position:absolute;top:-8px;left:0;right:0;text-align:center;letter-spacing:13px;font-size:10px;color:#d2f3ff;opacity:.7;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.snowflake{animation:none!important;display:none!important}*{scroll-behavior:auto!important;transition:none!important}}
+.profile-setting{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;margin:12px 0;border:1px solid var(--border);border-radius:14px;background:rgba(70,160,220,.07)}
+.profile-setting input{width:22px;height:22px;accent-color:#42bfff}
+
 </style>
 </head>
 
@@ -1513,6 +1530,8 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
         <p id="profileId">ID: —</p>
     </div>
 
+    <div class="profile-setting"><div><b>❄️ Снегопад</b><div class="muted" style="font-size:11px;margin-top:4px">Лёгкая зимняя анимация на экране</div></div><input id="snowToggle" type="checkbox" checked onchange="saveSnowSetting(this.checked)"></div>
+
     <div class="section-title">👥 РЕФЕРАЛЬНАЯ СИСТЕМА</div>
 
     <div class="panel" style="padding:15px">
@@ -1547,6 +1566,7 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
 </section>
 
 </div>
+<div id="snowLayer" aria-hidden="true"></div>
 
 
 <!-- NAVIGATION -->
@@ -1872,11 +1892,25 @@ function showBackButton() {
    PROFILE
 ===================================================== */
 
+
+function applySnow(enabled){
+    const layer=document.getElementById('snowLayer'); if(!layer)return;
+    layer.innerHTML=''; layer.style.display=enabled?'block':'none';
+    if(!enabled || window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const count=18;
+    for(let i=0;i<count;i++){const flake=document.createElement('span');flake.className='snowflake';flake.textContent=Math.random()>.5?'❄':'✧';flake.style.left=(Math.random()*100)+'%';flake.style.fontSize=(8+Math.random()*9)+'px';flake.style.opacity=(.16+Math.random()*.28).toFixed(2);flake.style.animationDuration=(13+Math.random()*17)+'s';flake.style.animationDelay=(-Math.random()*25)+'s';flake.style.setProperty('--drift',(Math.random()*70-35)+'px');layer.appendChild(flake);}
+}
+async function saveSnowSetting(enabled){
+    applySnow(enabled);
+    try{await api('/api/settings/snow','POST',{enabled});if(profile)profile.snow_enabled=enabled;}catch(e){notify(e.message);}
+}
+
 async function loadMe() {
 
     try {
 
         profile = await api('/api/me');
+        const snowToggle=document.getElementById('snowToggle');if(snowToggle)snowToggle.checked=profile.snow_enabled!==false;applySnow(profile.snow_enabled!==false);
         const avatarAdmin=document.getElementById('avatarAdminButton');
         if(avatarAdmin) avatarAdmin.style.display=profile.is_admin?'block':'none';
         const adminTasks=document.getElementById('adminTasksPanel');
@@ -1988,6 +2022,8 @@ async function loadCases() {
 }
 
 
+function formatDailyTime(sec){const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;return [h,m,s].map(x=>String(x).padStart(2,'0')).join(':');}
+
 async function selectCase(id) {
     try {
         const data = await api('/api/cases/' + encodeURIComponent(id));
@@ -1997,6 +2033,7 @@ async function selectCase(id) {
         const isPromo = currentCase.id === 'promo_free';
         const isDailyFree = currentCase.id === 'daily_free';
         document.getElementById('casePrice').textContent = isPromo ? 'БЕСПЛАТНО ПО ПРОМОКОДУ' : (isDailyFree ? 'БЕСПЛАТНО · 1 РАЗ В 24 ЧАСА' : 'Цена: ' + money(currentCase.price_cents) + ' 🌑');
+        if(isDailyFree){if(window.dailyCaseTimer)clearInterval(window.dailyCaseTimer);const s=await api('/api/cases');const st=s.daily_free_status||{};let timer=document.getElementById('dailyCaseTimer');if(!timer){timer=document.createElement('div');timer.id='dailyCaseTimer';timer.className='muted';document.getElementById('casePrice').after(timer);}window.dailyCaseRemaining=Math.max(0,Number(st.remaining_seconds||0));window.dailyCaseTimer=setInterval(()=>{if(window.dailyCaseRemaining>0)window.dailyCaseRemaining--;timer.textContent=window.dailyCaseRemaining>0?'Следующий бесплатный кейс через '+formatDailyTime(window.dailyCaseRemaining):'Бесплатный кейс доступен!';const b=document.getElementById('openCaseBtn');if(b){b.disabled=window.dailyCaseRemaining>0;b.textContent=window.dailyCaseRemaining>0?'⏳ ДОСТУПЕН ЧЕРЕЗ '+formatDailyTime(window.dailyCaseRemaining):'🎁 ОТКРЫТЬ БЕСПЛАТНО';}},1000);timer.textContent=window.dailyCaseRemaining>0?'Следующий бесплатный кейс через '+formatDailyTime(window.dailyCaseRemaining):'Бесплатный кейс доступен!';}else{if(window.dailyCaseTimer)clearInterval(window.dailyCaseTimer);document.getElementById('dailyCaseTimer')?.remove();}
         document.querySelector('.promo-open-box')?.remove();
         const countBox = document.getElementById('openCountBox');
         countBox.style.display = (isPromo || isDailyFree) ? 'none' : 'block';
@@ -2081,7 +2118,7 @@ async function openCase() {
         showBatchResults(results,count===1?'🔥 ТВОЙ ДРОП!':`🔥 ${count} ДРОПА!`);
         await loadMe(); await loadInventory(); await loadFeed();
     } catch(e) { notify(e.message); }
-    finally { busy=false; btn.disabled=false; btn.textContent=currentCase?.id==='daily_free'?'🎁 ОТКРЫТЬ БЕСПЛАТНО':'🔥 ОТКРЫТЬ КЕЙС'; }
+    finally { busy=false; const cooling=currentCase?.id==='daily_free'&&Number(window.dailyCaseRemaining||0)>0;btn.disabled=!!cooling;btn.textContent=cooling?'⏳ ДОСТУПЕН ЧЕРЕЗ '+formatDailyTime(window.dailyCaseRemaining):(currentCase?.id==='daily_free'?'🎁 ОТКРЫТЬ БЕСПЛАТНО':'🔥 ОТКРЫТЬ КЕЙС'); }
 }
 
 function showBatchResults(items,title) {
@@ -3028,6 +3065,7 @@ setInterval(()=>{if(raceCountdown>0){raceCountdown--;const timer=document.getEle
 
 init();
 
+applySnow(true);
 </script>
 
 </body>
