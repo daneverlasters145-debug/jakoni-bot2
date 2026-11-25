@@ -935,7 +935,7 @@ button {
     max-width:600px;
     margin:auto;
     display:grid;
-    grid-template-columns:repeat(6,minmax(0,1fr));
+    grid-template-columns:repeat(5,minmax(0,1fr));
     gap:1px;
 }
 
@@ -1173,16 +1173,28 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
 
 
 .home-tasks-section{margin:18px 0 24px;padding:16px;border:1px solid rgba(170,70,130,.35);border-radius:22px;background:linear-gradient(145deg,#1b121f,#100d17)}
+.task-card{padding:11px!important;margin-bottom:9px;display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:9px;overflow:hidden}.task-card .task-channel-avatar{width:42px;height:42px;border-radius:12px}.task-card-copy{min-width:0}.task-card-copy>b{font-size:13px;line-height:1.2;display:block;overflow-wrap:anywhere}.task-card-copy p{font-size:10px;line-height:1.25;margin:4px 0;overflow-wrap:anywhere}.task-card-action{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:88px}.task-card-action>b{font-size:12px;color:var(--gold);white-space:nowrap}.task-card-action button{padding:8px 9px!important;font-size:9px!important;white-space:nowrap}.task-card-action button:disabled{opacity:.6}
 .task-channel-avatar{width:54px;height:54px;border-radius:16px;object-fit:cover;flex-shrink:0;background:#322033}
 .task-channel-fallback{display:grid;place-items:center;font-size:24px}
 .task-open-link{display:inline-block;color:#ff70b4;font-size:10px;font-weight:800;text-decoration:none;margin-top:3px}
-.daily-username-task{margin:10px 0 12px;border:1px solid #76502c;background:linear-gradient(120deg,#32251b,#17111a)}
+.daily-username-task{margin:10px 0 12px;border:1px solid #76502c;background:linear-gradient(120deg,#32251b,#17111a);padding:12px!important;overflow:hidden}
+.daily-name-row{display:flex;align-items:center;gap:10px;min-width:0}.daily-name-copy{flex:1;min-width:0}.daily-name-copy p{font-size:11px;line-height:1.3;margin:4px 0;overflow-wrap:anywhere}.daily-name-copy strong{display:block;color:var(--gold);font-size:14px}.daily-name-copy small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.daily-name-action{flex:0 0 auto;min-width:92px;padding:10px 11px!important;font-size:11px!important;white-space:nowrap}
 #page-admin .upgrade-banner{margin-bottom:14px}
 .race-skin-modal{max-width:520px;max-height:82vh;overflow:auto;position:relative;z-index:2}
 .race-skin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:58vh;overflow:auto}
 .race-skin-choice{min-width:0;background:#211b29;border:1px solid #60416b;border-radius:12px;padding:8px;color:#fff;display:flex;flex-direction:column;gap:6px;align-items:center}
 .race-skin-choice img{width:100%;height:70px;object-fit:contain}
 .race-skin-choice b{font-size:10px;line-height:1.25}
+
+.race-skin-overlay{z-index:10000;align-items:flex-start;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 10px calc(12px + env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch}
+.race-skin-modal{width:100%;max-width:620px;max-height:none;height:auto;margin:auto 0;padding:14px;background:linear-gradient(155deg,#21152b,#100e18 75%);border:1px solid #9b4fba;border-radius:20px;text-align:left;display:flex;flex-direction:column;box-shadow:0 20px 70px #000d}
+.race-skin-modal-head{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#17111f;z-index:2;padding:4px 0 10px}
+.race-skin-modal-head h2{margin:0;font-size:17px}.race-skin-modal-head p{margin:4px 0 0;color:#b9a8c5;font-size:11px}
+.race-skin-close{width:36px;height:36px;border-radius:50%;background:#ffffff14;color:#fff;font-size:18px;flex:0 0 auto}
+.race-skin-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-height:min(72vh,680px);overflow-y:auto;overscroll-behavior:contain;padding:3px 2px 12px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.race-skin-choice{min-height:126px;cursor:pointer}.race-skin-choice:active{transform:scale(.97);border-color:#ef63bd;background:#34203d}.race-skin-choice img{height:82px;object-fit:contain}.race-skin-choice b{font-size:10px;min-height:26px;text-align:center;overflow-wrap:anywhere}
+.race-prize-preview{display:flex;align-items:center;gap:8px;margin-top:6px;padding:6px;border:1px solid #49344f;border-radius:10px;background:#100d16}.race-prize-preview img{width:48px;height:38px;object-fit:contain}.race-prize-preview span{font-size:10px;color:#d8c8e1;overflow-wrap:anywhere}
+.daily-name-row{gap:8px}.daily-name-row .task-channel-avatar{width:40px;height:40px;border-radius:12px;font-size:18px}.daily-name-copy p{font-size:10px;line-height:1.22;margin:3px 0}.daily-name-copy strong{font-size:12px}.daily-name-copy small{font-size:9px}.daily-name-action{min-width:82px;padding:8px 8px!important;font-size:10px!important}
 @media(max-width:380px){.nav-btn{font-size:7px}.nav-btn .icon{font-size:17px}.race-skin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 </style>
@@ -1203,7 +1215,7 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
         <div class="header-balance"><span id="headerBalance">0.00</span> 🌑</div>
 
         <button class="avatar" id="headerAvatar" type="button" aria-label="Меню пользователя" onclick="toggleAvatarMenu()">J</button>
-        <div class="avatar-menu" id="avatarMenu"><button onclick="showPage('inventory');toggleAvatarMenu(true)">🎒 Инвентарь</button></div>
+        <div class="avatar-menu" id="avatarMenu"><button onclick="showPage('inventory');toggleAvatarMenu(true)">🎒 Инвентарь</button><button id="avatarAdminButton" style="display:none" onclick="showPage('admin');toggleAvatarMenu(true)">🛠 Админ-панель</button></div>
     </div>
 </header>
 
@@ -1548,13 +1560,12 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
         <button class="nav-btn" data-page="contracts" onclick="showPage('contracts')"><span class="icon">📜</span>КОНТРАКТЫ</button>
 
         <button class="nav-btn" data-page="race" onclick="showPage('race')"><span class="icon">🏁</span>ГОНКА</button>
-        <button class="nav-btn" id="adminNavButton" data-page="admin" onclick="showPage('admin')" style="display:none"><span class="icon">🛠</span>АДМИН</button>
 
     </div>
 </nav>
 
 
-<div class="modal" id="raceSkinModal"><div class="modal-box race-skin-modal"><h2>ВЫБЕРИ СКИН ДЛЯ ПРИЗА</h2><div id="raceSkinCatalog" class="race-skin-grid"><div class="empty">Загружаем каталог...</div></div><button class="secondary-btn" onclick="closeRaceSkinPicker()">ЗАКРЫТЬ</button></div></div>
+<div class="modal race-skin-overlay" id="raceSkinModal" onclick="if(event.target===this)closeRaceSkinPicker()"><div class="modal-box race-skin-modal"><div class="race-skin-modal-head"><div><h2>🎁 ВЫБОР ПРИЗА</h2><p>50 скинов · без цен</p></div><button class="race-skin-close" onclick="closeRaceSkinPicker()">✕</button></div><div id="raceSkinCatalog" class="race-skin-grid"><div class="empty">Загружаем каталог...</div></div></div></div>
 
 <!-- RESULT MODAL -->
 
@@ -1794,6 +1805,7 @@ document.addEventListener('click',e=>{const menu=document.getElementById('avatar
 ===================================================== */
 
 function showPage(name) {
+    if(name==='admin' && !profile?.is_admin){notify('Нет доступа');return;}
 
     document.querySelectorAll('.page').forEach(p => {
         p.classList.remove('active');
@@ -1860,8 +1872,8 @@ async function loadMe() {
     try {
 
         profile = await api('/api/me');
-        const adminNav=document.getElementById('adminNavButton');
-        if(adminNav) adminNav.style.display=profile.is_admin?'flex':'none';
+        const avatarAdmin=document.getElementById('avatarAdminButton');
+        if(avatarAdmin) avatarAdmin.style.display=profile.is_admin?'block':'none';
         const adminTasks=document.getElementById('adminTasksPanel');
         const adminRace=document.getElementById('adminRacePanel');
         if(adminTasks) adminTasks.style.display=profile.is_admin?'block':'none';
@@ -2680,11 +2692,11 @@ async function loadTasks() {
                 const verified = ['telegram_subscription','telegram_boost'].includes(t.task_type);
                 const channel = String(t.channel_username || '').replace(/^@/, '');
                 const link = t.task_link || (channel ? `https://t.me/${encodeURIComponent(channel)}` : '');
-                return `<div class="panel task-card" style="padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px">
+                return `<div class="panel task-card">
                     ${t.channel_photo_url ? `<img src="${escapeHtml(t.channel_photo_url)}" class="task-channel-avatar" onerror="this.style.display='none'">` : `<div class="task-channel-avatar task-channel-fallback">🎯</div>`}
-                    <div style="flex:1;min-width:0"><b>${escapeHtml(t.title)}</b><p class="muted" style="font-size:11px;margin:5px 0">${escapeHtml(t.description || '')}</p>
+                    <div class="task-card-copy"><b>${escapeHtml(t.title)}</b><p class="muted">${escapeHtml(t.description || '')}</p>
                     ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener" class="task-open-link">ОТКРЫТЬ</a>` : ''}</div>
-                    <div style="text-align:right;flex-shrink:0"><b style="color:var(--gold)">+${money(t.reward_cents)} 🌑</b><button class="secondary-btn" style="display:block;margin-top:7px" ${(t.completed||t.pending) ? 'disabled' : ''} onclick="claimTask(${t.id})">${t.completed ? 'ВЫПОЛНЕНО' : (t.pending ? 'НА ПРОВЕРКЕ' : (verified ? 'ПРОВЕРИТЬ' : 'ЗАБРАТЬ'))}</button></div>
+                    <div class="task-card-action"><b>+${money(t.reward_cents)} 🌑</b><button class="secondary-btn" ${(t.completed||t.pending) ? 'disabled' : ''} onclick="claimTask(${t.id})">${t.completed ? 'ВЫПОЛНЕНО' : (t.pending ? 'НА ПРОВЕРКЕ' : (verified ? 'ПРОВЕРИТЬ' : 'ЗАБРАТЬ'))}</button></div>
                 </div>`;
             }).join('');
         }
@@ -2792,9 +2804,10 @@ async function loadDailyUsernameTask(){
  const el=document.getElementById('dailyUsernameTask'); if(!el)return;
  try{const d=await api('/api/tasks/daily-username');
   const status=d.claimed?'Награда за сегодня получена':(d.eligible?'Имя подходит — забирай награду':'Добавь @jakonigifts_bot в имя или фамилию Telegram');
-  el.innerHTML=`<div style="display:flex;align-items:center;gap:12px"><div class="task-channel-avatar task-channel-fallback">🌑</div><div style="flex:1"><b>Ежедневный бонус за имя</b><p class="muted" style="font-size:11px;margin:4px 0">Укажи @jakonigifts_bot в отображаемом имени или фамилии · ${escapeHtml(status)}</p><strong style="color:var(--gold)">+10 🌑 каждый день</strong></div><button class="secondary-btn" ${d.claimed||!d.eligible?'disabled':''} onclick="claimDailyUsernameTask()">${d.claimed?'ПОЛУЧЕНО':(d.eligible?'ЗАБРАТЬ':'ПРОВЕРИТЬ')}</button></div>`;
+  el.innerHTML=`<div class="daily-name-row"><div class="task-channel-avatar task-channel-fallback">🌑</div><div class="daily-name-copy"><b>Бонус за имя</b><p class="muted">Добавь @jakonigifts_bot в имя или фамилию Telegram</p><strong>+10 🌑 ежедневно</strong><small>${escapeHtml(d.claimed?'Сегодня уже получено':(d.eligible?'Имя подходит — можно забрать':'Нажми «Проверить» после изменения имени'))}</small></div><button class="secondary-btn daily-name-action" onclick="${d.claimed?'loadDailyUsernameTask()':(d.eligible?'claimDailyUsernameTask()':'checkDailyUsernameTask()')}">${d.claimed?'ГОТОВО':(d.eligible?'ЗАБРАТЬ':'ПРОВЕРИТЬ')}</button></div>`;
  }catch(e){el.innerHTML=`<div class="muted">Не удалось проверить ежедневное задание: ${escapeHtml(e.message)}</div>`;}
 }
+async function checkDailyUsernameTask(){try{const d=await api('/api/tasks/daily-username');if(d.claimed){notify('Награда за сегодня уже получена');}else if(d.eligible){notify('Имя подходит — нажми «Забрать»');}else{notify('Telegram ещё не передал обновлённое имя. Закрой Mini App и открой заново после изменения имени или фамилии.');}await loadDailyUsernameTask();}catch(e){notify(e.message);}}
 async function claimDailyUsernameTask(){try{const d=await api('/api/tasks/daily-username/claim','POST',{});notify('Начислено +'+money(d.reward_cents)+' 🌑');await loadMe();await loadDailyUsernameTask();}catch(e){notify(e.message);}}
 
 async function claimTask(id, isSubscription=false) {
@@ -2836,13 +2849,25 @@ function setRaceMode(mode) {
 }
 function renderRacePrizeInputs(prizes=[]){
  const el=document.getElementById('racePrizeInputs');if(!el)return;const byPlace=new Map((prizes||[]).map(x=>[Number(x.place),x]));
- el.innerHTML=Array.from({length:10},(_,i)=>{const place=i+1,row=byPlace.get(place)||{},kind=row.prize_type||'coins';return `<div class="race-prize-edit"><b>${place} место</b><select class="trade-input" id="racePrizeType${place}" onchange="toggleRacePrizeType(${place})"><option value="coins" ${kind==='coins'?'selected':''}>Монеты</option><option value="skin" ${kind==='skin'?'selected':''}>Скин</option></select><input class="trade-input" id="racePrize${place}" type="number" min="0" step="0.01" value="${(Number(row.reward_cents||0)/100).toFixed(2)}" placeholder="Монеты" style="${kind==='skin'?'display:none':''}"><div class="race-skin-select" id="raceSkinWrap${place}" style="grid-column:2/4;${kind==='skin'?'':'display:none'}"><input class="trade-input" id="raceSkin${place}" value="${escapeHtml(row.skin_name||'')}" placeholder="Скин не выбран" readonly><button class="secondary-btn" onclick="openRaceSkinPicker(${place})">ВЫБРАТЬ ПРИЗ: СКИН</button></div></div>`;}).join('');
+ el.innerHTML=Array.from({length:10},(_,i)=>{const place=i+1,row=byPlace.get(place)||{},kind=row.prize_type||'coins';return `<div class="race-prize-edit"><b>${place} место</b><select class="trade-input" id="racePrizeType${place}" onchange="toggleRacePrizeType(${place})"><option value="coins" ${kind==='coins'?'selected':''}>Монеты</option><option value="skin" ${kind==='skin'?'selected':''}>Скин</option></select><input class="trade-input" id="racePrize${place}" type="number" min="0" step="0.01" value="${(Number(row.reward_cents||0)/100).toFixed(2)}" placeholder="Монеты" style="${kind==='skin'?'display:none':''}"><div class="race-skin-select" id="raceSkinWrap${place}" style="grid-column:2/4;${kind==='skin'?'':'display:none'}"><input class="trade-input" id="raceSkin${place}" value="${escapeHtml(row.skin_name||'')}" placeholder="Скин не выбран" readonly><button class="secondary-btn" onclick="openRaceSkinPicker(${place})">ВЫБРАТЬ ПРИЗ: СКИН</button>${row.skin_name?`<div class="race-prize-preview"><img src="${escapeHtml(row.skin_image_url||'')}"><span>${escapeHtml(row.skin_name)}</span></div>`:''}</div></div>`;}).join('');
 }
 function toggleRacePrizeType(place){const kind=document.getElementById('racePrizeType'+place)?.value;const moneyInput=document.getElementById('racePrize'+place),wrap=document.getElementById('raceSkinWrap'+place);if(moneyInput)moneyInput.style.display=kind==='skin'?'none':'block';if(wrap)wrap.style.display=kind==='skin'?'block':'none';}
-let raceSkinTargetPlace=0;let raceCountdown=0;
-async function openRaceSkinPicker(place){raceSkinTargetPlace=place;const modal=document.getElementById('raceSkinModal'),el=document.getElementById('raceSkinCatalog');modal.classList.add('show');el.innerHTML='<div class="empty">Загружаем каталог...</div>';try{const d=await api('/api/race/skin-catalog');el.innerHTML=(d.skins||[]).map(x=>`<button class="race-skin-choice" onclick="selectRaceSkin(decodeURIComponent('${encodeURIComponent(x.name)}'))"><img src="${escapeHtml(x.image)}" onerror="this.style.opacity='.15'"><b>${escapeHtml(x.name)}</b></button>`).join('')||'<div class="empty">Каталог пока пуст</div>';}catch(e){el.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`;}}
-function selectRaceSkin(name){const input=document.getElementById('raceSkin'+raceSkinTargetPlace);if(input)input.value=name;closeRaceSkinPicker();}
-function closeRaceSkinPicker(){document.getElementById('raceSkinModal')?.classList.remove('show');}
+let raceSkinTargetPlace=0;let raceCountdown=0;let raceSkinCatalogCache=[];
+async function openRaceSkinPicker(place){
+ raceSkinTargetPlace=Number(place)||0;const modal=document.getElementById('raceSkinModal'),el=document.getElementById('raceSkinCatalog');if(!modal||!el)return;
+ modal.classList.add('show');document.body.style.overflow='hidden';el.innerHTML='<div class="empty">Загружаем 50 скинов...</div>';
+ try{const d=await api('/api/race/skin-catalog');raceSkinCatalogCache=(d.skins||[]).slice(0,50);if(raceSkinCatalogCache.length!==50)throw new Error('Каталог загрузился не полностью: найдено '+raceSkinCatalogCache.length+' из 50 скинов. Обнови страницу или проверь каталог в базе.');
+ el.innerHTML=raceSkinCatalogCache.map((x,i)=>`<button type="button" class="race-skin-choice" data-skin-index="${i}"><img src="${escapeHtml(x.image)}" loading="lazy" onerror="this.style.opacity='.15'"><b>${escapeHtml(x.name)}</b></button>`).join('');
+ el.querySelectorAll('[data-skin-index]').forEach(btn=>btn.addEventListener('click',()=>selectRaceSkin(Number(btn.dataset.skinIndex))));
+ }catch(e){el.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`;}
+}
+async function selectRaceSkin(index){
+ const skin=raceSkinCatalogCache[index];if(!skin)return;const place=raceSkinTargetPlace,input=document.getElementById('raceSkin'+place);if(input)input.value=skin.name;
+ const wrap=document.getElementById('raceSkinWrap'+place);if(wrap){let preview=wrap.querySelector('.race-prize-preview');if(!preview){preview=document.createElement('div');preview.className='race-prize-preview';wrap.appendChild(preview);}preview.innerHTML=`<img src="${escapeHtml(skin.image)}"><span>${escapeHtml(skin.name)}</span>`;}
+ closeRaceSkinPicker();
+ try{await adminSavePrizes();notify('Скин сохранён как приз для '+place+' места');}catch(e){notify('Скин выбран, но не сохранён: '+e.message);}
+}
+function closeRaceSkinPicker(){document.getElementById('raceSkinModal')?.classList.remove('show');document.body.style.overflow='';}
 async function loadRace() {
     const el=document.getElementById('raceTable');
     try {
