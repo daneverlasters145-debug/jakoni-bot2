@@ -1717,7 +1717,7 @@ function imageHtml(url, name='') {
     if (!src) {
         return `<div class="skin-visual"><div class="skin-image-fallback" role="img" aria-label="${escapeHtml(name)}"><span>✦</span><small>Изображение загружается</small></div></div>`;
     }
-    return `<div class="skin-visual"><img class="skin-image" src="${src}" alt="${escapeHtml(name)}" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')" onerror="skinImageFailed(this)"></div>`;
+    return `<div class="skin-visual"><img class="skin-image" src="${src}" alt="${escapeHtml(name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('is-loaded')" onerror="skinImageFailed(this)"></div>`;
 }
 
 async function api(path, method='GET', body=null) {
@@ -2373,7 +2373,7 @@ async function loadTargets() {
         const countEl = document.getElementById('upgradeCatalogCount');
         if (countEl) countEl.textContent = `${Number(data.catalog_count ?? targets.length)}/${Number(data.catalog_goal || 400)}`;
         renderTargets();
-        if (data.catalog_loading) setTimeout(() => loadTargets(), 15000);
+        if (data.catalog_loading) setTimeout(() => loadTargets(), 60000);
 
     } catch(e) {
         notify(e.message);
@@ -2418,7 +2418,7 @@ function renderTargets() {
     const el = document.getElementById('upgradeTargets');
 
     if (!targets.length) {
-        el.innerHTML = '<div class="empty">Каталог Steam наполняется. Цены и иконки загружаются…</div>';
+        el.innerHTML = '<div class="empty">Каталог пока пуст. Обновление цен Market.CSGO выполняется в фоне. Если источник временно недоступен, попробуй открыть апгрейд позже.</div>';
         return;
     }
 
