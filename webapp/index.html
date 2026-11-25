@@ -1220,6 +1220,14 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
 .exchange-target-list{overflow:auto;padding:0 13px 10px;display:grid;gap:7px}.exchange-target{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px;border-radius:14px;background:#ffffff08;border:1px solid #ffffff12;color:#fff;text-align:left}.exchange-target img{width:48px;height:42px;object-fit:contain}.exchange-target b{display:block;font-size:11px;line-height:1.3}.exchange-target small{display:block;color:#d4a7ca;font-size:10px;margin-top:4px}.exchange-target strong{font-size:11px;color:#ffd36b;white-space:nowrap}.exchange-target:active{transform:scale(.985);border-color:#d34b9b}
 .exchange-modal-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-top:1px solid #ffffff12}.exchange-modal-foot small{font-size:10px;color:var(--muted)}.exchange-modal-foot button{margin:0;padding:9px 12px;font-size:11px}.exchange-empty{padding:22px 10px;text-align:center;color:var(--muted);font-size:12px}
 
+
+/* BATTLE PASS */
+.bp-card{padding:15px;margin:14px 0 18px;border:1px solid rgba(177,44,255,.35);background:linear-gradient(135deg,#21122f,#11111b 68%,#24152b);border-radius:20px;box-shadow:0 12px 34px #0008}
+.bp-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.bp-title{font-size:19px;font-weight:950;letter-spacing:.5px}.bp-sub{font-size:11px;color:var(--muted);margin-top:4px}.bp-badge{font-size:10px;font-weight:900;color:#e8c8ff;background:#7737a833;border:1px solid #a75ce966;padding:7px 9px;border-radius:20px}
+.bp-progress{height:7px;background:#ffffff15;border-radius:9px;overflow:hidden;margin:13px 0 7px}.bp-progress>i{display:block;height:100%;background:linear-gradient(90deg,#8b3dff,#ff59bb);border-radius:9px;width:0}
+.bp-progress-label{display:flex;justify-content:space-between;color:#aaa;font-size:10px}.bp-tracks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}.bp-track{border:1px solid #ffffff16;border-radius:13px;padding:10px;background:#ffffff08}.bp-track b{display:block;font-size:12px;margin-bottom:4px}.bp-track small{font-size:10px;color:#aaa;line-height:1.4}.bp-actions{display:flex;gap:8px;margin-top:12px}.bp-actions button{flex:1;min-width:0;padding:11px 8px;border-radius:12px;font-size:11px}.bp-days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:14px}.bp-day{border:1px solid #ffffff16;background:#ffffff08;border-radius:10px;padding:8px 3px;text-align:center;min-height:82px}.bp-day b{display:block;font-size:11px}.bp-day small{display:block;font-size:9px;color:#b9a9c6;margin-top:5px;line-height:1.2}.bp-day .bp-free-reward{color:#d9d9e5}.bp-day .bp-premium-reward{color:#e8b9ff}.bp-day.done{border-color:#39d99a88;background:#1b6c4b22}.bp-day.current{border-color:#c05aff;box-shadow:0 0 12px #a83cff33}.bp-day.locked{opacity:.6}.bp-note{font-size:10px;color:#aaa;line-height:1.45;margin-top:10px}
+.avatar{cursor:pointer;border:0}.avatar-menu{display:none;position:absolute;right:0;top:48px;z-index:1000;min-width:155px;padding:7px;background:#19151f;border:1px solid #ffffff20;border-radius:13px;box-shadow:0 12px 30px #000b}.avatar-menu.open{display:block}.avatar-menu button{display:block;width:100%;text-align:left;background:transparent;border:0;color:#fff;padding:11px;border-radius:9px;font-weight:800}.avatar-menu button:active{background:#ffffff12}.header-right{position:relative}
+
 </style>
 </head>
 
@@ -1236,7 +1244,8 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
             <span id="onlineCount">0</span> ONLINE
         </div>
 
-        <div class="avatar" id="headerAvatar">J</div>
+        <button class="avatar" id="headerAvatar" type="button" aria-label="Меню пользователя" onclick="toggleAvatarMenu()">J</button>
+        <div class="avatar-menu" id="avatarMenu"><button onclick="showPage('inventory');toggleAvatarMenu(true)">🎒 Инвентарь</button></div>
     </div>
 </header>
 
@@ -1245,15 +1254,13 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
 
 <section class="page active" id="page-home">
 
-    <div style="margin-top:22px">
-        <div class="live-head">
-            <div class="live-title">🔴 LIVE DROP</div>
-            <div class="live-badge">В РЕАЛЬНОМ ВРЕМЕНИ</div>
-        </div>
-
-        <div class="live-feed" id="liveFeed">
-            <div class="empty">Загружаем последние дропы...</div>
-        </div>
+    <div class="bp-card" id="battlePassCard">
+      <div class="bp-head"><div><div class="bp-title">⚔️ BATTLE PASS</div><div class="bp-sub">30 дней наград · личный прогресс</div></div><span class="bp-badge" id="bpBadge">FREE</span></div>
+      <div class="bp-progress"><i id="bpProgressBar"></i></div><div class="bp-progress-label"><span id="bpProgressText">0 / 30 дней</span><span id="bpTimer">День 1 доступен</span></div>
+      <div class="bp-tracks"><div class="bp-track"><b>🆓 FREE</b><small>Награда за каждый открытый день</small></div><div class="bp-track"><b>💎 PREMIUM</b><small>Дополнительные награды и скины</small></div></div>
+      <div class="bp-actions"><button class="primary-btn" id="bpClaimFree" onclick="claimBattlePass('free')">ЗАБРАТЬ FREE</button><button class="secondary-btn" id="bpPremiumButton" onclick="buyBattlePassPremium()">PREMIUM · 899 🌑</button></div>
+      <div class="bp-days" id="bpDays"><div class="empty">Загружаем награды...</div></div>
+      <div class="bp-note" id="bpNote">Следующий день открывается через 24 часа после предыдущего получения. Пропуски не сжигают награды.</div>
     </div>
 
     <div class="balance-card">
@@ -1295,10 +1302,25 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
 
 
 
-    <div class="section-title">🎁 ВЫБЕРИ СВОЙ КЕЙС</div>
-    <div class="section-subtitle">9 КЕЙСОВ · РАЗНЫЕ УРОВНИ · РЕДКИЕ ПРЕДМЕТЫ</div>
+</section>
 
+
+<!-- CASES TAB -->
+<section class="page" id="page-cases">
+
+    <div class="section-title">🎁 КЕЙСЫ</div>
+    <div class="section-subtitle">ВЫБИРАЙ КЕЙС И ЗАБИРАЙ РЕДКИЕ ПРЕДМЕТЫ</div>
     <div class="case-grid" id="caseGrid"></div>
+
+    <div style="margin-top:22px">
+        <div class="live-head">
+            <div class="live-title">🔴 LIVE DROP</div>
+            <div class="live-badge">В РЕАЛЬНОМ ВРЕМЕНИ</div>
+        </div>
+        <div class="live-feed" id="liveFeed">
+            <div class="empty">Загружаем последние дропы...</div>
+        </div>
+    </div>
 
 </section>
 
@@ -1308,7 +1330,7 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
 <section class="page" id="page-case">
 
     <div class="back-row">
-        <button class="back-btn" onclick="showPage('home')">‹</button>
+        <button class="back-btn" onclick="showPage('cases')">‹</button>
 
         <div>
             <div class="case-heading" id="caseTitle">КЕЙС</div>
@@ -1603,7 +1625,8 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
 <nav class="bottom-nav">
     <div class="nav-inner">
 
-        <button class="nav-btn active" data-page="home" onclick="showPage('home')"><span class="icon">🎁</span>КЕЙСЫ</button>
+        <button class="nav-btn active" data-page="home" onclick="showPage('home')"><span class="icon">🏠</span>ГЛАВНАЯ</button>
+        <button class="nav-btn" data-page="cases" onclick="showPage('cases')"><span class="icon">🎁</span>КЕЙСЫ</button>
 
         <button class="nav-btn" data-page="upgrade" onclick="showPage('upgrade')">
             <span class="icon">⚡</span>
@@ -1617,7 +1640,6 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
 
         <button class="nav-btn" data-page="tasks" onclick="showPage('tasks')"><span class="icon">🎯</span>ЗАДАНИЯ</button>
         <button class="nav-btn" data-page="race" onclick="showPage('race')"><span class="icon">🏁</span>ГОНКА</button>
-        <button class="nav-btn" data-page="inventory" onclick="showPage('inventory')"><span class="icon">🎒</span>ИНВЕНТАРЬ</button>
 
     </div>
 </nav>
@@ -1802,6 +1824,52 @@ async function api(path, method='GET', body=null) {
 
 
 /* =====================================================
+   BATTLE PASS
+===================================================== */
+let battlePassData = null;
+let bpRefreshTimer = null;
+const bpRewardPreview = [
+  '5 🌑','7 🌑','10 🌑','Скин','15 🌑','10 🌑','25 🌑','12 🌑','15 🌑','30 🌑',
+  '17 🌑','Скин','20 🌑','37 🌑','50 🌑','25 🌑','30 🌑','Скин','40 🌑','60 🌑',
+  '50 🌑','Скин','62 🌑','75 🌑','Скин','87 🌑','100 🌑','Редкий скин','125 🌑','Эпик'
+];
+const bpPremiumPreview = [
+  '15 🌑','Скин','25 🌑','35 🌑','Скин','40 🌑','50 🌑','Скин','60 🌑','Скин',
+  '50 🌑','75 🌑','Скин','100 🌑','Эпик','75 🌑','100 🌑','Скин','125 🌑','150 🌑',
+  '2 скина','150 🌑','Эпик','175 🌑','200 🌑','Скин','225 🌑','250 🌑','Эпик','Легендарный'
+];
+async function loadBattlePass(){
+  const box=document.getElementById('bpDays'); if(!box)return;
+  try{
+    battlePassData=await api('/api/battle-pass');
+    const d=battlePassData, progress=Number(d.progress_day||0);
+    document.getElementById('bpProgressText').textContent=`${progress} / 30 дней`;
+    document.getElementById('bpProgressBar').style.width=(progress/30*100)+'%';
+    document.getElementById('bpBadge').textContent=d.premium?'PREMIUM АКТИВЕН':'FREE';
+    document.getElementById('bpPremiumButton').textContent=d.premium?'PREMIUM АКТИВЕН':'PREMIUM · 899 🌑';
+    document.getElementById('bpPremiumButton').disabled=!!d.premium;
+    document.getElementById('bpClaimFree').disabled=!d.ready;
+    document.getElementById('bpClaimFree').textContent=progress>=30?'СЕЗОН ЗАВЕРШЁН':(d.ready?'ЗАБРАТЬ FREE':'ОЖИДАНИЕ');
+    document.getElementById('bpTimer').textContent=progress>=30?'Все дни пройдены':(d.ready?`День ${progress+1} доступен`:`Следующий через ${formatBpTime(d.seconds_to_next)}`);
+    const claimed=new Set((d.claims||[]).map(x=>`${x.day}:${x.track}`));
+    box.innerHTML=Array.from({length:30},(_,i)=>{const day=i+1,done=day<=progress,cur=day===progress+1&&d.ready;let cls=done?'done':cur?'current':'locked';let icon=done?'✓':cur?'●':'🔒';let premiumDone=d.premium&&claimed.has(day+':premium');return `<div class="bp-day ${cls}"><b>${icon} ДЕНЬ ${day}</b><small class="bp-free-reward">FREE · ${bpRewardPreview[i]}</small><small class="bp-premium-reward">💎 ${bpPremiumPreview[i]}${premiumDone?' ✓':''}</small></div>`}).join('');
+    if(d.premium){document.getElementById('bpNote').textContent='PREMIUM активен: награды за уже открытые дни выданы, следующие PREMIUM-награды будут начисляться вместе с FREE.'}
+  }catch(e){box.innerHTML=`<div class="empty">${escapeHtml(e.message||'Не удалось загрузить BATTLE PASS')}</div>`}
+}
+function formatBpTime(sec){sec=Math.max(0,Number(sec)||0);const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;return `${h}ч ${m}м ${s}с`}
+async function claimBattlePass(track){
+  try{const r=await api('/api/battle-pass/claim','POST',{track});notify(r.message||'Награда получена');await Promise.all([loadBattlePass(),loadMe(),loadInventory()]);}
+  catch(e){notify(e.message)}
+}
+async function buyBattlePassPremium(){
+  if(!confirm('Купить BATTLE PASS PREMIUM за 899 🌑? Награды за уже открытые дни будут выданы сразу.'))return;
+  try{const r=await api('/api/battle-pass/premium','POST',{});notify(r.message||'PREMIUM активирован');await Promise.all([loadBattlePass(),loadMe(),loadInventory()]);}
+  catch(e){notify(e.message)}
+}
+function toggleAvatarMenu(forceClose=false){const menu=document.getElementById('avatarMenu');if(!menu)return;if(forceClose)menu.classList.remove('open');else menu.classList.toggle('open')}
+document.addEventListener('click',e=>{const menu=document.getElementById('avatarMenu'),avatar=document.getElementById('headerAvatar');if(menu&&!menu.contains(e.target)&&e.target!==avatar)menu.classList.remove('open')});
+
+/* =====================================================
    NAVIGATION
 ===================================================== */
 
@@ -1823,6 +1891,8 @@ function showPage(name) {
     if (!page) return;
 
     page.classList.add('active');
+
+    if (name === 'home') loadBattlePass();
 
     if (name === 'upgrade') {
         loadInventory();
@@ -3031,6 +3101,8 @@ async function copyRef() {
 async function init() {
 
     await loadMe();
+
+    await loadBattlePass();
 
     await loadCases();
 
