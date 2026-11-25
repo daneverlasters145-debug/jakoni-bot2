@@ -543,6 +543,7 @@ button {
 
 .roulette-track {
     height:100%;
+    will-change:transform;
     display:flex;
     align-items:center;
     gap:9px;
@@ -838,10 +839,11 @@ button {
 }
 
 .inventory-actions {
-    display:flex;
-    flex-direction:column;
-    gap:6px;
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; min-width:0; width:100%;
 }
+.inventory-actions button { width:100%; min-width:0; min-height:36px; box-sizing:border-box; display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15; }
+.inventory-sell-all { width:100%; margin:8px 0 12px; }
+.inventory-card{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.inventory-card .inventory-details{flex:1;min-width:110px}.inventory-card .inventory-actions{flex:0 0 100%;}
 
 .inventory-actions button {
     font-size:9px;
@@ -1248,6 +1250,7 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
     <section class="home-tasks-section">
       <div class="home-race-head"><div><h2>🎯 Задания</h2><p>Выполняй и забирай награды</p></div><span>REWARDS</span></div>
       <div id="dailyUsernameTask" class="panel daily-username-task"><div class="empty">Проверяем ежедневное задание...</div></div>
+      <div id="referrals10Task" class="panel daily-username-task"><div class="empty">Проверяем приглашённых друзей...</div></div>
       <div id="homeTasksList"><div class="empty">Загружаем задания...</div></div>
     </section>
 </section>
@@ -1384,9 +1387,9 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
     <select class="trade-input" id="adminPromoCase">
       <option value="promo_free">🎁 БЕСПЛАТНЫЙ ПРОМО-КЕЙС</option>
       <option value="starter">ПЕРВЫЙ ДРОП</option>
+      <option value="farm">ФАРМ-КЕЙС</option>
       <option value="bronze">БРОНЗОВЫЙ РЕЙД</option>
-      <option value="silver">СЕРЕБРЯНЫЙ АРСЕНАЛ</option>
-      <option value="gold">ЗОЛОТОЙ СЕЙФ</option>
+            <option value="gold">ЗОЛОТОЙ СЕЙФ</option>
       <option value="platinum">ПЛАТИНОВЫЙ КОНТРАКТ</option>
       <option value="diamond">АЛМАЗНЫЙ УРОВЕНЬ</option>
       <option value="elite">ЭЛИТНЫЙ ЛУТ</option>
@@ -2002,8 +2005,8 @@ async function selectCase(id) {
         }
         document.getElementById('caseItems').innerHTML = caseItems.map(x => `<div class="item-card">${imageHtml(x.image_url, x.name)}<b>${escapeHtml(x.display_name || x.name)}</b><small>${money(x.price_cents)} 🌑</small></div>`).join('');
         setOpenCount(1);
-        createRoulette(caseItems);
         showPage('case');
+        requestAnimationFrame(() => createRoulette(caseItems));
         showBackButton();
     } catch(e) { notify(e.message); }
 }
@@ -2025,23 +2028,31 @@ function setOpenCount(count) {
 
 function createRoulette(items, finalItem=null, durationMs=3000) {
     const track = document.getElementById('rouletteTrack');
+    if (!track || !items?.length) return Promise.resolve();
+    const cardCount = 61;
+    const centerIndex = 42;
     const list = [];
-    const rounds = finalItem ? 52 : 34;
-    for (let i = 0; i < rounds; i++) list.push(items[Math.floor(Math.random() * items.length)]);
-    if (finalItem) list.push(finalItem); else list.push(items[0]);
-    track.style.transition = 'none';
-    track.style.transform = 'translateX(0px)';
-    track.innerHTML = list.map(x => `<div class="roulette-card">${imageHtml(x.image_url, x.name)}<small>${escapeHtml(x.display_name || x.name)}</small></div>`).join('');
-    return new Promise(resolve => {
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-            if (!finalItem) { resolve(); return; }
-            const cards = track.children, winner = cards[cards.length - 1], box = track.parentElement;
-            const distance = (winner.offsetLeft + winner.offsetWidth / 2) - box.clientWidth / 2;
-            track.style.transition = `transform ${durationMs}ms cubic-bezier(.08,.78,.08,1)`;
-            track.style.transform = `translateX(${-distance}px)`;
-            setTimeout(() => { winner.classList.add('winner'); resolve(); }, durationMs + 80);
-        }));
-    });
+    for (let i=0; i<cardCount; i++) {
+        if (finalItem && i===centerIndex) list.push(finalItem);
+        else list.push(items[Math.floor(Math.random()*items.length)]);
+    }
+    track.style.transition='none';
+    track.style.transform='translateX(0px)';
+    track.innerHTML=list.map(x=>`<div class="roulette-card">${imageHtml(x.image_url||x.image,x.name)}<small>${escapeHtml(x.display_name||x.name)}</small></div>`).join('');
+    return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        const cards=track.children, box=track.parentElement;
+        if (!finalItem) {
+            const anchor=cards[Math.floor(cardCount/2)];
+            const dx=(anchor.offsetLeft+anchor.offsetWidth/2)-box.clientWidth/2;
+            track.style.transform=`translateX(${-dx}px)`;
+            return resolve();
+        }
+        const winner=cards[centerIndex];
+        const distance=(winner.offsetLeft+winner.offsetWidth/2)-box.clientWidth/2;
+        track.style.transition=`transform ${durationMs}ms cubic-bezier(.08,.78,.08,1)`;
+        track.style.transform=`translateX(${-distance}px)`;
+        setTimeout(()=>{winner.classList.add('winner');resolve();},durationMs+100);
+    })));
 }
 
 async function openCase() {
@@ -2176,7 +2187,7 @@ function renderInventory() {
     }
 
     const statsHtml = `<div class="panel" style="padding:12px;margin:10px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center"><div><b>${Number(stats.opened_cases||0)}</b><small class="muted" style="display:block">Открыто кейсов</small></div><div><b>${Number(stats.upgrades||0)}</b><small class="muted" style="display:block">Апгрейдов</small></div><div><b>${Number(stats.activated_promocodes||0)}</b><small class="muted" style="display:block">Промокодов</small></div></div>`;
-    el.innerHTML = statsHtml + inventory.map(x => {
+    el.innerHTML = statsHtml + `<button class="primary-btn inventory-sell-all" onclick="sellAllItems()">💰 ПРОДАТЬ ВСЁ</button>` + inventory.map(x => {
 
         const status = x.status === 'available'
             ? 'Доступен'
@@ -2282,6 +2293,18 @@ async function loadReferrals(){
     finally{referralLoading=false;}
 }
 async function changeReferralPage(delta){const next=referralPage+delta;if(next<1||next>referralPages)return;referralPage=next;await loadReferrals();}
+
+async function sellAllItems() {
+    const available = inventory.filter(x => x.status === 'available');
+    if (!available.length) { notify('Нет предметов для продажи'); return; }
+    const total = available.reduce((sum,x) => sum + Number(x.value_cents||0),0);
+    if (!confirm(`Продать все ${available.length} доступных предметов за ${money(total)} 🌑?`)) return;
+    try {
+        const result = await api('/api/inventory/sell-all', 'POST', {});
+        notify(result.message || 'Все предметы проданы');
+        await loadInventory(); await loadMe();
+    } catch(e) { notify(e.message); }
+}
 
 async function sellItem(id) {
     if (!confirm('Продать предмет по зафиксированной цене и получить луны на баланс?')) return;
@@ -2704,6 +2727,7 @@ async function loadTasks() {
         await loadAdminTaskSubmissions();
         await loadAdminPromos();
         await loadDailyUsernameTask();
+        await loadReferralMilestone();
     } catch(e) { el.innerHTML = `<div class="empty">Не удалось загрузить задания: ${escapeHtml(e.message)}<br><button class="secondary-btn" style="margin-top:10px" onclick="loadTasks()">ПОВТОРИТЬ</button></div>`; }
 }
 
@@ -2800,11 +2824,20 @@ async function loadAdminWithdrawals(){const el=document.getElementById('adminWit
 async function reviewWithdrawal(id,action){if(!confirm(action==='approve'?'Подтвердить заявку? Предмет нужно будет отправить вручную в Steam.':'Отклонить заявку и вернуть предмет в инвентарь?'))return;try{await api('/api/admin/withdrawals/'+id,'POST',{action});notify('Заявка обработана');await loadAdminWithdrawals();await loadInventory();}catch(e){notify(e.message);}}
 
 
+async function loadReferralMilestone(){
+ const el=document.getElementById('referrals10Task');if(!el)return;
+ try{const d=await api('/api/tasks/referrals-10');
+ const status=d.claimed?'Награда уже получена':(d.eligible?'Условие выполнено — забирай награду':`Приглашено ${d.referrals} из 10 друзей`);
+ el.innerHTML=`<div class="daily-name-row"><div class="task-channel-avatar task-channel-fallback">👥</div><div class="daily-name-copy"><b>ПРИГЛАСИ 10 ДРУЗЕЙ</b><p class="muted">Пригласи 10 пользователей по своей реферальной ссылке и получи награду.</p><strong>+100 🌑</strong><small>${escapeHtml(status)}</small></div><button class="secondary-btn daily-name-action" ${d.claimed||!d.eligible?'disabled':''} onclick="claimReferralMilestone()">${d.claimed?'ПОЛУЧЕНО':(d.eligible?'ЗАБРАТЬ':`${d.referrals}/10`)}</button></div>`;
+ }catch(e){el.innerHTML=`<div class="muted">Не удалось проверить реферальное задание: ${escapeHtml(e.message)}</div>`;}
+}
+async function claimReferralMilestone(){try{const d=await api('/api/tasks/referrals-10/claim','POST',{});notify(`Начислено +${money(d.reward_cents)} 🌑`);await loadMe();await loadReferralMilestone();}catch(e){notify(e.message);await loadReferralMilestone();}}
+
 async function loadDailyUsernameTask(){
  const el=document.getElementById('dailyUsernameTask'); if(!el)return;
  try{const d=await api('/api/tasks/daily-username');
   const status=d.claimed?'Награда за сегодня получена':(d.eligible?'Имя подходит — забирай награду':'Добавь @jakonigifts_bot в имя или фамилию Telegram');
-  el.innerHTML=`<div class="daily-name-row"><div class="task-channel-avatar task-channel-fallback">🌑</div><div class="daily-name-copy"><b>Бонус за имя</b><p class="muted">Добавь @jakonigifts_bot в имя или фамилию Telegram</p><strong>+10 🌑 ежедневно</strong><small>${escapeHtml(d.claimed?'Сегодня уже получено':(d.eligible?'Имя подходит — можно забрать':'Нажми «Проверить» после изменения имени'))}</small></div><button class="secondary-btn daily-name-action" onclick="${d.claimed?'loadDailyUsernameTask()':(d.eligible?'claimDailyUsernameTask()':'checkDailyUsernameTask()')}">${d.claimed?'ГОТОВО':(d.eligible?'ЗАБРАТЬ':'ПРОВЕРИТЬ')}</button></div>`;
+  el.innerHTML=`<div class="daily-name-row"><div class="task-channel-avatar task-channel-fallback">🌑</div><div class="daily-name-copy"><b>ЕЖЕДНЕВНЫЙ ФАРМ</b><p class="muted">Ежедневная награда +10 🌑. Для проверки добавь @jakonigifts_bot в имя или фамилию Telegram.</p><strong>+10 🌑 ежедневно</strong><small>${escapeHtml(d.claimed?'Сегодня уже получено':(d.eligible?'Имя подходит — можно забрать':'Нажми «Проверить» после изменения имени'))}</small></div><button class="secondary-btn daily-name-action" onclick="${d.claimed?'loadDailyUsernameTask()':(d.eligible?'claimDailyUsernameTask()':'checkDailyUsernameTask()')}">${d.claimed?'ГОТОВО':(d.eligible?'ЗАБРАТЬ':'ПРОВЕРИТЬ')}</button></div>`;
  }catch(e){el.innerHTML=`<div class="muted">Не удалось проверить ежедневное задание: ${escapeHtml(e.message)}</div>`;}
 }
 async function checkDailyUsernameTask(){try{const d=await api('/api/tasks/daily-username');if(d.claimed){notify('Награда за сегодня уже получена');}else if(d.eligible){notify('Имя подходит — нажми «Забрать»');}else{notify('Telegram ещё не передал обновлённое имя. Закрой Mini App и открой заново после изменения имени или фамилии.');}await loadDailyUsernameTask();}catch(e){notify(e.message);}}
