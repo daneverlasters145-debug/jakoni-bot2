@@ -1231,6 +1231,26 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
 .bp-progress-label{display:flex;justify-content:space-between;color:#aaa;font-size:10px}.bp-tracks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}.bp-track{border:1px solid #ffffff16;border-radius:13px;padding:10px;background:#ffffff08}.bp-track b{display:block;font-size:12px;margin-bottom:4px}.bp-track small{font-size:10px;color:#aaa;line-height:1.4}.bp-actions{display:flex;gap:8px;margin-top:12px}.bp-actions button{flex:1;min-width:0;padding:11px 8px;border-radius:12px;font-size:11px}.bp-days{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;padding:0 10px 7px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#9b54c7 #ffffff12}.bp-day{flex:0 0 76px;scroll-snap-align:start;border:1px solid #ffffff20;background:#ffffff08;border-radius:8px;padding:7px 4px;text-align:center;min-height:110px;display:flex;flex-direction:column;gap:6px}.bp-day b{display:block;font-size:9px;white-space:nowrap}.bp-day small{display:block;font-size:9px;color:#b9a9c6;margin-top:5px;line-height:1.2}.bp-reward-strip{min-height:28px;display:flex;align-items:center;justify-content:center;border-radius:5px;font-size:10px;font-weight:900;line-height:1.1;padding:3px 2px}.bp-free-reward{background:#ffffff12;color:#f0eff8}.bp-premium-reward{background:#7137a633;color:#edcaff;border:1px solid #a75ce933}.bp-mystery-skin{position:relative;display:inline-flex;align-items:center;justify-content:center;width:36px;height:25px;filter:grayscale(1) brightness(.55);opacity:.85}.bp-mystery-skin svg{width:38px;height:20px;color:#b8b8c2}.bp-mystery-skin i{position:absolute;font-style:normal;font-size:13px;font-weight:1000;color:#fff;text-shadow:0 1px 4px #000;filter:none}.bp-day .bp-free-reward{color:#d9d9e5}.bp-day .bp-premium-reward{color:#e8b9ff}.bp-day.done{border-color:#39d99a88;background:#1b6c4b22}.bp-day.current{border-color:#c05aff;box-shadow:0 0 12px #a83cff33}.bp-day.locked{opacity:.6}.bp-note{font-size:10px;color:#aaa;line-height:1.45;margin-top:10px}
 .avatar{cursor:pointer;border:0}.avatar-menu{display:none;position:absolute;right:0;top:48px;z-index:1000;min-width:155px;padding:7px;background:#19151f;border:1px solid #ffffff20;border-radius:13px;box-shadow:0 12px 30px #000b}.avatar-menu.open{display:block}.avatar-menu button{display:block;width:100%;text-align:left;background:transparent;border:0;color:#fff;padding:11px;border-radius:9px;font-weight:800}.avatar-menu button:active{background:#ffffff12}.header-right{position:relative}
 
+
+/* BATTLE PASS clean ticket + referral race preview */
+.bp-card{width:calc(100% + 16px);margin:14px -8px 18px;padding:16px;border-radius:22px;background:radial-gradient(ellipse at 100% 0%,#8b36b733,transparent 48%),linear-gradient(145deg,#21162b,#100f19 70%,#24152a);border-color:#8b43a7;box-shadow:0 16px 38px #0008,0 0 24px #9a3dc522}
+.bp-ticket{padding:10px 4px;border-radius:16px;background:linear-gradient(145deg,#0c0b12,#17111f);border-color:#a86ac8}
+.bp-days{gap:9px;padding:4px 8px 10px}
+.bp-day{flex-basis:92px;min-height:124px;padding:8px 6px;border-radius:12px;gap:7px}
+.bp-day b{font-size:9px;letter-spacing:.25px}
+.bp-reward-strip{min-height:38px;flex-direction:column;gap:3px;padding:5px 3px;border-radius:8px;white-space:normal;overflow:hidden}
+.bp-reward-strip small{font-size:9px;font-weight:900;line-height:1;color:#fff9;margin:0}
+.bp-reward-strip strong{font-size:11px;line-height:1.1;max-width:100%;overflow-wrap:anywhere}
+.bp-claim-reward{width:100%;border:1px solid #ffffff35;cursor:pointer;box-shadow:0 3px 9px #0004}
+.bp-free-reward{background:linear-gradient(145deg,#24414b,#172c37);border:1px solid #5792a5;color:#e9faff}
+.bp-premium-reward{background:linear-gradient(145deg,#583b20,#35231d);border:1px solid #b9874e;color:#fff0c8}
+.bp-actions{margin-top:12px}.bp-actions button{width:100%;padding:14px 10px;border-radius:14px;font-size:12px}
+.home-race-card{margin:18px 0;padding:16px;border:1px solid #8c3d70;border-radius:22px;background:radial-gradient(ellipse at 100% 0%,#a42d7130,transparent 55%),linear-gradient(145deg,#211521,#100d17);box-shadow:0 12px 30px #0006}
+.home-race-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.home-race-head h2{font-size:19px;margin:0}.home-race-head p{font-size:11px;color:#bdaabb;margin:5px 0 0}.home-race-head>span{font-size:9px;font-weight:900;color:#ff8bbd;border:1px solid #a63c76;border-radius:20px;padding:6px 8px}
+.home-race-row{display:grid;grid-template-columns:28px 34px minmax(0,1fr) auto;align-items:center;gap:9px;padding:9px 7px;margin-top:7px;border:1px solid #69425e;border-radius:13px;background:#ffffff08}.home-race-row img,.home-race-avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#56314f;display:grid;place-items:center;font-weight:900}.home-race-place{background:#503b37;border-radius:9px;padding:7px;text-align:center;font-weight:900;color:#ffdb8b}.home-race-row b{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.home-race-row strong{font-size:11px;color:#ffda75;white-space:nowrap}.home-race-join{width:100%;margin-top:13px;padding:14px 10px;font-size:11px}.home-race-join b{float:right;font-size:18px;line-height:12px}
+.race-join-btn{width:100%;margin:12px 0;padding:15px;border-radius:15px}.race-join-btn:disabled{opacity:.65;background:linear-gradient(110deg,#236d50,#174c3c);box-shadow:none}
+.race-avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#56314f;border:1px solid #a65b91;display:block}.race-avatar-fallback{display:grid;place-items:center;font-weight:900;color:#fff}.race-podium-card .race-avatar{width:54px;height:54px;margin-top:2px}.race-row{grid-template-columns:30px 36px minmax(0,1fr) auto}.race-row b{grid-column:3;grid-row:1;font-size:12px}.race-row small{grid-column:3;grid-row:2}.race-row strong{grid-column:4;grid-row:1/3}
+@media(min-width:500px){.bp-card{width:calc(100% + 24px);margin-left:-12px;margin-right:-12px}}
 </style>
 </head>
 
@@ -1264,7 +1284,7 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
       <div class="bp-ticket">
         <div class="bp-days" id="bpDays"><div class="empty">Загружаем награды...</div></div>
       </div>
-      <div class="bp-actions"><button class="primary-btn" id="bpClaimFree" onclick="claimBattlePass('free')">ЗАБРАТЬ FREE</button><button class="secondary-btn" id="bpPremiumButton" onclick="buyBattlePassPremium()">PREMIUM · 899 🌑</button></div>
+      <div class="bp-actions"><button class="secondary-btn" id="bpPremiumButton" onclick="buyBattlePassPremium()">КУПИТЬ PREMIUM · 899 🌑</button></div>
       <div class="bp-note" id="bpNote">Следующий день открывается через 24 часа после предыдущего получения. Пропуски не сжигают награды.</div>
     </div>
 
@@ -1273,30 +1293,31 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
 
 
 
+
+    <section class="home-race-card">
+      <div class="home-race-head"><div><h2>🏆 Гонка рефералов</h2><p>Топ участников по приглашённым друзьям</p></div><span>LIVE</span></div>
+      <div id="homeRacePreview"><div class="empty">Загрузка участников...</div></div>
+      <button class="primary-btn home-race-join" onclick="showPage('race')">УЧАСТВОВАТЬ В РЕФЕРАЛЬНОЙ ГОНКЕ <b>›</b></button>
+    </section>
 </section>
 
 
 <!-- CASES TAB -->
 <section class="page" id="page-cases">
 
-        <div class="hero">
-        <h2>ОТКРЫВАЙ.<br><span>ЗАБИРАЙ.</span><br>ПОБЕЖДАЙ.</h2>
-        <p>ТВОЙ ПУТЬ К РЕДКИМ CS2 СКИНАМ НАЧИНАЕТСЯ ЗДЕСЬ.</p>
+    <div style="margin:8px 0 18px">
+        <div class="live-head"><div class="live-title">🔴 LIVE DROP</div><div class="live-badge">В РЕАЛЬНОМ ВРЕМЕНИ</div></div>
+        <div class="live-feed" id="liveFeed"><div class="empty">Загружаем последние дропы...</div></div>
     </div>
 
+    <div class="hero">
+      <h2>ОТКРЫВАЙ.<br><span>ЗАБИРАЙ.</span><br>ПОБЕЖДАЙ.</h2>
+      <p>ТВОЙ ПУТЬ К РЕДКИМ CS2 СКИНАМ НАЧИНАЕТСЯ ЗДЕСЬ.</p>
+    </div>
 
     <div class="section-title">🎁 КЕЙСЫ</div>
     <div class="section-subtitle">ВЫБИРАЙ КЕЙС И ЗАБИРАЙ РЕДКИЕ ПРЕДМЕТЫ</div>
 
-    <div style="margin:14px 0 18px">
-        <div class="live-head">
-            <div class="live-title">🔴 LIVE DROP</div>
-            <div class="live-badge">В РЕАЛЬНОМ ВРЕМЕНИ</div>
-        </div>
-        <div class="live-feed" id="liveFeed">
-            <div class="empty">Загружаем последние дропы...</div>
-        </div>
-    </div>
     <div class="case-grid" id="caseGrid"></div>
 
 </section>
@@ -1492,6 +1513,7 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
 <section class="page" id="page-race">
   <div class="upgrade-banner"><h2>🏁 РЕФЕРАЛЬНАЯ ГОНКА</h2><p>Топ участников по количеству приглашённых друзей.</p></div>
   <div class="panel" style="padding:13px;margin-bottom:12px"><div class="small-label">ТВОЯ ССЫЛКА</div><div class="ref-box" id="raceRefLink">Загрузка...</div><button class="primary-btn" onclick="copyRef()">СКОПИРОВАТЬ ССЫЛКУ</button><p class="muted" style="font-size:10px">Реферальные уровни: 12 🌑 / 6 🌑 / 3 🌑</p></div>
+  <button class="primary-btn race-join-btn" id="raceJoinButton" onclick="joinReferralRace()">🏁 УЧАСТВОВАТЬ В ГОНКЕ</button>
   <div class="race-tabs"><button class="race-tab active" data-race-mode="weekly" onclick="setRaceMode('weekly')">За неделю</button><button class="race-tab" data-race-mode="all" onclick="setRaceMode('all')">За всё время</button></div>
   <div id="raceTable"><div class="empty">Загрузка рейтинга...</div></div>
   <div id="adminRacePanel" class="panel" style="display:none;padding:14px;margin-top:16px">
@@ -1819,18 +1841,27 @@ async function loadBattlePass(){
   const box=document.getElementById('bpDays'); if(!box)return;
   try{
     battlePassData=await api('/api/battle-pass');
-    const d=battlePassData, progress=Number(d.progress_day||0);
+    const d=battlePassData, progress=Number(d.progress_day||0), next=progress+1;
     document.getElementById('bpProgressText').textContent=`${progress} / 30 дней`;
     document.getElementById('bpProgressBar').style.width=(progress/30*100)+'%';
     document.getElementById('bpBadge').textContent=d.premium?'PREMIUM АКТИВЕН':'FREE';
-    document.getElementById('bpPremiumButton').textContent=d.premium?'PREMIUM АКТИВЕН':'PREMIUM · 899 🌑';
+    document.getElementById('bpPremiumButton').textContent=d.premium?'PREMIUM АКТИВЕН':'КУПИТЬ PREMIUM · 899 🌑';
     document.getElementById('bpPremiumButton').disabled=!!d.premium;
-    document.getElementById('bpClaimFree').disabled=!d.ready;
-    document.getElementById('bpClaimFree').textContent=progress>=30?'СЕЗОН ЗАВЕРШЁН':(d.ready?'ЗАБРАТЬ FREE':'ОЖИДАНИЕ');
-    document.getElementById('bpTimer').textContent=progress>=30?'Все дни пройдены':(d.ready?`День ${progress+1} доступен`:`Следующий через ${formatBpTime(d.seconds_to_next)}`);
+    document.getElementById('bpTimer').textContent=progress>=30?'Все дни пройдены':(d.ready?`День ${next} доступен`:`Следующий через ${formatBpTime(d.seconds_to_next)}`);
     const claimed=new Set((d.claims||[]).map(x=>`${x.day}:${x.track}`));
-    box.innerHTML=Array.from({length:30},(_,i)=>{const day=i+1,done=day<=progress,cur=day===progress+1&&d.ready;let cls=done?'done':cur?'current':'locked';let icon=done?'✓':cur?'●':'🔒';let premiumDone=d.premium&&claimed.has(day+':premium');const freeSkin=/скин|эпик/i.test(bpRewardPreview[i]);const freeReward=freeSkin?'<span class="bp-mystery-skin"><svg viewBox="0 0 48 20" aria-hidden="true"><path d="M2 7h8l3-4h8l3 4h7l3 3h11v4H32l-4-2h-7l-2 5h-5l1-6H7L5 9H2z" fill="currentColor"/><path d="M24 3h7v2h-7z" fill="currentColor"/></svg><i>?</i></span>':`<span>${bpRewardPreview[i]}</span>`;return `<div class="bp-day ${cls}"><b>${icon} ДЕНЬ ${day}</b><div class="bp-reward-strip bp-free-reward"><small>FREE</small>${freeReward}</div><div class="bp-reward-strip bp-premium-reward"><small>PREMIUM</small><span>${bpPremiumPreview[i].replace(/💎/g,'🌑')}</span>${premiumDone?' ✓':''}</div></div>`}).join('');
-    if(d.premium){document.getElementById('bpNote').textContent='PREMIUM активен: награды за уже открытые дни выданы, следующие PREMIUM-награды будут начисляться вместе с FREE.'}
+    box.innerHTML=Array.from({length:30},(_,i)=>{
+      const day=i+1,done=day<=progress,cur=day===next&&d.ready;
+      const icon=done?'✓':cur?'●':'🔒';
+      const freeSkin=/скин|эпик/i.test(bpRewardPreview[i]);
+      const freeReward=freeSkin?'<span class="bp-mystery-skin"><svg viewBox="0 0 48 20" aria-hidden="true"><path d="M2 7h8l3-4h8l3 4h7l3 3h11v4H32l-4-2h-7l-2 5h-5l1-6H7L5 9H2z" fill="currentColor"/></svg><i>?</i></span>':`<span>${bpRewardPreview[i]}</span>`;
+      const canFree=cur&&!claimed.has(day+':free');
+      const canPremium=cur&&d.premium&&!claimed.has(day+':premium');
+      const freeHtml=canFree?`<button class="bp-reward-strip bp-free-reward bp-claim-reward" onclick="claimBattlePass('free')"><small>Забрать</small><strong>${freeReward}</strong></button>`:`<div class="bp-reward-strip bp-free-reward"><strong>${freeReward}</strong></div>`;
+      const premText=bpPremiumPreview[i].replace(/💎/g,'🌑');
+      const premHtml=canPremium?`<button class="bp-reward-strip bp-premium-reward bp-claim-reward" onclick="claimBattlePass('free')"><small>Забрать</small><strong>${premText}</strong></button>`:`<div class="bp-reward-strip bp-premium-reward"><strong>${premText}</strong></div>`;
+      return `<div class="bp-day ${done?'done':cur?'current':'locked'}"><b>${icon} ДЕНЬ ${day}</b>${freeHtml}${premHtml}</div>`;
+    }).join('');
+    if(d.premium)document.getElementById('bpNote').textContent='PREMIUM активен: при получении доступного дня начисляются обе награды.';
   }catch(e){box.innerHTML=`<div class="empty">${escapeHtml(e.message||'Не удалось загрузить BATTLE PASS')}</div>`}
 }
 function formatBpTime(sec){sec=Math.max(0,Number(sec)||0);const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;return `${h}ч ${m}м ${s}с`}
@@ -1869,7 +1900,7 @@ function showPage(name) {
 
     page.classList.add('active');
 
-    if (name === 'home') loadBattlePass();
+    if (name === 'home') { loadBattlePass(); loadRace(); }
 
     if (name === 'upgrade') {
         loadInventory();
@@ -3004,21 +3035,27 @@ async function loadRace() {
     const el=document.getElementById('raceTable');
     try {
         const d=await api('/api/race?mode='+raceMode), rows=d.leaderboard||[];
-        const podium=rows.filter(x=>Number(x.place)<=3);
-        const podiumOrder=[1,3,2].map(place=>podium.find(x=>Number(x.place)===place)).filter(Boolean);
-        const rest=rows.filter(x=>Number(x.place)>3);
-        const podiumHtml=podiumOrder.length?`<div class="race-podium">${podiumOrder.map(x=>`<div class="race-podium-card place-${x.place}">
-            <div class="race-ribbon">${x.place} МЕСТО</div>
-            <div class="podium-medal">${x.place===1?'👑':x.place===2?'🥈':'🥉'}</div>
-            <b>${escapeHtml(x.name)}</b>
-            <strong>${Number(x.referrals||0).toLocaleString('ru-RU')} приглаш.</strong>
-            <small>${Number(x.points||0).toLocaleString('ru-RU')} очков</small>
-            <em>${x.prize_type==='skin'?'🎁 '+escapeHtml(x.skin_name||'Скин'):'🌑 '+money(x.prize_cents||0)}</em>
-        </div>`).join('')}</div>`:'';
-        const listHtml=rest.map(x=>`<div class="race-row"><span class="race-number">${x.place}</span><b>${escapeHtml(x.name)}</b><small>${Number(x.referrals||0).toLocaleString('ru-RU')} приглаш. · ${Number(x.points||0).toLocaleString('ru-RU')} очков</small><strong>${x.prize_type==='skin'?'🎁 '+escapeHtml(x.skin_name||'Скин'):'🌑 '+money(x.prize_cents||0)}</strong></div>`).join('');
-        el.innerHTML=`<div class="panel race-board"><div class="live-head"><b>🏆 ${raceMode==='weekly'?'ТОП НЕДЕЛИ':'ТОП ЗА ВСЁ ВРЕМЯ'}</b><span class="muted">ПО ОЧКАМ</span></div>${podiumHtml}${listHtml||(!podium.length?'<div class="empty">Пока нет участников. Пригласи друзей первым!</div>':'')}</div>`;
+        const join=document.getElementById('raceJoinButton');
+        if(join){join.textContent=d.joined?'✓ ВЫ УЧАСТВУЕТЕ В ГОНКЕ':'🏁 УЧАСТВОВАТЬ В ГОНКЕ';join.disabled=!!d.joined;}
+        const podium=rows.filter(x=>Number(x.place)<=3), podiumOrder=[1,3,2].map(place=>podium.find(x=>Number(x.place)===place)).filter(Boolean), rest=rows.filter(x=>Number(x.place)>3);
+        const avatar=x=>x.avatar?`<img class="race-avatar" src="${escapeHtml(x.avatar)}" referrerpolicy="no-referrer" onerror="this.style.display='none'">`:`<span class="race-avatar race-avatar-fallback">${escapeHtml((x.name||'И').charAt(0).toUpperCase())}</span>`;
+        const podiumHtml=podiumOrder.length?`<div class="race-podium">${podiumOrder.map(x=>`<div class="race-podium-card place-${x.place}"><div class="race-ribbon">${x.place} МЕСТО</div><div class="podium-medal">${x.place===1?'👑':x.place===2?'🥈':'🥉'}</div>${avatar(x)}<b>${escapeHtml(x.name)}</b><strong>${Number(x.referrals||0).toLocaleString('ru-RU')} приглаш.</strong><small>${Number(x.points||0).toLocaleString('ru-RU')} очков</small><em>${x.prize_type==='skin'?'🎁 '+escapeHtml(x.skin_name||'Скин'):'🌑 '+money(x.prize_cents||0)}</em></div>`).join('')}</div>`:'';
+        const listHtml=rest.map(x=>`<div class="race-row"><span class="race-number">${x.place}</span>${avatar(x)}<b>${escapeHtml(x.name)}</b><small>${Number(x.referrals||0).toLocaleString('ru-RU')} приглаш. · ${Number(x.points||0).toLocaleString('ru-RU')} очков</small><strong>${x.prize_type==='skin'?'🎁 '+escapeHtml(x.skin_name||'Скин'):'🌑 '+money(x.prize_cents||0)}</strong></div>`).join('');
+        el.innerHTML=`<div class="panel race-board"><div class="live-head"><b>🏆 ${raceMode==='weekly'?'ТОП НЕДЕЛИ':'ТОП ЗА ВСЁ ВРЕМЯ'}</b><span class="muted">ПО ОЧКАМ</span></div>${podiumHtml}${listHtml||(!podium.length?'<div class="empty">Пока нет участников. Нажми «Участвовать в гонке» и приглашай друзей!</div>':'')}</div>`;
         renderRacePrizeInputs(d.prizes||[]);
+        renderHomeRacePreview(d.leaderboard||[]);
     } catch(e){el.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`;}
+}
+function renderHomeRacePreview(rows){
+  const el=document.getElementById('homeRacePreview');if(!el)return;
+  const top=(rows||[]).slice(0,5);
+  if(!top.length){el.innerHTML='<div class="empty">Пока нет участников — присоединяйся первым!</div>';return;}
+  el.innerHTML=top.map(x=>`<div class="home-race-row"><span class="home-race-place">${x.place}</span>${x.avatar?`<img src="${escapeHtml(x.avatar)}" referrerpolicy="no-referrer" onerror="this.style.display='none'">`:`<span class="home-race-avatar">${escapeHtml((x.name||'И').charAt(0).toUpperCase())}</span>`}<b>${escapeHtml(x.name)}</b><strong>+${Number(x.referrals||0)} 👥</strong></div>`).join('');
+}
+async function joinReferralRace(){
+  const b=document.getElementById('raceJoinButton');if(b)b.disabled=true;
+  try{const r=await api('/api/race/join','POST',{});notify(r.message||'Ты участвуешь в гонке!');await loadRace();}
+  catch(e){notify(e.message);if(b)b.disabled=false;}
 }
 async function adminSavePrizes() {
     try {
@@ -3075,6 +3112,8 @@ async function init() {
     await loadMe();
 
     await loadBattlePass();
+
+    await loadRace();
 
     await loadCases();
 
