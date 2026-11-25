@@ -800,91 +800,6 @@ button {
 .wheel-center strong {font-size:clamp(24px,8vw,37px);font-weight:900;color:var(--green)}
 .wheel-center small {font-size:7px;letter-spacing:.8px;color:#aaa;margin-top:3px}
 
-/* MINES */
-
-.mines-info {
-    display:flex;
-    gap:9px;
-    margin-bottom:14px;
-}
-
-.mines-stat {
-    flex:1;
-    background:#171720;
-    border:1px solid var(--border);
-    padding:12px;
-    border-radius:12px;
-}
-
-.mines-stat b {
-    display:block;
-    margin-top:5px;
-    font-size:17px;
-}
-
-.mines-settings {
-    padding:15px;
-    margin-bottom:13px;
-}
-
-.mines-settings input {
-    width:100%;
-    background:#0b0b11;
-    border:1px solid #333342;
-    padding:13px;
-    color:white;
-    border-radius:10px;
-    outline:none;
-    margin-top:7px;
-    margin-bottom:12px;
-    font-size:14px;
-}
-
-.mines-grid {
-    display:grid;
-    grid-template-columns:repeat(5,minmax(0,1fr));
-    gap:8px;
-    margin:15px 0;
-}
-
-.mine-cell {
-    aspect-ratio:1;
-    border-radius:11px;
-    background:linear-gradient(145deg,#282333,#17151e);
-    border:1px solid rgba(135,87,255,.22);
-    color:white;
-    font-size:21px;
-    box-shadow:inset 0 -4px 0 rgba(0,0,0,.3);
-    transition:.15s;
-}
-
-.mine-cell:active {
-    transform:scale(.92);
-}
-
-.mine-cell.safe {
-    background:rgba(53,230,154,.15);
-    border-color:var(--green);
-    animation:cellOpen .25s;
-}
-
-.mine-cell.boom {
-    background:rgba(255,49,88,.2);
-    border-color:var(--red);
-    animation:boom .35s;
-}
-
-@keyframes cellOpen {
-    from {transform:scale(.7)}
-    to {transform:scale(1)}
-}
-
-@keyframes boom {
-    0%,100% {transform:translateX(0)}
-    25% {transform:translateX(-4px)}
-    75% {transform:translateX(4px)}
-}
-
 /* INVENTORY */
 
 .inventory-card {
@@ -1251,6 +1166,11 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
 .race-join-btn{width:100%;margin:12px 0;padding:15px;border-radius:15px}.race-join-btn:disabled{opacity:.65;background:linear-gradient(110deg,#236d50,#174c3c);box-shadow:none}
 .race-avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#56314f;border:1px solid #a65b91;display:block}.race-avatar-fallback{display:grid;place-items:center;font-weight:900;color:#fff}.race-podium-card .race-avatar{width:54px;height:54px;margin-top:2px}.race-row{grid-template-columns:30px 36px minmax(0,1fr) auto}.race-row b{grid-column:3;grid-row:1;font-size:12px}.race-row small{grid-column:3;grid-row:2}.race-row strong{grid-column:4;grid-row:1/3}
 @media(min-width:500px){.bp-card{width:calc(100% + 24px);margin-left:-12px;margin-right:-12px}}
+
+.stats-grid{display:flex;gap:9px;margin-bottom:14px}.stats-card{flex:1;background:#171720;border:1px solid var(--border);padding:12px;border-radius:12px}.stats-card b{display:block;margin-top:5px;font-size:17px}
+/* CONTRACTS */
+.contract-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px;margin:12px 0}.contract-summary div{background:#0e0d15;border:1px solid #49324e;border-radius:14px;padding:12px}.contract-summary small{display:block;color:var(--muted);font-size:9px}.contract-summary b{display:block;margin-top:5px;color:#ffdc83;font-size:17px}.contract-hint{font-size:11px;color:var(--muted);line-height:1.5;margin:10px 3px}.contract-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.contract-item{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 8px;border-radius:16px;background:linear-gradient(145deg,#211a2a,#15121d);border:1px solid #46304e;color:#fff}.contract-item.selected{border-color:#ff4da2;box-shadow:0 0 0 2px #ff4da233,0 0 18px #ff4da222}.contract-item img{width:100%;height:76px;object-fit:contain}.contract-item b{font-size:10px;line-height:1.25;text-align:center;min-height:25px}.contract-item strong{font-size:12px;color:#ffdb79}.contract-check{position:absolute;top:7px;right:7px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#35233d;color:#fff;font-weight:900}.contract-item.selected .contract-check{background:#e83d94}.contract-create{margin:14px 0;width:100%}.contract-create:disabled{opacity:.45}.contract-result{margin:14px 0;padding:18px;border-radius:20px;text-align:center;background:linear-gradient(145deg,#2c1b30,#17121e);border:1px solid #b34a91}.contract-result-title{font-weight:900;color:#ffdc83;margin-bottom:10px}.contract-result img{display:block;width:150px;height:110px;object-fit:contain;margin:0 auto 8px}.contract-result>b{display:block}.contract-result div{margin-top:8px}.contract-result small{display:block;color:var(--muted);margin-top:7px}.race-admin-timer{padding:12px;border-radius:14px;background:#100d17;border:1px solid #55344f}.race-admin-timer>div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.race-admin-timer button{font-size:10px;padding:12px 6px}.race-skin-modal{max-width:520px;width:94%;max-height:85vh;overflow:auto}.race-skin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:55vh;overflow:auto;margin:12px 0}.race-skin-choice{padding:8px;border:1px solid #49344f;border-radius:12px;background:#17121f;color:#fff;min-width:0}.race-skin-choice img{width:100%;height:68px;object-fit:contain}.race-skin-choice b{display:block;font-size:9px;line-height:1.25;margin-top:5px}
+
 </style>
 </head>
 
@@ -1397,48 +1317,15 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
 </section>
 
 
-<!-- MINES -->
-
-<section class="page" id="page-mines">
-
-    <div class="upgrade-banner">
-        <h2>💣 MINES</h2>
-        <p>ИЩИ БЕЗОПАСНЫЕ КЛЕТКИ. НЕ ПОПАДИСЬ НА МИНУ.</p>
-    </div>
-
-    <div class="mines-info">
-        <div class="mines-stat">
-            <div class="small-label">МНОЖИТЕЛЬ</div>
-            <b id="mineMultiplier">1.00x</b>
-        </div>
-
-        <div class="mines-stat">
-            <div class="small-label">ВОЗМОЖНЫЙ ВЫИГРЫШ</div>
-            <b id="minePayout">0.00 🌑</b>
-        </div>
-    </div>
-
-    <div class="panel mines-settings" id="mineSettings">
-
-        <div class="small-label">СТАВКА В JAKONI STARS</div>
-        <input type="number" id="mineStake" value="10" min="1" max="1000">
-
-        <div class="small-label">КОЛИЧЕСТВО МИН</div>
-        <input type="number" id="mineCount" value="3" min="2" max="24">
-
-        <button class="primary-btn" onclick="startMines()">
-            💣 НАЧАТЬ ИГРУ
-        </button>
-    </div>
-
-    <div class="mines-grid" id="minesGrid"></div>
-
-    <button class="primary-btn" id="cashoutBtn" onclick="cashout()" style="display:none">
-        💰 ЗАБРАТЬ ВЫИГРЫШ
-    </button>
-
+<!-- CONTRACTS -->
+<section class="page" id="page-contracts">
+  <div class="upgrade-banner"><h2>📜 КОНТРАКТЫ</h2><p>ОБЪЕДИНИ ОТ 3 ДО 10 СКИНОВ И ПОЛУЧИ ОДИН НОВЫЙ ПРЕДМЕТ.</p></div>
+  <div class="contract-summary panel"><div><small>ВЫБРАНО</small><b id="contractCount">0 / 10</b></div><div><small>СУММА КОНТРАКТА</small><b id="contractTotal">0.00 🌑</b></div></div>
+  <div class="contract-hint">Выбери минимум 3 и максимум 10 доступных предметов из инвентаря. Итог определяется сервером.</div>
+  <div id="contractInventory" class="contract-grid"><div class="empty">Загружаем твои скины...</div></div>
+  <button class="primary-btn contract-create" id="createContractBtn" onclick="createContract()" disabled>СОБРАТЬ КОНТРАКТ · 3–10 СКИНОВ</button>
+  <div id="contractResult" class="contract-result" style="display:none"></div>
 </section>
-
 
 <!-- TASKS -->
 <section class="page" id="page-tasks">
@@ -1514,10 +1401,13 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
   <div class="upgrade-banner"><h2>🏁 РЕФЕРАЛЬНАЯ ГОНКА</h2><p>Топ участников по количеству приглашённых друзей.</p></div>
   <div class="panel" style="padding:13px;margin-bottom:12px"><div class="small-label">ТВОЯ ССЫЛКА</div><div class="ref-box" id="raceRefLink">Загрузка...</div><button class="primary-btn" onclick="copyRef()">СКОПИРОВАТЬ ССЫЛКУ</button><p class="muted" style="font-size:10px">Реферальные уровни: 12 🌑 / 6 🌑 / 3 🌑</p></div>
   <button class="primary-btn race-join-btn" id="raceJoinButton" onclick="joinReferralRace()">🏁 УЧАСТВОВАТЬ В ГОНКЕ</button>
+  <div class="panel" style="padding:12px;text-align:center;margin:10px 0"><b id="raceTimerText">Гонка не запущена</b></div>
   <div class="race-tabs"><button class="race-tab active" data-race-mode="weekly" onclick="setRaceMode('weekly')">За неделю</button><button class="race-tab" data-race-mode="all" onclick="setRaceMode('all')">За всё время</button></div>
   <div id="raceTable"><div class="empty">Загрузка рейтинга...</div></div>
   <div id="adminRacePanel" class="panel" style="display:none;padding:14px;margin-top:16px">
-    <h3 style="margin:0 0 8px">🛠 ПРИЗЫ ТОП-10</h3><p class="muted">Для каждого места выбери монеты бота или скин. Название скина указывается вручную; фактическая отправка предмета выполняется администратором.</p>
+    <h3 style="margin:0 0 8px">🛠 УПРАВЛЕНИЕ РЕФЕРАЛЬНОЙ ГОНКОЙ</h3>
+    <div class="race-admin-timer"><b id="raceAdminTimerStatus">Гонка не запущена</b><div><button class="primary-btn" onclick="adminStartRaceTimer()">ЗАПУСТИТЬ НА 7 ДНЕЙ</button><button class="secondary-btn" onclick="adminStopRaceTimer()">ОСТАНОВИТЬ</button></div></div>
+    <h3 style="margin:16px 0 8px">🎁 ПРИЗЫ ТОП-10</h3><p class="muted">Для каждого места выбери монеты или скин из отдельного каталога из 50 предметов.</p>
     <div id="racePrizeInputs"></div>
     <button class="primary-btn" onclick="adminSavePrizes()">СОХРАНИТЬ ПРИЗЫ</button>
   </div>
@@ -1596,13 +1486,13 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
 
     <div class="section-title">📊 СТАТИСТИКА</div>
 
-    <div class="mines-info">
-        <div class="mines-stat">
+    <div class="stats-grid">
+        <div class="stats-card">
             <div class="small-label">РЕФЕРАЛЫ</div>
             <b id="profileRefs">0</b>
         </div>
 
-        <div class="mines-stat">
+        <div class="stats-card">
             <div class="small-label">ЗАКАЗЫ</div>
             <b id="profileOrders">0</b>
         </div>
@@ -1632,10 +1522,7 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
             АПГРЕЙД
         </button>
 
-        <button class="nav-btn" data-page="mines" onclick="showPage('mines')">
-            <span class="icon">💣</span>
-            MINES
-        </button>
+        <button class="nav-btn" data-page="contracts" onclick="showPage('contracts')"><span class="icon">📜</span>КОНТРАКТЫ</button>
 
         <button class="nav-btn" data-page="tasks" onclick="showPage('tasks')"><span class="icon">🎯</span>ЗАДАНИЯ</button>
         <button class="nav-btn" data-page="race" onclick="showPage('race')"><span class="icon">🏁</span>ГОНКА</button>
@@ -1643,6 +1530,8 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
     </div>
 </nav>
 
+
+<div class="modal" id="raceSkinModal"><div class="modal-box race-skin-modal"><h2>ВЫБЕРИ СКИН ДЛЯ ПРИЗА</h2><div id="raceSkinCatalog" class="race-skin-grid"><div class="empty">Загружаем каталог...</div></div><button class="secondary-btn" onclick="closeRaceSkinPicker()">ЗАКРЫТЬ</button></div></div>
 
 <!-- RESULT MODAL -->
 
@@ -1912,6 +1801,7 @@ function showPage(name) {
         loadReferrals();
     }
 
+    if (name === 'contracts') loadContracts();
     if (name === 'tasks') loadTasks();
     if (name === 'race') loadRace();
 
@@ -2642,167 +2532,45 @@ async function doUpgrade() {
 
 
 /* =====================================================
-   MINES
+   CONTRACTS
 ===================================================== */
-
-async function startMines() {
-
-    if (busy) return;
-
-    const stake = Math.round(
-        Number(document.getElementById('mineStake').value) * 100
-    );
-
-    const mines = Number(
-        document.getElementById('mineCount').value
-    );
-
-    if (!stake || stake < 100 || stake > 100000) {
-        notify('Ставка должна быть от 1 до 1000 🌑');
-        return;
-    }
-
-    if (mines < 2 || mines > 24) {
-        notify('Количество мин: от 2 до 24');
-        return;
-    }
-
-    try {
-
-        const result = await api('/api/mines/start', 'POST', {
-            stake,
-            mines
-        });
-
-        currentGame = {
-            session_id:result.session_id,
-            stake,
-            mines,
-            revealed:[]
-        };
-
-        mineMultiplier = 1;
-        minePayout = 0;
-
-        document.getElementById('mineMultiplier').textContent =
-            '1.00x';
-
-        document.getElementById('minePayout').textContent =
-            '0.00 🌑';
-
-        document.getElementById('minesGrid').innerHTML =
-            Array.from({length:25}, (_,i) => `
-                <button class="mine-cell" id="mine-${i}" onclick="revealCell(${i})">
-                    ?
-                </button>
-            `).join('');
-
-        document.getElementById('cashoutBtn').style.display =
-            'block';
-
-        await loadMe();
-
-        notify('Игра началась! Удачи!');
-
-    } catch(e) {
-        notify(e.message);
-    }
+let contractItems=[];
+let selectedContractIds=new Set();
+async function loadContracts(){
+  const el=document.getElementById('contractInventory'); if(!el)return;
+  try{
+    const d=await api('/api/contracts/catalog'); contractItems=d.items||[];
+    selectedContractIds.clear(); renderContractItems();
+  }catch(e){el.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`;}
 }
-
-
-async function revealCell(cell) {
-
-    if (!currentGame) return;
-
-    if (currentGame.revealed.includes(cell)) return;
-
-    const button = document.getElementById('mine-' + cell);
-
-    button.disabled = true;
-
-    try {
-
-        const result = await api('/api/mines/reveal', 'POST', {
-            session_id:currentGame.session_id,
-            cell
-        });
-
-        currentGame.revealed = result.revealed || [];
-
-        if (result.mine) {
-
-            (result.mine_cells || []).forEach(i => {
-
-                const el = document.getElementById('mine-' + i);
-
-                if (el) {
-                    el.textContent = '💣';
-                    el.classList.add('boom');
-                }
-            });
-
-            button.textContent = '💥';
-            button.classList.add('boom');
-
-            notify('БАХ! Ты попал на мину.');
-
-            currentGame = null;
-
-            document.getElementById('cashoutBtn').style.display =
-                'none';
-
-            await loadMe();
-
-            return;
-        }
-
-        button.textContent = '💎';
-        button.classList.add('safe');
-
-        mineMultiplier = result.multiplier;
-        minePayout = result.payout_cents;
-
-        document.getElementById('mineMultiplier').textContent =
-            mineMultiplier.toFixed(2) + 'x';
-
-        document.getElementById('minePayout').textContent =
-            money(minePayout) + ' 🌑';
-
-    } catch(e) {
-
-        button.disabled = false;
-
-        notify(e.message);
-    }
+function renderContractItems(){
+  const el=document.getElementById('contractInventory'); if(!el)return;
+  if(!contractItems.length){el.innerHTML='<div class="empty">В инвентаре пока нет доступных скинов.</div>';updateContractSummary();return;}
+  el.innerHTML=contractItems.map(x=>{const selected=selectedContractIds.has(Number(x.id));return `<button type="button" class="contract-item ${selected?'selected':''}" onclick="toggleContractItem(${Number(x.id)})"><span class="contract-check">${selected?'✓':'+'}</span><img src="${escapeHtml(x.image||'')}" onerror="this.style.opacity='.15'"><b>${escapeHtml(x.name)}</b><strong>${money(x.value_cents)} 🌑</strong></button>`;}).join('');
+  updateContractSummary();
 }
-
-
-async function cashout() {
-
-    if (!currentGame) return;
-
-    try {
-
-        const result = await api('/api/mines/cashout', 'POST', {
-            session_id:currentGame.session_id
-        });
-
-        notify(
-            'Ты забрал ' + money(result.payout_cents) + ' 🌑!'
-        );
-
-        currentGame = null;
-
-        document.getElementById('cashoutBtn').style.display =
-            'none';
-
-        await loadMe();
-
-    } catch(e) {
-        notify(e.message);
-    }
+function toggleContractItem(id){
+  if(selectedContractIds.has(id))selectedContractIds.delete(id);
+  else if(selectedContractIds.size>=10)return notify('В контракт можно добавить максимум 10 скинов');
+  else selectedContractIds.add(id);
+  renderContractItems();
 }
-
+function updateContractSummary(){
+  const chosen=contractItems.filter(x=>selectedContractIds.has(Number(x.id)));
+  const total=chosen.reduce((a,x)=>a+Number(x.value_cents||0),0);
+  const c=document.getElementById('contractCount'),t=document.getElementById('contractTotal'),b=document.getElementById('createContractBtn');
+  if(c)c.textContent=`${chosen.length} / 10`;if(t)t.textContent=money(total)+' 🌑';if(b)b.disabled=chosen.length<3||chosen.length>10||busy;
+}
+async function createContract(){
+  if(busy||selectedContractIds.size<3||selectedContractIds.size>10)return;
+  const b=document.getElementById('createContractBtn');busy=true;if(b)b.disabled=true;
+  try{
+    const d=await api('/api/contracts/create','POST',{item_ids:[...selectedContractIds]});
+    const r=document.getElementById('contractResult');
+    r.style.display='block';r.innerHTML=`<div class="contract-result-title">КОНТРАКТ СОБРАН</div><img src="${escapeHtml(d.item.image||'')}" onerror="this.style.opacity='.15'"><b>${escapeHtml(d.item.name)}</b><div>${money(d.input_value_cents)} 🌑 → <strong>${money(d.item.value_cents)} 🌑</strong></div><small>${d.item.value_cents>=d.input_value_cents?'Контракт окупился!':'Результат контракта'}</small>`;
+    selectedContractIds.clear();await Promise.all([loadContracts(),loadInventory(),loadMe()]);
+  }catch(e){notify(e.message)}finally{busy=false;updateContractSummary();}
+}
 
 /* =====================================================
    TASKS & REFERRAL RACE
@@ -3021,22 +2789,23 @@ function setRaceMode(mode) {
     document.querySelectorAll('.race-tab').forEach(b => b.classList.toggle('active', b.dataset.raceMode === raceMode));
     loadRace();
 }
-function renderRacePrizeInputs(prizes=[]) {
-    const el = document.getElementById('racePrizeInputs');
-    if (!el) return;
-    const byPlace = new Map((prizes || []).map(x => [Number(x.place), x]));
-    el.innerHTML = Array.from({length:10}, (_,i) => {
-        const place=i+1, row=byPlace.get(place)||{}, value=Number(row.reward_cents||0)/100;
-        const kind=row.prize_type||'coins';
-        return `<div class="race-prize-edit"><b>${place} место</b><select class="trade-input" id="racePrizeType${place}"><option value="coins" ${kind==='coins'?'selected':''}>Монеты бота</option><option value="skin" ${kind==='skin'?'selected':''}>Скин</option></select><input class="trade-input" id="racePrize${place}" type="number" min="0" step="0.01" value="${value.toFixed(2)}" placeholder="Монеты"/><input class="trade-input" id="raceSkin${place}" value="${escapeHtml(row.skin_name||'')}" placeholder="Название скина (если выбран скин)"/></div>`;
-    }).join('');
+function renderRacePrizeInputs(prizes=[]){
+ const el=document.getElementById('racePrizeInputs');if(!el)return;const byPlace=new Map((prizes||[]).map(x=>[Number(x.place),x]));
+ el.innerHTML=Array.from({length:10},(_,i)=>{const place=i+1,row=byPlace.get(place)||{},kind=row.prize_type||'coins';return `<div class="race-prize-edit"><b>${place} место</b><select class="trade-input" id="racePrizeType${place}" onchange="toggleRacePrizeType(${place})"><option value="coins" ${kind==='coins'?'selected':''}>Монеты</option><option value="skin" ${kind==='skin'?'selected':''}>Скин</option></select><input class="trade-input" id="racePrize${place}" type="number" min="0" step="0.01" value="${(Number(row.reward_cents||0)/100).toFixed(2)}" placeholder="Монеты" style="${kind==='skin'?'display:none':''}"><div class="race-skin-select" id="raceSkinWrap${place}" style="grid-column:2/4;${kind==='skin'?'':'display:none'}"><input class="trade-input" id="raceSkin${place}" value="${escapeHtml(row.skin_name||'')}" placeholder="Скин не выбран" readonly><button class="secondary-btn" onclick="openRaceSkinPicker(${place})">ВЫБРАТЬ ПРИЗ: СКИН</button></div></div>`;}).join('');
 }
+function toggleRacePrizeType(place){const kind=document.getElementById('racePrizeType'+place)?.value;const moneyInput=document.getElementById('racePrize'+place),wrap=document.getElementById('raceSkinWrap'+place);if(moneyInput)moneyInput.style.display=kind==='skin'?'none':'block';if(wrap)wrap.style.display=kind==='skin'?'block':'none';}
+let raceSkinTargetPlace=0;let raceCountdown=0;
+async function openRaceSkinPicker(place){raceSkinTargetPlace=place;const modal=document.getElementById('raceSkinModal'),el=document.getElementById('raceSkinCatalog');modal.classList.add('open');el.innerHTML='<div class="empty">Загружаем каталог...</div>';try{const d=await api('/api/race/skin-catalog');el.innerHTML=(d.skins||[]).map(x=>`<button class="race-skin-choice" onclick="selectRaceSkin(decodeURIComponent('${encodeURIComponent(x.name)}'))"><img src="${escapeHtml(x.image)}" onerror="this.style.opacity='.15'"><b>${escapeHtml(x.name)}</b></button>`).join('')||'<div class="empty">Каталог пока пуст</div>';}catch(e){el.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`;}}
+function selectRaceSkin(name){const input=document.getElementById('raceSkin'+raceSkinTargetPlace);if(input)input.value=name;closeRaceSkinPicker();}
+function closeRaceSkinPicker(){document.getElementById('raceSkinModal')?.classList.remove('open');}
 async function loadRace() {
     const el=document.getElementById('raceTable');
     try {
         const d=await api('/api/race?mode='+raceMode), rows=d.leaderboard||[];
         const join=document.getElementById('raceJoinButton');
-        if(join){join.textContent=d.joined?'✓ ВЫ УЧАСТВУЕТЕ В ГОНКЕ':'🏁 УЧАСТВОВАТЬ В ГОНКЕ';join.disabled=!!d.joined;}
+        if(join){join.textContent=d.joined?'✓ ВЫ УЧАСТВУЕТЕ В ГОНКЕ':'🏁 УЧАСТВОВАТЬ В ГОНКЕ';join.disabled=!!d.joined||!d.race?.active;}
+        raceCountdown=Number(d.race?.remaining_seconds||0);const timer=document.getElementById('raceTimerText');if(timer)timer.textContent=d.race?.active?('До завершения: '+formatRaceRemaining(raceCountdown)):'Гонка не запущена';
+        const adminTimer=document.getElementById('raceAdminTimerStatus');if(adminTimer)adminTimer.textContent=d.race?.active?('Гонка идёт · осталось '+formatRaceRemaining(d.race.remaining_seconds)):'Гонка остановлена';
         const podium=rows.filter(x=>Number(x.place)<=3), podiumOrder=[1,3,2].map(place=>podium.find(x=>Number(x.place)===place)).filter(Boolean), rest=rows.filter(x=>Number(x.place)>3);
         const avatar=x=>x.avatar?`<img class="race-avatar" src="${escapeHtml(x.avatar)}" referrerpolicy="no-referrer" onerror="this.style.display='none'">`:`<span class="race-avatar race-avatar-fallback">${escapeHtml((x.name||'И').charAt(0).toUpperCase())}</span>`;
         const podiumHtml=podiumOrder.length?`<div class="race-podium">${podiumOrder.map(x=>`<div class="race-podium-card place-${x.place}"><div class="race-ribbon">${x.place} МЕСТО</div><div class="podium-medal">${x.place===1?'👑':x.place===2?'🥈':'🥉'}</div>${avatar(x)}<b>${escapeHtml(x.name)}</b><strong>${Number(x.referrals||0).toLocaleString('ru-RU')} приглаш.</strong><small>${Number(x.points||0).toLocaleString('ru-RU')} очков</small><em>${x.prize_type==='skin'?'🎁 '+escapeHtml(x.skin_name||'Скин'):'🌑 '+money(x.prize_cents||0)}</em></div>`).join('')}</div>`:'';
@@ -3057,6 +2826,9 @@ async function joinReferralRace(){
   try{const r=await api('/api/race/join','POST',{});notify(r.message||'Ты участвуешь в гонке!');await loadRace();}
   catch(e){notify(e.message);if(b)b.disabled=false;}
 }
+function formatRaceRemaining(sec){sec=Math.max(0,Number(sec)||0);const d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60),s=Math.floor(sec%60);return `${d}д ${h}ч ${m}м ${s}с`;}
+async function adminStartRaceTimer(){if(!confirm('Запустить новую реферальную гонку на 7 дней? Текущий список участников будет очищен.'))return;try{await api('/api/admin/race/timer/start','POST',{});notify('Гонка запущена на 7 дней');await loadRace();}catch(e){notify(e.message)}}
+async function adminStopRaceTimer(){if(!confirm('Остановить реферальную гонку сейчас?'))return;try{await api('/api/admin/race/timer/stop','POST',{});notify('Гонка остановлена');await loadRace();}catch(e){notify(e.message)}}
 async function adminSavePrizes() {
     try {
         const prizes=Array.from({length:10},(_,i)=>({place:i+1,prize_type:document.getElementById('racePrizeType'+(i+1))?.value||'coins',reward_cents:Math.round(Number(document.getElementById('racePrize'+(i+1))?.value||0)*100),skin_name:document.getElementById('raceSkin'+(i+1))?.value||''}));
@@ -3128,6 +2900,8 @@ async function init() {
     setInterval(loadMe, 30000);
 }
 
+
+setInterval(()=>{if(raceCountdown>0){raceCountdown--;const timer=document.getElementById('raceTimerText');if(timer)timer.textContent='До завершения: '+formatRaceRemaining(raceCountdown);if(raceCountdown===0)loadRace();}},1000);
 
 init();
 
