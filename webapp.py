@@ -1184,6 +1184,18 @@ async def startup():
             )
         ''')
 
+        # Telegram profile snapshots used by the referral list. Existing users/data are preserved.
+        await con.execute('''
+            CREATE TABLE IF NOT EXISTS app_user_profiles (
+                user_id INTEGER PRIMARY KEY,
+                display_name TEXT NOT NULL DEFAULT '',
+                username TEXT NOT NULL DEFAULT '',
+                photo_url TEXT NOT NULL DEFAULT '',
+                first_seen_at REAL NOT NULL,
+                last_seen_at REAL NOT NULL
+            )
+        ''')
+
         await con.execute('''
             CREATE TABLE IF NOT EXISTS app_broadcasts (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -1396,6 +1408,24 @@ async def startup():
         _upgrade_population_task = asyncio.create_task(populate_upgrade_catalog())
 
 
+async def touch_app_user_profile(con, user):
+    """Store the Telegram profile supplied in the signed Mini App initData."""
+    uid = int(user['id'])
+    now = time.time()
+    display_name = ' '.join(x for x in (str(user.get('first_name') or '').strip(), str(user.get('last_name') or '').strip()) if x)
+    username = str(user.get('username') or '').strip()
+    photo_url = str(user.get('photo_url') or '').strip()
+    await con.execute('''
+        INSERT INTO app_user_profiles(user_id,display_name,username,photo_url,first_seen_at,last_seen_at)
+        VALUES(?,?,?,?,?,?)
+        ON CONFLICT(user_id) DO UPDATE SET
+            display_name=CASE WHEN excluded.display_name<>'' THEN excluded.display_name ELSE app_user_profiles.display_name END,
+            username=CASE WHEN excluded.username<>'' THEN excluded.username ELSE app_user_profiles.username END,
+            photo_url=CASE WHEN excluded.photo_url<>'' THEN excluded.photo_url ELSE app_user_profiles.photo_url END,
+            last_seen_at=excluded.last_seen_at
+    ''', (uid, display_name, username, photo_url, now, now))
+
+
 # =========================================================
 # MAIN
 # =========================================================
@@ -1421,6 +1451,8 @@ async def me(user=Depends(authorized_user)):
     uid = int(user['id'])
 
     async with aiosqlite.connect(DB_PATH) as con:
+        await touch_app_user_profile(con, user)
+        await con.commit()
 
         cur = await con.execute(
             '''
@@ -1448,10 +1480,11 @@ async def me(user=Depends(authorized_user)):
         cur = await con.execute(
             '''
             SELECT COUNT(*)
-            FROM users
-            WHERE referrer_id=? AND is_active=1
+            FROM users u
+            JOIN app_user_profiles p ON p.user_id=u.user_id
+            WHERE u.referrer_id=? AND p.last_seen_at>=?
             ''',
-            (uid,)
+            (uid, time.time() - 3 * 86400)
         )
 
         refs = (await cur.fetchone())[0]
@@ -1786,6 +1819,80 @@ async def inventory(user=Depends(authorized_user)):
     return {'items': items, 'stats': {'opened_cases': opened_cases, 'upgrades': upgrades, 'activated_promocodes': star_promos + case_promos}}
 
 
+@app.get('/api/referrals')
+async def referral_list(page: int = 1, user=Depends(authorized_user)):
+    uid = int(user['id'])
+    page = max(1, int(page or 1))
+    page_size = 10
+    now = time.time()
+    cutoff = now - 3 * 86400
+    async with aiosqlite.connect(DB_PATH) as con:
+        await touch_app_user_profile(con, user)
+        await con.commit()
+        cur = await con.execute('SELECT COUNT(*) FROM users WHERE referrer_id=?', (uid,))
+        total = int((await cur.fetchone())[0] or 0)
+        pages = max(1, (total + page_size - 1) // page_size)
+        page = min(page, pages)
+        cur = await con.execute('''
+            SELECT u.user_id, u.created_at,
+                   COALESCE(p.display_name,''), COALESCE(p.username,''), COALESCE(p.photo_url,''),
+                   p.first_seen_at, p.last_seen_at
+            FROM users u
+            LEFT JOIN app_user_profiles p ON p.user_id=u.user_id
+            WHERE u.referrer_id=?
+            ORDER BY u.created_at DESC, u.user_id DESC
+            LIMIT ? OFFSET ?
+        ''', (uid, page_size, (page - 1) * page_size))
+        rows = await cur.fetchall()
+    referrals = []
+    for rid, invited_at, display_name, username, photo_url, first_seen, last_seen in rows:
+        # Telegram display name may contain multiple words; show only its first word.
+        label_source = (display_name or username or 'Игрок').strip()
+        first_word = label_source.split()[0] if label_source else 'Игрок'
+        is_active = bool(last_seen and float(last_seen) >= cutoff)
+        referrals.append({
+            'user_id': rid,
+            'name': first_word,
+            'username': username,
+            'avatar': photo_url,
+            'invited_at': invited_at or '',
+            'activated_at': (time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(first_seen)) if first_seen else ''),
+            'last_active_at': (time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(last_seen)) if last_seen else ''),
+            'active': is_active
+        })
+    return {'items': referrals, 'page': page, 'pages': pages, 'total': total, 'page_size': page_size}
+
+
+@app.get('/api/inventory/exchange-targets')
+async def inventory_exchange_targets(item_id: int, page: int = 1, user=Depends(authorized_user)):
+    uid = int(user['id'])
+    page = max(1, int(page or 1))
+    page_size = 10
+    async with aiosqlite.connect(DB_PATH) as con:
+        cur = await con.execute("SELECT value_cents FROM user_inventory WHERE id=? AND user_id=? AND status='available'", (item_id, uid))
+        source = await cur.fetchone()
+        if not source:
+            raise HTTPException(404, 'Предмет не найден или уже недоступен')
+        max_value = int(source[0] or 0)
+        cur = await con.execute('SELECT COUNT(*) FROM upgrade_catalog WHERE price_cents<=?', (max_value,))
+        total = int((await cur.fetchone())[0] or 0)
+        pages = max(1, (total + page_size - 1) // page_size)
+        page = min(page, pages)
+        cur = await con.execute('''
+            SELECT market_hash_name,display_name,price_cents,image_url
+            FROM upgrade_catalog WHERE price_cents<=?
+            ORDER BY price_cents DESC, display_name COLLATE NOCASE ASC
+            LIMIT ? OFFSET ?
+        ''', (max_value, page_size, (page - 1) * page_size))
+        rows = await cur.fetchall()
+    image_map = await load_image_catalog()
+    items = []
+    for name, display, price, image in rows:
+        resolved_image = (image or '').strip() or image_map.get(normalize_item_name(name), '') or image_map.get(normalize_item_name(display or name), '')
+        items.append({'name': name, 'display_name': display, 'value_cents': int(price), 'image_url': resolved_image})
+    return {'items': items, 'page': page, 'pages': pages, 'total': total, 'page_size': page_size, 'max_value_cents': max_value}
+
+
 @app.post('/api/inventory/exchange')
 async def exchange_inventory_item(payload: dict, user=Depends(authorized_user)):
     uid = int(user['id'])
@@ -1875,6 +1982,7 @@ async def live(user=Depends(authorized_user)):
 @app.post('/api/presence')
 async def presence(user=Depends(authorized_user)):
     async with aiosqlite.connect(DB_PATH) as con:
+        await touch_app_user_profile(con, user)
 
         await con.execute(
             '''
