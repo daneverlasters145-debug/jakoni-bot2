@@ -1389,6 +1389,29 @@ async def startup():
                 (place, 0)
             )
 
+        # Индивидуальный 30-дневный Battle Pass. Миграция не затрагивает старые таблицы.
+        await con.execute('''
+            CREATE TABLE IF NOT EXISTS battle_pass_state (
+                user_id INTEGER PRIMARY KEY,
+                progress_day INTEGER NOT NULL DEFAULT 0,
+                last_claim_at REAL NOT NULL DEFAULT 0,
+                premium INTEGER NOT NULL DEFAULT 0,
+                premium_bought_at REAL NOT NULL DEFAULT 0
+            )
+        ''')
+        await con.execute('''
+            CREATE TABLE IF NOT EXISTS battle_pass_claims (
+                user_id INTEGER NOT NULL,
+                day INTEGER NOT NULL,
+                track TEXT NOT NULL,
+                reward_type TEXT NOT NULL,
+                reward_amount INTEGER NOT NULL DEFAULT 0,
+                reward_name TEXT NOT NULL DEFAULT '',
+                claimed_at REAL NOT NULL,
+                PRIMARY KEY(user_id, day, track)
+            )
+        ''')
+
         await con.execute('''
             CREATE TABLE IF NOT EXISTS game_actions (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -1558,6 +1581,136 @@ async def me(user=Depends(authorized_user)):
 # =========================================================
 # CASES
 # =========================================================
+
+# =========================================================
+# BATTLE PASS — 30 дней, индивидуальный прогресс
+# Все суммы хранятся в cents (100 = 1.00 🌑).
+# =========================================================
+
+BP_PRICE_CENTS = 89900
+BP_FREE = [
+    ('coins',5),('coins',7),('coins',10),('skin',0),('coins',15),('coins',10),('coins',25),('coins',12),('coins',15),('coins',30),
+    ('coins',17),('skin',0),('coins',20),('coins',37),('coins',50),('coins',25),('coins',30),('skin',0),('coins',40),('coins',60),
+    ('coins',50),('skin',0),('coins',62),('coins',75),('skin',0),('coins',87),('coins',100),('skin_rare',0),('coins',125),('skin_epic',0)
+]
+BP_PREMIUM = [
+    ('coins',15),('skin',0),('coins',25),('coins',35),('skin',0),('coins',40),('coins',50),('skin',0),('coins',60),('skin',0),
+    ('coins',50),('coins',75),('skin',0),('coins',100),('skin_epic',0),('coins',75),('coins',100),('skin',0),('coins',125),('coins',150),
+    ('skin_double',0),('coins',150),('skin_epic',0),('coins',175),('coins',200),('skin',0),('coins',225),('coins',250),('skin_epic',0),('skin_legendary',0)
+]
+
+async def bp_pick_skin(con, kind='skin'):
+    """Pick a skin from the full existing upgrade catalog, priced 50–300 🌑."""
+    bands = [(5000,7000,85),(7001,10000,8),(10001,15000,4),(15001,20000,2),(20001,30000,1)]
+    if kind == 'skin_rare':
+        bands = [(10001,15000,4),(15001,20000,2),(20001,30000,1)]
+    elif kind == 'skin_epic':
+        bands = [(15001,20000,2),(20001,30000,1)]
+    elif kind == 'skin_legendary':
+        bands = [(25001,30000,1)]
+    elif kind == 'skin_double':
+        first = await bp_pick_skin(con, 'skin')
+        second = await bp_pick_skin(con, 'skin')
+        return [first, second]
+    usable = []
+    for lo, hi, weight in bands:
+        cur = await con.execute("""SELECT market_hash_name,display_name,image_url,price_cents
+            FROM upgrade_catalog WHERE price_cents BETWEEN ? AND ? AND market_hash_name NOT LIKE 'DOTA2::%' """, (lo,hi))
+        rows = await cur.fetchall()
+        if rows:
+            usable.append((rows, weight))
+    if not usable:
+        raise HTTPException(503, 'Каталог скинов пока загружается. Попробуй немного позже.')
+    rows, _ = random.choices(usable, weights=[x[1] for x in usable], k=1)[0]
+    row = random.choice(rows)
+    return {'name': row[1] or row[0], 'image': row[2] or '', 'value_cents': int(row[3] or 0)}
+
+async def bp_grant_reward(con, uid, day, track, now):
+    reward = (BP_FREE if track == 'free' else BP_PREMIUM)[day-1]
+    kind, amount = reward
+    if kind == 'coins':
+        value = int(amount) * 100
+        await con.execute('UPDATE users SET balance_cents=balance_cents+?, total_earned_cents=total_earned_cents+? WHERE user_id=?', (value,value,uid))
+        await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)', (uid,value,f'BATTLE PASS {track.upper()} · День {day}'))
+        await con.execute('INSERT INTO battle_pass_claims(user_id,day,track,reward_type,reward_amount,claimed_at) VALUES(?,?,?,?,?,?)', (uid,day,track,'coins',value,now))
+        return {'type':'coins','amount_cents':value,'name':f'{amount} 🌑'}
+    if kind == 'skin_double':
+        skins = await bp_pick_skin(con, kind)
+    else:
+        skins = [await bp_pick_skin(con, kind)]
+    names=[]
+    for skin in skins:
+        await con.execute("""INSERT INTO user_inventory(user_id,item_name,item_image,value_cents,status,source)
+            VALUES(?,?,?,?,'available',?)""", (uid,skin['name'],skin['image'],skin['value_cents'],f'battle_pass_{track}'))
+        names.append(skin['name'])
+    display = ', '.join(names)
+    await con.execute('INSERT INTO battle_pass_claims(user_id,day,track,reward_type,reward_name,claimed_at) VALUES(?,?,?,?,?,?)', (uid,day,track,'skin',display,now))
+    return {'type':'skin','name':display,'items':skins}
+
+@app.get('/api/battle-pass')
+async def battle_pass_state(user=Depends(authorized_user)):
+    uid=int(user['id']); now=time.time()
+    async with aiosqlite.connect(DB_PATH) as con:
+        await con.execute('INSERT OR IGNORE INTO battle_pass_state(user_id) VALUES(?)',(uid,))
+        cur=await con.execute('SELECT progress_day,last_claim_at,premium FROM battle_pass_state WHERE user_id=?',(uid,))
+        progress,last_claim,premium=await cur.fetchone()
+        cur=await con.execute('SELECT day,track,reward_type,reward_amount,reward_name FROM battle_pass_claims WHERE user_id=?',(uid,))
+        claims=[{'day':r[0],'track':r[1],'type':r[2],'amount_cents':r[3],'name':r[4]} for r in await cur.fetchall()]
+        await con.commit()
+    ready = progress < 30 and (progress == 0 or now >= float(last_claim)+86400)
+    wait = 0 if ready or progress>=30 else max(0,int(float(last_claim)+86400-now))
+    return {'price_cents':BP_PRICE_CENTS,'progress_day':progress,'premium':bool(premium),'ready':ready,'seconds_to_next':wait,'claims':claims,'max_days':30}
+
+@app.post('/api/battle-pass/claim')
+async def battle_pass_claim(payload: dict, user=Depends(authorized_user)):
+    uid=int(user['id']); track=str(payload.get('track','free')).lower(); now=time.time()
+    if track not in ('free','premium'):
+        raise HTTPException(400,'Неизвестная линия наград')
+    async with aiosqlite.connect(DB_PATH) as con:
+        await con.execute('BEGIN IMMEDIATE')
+        cur=await con.execute('SELECT progress_day,last_claim_at,premium FROM battle_pass_state WHERE user_id=?',(uid,))
+        state=await cur.fetchone()
+        if not state:
+            await con.execute('INSERT INTO battle_pass_state(user_id) VALUES(?)',(uid,)); progress,last_claim,premium=0,0,0
+        else: progress,last_claim,premium=state
+        if track=='premium' and not premium:
+            raise HTTPException(403,'Сначала приобрети PREMIUM')
+        if progress>=30 or (progress>0 and now<float(last_claim)+86400):
+            raise HTTPException(400,'Следующий день ещё не открыт')
+        day=progress+1
+        try:
+            reward=await bp_grant_reward(con,uid,day,track,now)
+            if track=='free':
+                await con.execute('UPDATE battle_pass_state SET progress_day=?,last_claim_at=? WHERE user_id=?',(day,now,uid))
+                if premium:
+                    await bp_grant_reward(con,uid,day,'premium',now)
+            await con.commit()
+        except Exception:
+            await con.rollback(); raise
+    return {'ok':True,'day':day,'reward':reward,'message':'Награда добавлена!'}
+
+@app.post('/api/battle-pass/premium')
+async def battle_pass_buy_premium(user=Depends(authorized_user)):
+    uid=int(user['id']); now=time.time()
+    async with aiosqlite.connect(DB_PATH) as con:
+        await con.execute('BEGIN IMMEDIATE')
+        cur=await con.execute('SELECT balance_cents FROM users WHERE user_id=? AND is_active=1',(uid,)); row=await cur.fetchone()
+        if not row: raise HTTPException(404,'Пользователь не найден')
+        cur=await con.execute('SELECT progress_day,premium FROM battle_pass_state WHERE user_id=?',(uid,)); state=await cur.fetchone()
+        if not state:
+            await con.execute('INSERT INTO battle_pass_state(user_id) VALUES(?)',(uid,)); progress,premium=0,0
+        else: progress,premium=state
+        if premium: raise HTTPException(400,'PREMIUM уже приобретён')
+        if int(row[0])<BP_PRICE_CENTS: raise HTTPException(400,'Недостаточно средств')
+        await con.execute('UPDATE users SET balance_cents=balance_cents-? WHERE user_id=?',(BP_PRICE_CENTS,uid))
+        await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)',(uid,-BP_PRICE_CENTS,'Покупка BATTLE PASS PREMIUM'))
+        await con.execute('UPDATE battle_pass_state SET premium=1,premium_bought_at=? WHERE user_id=?',(now,uid))
+        # Сразу выдаём все PREMIUM-награды за уже открытые дни.
+        for day in range(1,int(progress)+1):
+            cur=await con.execute('SELECT 1 FROM battle_pass_claims WHERE user_id=? AND day=? AND track=\'premium\'',(uid,day))
+            if not await cur.fetchone(): await bp_grant_reward(con,uid,day,'premium',now)
+        await con.commit()
+    return {'ok':True,'price_cents':BP_PRICE_CENTS,'retroactive_days':int(progress),'message':'PREMIUM активирован! Все прошлые награды выданы.'}
 
 @app.get('/api/cases')
 async def cases(user=Depends(authorized_user)):
