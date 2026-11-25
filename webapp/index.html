@@ -1171,6 +1171,20 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
 /* CONTRACTS */
 .contract-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px;margin:12px 0}.contract-summary div{background:#0e0d15;border:1px solid #49324e;border-radius:14px;padding:12px}.contract-summary small{display:block;color:var(--muted);font-size:9px}.contract-summary b{display:block;margin-top:5px;color:#ffdc83;font-size:17px}.contract-hint{font-size:11px;color:var(--muted);line-height:1.5;margin:10px 3px}.contract-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.contract-item{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 8px;border-radius:16px;background:linear-gradient(145deg,#211a2a,#15121d);border:1px solid #46304e;color:#fff}.contract-item.selected{border-color:#ff4da2;box-shadow:0 0 0 2px #ff4da233,0 0 18px #ff4da222}.contract-item img{width:100%;height:76px;object-fit:contain}.contract-item b{font-size:10px;line-height:1.25;text-align:center;min-height:25px}.contract-item strong{font-size:12px;color:#ffdb79}.contract-check{position:absolute;top:7px;right:7px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#35233d;color:#fff;font-weight:900}.contract-item.selected .contract-check{background:#e83d94}.contract-create{margin:14px 0;width:100%}.contract-create:disabled{opacity:.45}.contract-result{margin:14px 0;padding:18px;border-radius:20px;text-align:center;background:linear-gradient(145deg,#2c1b30,#17121e);border:1px solid #b34a91}.contract-result-title{font-weight:900;color:#ffdc83;margin-bottom:10px}.contract-result img{display:block;width:150px;height:110px;object-fit:contain;margin:0 auto 8px}.contract-result>b{display:block}.contract-result div{margin-top:8px}.contract-result small{display:block;color:var(--muted);margin-top:7px}.race-admin-timer{padding:12px;border-radius:14px;background:#100d17;border:1px solid #55344f}.race-admin-timer>div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.race-admin-timer button{font-size:10px;padding:12px 6px}.race-skin-modal{max-width:520px;width:94%;max-height:85vh;overflow:auto}.race-skin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:55vh;overflow:auto;margin:12px 0}.race-skin-choice{padding:8px;border:1px solid #49344f;border-radius:12px;background:#17121f;color:#fff;min-width:0}.race-skin-choice img{width:100%;height:68px;object-fit:contain}.race-skin-choice b{display:block;font-size:9px;line-height:1.25;margin-top:5px}
 
+
+.home-tasks-section{margin:18px 0 24px;padding:16px;border:1px solid rgba(170,70,130,.35);border-radius:22px;background:linear-gradient(145deg,#1b121f,#100d17)}
+.task-channel-avatar{width:54px;height:54px;border-radius:16px;object-fit:cover;flex-shrink:0;background:#322033}
+.task-channel-fallback{display:grid;place-items:center;font-size:24px}
+.task-open-link{display:inline-block;color:#ff70b4;font-size:10px;font-weight:800;text-decoration:none;margin-top:3px}
+.daily-username-task{margin:10px 0 12px;border:1px solid #76502c;background:linear-gradient(120deg,#32251b,#17111a)}
+#page-admin .upgrade-banner{margin-bottom:14px}
+.race-skin-modal{max-width:520px;max-height:82vh;overflow:auto;position:relative;z-index:2}
+.race-skin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:58vh;overflow:auto}
+.race-skin-choice{min-width:0;background:#211b29;border:1px solid #60416b;border-radius:12px;padding:8px;color:#fff;display:flex;flex-direction:column;gap:6px;align-items:center}
+.race-skin-choice img{width:100%;height:70px;object-fit:contain}
+.race-skin-choice b{font-size:10px;line-height:1.25}
+@media(max-width:380px){.nav-btn{font-size:7px}.nav-btn .icon{font-size:17px}.race-skin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 
@@ -1218,6 +1232,11 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
       <div class="home-race-head"><div><h2>🏆 Гонка рефералов</h2><p>Топ участников по приглашённым друзьям</p></div><span>LIVE</span></div>
       <div id="homeRacePreview"><div class="empty">Загрузка участников...</div></div>
       <button class="primary-btn home-race-join" onclick="showPage('race')">УЧАСТВОВАТЬ В РЕФЕРАЛЬНОЙ ГОНКЕ <b>›</b></button>
+    </section>
+    <section class="home-tasks-section">
+      <div class="home-race-head"><div><h2>🎯 Задания</h2><p>Выполняй и забирай награды</p></div><span>REWARDS</span></div>
+      <div id="dailyUsernameTask" class="panel daily-username-task"><div class="empty">Проверяем ежедневное задание...</div></div>
+      <div id="homeTasksList"><div class="empty">Загружаем задания...</div></div>
     </section>
 </section>
 
@@ -1328,9 +1347,8 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
 </section>
 
 <!-- TASKS -->
-<section class="page" id="page-tasks">
-  <div class="upgrade-banner"><h2>🎯 ЗАДАНИЯ</h2><p>Выполняй активности и забирай награды в лунах.</p></div>
-  <div id="tasksList"><div class="empty">Загрузка заданий...</div></div>
+<section class="page" id="page-admin">
+  <div class="upgrade-banner"><h2>🛠 АДМИН-ПАНЕЛЬ</h2><p>Управление заданиями, гонкой и всеми инструментами проекта.</p></div>
   <div id="adminTasksPanel" class="panel" style="display:none;padding:14px;margin-top:18px">
     <h3 style="margin:0 0 12px">🛠 АДМИН-ПАНЕЛЬ · ЗАДАНИЯ</h3>
     <input class="trade-input" id="adminTaskTitle" placeholder="Название задания">
@@ -1338,12 +1356,16 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
     <select class="trade-input" id="adminTaskType" onchange="toggleTaskChannel()">
       <option value="manual">Обычное задание</option>
       <option value="telegram_subscription">Проверка подписки на Telegram-канал</option>
+      <option value="telegram_vote">Голос за канал (ссылка + ручная проверка)</option>
+      <option value="telegram_boost">Буст канала (автопроверка)</option>
     </select>
     <input class="trade-input" id="adminTaskChannel" placeholder="Username канала, например @jakoni_news" style="display:none">
+    <input class="trade-input" id="adminTaskLink" placeholder="Ссылка на голосование / буст (https://t.me/...)" style="display:none">
     <input class="trade-input" id="adminTaskReward" type="number" min="0.01" step="0.01" placeholder="Награда, 🌑">
     <button class="primary-btn" onclick="adminCreateTask()">ДОБАВИТЬ ЗАДАНИЕ</button>
     <div class="small-label" style="margin-top:16px">УПРАВЛЕНИЕ ЗАДАНИЯМИ</div>
     <div id="adminTaskList" class="admin-task-list"></div>
+    <div class="small-label" style="margin-top:14px">ЗАЯВКИ НА ПРОВЕРКУ ГОЛОСОВ</div><div id="adminTaskSubmissions" class="admin-task-list">Загрузка...</div>
     <hr style="border:0;border-top:1px solid var(--border);margin:16px 0">
     <h3 style="margin:0 0 10px">🎟️ ПРОМОКОДЫ · БЕСПЛАТНЫЙ КЕЙС</h3>
     <input class="trade-input" id="adminPromoCode" placeholder="Промокод, например FREE100">
@@ -1394,6 +1416,13 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
     <div class="small-label" style="margin-top:18px">ИСТОРИЯ И СТАТИСТИКА</div>
     <div id="broadcastHistory" class="admin-task-list">Загрузка...</div>
   </div>
+    <div id="adminRacePanel" class="panel" style="display:none;padding:14px;margin-top:16px">
+    <h3 style="margin:0 0 8px">🛠 УПРАВЛЕНИЕ РЕФЕРАЛЬНОЙ ГОНКОЙ</h3>
+    <div class="race-admin-timer"><b id="raceAdminTimerStatus">Гонка не запущена</b><div><button class="primary-btn" onclick="adminStartRaceTimer()">ЗАПУСТИТЬ НА 7 ДНЕЙ</button><button class="secondary-btn" onclick="adminStopRaceTimer()">ОСТАНОВИТЬ</button></div></div>
+    <h3 style="margin:16px 0 8px">🎁 ПРИЗЫ ТОП-10</h3><p class="muted">Для каждого места выбери монеты или скин из отдельного каталога из 50 предметов.</p>
+    <div id="racePrizeInputs"></div>
+    <button class="primary-btn" onclick="adminSavePrizes()">СОХРАНИТЬ ПРИЗЫ</button>
+  </div>
 </section>
 
 <!-- REFERRAL RACE -->
@@ -1404,13 +1433,7 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
   <div class="panel" style="padding:12px;text-align:center;margin:10px 0"><b id="raceTimerText">Гонка не запущена</b></div>
   <div class="race-tabs"><button class="race-tab active" data-race-mode="weekly" onclick="setRaceMode('weekly')">За неделю</button><button class="race-tab" data-race-mode="all" onclick="setRaceMode('all')">За всё время</button></div>
   <div id="raceTable"><div class="empty">Загрузка рейтинга...</div></div>
-  <div id="adminRacePanel" class="panel" style="display:none;padding:14px;margin-top:16px">
-    <h3 style="margin:0 0 8px">🛠 УПРАВЛЕНИЕ РЕФЕРАЛЬНОЙ ГОНКОЙ</h3>
-    <div class="race-admin-timer"><b id="raceAdminTimerStatus">Гонка не запущена</b><div><button class="primary-btn" onclick="adminStartRaceTimer()">ЗАПУСТИТЬ НА 7 ДНЕЙ</button><button class="secondary-btn" onclick="adminStopRaceTimer()">ОСТАНОВИТЬ</button></div></div>
-    <h3 style="margin:16px 0 8px">🎁 ПРИЗЫ ТОП-10</h3><p class="muted">Для каждого места выбери монеты или скин из отдельного каталога из 50 предметов.</p>
-    <div id="racePrizeInputs"></div>
-    <button class="primary-btn" onclick="adminSavePrizes()">СОХРАНИТЬ ПРИЗЫ</button>
-  </div>
+
 </section>
 
 <!-- INVENTORY -->
@@ -1524,8 +1547,8 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
 
         <button class="nav-btn" data-page="contracts" onclick="showPage('contracts')"><span class="icon">📜</span>КОНТРАКТЫ</button>
 
-        <button class="nav-btn" data-page="tasks" onclick="showPage('tasks')"><span class="icon">🎯</span>ЗАДАНИЯ</button>
         <button class="nav-btn" data-page="race" onclick="showPage('race')"><span class="icon">🏁</span>ГОНКА</button>
+        <button class="nav-btn" id="adminNavButton" data-page="admin" onclick="showPage('admin')" style="display:none"><span class="icon">🛠</span>АДМИН</button>
 
     </div>
 </nav>
@@ -1802,7 +1825,7 @@ function showPage(name) {
     }
 
     if (name === 'contracts') loadContracts();
-    if (name === 'tasks') loadTasks();
+    if (name === 'admin' && profile?.is_admin) { loadTasks(); loadAdminWithdrawals(); loadRace(); }
     if (name === 'race') loadRace();
 
     if (name === 'profile') {
@@ -1837,6 +1860,8 @@ async function loadMe() {
     try {
 
         profile = await api('/api/me');
+        const adminNav=document.getElementById('adminNavButton');
+        if(adminNav) adminNav.style.display=profile.is_admin?'flex':'none';
         const adminTasks=document.getElementById('adminTasksPanel');
         const adminRace=document.getElementById('adminRacePanel');
         if(adminTasks) adminTasks.style.display=profile.is_admin?'block':'none';
@@ -2640,34 +2665,41 @@ if (!window._broadcastHistoryTimer) window._broadcastHistoryTimer=setInterval(()
 function toggleTaskChannel() {
     const type = document.getElementById('adminTaskType')?.value;
     const field = document.getElementById('adminTaskChannel');
-    if (field) field.style.display = type === 'telegram_subscription' ? 'block' : 'none';
+    if (field) field.style.display = ['telegram_subscription','telegram_vote','telegram_boost'].includes(type) ? 'block' : 'none';
+    const link=document.getElementById('adminTaskLink'); if(link) link.style.display=['telegram_vote','telegram_boost'].includes(type)?'block':'none';
 }
 
 async function loadTasks() {
-    const el = document.getElementById('tasksList');
+    const el = document.getElementById('homeTasksList');
     try {
         const data = await api('/api/tasks');
         if (!data.tasks?.length) {
             el.innerHTML = '<div class="empty">Активных заданий пока нет</div>';
         } else {
             el.innerHTML = data.tasks.map(t => {
-                const subscription = t.task_type === 'telegram_subscription';
+                const verified = ['telegram_subscription','telegram_boost'].includes(t.task_type);
                 const channel = String(t.channel_username || '').replace(/^@/, '');
-                return `<div class="panel" style="padding:14px;margin-bottom:10px">
-                    <b>${escapeHtml(t.title)}</b>
-                    <p class="muted" style="font-size:11px">${escapeHtml(t.description || '')}</p>
-                    ${subscription ? `<a href="https://t.me/${encodeURIComponent(channel)}" target="_blank" rel="noopener" class="secondary-btn" style="display:inline-block;text-decoration:none;margin-bottom:10px">ОТКРЫТЬ КАНАЛ @${escapeHtml(channel)}</a>` : ''}
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-                        <b style="color:var(--gold)">+${money(t.reward_cents)} 🌑</b>
-                        <button class="secondary-btn" ${t.completed ? 'disabled' : ''} onclick="claimTask(${t.id},${subscription})">${t.completed ? 'ВЫПОЛНЕНО' : (subscription ? 'ПРОВЕРИТЬ ПОДПИСКУ' : 'ЗАБРАТЬ')}</button>
-                    </div>
+                const link = t.task_link || (channel ? `https://t.me/${encodeURIComponent(channel)}` : '');
+                return `<div class="panel task-card" style="padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px">
+                    ${t.channel_photo_url ? `<img src="${escapeHtml(t.channel_photo_url)}" class="task-channel-avatar" onerror="this.style.display='none'">` : `<div class="task-channel-avatar task-channel-fallback">🎯</div>`}
+                    <div style="flex:1;min-width:0"><b>${escapeHtml(t.title)}</b><p class="muted" style="font-size:11px;margin:5px 0">${escapeHtml(t.description || '')}</p>
+                    ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener" class="task-open-link">ОТКРЫТЬ</a>` : ''}</div>
+                    <div style="text-align:right;flex-shrink:0"><b style="color:var(--gold)">+${money(t.reward_cents)} 🌑</b><button class="secondary-btn" style="display:block;margin-top:7px" ${(t.completed||t.pending) ? 'disabled' : ''} onclick="claimTask(${t.id})">${t.completed ? 'ВЫПОЛНЕНО' : (t.pending ? 'НА ПРОВЕРКЕ' : (verified ? 'ПРОВЕРИТЬ' : 'ЗАБРАТЬ'))}</button></div>
                 </div>`;
             }).join('');
         }
         await loadAdminTasks();
+        await loadAdminTaskSubmissions();
         await loadAdminPromos();
+        await loadDailyUsernameTask();
     } catch(e) { el.innerHTML = `<div class="empty">Не удалось загрузить задания: ${escapeHtml(e.message)}<br><button class="secondary-btn" style="margin-top:10px" onclick="loadTasks()">ПОВТОРИТЬ</button></div>`; }
 }
+
+async function loadAdminTaskSubmissions(){
+ const el=document.getElementById('adminTaskSubmissions');if(!el||!profile?.is_admin)return;
+ try{const d=await api('/api/admin/task-submissions');el.innerHTML=(d.items||[]).map(x=>`<div class="admin-task-row"><div><b>${escapeHtml(x.name)}</b><small>${escapeHtml(x.title)} · Telegram ID ${x.user_id}</small></div><div class="admin-task-actions"><button onclick="reviewTaskSubmission(${x.id},'approve')">ОДОБРИТЬ</button><button onclick="reviewTaskSubmission(${x.id},'reject')">ОТКЛОНИТЬ</button></div></div>`).join('')||'Нет заявок на проверку';}catch(e){el.textContent=e.message;}
+}
+async function reviewTaskSubmission(id,action){if(!confirm(action==='approve'?'Подтвердить голос и начислить награду?':'Отклонить заявку?'))return;try{await api('/api/admin/task-submissions/'+id,'POST',{action});notify('Заявка обработана');await loadAdminTaskSubmissions();}catch(e){notify(e.message);}}
 
 async function loadAdminTasks() {
     const el = document.getElementById('adminTaskList');
@@ -2755,9 +2787,20 @@ async function loadAdminStarPromos(){const el=document.getElementById('adminStar
 async function loadAdminWithdrawals(){const el=document.getElementById('adminWithdrawList');if(!el||!profile?.is_admin)return;try{const d=await api('/api/admin/withdrawals');el.innerHTML=d.items.map(x=>`<div class="admin-task-row"><div><b>${escapeHtml(x.name)}</b><small>${escapeHtml(x.user_name)} · ID ${x.user_id} · ${money(x.value_cents)} 🌑<br><a href="${escapeHtml(x.trade_url)}" target="_blank">Steam Trade URL</a></small></div><div class="admin-task-actions"><button onclick="reviewWithdrawal(${x.id},'approve')">ОДОБРИТЬ</button><button onclick="reviewWithdrawal(${x.id},'reject')">ОТКЛОНИТЬ</button></div></div>`).join('')||'Новых заявок нет';}catch(e){el.textContent=e.message;}}
 async function reviewWithdrawal(id,action){if(!confirm(action==='approve'?'Подтвердить заявку? Предмет нужно будет отправить вручную в Steam.':'Отклонить заявку и вернуть предмет в инвентарь?'))return;try{await api('/api/admin/withdrawals/'+id,'POST',{action});notify('Заявка обработана');await loadAdminWithdrawals();await loadInventory();}catch(e){notify(e.message);}}
 
+
+async function loadDailyUsernameTask(){
+ const el=document.getElementById('dailyUsernameTask'); if(!el)return;
+ try{const d=await api('/api/tasks/daily-username');
+  const status=d.claimed?'Награда за сегодня получена':(d.eligible?'Имя подходит — забирай награду':'Добавь @jakonigifts_bot в имя или фамилию Telegram');
+  el.innerHTML=`<div style="display:flex;align-items:center;gap:12px"><div class="task-channel-avatar task-channel-fallback">🌑</div><div style="flex:1"><b>Ежедневный бонус за имя</b><p class="muted" style="font-size:11px;margin:4px 0">Укажи @jakonigifts_bot в отображаемом имени или фамилии · ${escapeHtml(status)}</p><strong style="color:var(--gold)">+10 🌑 каждый день</strong></div><button class="secondary-btn" ${d.claimed||!d.eligible?'disabled':''} onclick="claimDailyUsernameTask()">${d.claimed?'ПОЛУЧЕНО':(d.eligible?'ЗАБРАТЬ':'ПРОВЕРИТЬ')}</button></div>`;
+ }catch(e){el.innerHTML=`<div class="muted">Не удалось проверить ежедневное задание: ${escapeHtml(e.message)}</div>`;}
+}
+async function claimDailyUsernameTask(){try{const d=await api('/api/tasks/daily-username/claim','POST',{});notify('Начислено +'+money(d.reward_cents)+' 🌑');await loadMe();await loadDailyUsernameTask();}catch(e){notify(e.message);}}
+
 async function claimTask(id, isSubscription=false) {
     try {
         const result = await api('/api/tasks/' + id + '/claim', 'POST', {});
+        if(result.pending){notify(result.message||'Заявка отправлена на проверку');await loadTasks();return;}
         notify(`Награда начислена: ${money(result.reward_cents)} 🌑`);
         await loadTasks();
         await loadMe();
@@ -2772,12 +2815,14 @@ async function adminCreateTask() {
             description: document.getElementById('adminTaskDescription').value,
             task_type: type,
             channel_username: document.getElementById('adminTaskChannel').value,
+            task_link: document.getElementById('adminTaskLink').value,
             reward_cents: Math.round(Number(document.getElementById('adminTaskReward').value) * 100)
         });
         notify('Задание #' + created.id + ' создано и опубликовано');
         document.getElementById('adminTaskTitle').value = '';
         document.getElementById('adminTaskDescription').value = '';
         document.getElementById('adminTaskChannel').value = '';
+        document.getElementById('adminTaskLink').value = '';
         document.getElementById('adminTaskReward').value = '';
         await loadTasks();
     } catch(e) { notify(e.message); }
@@ -2795,9 +2840,9 @@ function renderRacePrizeInputs(prizes=[]){
 }
 function toggleRacePrizeType(place){const kind=document.getElementById('racePrizeType'+place)?.value;const moneyInput=document.getElementById('racePrize'+place),wrap=document.getElementById('raceSkinWrap'+place);if(moneyInput)moneyInput.style.display=kind==='skin'?'none':'block';if(wrap)wrap.style.display=kind==='skin'?'block':'none';}
 let raceSkinTargetPlace=0;let raceCountdown=0;
-async function openRaceSkinPicker(place){raceSkinTargetPlace=place;const modal=document.getElementById('raceSkinModal'),el=document.getElementById('raceSkinCatalog');modal.classList.add('open');el.innerHTML='<div class="empty">Загружаем каталог...</div>';try{const d=await api('/api/race/skin-catalog');el.innerHTML=(d.skins||[]).map(x=>`<button class="race-skin-choice" onclick="selectRaceSkin(decodeURIComponent('${encodeURIComponent(x.name)}'))"><img src="${escapeHtml(x.image)}" onerror="this.style.opacity='.15'"><b>${escapeHtml(x.name)}</b></button>`).join('')||'<div class="empty">Каталог пока пуст</div>';}catch(e){el.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`;}}
+async function openRaceSkinPicker(place){raceSkinTargetPlace=place;const modal=document.getElementById('raceSkinModal'),el=document.getElementById('raceSkinCatalog');modal.classList.add('show');el.innerHTML='<div class="empty">Загружаем каталог...</div>';try{const d=await api('/api/race/skin-catalog');el.innerHTML=(d.skins||[]).map(x=>`<button class="race-skin-choice" onclick="selectRaceSkin(decodeURIComponent('${encodeURIComponent(x.name)}'))"><img src="${escapeHtml(x.image)}" onerror="this.style.opacity='.15'"><b>${escapeHtml(x.name)}</b></button>`).join('')||'<div class="empty">Каталог пока пуст</div>';}catch(e){el.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`;}}
 function selectRaceSkin(name){const input=document.getElementById('raceSkin'+raceSkinTargetPlace);if(input)input.value=name;closeRaceSkinPicker();}
-function closeRaceSkinPicker(){document.getElementById('raceSkinModal')?.classList.remove('open');}
+function closeRaceSkinPicker(){document.getElementById('raceSkinModal')?.classList.remove('show');}
 async function loadRace() {
     const el=document.getElementById('raceTable');
     try {
@@ -2808,8 +2853,8 @@ async function loadRace() {
         const adminTimer=document.getElementById('raceAdminTimerStatus');if(adminTimer)adminTimer.textContent=d.race?.active?('Гонка идёт · осталось '+formatRaceRemaining(d.race.remaining_seconds)):'Гонка остановлена';
         const podium=rows.filter(x=>Number(x.place)<=3), podiumOrder=[1,3,2].map(place=>podium.find(x=>Number(x.place)===place)).filter(Boolean), rest=rows.filter(x=>Number(x.place)>3);
         const avatar=x=>x.avatar?`<img class="race-avatar" src="${escapeHtml(x.avatar)}" referrerpolicy="no-referrer" onerror="this.style.display='none'">`:`<span class="race-avatar race-avatar-fallback">${escapeHtml((x.name||'И').charAt(0).toUpperCase())}</span>`;
-        const podiumHtml=podiumOrder.length?`<div class="race-podium">${podiumOrder.map(x=>`<div class="race-podium-card place-${x.place}"><div class="race-ribbon">${x.place} МЕСТО</div><div class="podium-medal">${x.place===1?'👑':x.place===2?'🥈':'🥉'}</div>${avatar(x)}<b>${escapeHtml(x.name)}</b><strong>${Number(x.referrals||0).toLocaleString('ru-RU')} приглаш.</strong><small>${Number(x.points||0).toLocaleString('ru-RU')} очков</small><em>${x.prize_type==='skin'?'🎁 '+escapeHtml(x.skin_name||'Скин'):'🌑 '+money(x.prize_cents||0)}</em></div>`).join('')}</div>`:'';
-        const listHtml=rest.map(x=>`<div class="race-row"><span class="race-number">${x.place}</span>${avatar(x)}<b>${escapeHtml(x.name)}</b><small>${Number(x.referrals||0).toLocaleString('ru-RU')} приглаш. · ${Number(x.points||0).toLocaleString('ru-RU')} очков</small><strong>${x.prize_type==='skin'?'🎁 '+escapeHtml(x.skin_name||'Скин'):'🌑 '+money(x.prize_cents||0)}</strong></div>`).join('');
+        const podiumHtml=podiumOrder.length?`<div class="race-podium">${podiumOrder.map(x=>`<div class="race-podium-card place-${x.place}"><div class="race-ribbon">${x.place} МЕСТО</div><div class="podium-medal">${x.place===1?'👑':x.place===2?'🥈':'🥉'}</div>${avatar(x)}<b>${escapeHtml(x.name)}</b><strong>${Number(x.referrals||0).toLocaleString('ru-RU')} приглаш.</strong><small>${Number(x.points||0).toLocaleString('ru-RU')} очков</small><em>${x.prize_type==='skin'?`🎁 ${x.skin_image_url?`<img src="${escapeHtml(x.skin_image_url)}" style="width:34px;height:28px;object-fit:contain;vertical-align:middle">`:''} ${escapeHtml(x.skin_name||'Скин')}`:'🌑 '+money(x.prize_cents||0)}</em></div>`).join('')}</div>`:'';
+        const listHtml=rest.map(x=>`<div class="race-row"><span class="race-number">${x.place}</span>${avatar(x)}<b>${escapeHtml(x.name)}</b><small>${Number(x.referrals||0).toLocaleString('ru-RU')} приглаш. · ${Number(x.points||0).toLocaleString('ru-RU')} очков</small><strong>${x.prize_type==='skin'?`🎁 ${x.skin_image_url?`<img src="${escapeHtml(x.skin_image_url)}" style="width:30px;height:24px;object-fit:contain;vertical-align:middle">`:''} ${escapeHtml(x.skin_name||'Скин')}`:'🌑 '+money(x.prize_cents||0)}</strong></div>`).join('');
         el.innerHTML=`<div class="panel race-board"><div class="live-head"><b>🏆 ${raceMode==='weekly'?'ТОП НЕДЕЛИ':'ТОП ЗА ВСЁ ВРЕМЯ'}</b><span class="muted">ПО ОЧКАМ</span></div>${podiumHtml}${listHtml||(!podium.length?'<div class="empty">Пока нет участников. Нажми «Участвовать в гонке» и приглашай друзей!</div>':'')}</div>`;
         renderRacePrizeInputs(d.prizes||[]);
         renderHomeRacePreview(d.leaderboard||[]);
@@ -2886,6 +2931,8 @@ async function init() {
     await loadBattlePass();
 
     await loadRace();
+
+    await loadTasks();
 
     await loadCases();
 
