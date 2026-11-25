@@ -3034,7 +3034,33 @@ async def ensure_task_schema(con):
         PRIMARY KEY(user_id, task_id)
     )""")
     cur = await con.execute('PRAGMA table_info(task_claims)')
-    claim_cols = {row[1] for row in await cur.fetchall()}
+    claim_info = await cur.fetchall()
+    claim_cols = {row[1] for row in claim_info}
+
+    # Older versions of JAKONI created task_claims with a mandatory
+    # `threshold` column. New claims only provide user_id/task_id, so SQLite
+    # rejects every INSERT with: NOT NULL constraint failed: task_claims.threshold.
+    # Rebuild the table into the current canonical shape while preserving all
+    # existing claim records. This migration is safe to run repeatedly.
+    if 'threshold' in claim_cols:
+        await con.execute("""CREATE TABLE IF NOT EXISTS task_claims__new (
+            user_id INTEGER NOT NULL,
+            task_id INTEGER NOT NULL,
+            claimed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY(user_id, task_id)
+        )""")
+        if {'user_id', 'task_id'}.issubset(claim_cols):
+            if 'claimed_at' in claim_cols:
+                await con.execute("""INSERT OR IGNORE INTO task_claims__new(user_id,task_id,claimed_at)
+                    SELECT user_id,task_id,COALESCE(CAST(claimed_at AS TEXT),CURRENT_TIMESTAMP)
+                    FROM task_claims""")
+            else:
+                await con.execute("""INSERT OR IGNORE INTO task_claims__new(user_id,task_id)
+                    SELECT user_id,task_id FROM task_claims""")
+        await con.execute('DROP TABLE task_claims')
+        await con.execute('ALTER TABLE task_claims__new RENAME TO task_claims')
+        claim_cols = {'user_id', 'task_id', 'claimed_at'}
+
     if 'user_id' not in claim_cols:
         await con.execute('ALTER TABLE task_claims ADD COLUMN user_id INTEGER NOT NULL DEFAULT 0')
     if 'task_id' not in claim_cols:
@@ -3171,7 +3197,9 @@ async def claim_task(task_id:int,user=Depends(authorized_user)):
                 return {'ok':True,'reward_cents':reward,'repaired':True}
 
             await con.execute('INSERT INTO task_claims(user_id,task_id) VALUES(?,?)',(uid,task_id))
-            await con.execute('UPDATE users SET balance_cents=balance_cents+?, total_earned_cents=total_earned_cents+? WHERE user_id=?',(reward,reward,uid))
+            balance_cur = await con.execute('UPDATE users SET balance_cents=balance_cents+?, total_earned_cents=total_earned_cents+? WHERE user_id=?',(reward,reward,uid))
+            if balance_cur.rowcount != 1:
+                raise RuntimeError(f'User row {uid} not found while crediting task reward')
             await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)',(uid,reward,reason))
             await con.commit()
         except HTTPException:
@@ -3641,18 +3669,60 @@ async def admin_update_task(task_id:int,payload:dict,user=Depends(authorized_use
 
 @app.get('/api/race/skin-catalog')
 async def race_skin_catalog(user=Depends(authorized_user)):
+    # Only administrators need the prize picker; ordinary users see prizes in the leaderboard.
+    require_admin(user)
+    # Startup fills the upgrade catalog in the background; wait for it before
+    # preparing the fixed 50-item prize gallery so the first click cannot race it.
+    global _upgrade_population_task
+    if _upgrade_population_task is not None and not _upgrade_population_task.done():
+        try:
+            await _upgrade_population_task
+        except Exception as exc:
+            print(f'[JAKONI] waiting for upgrade catalog failed: {type(exc).__name__}: {exc}')
     async with aiosqlite.connect(DB_PATH) as con:
-        cur = await con.execute('SELECT COUNT(*) FROM race_skin_catalog')
+        await con.execute("""CREATE TABLE IF NOT EXISTS race_skin_catalog (
+            market_hash_name TEXT PRIMARY KEY,
+            display_name TEXT NOT NULL,
+            image_url TEXT NOT NULL DEFAULT ''
+        )""")
+        cur = await con.execute("""SELECT COUNT(*) FROM race_skin_catalog
+            WHERE TRIM(image_url)<>'' AND TRIM(display_name)<>''""")
         count = int((await cur.fetchone())[0] or 0)
         if count < 50:
-            await con.execute("""INSERT OR IGNORE INTO race_skin_catalog(market_hash_name,display_name,image_url)
-                SELECT market_hash_name,display_name,image_url FROM upgrade_catalog
-                WHERE market_hash_name NOT LIKE 'DOTA2::%' AND image_url<>''
-                ORDER BY display_name LIMIT 50""")
+            # Rebuild an incomplete legacy cache from the full CS2 upgrade catalog.
+            await con.execute('DELETE FROM race_skin_catalog')
+            cur = await con.execute("""SELECT market_hash_name,display_name,image_url
+                FROM upgrade_catalog
+                WHERE market_hash_name NOT LIKE 'DOTA2::%'
+                  AND TRIM(COALESCE(display_name,''))<>''
+                ORDER BY display_name COLLATE NOCASE""")
+            candidates = await cur.fetchall()
+            prepared = []
+            for market_name, display_name, image_url in candidates:
+                image = str(image_url or '').strip()
+                if not image:
+                    try:
+                        image = await get_catalog_image(market_name)
+                    except Exception as exc:
+                        print(f'[JAKONI] race skin image lookup failed for {market_name}: {type(exc).__name__}: {exc}')
+                        image = ''
+                if image:
+                    prepared.append((market_name, display_name, image))
+                if len(prepared) >= 50:
+                    break
+            if len(prepared) < 50:
+                await con.rollback()
+                raise HTTPException(503, f'Не удалось подготовить каталог из 50 скинов: доступно {len(prepared)} изображений. Проверь загрузку upgrade_catalog и каталога изображений.')
+            await con.executemany('INSERT OR REPLACE INTO race_skin_catalog(market_hash_name,display_name,image_url) VALUES(?,?,?)', prepared)
             await con.commit()
-        cur = await con.execute('SELECT market_hash_name,display_name,image_url FROM race_skin_catalog ORDER BY display_name LIMIT 50')
+        cur = await con.execute("""SELECT market_hash_name,display_name,image_url
+            FROM race_skin_catalog
+            WHERE TRIM(image_url)<>'' AND TRIM(display_name)<>''
+            ORDER BY display_name COLLATE NOCASE LIMIT 50""")
         rows = await cur.fetchall()
-    return {'skins':[{'id':r[0],'name':r[1],'image':r[2]} for r in rows]}
+    if len(rows) != 50:
+        raise HTTPException(503, f'В каталоге должно быть 50 скинов, сейчас доступно {len(rows)}')
+    return {'skins':[{'id':r[0],'name':r[1],'image':r[2]} for r in rows], 'count':50}
 
 
 @app.post('/api/admin/race/timer/start')
