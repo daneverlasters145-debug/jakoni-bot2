@@ -53,199 +53,16 @@ app.mount(
 # КЕЙСЫ
 # =========================================================
 
-CASES = [{'id': 'starter',
-  'case_image_url': '/static/cases/case1.png',
-  'name': 'ПЕРВЫЙ ДРОП',
-  'emoji': '🟣',
-  'case_market_name': 'Kilowatt Case',
-  'price': 3600,
-  'lo': 300,
-  'hi': 6000,
-  'color': '#8065ff',
-  'items': [('Glock-18 | Moonrise', 'Pistol', 300, 300),
-            ('MP9 | Starlight Protector', 'SMG', 589, 589),
-            ('P250 | Cassette', 'Pistol', 878, 878),
-            ('Nova | Caged Steel', 'Shotgun', 1167, 1167),
-            ('UMP-45 | Exposure', 'SMG', 1456, 1456),
-            ('USP-S | Ticket to Hell', 'Pistol', 1744, 1744),
-            ('M4A1-S | Night Terror', 'Rifle', 2033, 2033),
-            ('AK-47 | Slate', 'Rifle', 2322, 2322),
-            ('AWP | Atheris', 'Sniper', 2611, 2611),
-            ('AK-47 | Redline', 'Rifle', 2900, 2900),
-            ('Five-SeveN | Scrawl', 'Pistol', 3100, 3100),
-            ('MAC-10 | Ensnared', 'SMG', 3825, 3825),
-            ('Galil AR | Connexion', 'Rifle', 4550, 4550),
-            ('Desert Eagle | Light Rail', 'Pistol', 5275, 5275),
-            ('M4A4 | Magnesium', 'Rifle', 6000, 6000)]},
- {'id': 'bronze',
-  'case_image_url': '/static/cases/case2.png',
-  'name': 'БРОНЗОВЫЙ РЕЙД',
-  'emoji': '🥉',
-  'case_market_name': 'Recoil Case',
-  'price': 8040,
-  'lo': 700,
-  'hi': 13000,
-  'color': '#b9784b',
-  'items': [('MAC-10 | Sakkaku', 'SMG', 700, 700),
-            ('Five-SeveN | Angry Mob', 'Pistol', 1356, 1356),
-            ('M4A4 | Tooth Fairy', 'Rifle', 2011, 2011),
-            ('AK-47 | Ice Coaled', 'Rifle', 2667, 2667),
-            ('AWP | Chromatic Aberration', 'Sniper', 3322, 3322),
-            ('USP-S | Printstream', 'Pistol', 3978, 3978),
-            ('Desert Eagle | Printstream', 'Pistol', 4633, 4633),
-            ('AK-47 | Nightwish', 'Rifle', 5289, 5289),
-            ('M4A1-S | Printstream', 'Rifle', 5944, 5944),
-            ('AWP | Asiimov', 'Sniper', 6600, 6600),
-            ('P90 | Shallow Grave', 'SMG', 6800, 6800),
-            ('Glock-18 | Snack Attack', 'Pistol', 8350, 8350),
-            ('FAMAS | Rapid Eye Movement', 'Rifle', 9900, 9900),
-            ('M4A4 | Neo-Noir', 'Rifle', 11450, 11450),
-            ('AK-47 | Phantom Disruptor', 'Rifle', 13000, 13000)]},
- {'id': 'silver',
-  'case_image_url': '/static/cases/case3.png',
-  'name': 'СЕРЕБРЯНЫЙ АРСЕНАЛ',
-  'emoji': '🥈',
-  'case_market_name': 'Fracture Case',
-  'price': 11880,
-  'lo': 1800,
-  'hi': 18000,
-  'color': '#9aa9c6',
-  'items': [('P90 | Neoqueen', 'SMG', 1800, 1800),
-            ('Glock-18 | Vogue', 'Pistol', 2689, 2689),
-            ('M4A4 | Neo-Noir', 'Rifle', 3578, 3578),
-            ('AK-47 | Frontside Misty', 'Rifle', 4467, 4467),
-            ('AWP | Neo-Noir', 'Sniper', 5356, 5356),
-            ('Desert Eagle | Code Red', 'Pistol', 6244, 6244),
-            ('AK-47 | The Empress', 'Rifle', 7133, 7133),
-            ('M4A1-S | Hyper Beast', 'Rifle', 8022, 8022),
-            ('USP-S | Kill Confirmed', 'Pistol', 8911, 8911),
-            ('AK-47 | Vulcan', 'Rifle', 9800, 9800),
-            ('M4A4 | The Emperor', 'Rifle', 10000, 10000),
-            ('AWP | Wildfire', 'Sniper', 12000, 12000),
-            ('Desert Eagle | Kumicho Dragon', 'Pistol', 14000, 14000),
-            ('AK-47 | Neon Revolution', 'Rifle', 16000, 16000),
-            ('M4A1-S | Mecha Industries', 'Rifle', 18000, 18000)]},
- {'id': 'gold',
-  'case_image_url': '/static/cases/case4.png',
-  'name': 'ЗОЛОТОЙ СЕЙФ',
-  'emoji': '🥇',
-  'case_market_name': 'Dreams & Nightmares Case',
-  'price': 22680,
-  'lo': 3500,
-  'hi': 34000,
-  'color': '#e7b85c',
-  'items': [('FAMAS | Mecha Industries', 'Rifle', 3500, 3500),
-            ('AWP | Chromatic Aberration', 'Sniper', 5200, 5200),
-            ('M4A4 | The Emperor', 'Rifle', 6900, 6900),
-            ('AK-47 | Bloodsport', 'Rifle', 8600, 8600),
-            ('Desert Eagle | Blaze', 'Pistol', 10300, 10300),
-            ('AWP | Containment Breach', 'Sniper', 12000, 12000),
-            ('M4A1-S | Golden Coil', 'Rifle', 13700, 13700),
-            ('AK-47 | Fire Serpent', 'Rifle', 15400, 15400),
-            ('★ Bayonet | Lore', 'Knife', 17100, 17100),
-            ('★ Karambit | Doppler', 'Knife', 18800, 18800),
-            ('★ Shadow Daggers | Fade', 'Knife', 19000, 19000),
-            ('★ Gut Knife | Marble Fade', 'Knife', 22750, 22750),
-            ('★ Huntsman Knife | Slaughter', 'Knife', 26500, 26500),
-            ('★ Bowie Knife | Tiger Tooth', 'Knife', 30250, 30250),
-            ('★ Flip Knife | Lore', 'Knife', 34000, 34000)]},
- {'id': 'platinum',
-  'case_image_url': '/static/cases/case5.png',
-  'name': 'ПЛАТИНОВЫЙ КОНТРАКТ',
-  'emoji': '💠',
-  'case_market_name': 'Spectrum 2 Case',
-  'price': 39960,
-  'lo': 6900,
-  'hi': 62000,
-  'color': '#6ed8e7',
-  'items': [('AWP | Duality', 'Sniper', 6900, 6900),
-            ('AK-47 | Head Shot', 'Rifle', 9822, 9822),
-            ('M4A1-S | Printstream', 'Rifle', 12744, 12744),
-            ('★ Shadow Daggers | Doppler', 'Knife', 15667, 15667),
-            ('★ Gut Knife | Fade', 'Knife', 18589, 18589),
-            ('★ Huntsman Knife | Slaughter', 'Knife', 21511, 21511),
-            ('★ Bowie Knife | Doppler', 'Knife', 24433, 24433),
-            ('★ Bayonet | Fade', 'Knife', 27356, 27356),
-            ('★ Butterfly Knife | Crimson Web', 'Knife', 30278, 30278),
-            ('★ Karambit | Fade', 'Knife', 33200, 33200),
-            ('★ Falchion Knife | Doppler', 'Knife', 33400, 33400),
-            ('★ Ursus Knife | Fade', 'Knife', 40550, 40550),
-            ('★ Talon Knife | Ultraviolet', 'Knife', 47700, 47700),
-            ('★ Flip Knife | Tiger Tooth', 'Knife', 54850, 54850),
-            ('★ Navaja Knife | Doppler', 'Knife', 62000, 62000)]},
- {'id': 'diamond',
-  'case_image_url': '/static/cases/case6.png',
-  'name': 'АЛМАЗНЫЙ УРОВЕНЬ',
-  'emoji': '💎',
-  'case_market_name': 'Gamma Case',
-  'price': 93240,
-  'lo': 13000,
-  'hi': 130000,
-  'color': '#67c9ff',
-  'items': [('★ Navaja Knife | Marble Fade', 'Knife', 13000, 13000),
-            ('★ Ursus Knife | Doppler', 'Knife', 20178, 20178),
-            ('★ Falchion Knife | Fade', 'Knife', 27356, 27356),
-            ('★ Flip Knife | Doppler', 'Knife', 34533, 34533),
-            ('★ Talon Knife | Tiger Tooth', 'Knife', 41711, 41711),
-            ('★ M9 Bayonet | Lore', 'Knife', 48889, 48889),
-            ('★ Butterfly Knife | Slaughter', 'Knife', 56067, 56067),
-            ('★ Karambit | Doppler', 'Knife', 63244, 63244),
-            ('★ Butterfly Knife | Fade', 'Knife', 70422, 70422),
-            ('★ M9 Bayonet | Sapphire', 'Knife', 77600, 77600),
-            ('★ Bayonet | Gamma Doppler', 'Knife', 77800, 77800),
-            ('★ Huntsman Knife | Fade', 'Knife', 90850, 90850),
-            ('★ Stiletto Knife | Doppler', 'Knife', 103900, 103900),
-            ('★ Skeleton Knife | Crimson Web', 'Knife', 116950, 116950),
-            ('★ Classic Knife | Fade', 'Knife', 130000, 130000)]},
- {'id': 'elite',
-  'case_image_url': '/static/cases/case7.png',
-  'name': 'ЭЛИТНЫЙ ЛУТ',
-  'emoji': '👑',
-  'case_market_name': 'Glove Case',
-  'price': 119880,
-  'lo': 23000,
-  'hi': 190000,
-  'color': '#e58bff',
-  'items': [('★ Specialist Gloves | Marble Fade', 'Gloves', 23000, 23000),
-            ('★ Driver Gloves | Snow Leopard', 'Gloves', 31533, 31533),
-            ('★ Sport Gloves | Omega', 'Gloves', 40067, 40067),
-            ('★ Butterfly Knife | Tiger Tooth', 'Knife', 48600, 48600),
-            ('★ Karambit | Lore', 'Knife', 57133, 57133),
-            ('★ M9 Bayonet | Gamma Doppler', 'Knife', 65667, 65667),
-            ('★ Sport Gloves | Vice', 'Gloves', 74200, 74200),
-            ('★ Butterfly Knife | Doppler Ruby', 'Knife', 82733, 82733),
-            ('★ Karambit | Doppler Sapphire', 'Knife', 91267, 91267),
-            ('★ Butterfly Knife | Doppler Sapphire', 'Knife', 99800, 99800),
-            ('★ Sport Gloves | Pandora’s Box', 'Gloves', 100000, 100000),
-            ('★ Driver Gloves | King Snake', 'Gloves', 122500, 122500),
-            ('★ Moto Gloves | Spearmint', 'Gloves', 145000, 145000),
-            ('★ Specialist Gloves | Fade', 'Gloves', 167500, 167500),
-            ('★ Hand Wraps | Cobalt Skulls', 'Gloves', 190000, 190000)]},
- {'id': 'jackpot',
-  'case_image_url': '/static/cases/case8.png',
-  'name': 'ДЖЕКПОТ 777',
-  'emoji': '🔥',
-  'case_market_name': 'CS:GO Weapon Case',
-  'price': 360000,
-  'lo': 45000,
-  'hi': 560000,
-  'color': '#ff6b7d',
-  'items': [('★ Sport Gloves | Scarlet Shamagh', 'Gloves', 45000, 45000),
-            ('★ Specialist Gloves | Tiger Strike', 'Gloves', 73322, 73322),
-            ('★ Butterfly Knife | Marble Fade', 'Knife', 101644, 101644),
-            ('★ Karambit | Crimson Web', 'Knife', 129967, 129967),
-            ('★ M9 Bayonet | Doppler Ruby', 'Knife', 158289, 158289),
-            ('★ Butterfly Knife | Doppler Emerald', 'Knife', 186611, 186611),
-            ('★ Karambit | Doppler Ruby', 'Knife', 214933, 214933),
-            ('★ Sport Gloves | Vice', 'Gloves', 243256, 243256),
-            ('★ Butterfly Knife | Fade', 'Knife', 271578, 271578),
-            ('★ Karambit | Doppler Sapphire', 'Knife', 299900, 299900),
-            ('★ Sport Gloves | Pandora’s Box', 'Gloves', 300100, 300100),
-            ('★ Driver Gloves | King Snake', 'Gloves', 365075, 365075),
-            ('★ Butterfly Knife | Doppler Black Pearl', 'Knife', 430050, 430050),
-            ('★ M9 Bayonet | Sapphire', 'Knife', 495025, 495025),
-            ('★ Karambit | Gamma Doppler Emerald', 'Knife', 560000, 560000)]}]
-
+CASES = [
+    {'id': 'starter', 'case_image_url': '', 'name': 'ПЕРВЫЙ ДРОП', 'emoji': '🟣', 'case_market_name': 'Kilowatt Case', 'price': 4200, 'lo': 300, 'hi': 5600, 'color': '#8065ff', 'items': [('P90 | Straight Dimes', 'SMG', 326, 326), ('Nova | Сердечник', 'Shotgun', 325, 325), ('Наклейка | Cxzi | Остин-2025', 'Sticker', 300, 300), ('Наклейка | SunPayus (блёстки) | Париж 2023', 'Sticker', 300, 300), ('SSG 08 | Мейнфрейм 001', 'Sniper', 1000, 1000), ('USP-S | PC-GRN', 'Pistol', 2000, 2000), ('M4A1-S | Помой меня пж', 'Rifle', 2000, 2000), ('Сувенирный MP5-SD | Подопытные крысы', 'SMG', 2000, 2000), ('UMP-45 | Арктический волк', 'SMG', 3051, 3051), ('MAG-7 | Зов монстра', 'Shotgun', 3100, 3100), ('MAC-10 | ensnared', 'SMG', 3800, 3800), ('USP-S | Неисправность', 'Pistol', 4700, 4700), ('Nova | Солдатик', 'Shotgun', 5100, 5100), ('Five-SeveN | Dark Polymer', 'Pistol', 5600, 5600)]},
+    {'id': 'bronze', 'case_image_url': '', 'name': 'БРОНЗОВЫЙ РЕЙД', 'emoji': '🥉', 'case_market_name': 'Recoil Case', 'price': 8700, 'lo': 700, 'hi': 13000, 'color': '#b9784b', 'items': [('Five-SeveN | Полуночное перекрытие', 'Pistol', 700, 700), ('Наклейка | fame | Рио 2022', 'Sticker', 1500, 1500), ('Сувенирный UMP-45 | Поздняя поездка', 'SMG', 2000, 2000), ('ПП-19 «Бизон» | Латунь', 'SMG', 2600, 2600), ('Glock-18 | Block-18', 'Pistol', 3300, 3300), ('SG 553 | Dragon Tech', 'Rifle', 4000, 4000), ('USP-S | Взгляд в прошлое', 'Pistol', 4700, 4700), ('Desert Eagle | Стрелковая дисциплина', 'Pistol', 5600, 5600), ('Автомат «Галиль» | Galigator', 'Rifle', 6000, 6000), ('Glock-18 | Захоронение', 'Pistol', 6566, 6566), ('CZ75-Auto | Эко', 'Pistol', 6800, 6800), ('P250 | Лучшее вино', 'Pistol', 8300, 8300), ('MAC-10 | Derailment', 'SMG', 11295, 11295), ('Наклейка | HEROIC (золотая) | Остин-2025', 'Sticker', 13000, 13000)]},
+    {'id': 'gold', 'case_image_url': '', 'name': 'ЗОЛОТОЙ СЕЙФ', 'emoji': '🥇', 'case_market_name': 'Dreams & Nightmares Case', 'price': 24500, 'lo': 3500, 'hi': 34000, 'color': '#e7b85c', 'items': [('AUG | Кот-истребитель', 'Rifle', 3500, 3500), ('Наклейка | Lost In Smoke (Foil)', 'Sticker', 5200, 5200), ('Автомат «Галиль» | Вандал', 'Rifle', 6876, 6876), ('Zeus x27 | Charged Up', 'Other', 8600, 8600), ('UMP-45 | Каркас', 'SMG', 10300, 10300), ('M4A1-S | Уединение', 'Rifle', 12000, 12000), ('M4A4 | Sheet Lightning', 'Rifle', 13500, 13500), ('UMP-45 | Арктический волк', 'SMG', 15400, 15400), ('Tec-9 | Снежная мгла', 'Pistol', 17000, 17000), ('MAC-10 | Сайба о́ни', 'SMG', 18800, 18800), ('AK-47 | Midnight Laminate', 'Rifle', 19000, 19000), ('MAC-10 | Малахит', 'SMG', 22700, 22700), ('M4A1-S | Stratosphere', 'Rifle', 26500, 26500), ('M4A1-S | Чёрный лотос', 'Rifle', 30000, 30000), ('AK-47 | Ледяной уголь', 'Rifle', 34000, 34000)]},
+    {'id': 'platinum', 'case_image_url': '', 'name': 'ПЛАТИНОВЫЙ КОНТРАКТ', 'emoji': '💠', 'case_market_name': 'Spectrum 2 Case', 'price': 43200, 'lo': 6900, 'hi': 62000, 'color': '#6ed8e7', 'items': [('P90 | Модуль', 'SMG', 6900, 6900), ('MAC-10 | Последнее погружение', 'SMG', 9800, 9800), ('Наклейка | Hard Cluck Life (Foil)', 'Sticker', 12700, 12700), ('P250 | Отпечаток лотоса', 'Pistol', 15600, 15600), ('AK-47 | Breakthrough', 'Rifle', 18525, 18525), ('Glock-18 | Лунная ночь', 'Pistol', 21400, 21400), ('M4A4 | Злобный даймё', 'Rifle', 24200, 24200), ('USP-S | Извилины', 'Pistol', 27211, 27211), ('M4A1-S | Чёрный лотос', 'Rifle', 30000, 30000), ('AUG | Арктический волк', 'Rifle', 33000, 33000), ('USP-S | Пиксельный камуфляж «Фиолетовый»', 'Pistol', 33366, 33366), ('MP9 | Арктический триколор', 'SMG', 40049, 40049), ('StatTrak™ AWP | Двойственность', 'Sniper', 47599, 47599), ('M4A1-S | Ночной кошмар', 'Rifle', 54786, 54786), ('P90 | Резной приклад', 'SMG', 62000, 62000)]},
+    {'id': 'diamond', 'case_image_url': '', 'name': 'АЛМАЗНЫЙ УРОВЕНЬ', 'emoji': '💎', 'case_market_name': 'Gamma Case', 'price': 100700, 'lo': 13000, 'hi': 130000, 'color': '#67c9ff', 'items': [('P90 | Элитное снаряжение', 'SMG', 13000, 13000), ('FAMAS | Сержант', 'Rifle', 20100, 20100), ('USP-S | Извилины', 'Pistol', 27358, 27358), ('MP7 | Дух бездны', 'SMG', 34444, 34444), ('AK-47 | Фантомный вредитель', 'Rifle', 41500, 41500), ('M4A1-S | Electrum', 'Rifle', 48670, 48670), ('P250 | Visions', 'Pistol', 56000, 56000), ('M4A1-S | Party Animal', 'Rifle', 62900, 62900), ('Nova | Умная пушка', 'Shotgun', 70000, 70000), ('MP7 | Заклятый враг', 'SMG', 76569, 76569), ('Glock-18 | Реактор', 'Pistol', 77600, 77600), ('M4A1-S | Северный лес', 'Rifle', 91000, 91000), ('AWP | Горячечные грёзы', 'Sniper', 103573, 103573), ('Dual Berettas | Возмездие', 'Pistol', 116752, 116752), ('AUG | Ляпис-лазурь', 'Rifle', 130000, 130000)]},
+    {'id': 'elite', 'case_image_url': '', 'name': 'ЭЛИТНЫЙ ЛУТ', 'emoji': '👑', 'case_market_name': 'Glove Case', 'price': 129500, 'lo': 23000, 'hi': 190000, 'color': '#e58bff', 'items': [('Автомат «Галиль» | Горн войны', 'Rifle', 23000, 23000), ('AWP | Экзоскелет', 'Sniper', 31500, 31500), ('Сувенирный M4A1-S | Северный лес', 'Rifle', 40000, 40000), ('USP-S | Нержавейка', 'Pistol', 48500, 48500), ('AWP | ЛАПКИ', 'Sniper', 56600, 56600), ('AUG | Смертоносные пёсики', 'Rifle', 65560, 65560), ('AK-47 | Steel Delta', 'Rifle', 74194, 74194), ('Desert Eagle | Кровавая паутина', 'Pistol', 83996, 83996), ('SSG 08 | Призрачный фанатик', 'Sniper', 90983, 90983), ('P90 | Спешный скараБей', 'SMG', 99575, 99575), ('Desert Eagle | Ночная буря', 'Pistol', 99999, 99999), ('Tec-9 | Опустошитель', 'Pistol', 121899, 121899), ('USP-S | Чудовищная смесь', 'Pistol', 144990, 144990), ('M4A1-S | Фатальный сбой', 'Rifle', 167134, 167134), ('Desert Eagle | Дракон-предводитель', 'Pistol', 190000, 190000)]},
+    {'id': 'jackpot', 'case_image_url': '', 'name': 'ДЖЕКПОТ 777', 'emoji': '🔥', 'case_market_name': 'CS:GO Weapon Case', 'price': 388800, 'lo': 45000, 'hi': 560000, 'color': '#ff6b7d', 'items': [('AUG | Динамика', 'Rifle', 45000, 45000), ('M4A1-S | Хрусталь', 'Rifle', 72704, 72704), ('AK-47 | Колымага', 'Rifle', 101570, 101570), ('Сувенирный Glock-18 | Ядерный сад', 'Pistol', 129331, 129331), ('USP-S | Спиральный сбой', 'Pistol', 157838, 157838), ('AWP | Чёрный ящик', 'Sniper', 184419, 184419), ('M4A4 | Темукау', 'Rifle', 214944, 214944), ('Glock-18 | Золотой зубок', 'Pistol', 239655, 239655), ('AWP | LongDog', 'Sniper', 271333, 271333), ('★ Обмотки рук | Жираф', 'Gloves', 299900, 299900), ('Сувенирный AK-47 | Плавный переход', 'Rifle', 300100, 300100), ('★ Наваха | Ночная полоса', 'Knife', 364999, 364999), ('★ Медвежий нож | Пиксельный камуфляж «Лес»', 'Knife', 429165, 429165), ('★ Нож Боуи | Чистая вода', 'Knife', 492311, 492311), ('Desert Eagle | Ржавый кобальт', 'Pistol', 560000, 560000)]},
+    {'id': 'farm', 'case_image_url': '', 'name': 'ФАРМ-КЕЙС', 'emoji': '🌱', 'case_market_name': 'Fracture Case', 'price': 1500, 'lo': 44, 'hi': 25000, 'color': '#35d6a2', 'items': [('MP9 | Pine', 'SMG', 44, 44), ('MP7 | Short Ochre', 'SMG', 44, 44), ('Zeus x27 | Swamp DDPAT', 'Other', 44, 44), ('Обрез | Crimson Batik', 'Shotgun', 44, 44), ('Запечатанный граффити | Удар в спину (Лягушачий зелёный)', 'Graffiti', 44, 44), ('SSG 08 | Grey Smoke', 'Sniper', 44, 44), ('P250 | Sleet', 'Pistol', 50, 50), ('Револьвер R8 | Cobalt Grip', 'Pistol', 44, 44), ('AK-47 | Slate', 'Rifle', 25000, 25000)]}
+]
 
 PROMO_FREE_CASE = {'id': 'promo_free',
  'case_image_url': '/static/cases/case9.png',
@@ -341,54 +158,67 @@ _upgrade_population_task = None
 _upgrade_image_retry_at = 0
 
 # JAKONI economy policy. Amounts are stored in cents (1 🌑 = 100 cents).
-PAID_CASE_TARGET_RTP = 0.70       # 70% expected item value / case cost
-UPGRADE_TARGET_RTP = 0.70          # effective upgrade RTP
+PAID_CASE_TARGET_RTP = 0.50       # обычный пул: среднее около 50% цены кейса
+UPGRADE_TARGET_RTP = 0.70
 UPGRADE_COMMISSION = 0.0
-WITHDRAW_MIN_VALUE_CENTS = 8500    # minimum item value: 85 🌑
+WITHDRAW_MIN_VALUE_CENTS = 8500
 WITHDRAW_COOLDOWN_SECONDS = 24 * 60 * 60
 
-def case_item_weights(case):
-    """Choose case-drop weights around a controlled expected item value.
 
-    Paid cases target 70% of their price on average. Expensive items receive
-    exponentially lower weights; the tilt is calibrated against the actual
-    item value ranges and never depends on client-side data.
+def case_item_weights(case):
+    """Weights: exactly 4% probability mass on break-even/profit items,
+    and 96% on ordinary items. Within each group, weights are tilted toward
+    the requested mean (ordinary pool ~= 50% of case price).
     """
     items = case.get('items', [])
-    means = [max(1.0, (int(x[2]) + int(x[3])) / 2) for x in items]
     if not items:
         return []
     price = int(case.get('price') or 0)
-    if price <= 0:
-        return [1.0 / (v ** 1.35) for v in means]
+    values = [max(1.0, (int(x[2]) + int(x[3])) / 2) for x in items]
+    winners = [i for i, v in enumerate(values) if v >= price]
+    ordinary = [i for i, v in enumerate(values) if v < price]
+    weights = [0.0] * len(items)
 
-    desired = price * PAID_CASE_TARGET_RTP
-    low, high = min(means), max(means)
-    desired = min(high, max(low, desired))
-    span = max(1.0, high - low)
+    def tilted(indices, target):
+        if not indices:
+            return {}
+        vals = [values[i] for i in indices]
+        lo, hi = min(vals), max(vals)
+        target = min(hi, max(lo, target))
+        span = max(1.0, hi - lo)
+        def mean(k):
+            ws = [pow(2.718281828, max(-60.0, min(60.0, -k * (v-lo) / span))) for v in vals]
+            return sum(v*w for v,w in zip(vals,ws)) / (sum(ws) or 1.0)
+        left,right=-30.0,30.0
+        for _ in range(64):
+            mid=(left+right)/2
+            if mean(mid)>target:left=mid
+            else:right=mid
+        k=(left+right)/2
+        ws=[pow(2.718281828,max(-60.0,min(60.0,-k*(v-lo)/span))) for v in vals]
+        total=sum(ws) or 1.0
+        return {i:w/total for i,w in zip(indices,ws)}
 
-    # Find exponential tilt so weighted mean is as close as possible to target.
-    def weighted_mean(k):
-        weights = [pow(2.718281828, max(-60.0, min(60.0, -k * (v-low) / span))) for v in means]
-        total = sum(weights) or 1.0
-        return sum(v*w for v, w in zip(means, weights)) / total
-
-    left, right = -30.0, 30.0
-    for _ in range(64):
-        mid = (left + right) / 2
-        if weighted_mean(mid) > desired:
-            left = mid
-        else:
-            right = mid
-    k = (left + right) / 2
-    return [pow(2.718281828, max(-60.0, min(60.0, -k * (v-low) / span))) for v in means]
+    if winners and ordinary:
+        win=tilted(winners, max(price, sum(values[i] for i in winners)/len(winners)))
+        norm=tilted(ordinary, price * PAID_CASE_TARGET_RTP)
+        for i,p in win.items(): weights[i]=p*0.04
+        for i,p in norm.items(): weights[i]=p*0.96
+    elif winners:
+        win=tilted(winners, max(price, sum(values[i] for i in winners)/len(winners)))
+        for i,p in win.items(): weights[i]=p
+    else:
+        # No item reaches the opening price: 4% break-even drops are
+        # mathematically impossible for this case; all probability stays ordinary.
+        norm=tilted(ordinary, price * PAID_CASE_TARGET_RTP)
+        for i,p in norm.items(): weights[i]=p
+    return weights
 
 
 def case_item_chances(case):
     weights = case_item_weights(case)
     total = sum(weights) or 1
     return [w * 100 / total for w in weights]
-
 
 def normalize_item_name(name):
     name = str(name or '').strip()
@@ -426,6 +256,9 @@ async def cache_skin_image(url, name='skin'):
 
 def market_hash_name(name, kind):
     clean = name.replace('Pandora’s Box', "Pandora's Box")
+    # Stickers and graffiti do not have weapon-wear suffixes in Steam market names.
+    if str(kind or '').lower() in ('sticker', 'graffiti'):
+        return clean
 
     clean = re.sub(
         r' Doppler (?:Ruby|Sapphire|Emerald)$',
@@ -2762,6 +2595,27 @@ async def sell_inventory_item(payload: dict, user=Depends(authorized_user)):
     return {'ok': True, 'sold_cents': value, 'message': f'Предмет продан за {value/100:.2f} 🌑'}
 
 
+@app.post('/api/inventory/sell-all')
+async def sell_all_inventory(user=Depends(authorized_user)):
+    uid = int(user['id'])
+    async with aiosqlite.connect(DB_PATH) as con:
+        await con.execute('BEGIN IMMEDIATE')
+        cur = await con.execute("SELECT id,item_name,value_cents FROM user_inventory WHERE user_id=? AND status='available'", (uid,))
+        items = await cur.fetchall()
+        if not items:
+            await con.rollback()
+            return {'ok': True, 'sold_count': 0, 'sold_cents': 0, 'message': 'Нет предметов для продажи'}
+        total = sum(max(0, int(row[2] or 0)) for row in items)
+        ids = [int(row[0]) for row in items]
+        placeholders = ','.join('?' for _ in ids)
+        await con.execute(f"UPDATE user_inventory SET status='sold' WHERE user_id=? AND status='available' AND id IN ({placeholders})", (uid, *ids))
+        await con.execute('UPDATE users SET balance_cents=balance_cents+?, total_earned_cents=total_earned_cents+? WHERE user_id=?', (total,total,uid))
+        await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)', (uid,total,f'Продажа всех предметов ({len(items)})'))
+        await con.execute('INSERT INTO game_actions(user_id,game,amount,detail) VALUES(?,?,?,?)', (uid,'sell_all',total,json.dumps({'count':len(items),'ids':ids},ensure_ascii=False)))
+        await con.commit()
+    return {'ok':True,'sold_count':len(items),'sold_cents':total,'message':f'Продано предметов: {len(items)} · начислено {total/100:.2f} 🌑'}
+
+
 # =========================================================
 # WITHDRAW
 # =========================================================
@@ -3067,6 +2921,9 @@ async def ensure_task_schema(con):
         await con.execute('ALTER TABLE task_claims ADD COLUMN task_id INTEGER NOT NULL DEFAULT 0')
     if 'claimed_at' not in claim_cols:
         await con.execute("ALTER TABLE task_claims ADD COLUMN claimed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP")
+    await con.execute('''CREATE TABLE IF NOT EXISTS referral_milestone_claims (
+        user_id INTEGER PRIMARY KEY, claimed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )''')
     await con.commit()
 
 
@@ -3210,6 +3067,44 @@ async def claim_task(task_id:int,user=Depends(authorized_user)):
             raise HTTPException(500,'Не удалось начислить награду. Попробуй ещё раз.')
 
     return {'ok':True,'reward_cents':reward}
+
+
+@app.get('/api/tasks/referrals-10')
+async def referral_milestone_status(user=Depends(authorized_user)):
+    uid = int(user['id'])
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_task_schema(con)
+        cur = await con.execute('SELECT COUNT(*) FROM users WHERE referrer_id=?', (uid,))
+        count = int((await cur.fetchone())[0] or 0)
+        cur = await con.execute('SELECT 1 FROM referral_milestone_claims WHERE user_id=?', (uid,))
+        claimed = bool(await cur.fetchone())
+    return {'referrals': count, 'required': 10, 'reward_cents': 10000, 'claimed': claimed, 'eligible': count >= 10}
+
+
+@app.post('/api/tasks/referrals-10/claim')
+async def claim_referral_milestone(user=Depends(authorized_user)):
+    uid = int(user['id'])
+    reward = 10000
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_task_schema(con)
+        await con.execute('BEGIN IMMEDIATE')
+        cur = await con.execute('SELECT COUNT(*) FROM users WHERE referrer_id=?', (uid,))
+        count = int((await cur.fetchone())[0] or 0)
+        if count < 10:
+            await con.rollback()
+            raise HTTPException(400, f'Нужно пригласить ещё {10-count} друзей')
+        cur = await con.execute('SELECT 1 FROM referral_milestone_claims WHERE user_id=?', (uid,))
+        if await cur.fetchone():
+            await con.rollback()
+            raise HTTPException(409, 'Награда за 10 приглашённых уже получена')
+        cur = await con.execute('UPDATE users SET balance_cents=balance_cents+?, total_earned_cents=total_earned_cents+? WHERE user_id=?', (reward,reward,uid))
+        if cur.rowcount != 1:
+            await con.rollback()
+            raise HTTPException(404, 'Пользователь не найден')
+        await con.execute('INSERT INTO referral_milestone_claims(user_id) VALUES(?)', (uid,))
+        await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)', (uid,reward,'Награда за 10 приглашённых друзей'))
+        await con.commit()
+    return {'ok': True, 'reward_cents': reward, 'claimed': True}
 
 
 @app.get('/api/tasks/daily-username')
