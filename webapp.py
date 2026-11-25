@@ -1,3137 +1,3958 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#09090d">
-
-<title>JAKONI UP</title>
-
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
-
-:root {
-    --bg:#08080c;
-    --panel:#111117;
-    --panel2:#171720;
-    --border:rgba(255,255,255,.08);
-    --red:#ff174d;
-    --red2:#ff1744;
-    --purple:#b12cff;
-    --blue:#4b8cff;
-    --green:#35e69a;
-    --text:#ffffff;
-    --muted:#858594;
-    --gold:#ffc45c;
-}
-
-* {
-    box-sizing:border-box;
-    -webkit-tap-highlight-color:transparent;
-}
-
-html {
-    scroll-behavior:smooth;
-}
-
-body {
-    margin:0;
-    background:
-        radial-gradient(ellipse at 50% -15%,rgba(255,40,85,.15),transparent 45%),
-        radial-gradient(ellipse at 100% 40%,rgba(110,65,255,.09),transparent 35%),
-        var(--bg);
-    color:var(--text);
-    font-family:Inter,Arial,sans-serif;
-    min-height:100vh;
-    overflow-x:hidden;
-}
-
-button,input {
-    font-family:inherit;
-}
-
-button {
-    cursor:pointer;
-    border:none;
-}
-
-#app {
-    width:100%;
-    max-width:600px;
-    margin:auto;
-    min-height:100vh;
-    padding-bottom:112px;
-}
-
-/* HEADER */
-
-.header {
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    padding:17px 17px 12px;
-}
-
-.logo {
-    font-size:23px;
-    font-weight:900;
-    letter-spacing:-1.5px;
-    font-style:italic;
-}
-
-.logo span {
-    color:var(--red);
-    text-shadow:0 0 18px rgba(255,49,88,.6);
-}
-
-.header-right {
-    display:flex;
-    align-items:center;
-    gap:6px;
-}
-
-.online-pill {
-    background:rgba(53,230,154,.09);
-    border:1px solid rgba(53,230,154,.2);
-    color:var(--green);
-    padding:7px 10px;
-    border-radius:20px;
-    font-size:10px;
-    font-weight:800;
-}
-
-.online-dot {
-    display:inline-block;
-    width:6px;
-    height:6px;
-    background:var(--green);
-    border-radius:50%;
-    margin-right:5px;
-    box-shadow:0 0 9px var(--green);
-    animation:pulse 1.5s infinite;
-}
-
-.avatar {
-    width:34px;
-    height:34px;
-    border-radius:11px;
-    background:linear-gradient(135deg,var(--red),var(--purple));
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:15px;
-    font-weight:900;
-}
-
-/* COMMON */
-
-.page {
-    display:none;
-    padding:5px 15px 25px;
-    animation:pageIn .25s ease;
-}
-
-.page.active {
-    display:block;
-}
-
-@keyframes pageIn {
-    from {opacity:0;transform:translateY(8px)}
-    to {opacity:1;transform:translateY(0)}
-}
-
-.section-title {
-    font-size:19px;
-    font-weight:900;
-    letter-spacing:-.5px;
-    margin:22px 0 13px;
-}
-
-.section-subtitle {
-    color:var(--muted);
-    font-size:11px;
-    margin-top:-7px;
-    margin-bottom:14px;
-}
-
-.muted {
-    color:var(--muted);
-}
-
-.panel {
-    background:linear-gradient(145deg,#171720,#101016);
-    border:1px solid var(--border);
-    border-radius:17px;
-}
-
-.primary-btn {
-    width:100%;
-    padding:15px;
-    border-radius:12px;
-    color:white;
-    font-size:13px;
-    font-weight:900;
-    letter-spacing:.3px;
-    background:linear-gradient(100deg,#ff3158,#a52cff);
-    box-shadow:0 6px 25px rgba(255,49,88,.2);
-    transition:.2s;
-}
-
-.primary-btn:active {
-    transform:scale(.97);
-}
-
-.primary-btn:disabled {
-    opacity:.45;
-}
-
-.secondary-btn {
-    background:#242431;
-    color:white;
-    border:1px solid var(--border);
-    border-radius:11px;
-    padding:12px;
-    font-size:12px;
-    font-weight:800;
-}
-
-.small-label {
-    font-size:9px;
-    color:var(--muted);
-    text-transform:uppercase;
-    letter-spacing:1px;
-    font-weight:800;
-}
-
-/* BALANCE */
-
-.balance-card {
-    position:relative;
-    overflow:hidden;
-    padding:21px;
-    border-radius:20px;
-    background:
-        radial-gradient(circle at 90% 10%,rgba(255,49,88,.32),transparent 45%),
-        linear-gradient(135deg,#21121c,#171322 55%,#15101f);
-    border:1px solid rgba(255,49,88,.3);
-    box-shadow:0 12px 35px rgba(0,0,0,.3);
-}
-
-.balance-card:after {
-    content:"J";
-    position:absolute;
-    right:10px;
-    top:-25px;
-    font-size:150px;
-    font-weight:900;
-    font-style:italic;
-    color:rgba(255,255,255,.035);
-    pointer-events:none;
-}
-
-.balance-top {
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-}
-
-.balance-title {
-    font-size:10px;
-    color:#c2b4c3;
-    font-weight:800;
-    letter-spacing:1px;
-}
-
-.balance-value {
-    font-size:35px;
-    font-weight:900;
-    margin-top:12px;
-    letter-spacing:-1.5px;
-    text-shadow:0 0 22px rgba(255,23,77,.35);
-}
-
-.balance-value span {
-    font-size:15px;
-    color:var(--red);
-}
-
-.balance-bottom {
-    display:flex;
-    gap:10px;
-    margin-top:19px;
-}
-
-.balance-stat {
-    background:rgba(255,255,255,.055);
-    padding:10px;
-    border-radius:10px;
-    flex:1;
-}
-
-.balance-stat b {
-    display:block;
-    font-size:13px;
-    margin-top:4px;
-}
-
-.balance-stat small {
-    font-size:9px;
-    color:var(--muted);
-}
-
-/* LIVE */
-
-.live-head {
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-}
-
-.live-title {
-    font-weight:900;
-    font-size:14px;
-}
-
-.live-badge {
-    color:var(--red);
-    font-size:9px;
-    font-weight:900;
-    letter-spacing:1px;
-}
-
-.live-feed {
-    display:flex;
-    gap:9px;
-    overflow-x:auto;
-    padding:5px 0 12px;
-    scrollbar-width:none;
-}
-
-.live-feed::-webkit-scrollbar {
-    display:none;
-}
-
-.live-item {
-    flex:0 0 100px;
-    height:115px;
-    background:#15151e;
-    border:1px solid var(--border);
-    border-radius:12px;
-    padding:8px;
-    text-align:center;
-    animation:feedIn .3s ease;
-}
-
-.live-item img {
-    width:58px;
-    height:55px;
-    object-fit:contain;
-}
-
-.live-item b {
-    display:block;
-    font-size:9px;
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
-    margin-top:5px;
-}
-
-.live-item small {
-    display:block;
-    color:var(--green);
-    font-size:9px;
-    margin-top:4px;
-}
-
-@keyframes feedIn {
-    from {opacity:0;transform:translateX(15px)}
-    to {opacity:1;transform:translateX(0)}
-}
-
-/* HERO */
-
-.hero {
-    margin-top:17px;
-    padding:20px;
-    border-radius:18px;
-    position:relative;
-    overflow:hidden;
-    background:
-        linear-gradient(110deg,rgba(255,49,88,.17),rgba(120,60,255,.1)),
-        #13121b;
-    border:1px solid rgba(255,49,88,.22);
-}
-
-.hero:after {
-    content:"⚡";
-    position:absolute;
-    right:17px;
-    top:10px;
-    font-size:65px;
-    opacity:.18;
-    transform:rotate(-15deg);
-}
-
-.hero h2 {
-    font-size:21px;
-    line-height:1.15;
-    font-weight:900;
-    margin:0 0 8px;
-    max-width:75%;
-}
-
-.hero h2 span {
-    color:var(--red);
-}
-
-.hero p {
-    font-size:10px;
-    color:#aaa;
-    margin:0;
-}
-
-/* CASES */
-
-.case-grid {
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:11px;
-}
-
-.case-card {
-    min-width:0;
-    position:relative;
-    overflow:hidden;
-    padding:13px;
-    min-height:180px;
-    border-radius:16px;
-    background:linear-gradient(145deg,#1a1923,#101016);
-    border:1px solid var(--border);
-    transition:.2s;
-}
-
-.case-card:active {
-    transform:scale(.97);
-}
-.admin-task-list { display:flex; flex-direction:column; gap:8px; margin-top:8px; }
-.admin-task-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px; border:1px solid var(--border); border-radius:12px; background:#111017; }
-.admin-task-row small { color:var(--muted); display:block; margin-top:3px; }
-.admin-task-actions { display:flex; gap:6px; flex-shrink:0; }
-.admin-task-actions button { border:1px solid var(--border); background:#24222d; color:#fff; border-radius:9px; padding:7px 9px; font-size:9px; font-weight:800; }
-#broadcastText,#broadcastButtons { width:100%; min-height:90px; resize:vertical; background:#0d0c14; color:#fff; border:1px solid rgba(255,255,255,.12); border-radius:11px; padding:11px; font:12px/1.5 Inter,Arial,sans-serif; }
-#broadcastMedia { width:100%; padding:10px; background:#0d0c14; color:#ddd; border:1px solid var(--border); border-radius:11px; }
-.broadcast-progress { height:6px; background:#302637; border-radius:10px; overflow:hidden; margin-top:7px; }
-.broadcast-progress span { display:block; height:100%; background:linear-gradient(90deg,var(--red),var(--purple)); box-shadow:0 0 12px var(--red); }
-.promo-open-box { margin:10px 0; padding:10px; border:1px solid rgba(255,45,115,.4); border-radius:14px; background:rgba(255,45,115,.06); }
-
-.case-art {
-    height:105px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:53px;
-    filter:drop-shadow(0 7px 15px rgba(255,49,88,.2));
-}
-.case-art img {
-    width:112px;
-    height:104px;
-    object-fit:contain;
-    filter:drop-shadow(0 8px 18px rgba(255,49,88,.24));
-}
-.promo-case-card {
-    border-color:rgba(255,45,115,.65);
-    background:linear-gradient(145deg,#241421,#111016);
-}
-
-.case-card h3 {
-    font-size:11px;
-    font-weight:900;
-    margin:8px 0 5px;
-}
-
-.case-price {
-    color:var(--gold);
-    font-size:11px;
-    font-weight:900;
-}
-
-.case-tag {
-    position:absolute;
-    right:9px;
-    top:9px;
-    font-size:8px;
-    color:var(--red);
-    font-weight:900;
-}
-
-/* MULTI OPEN */
-.open-count { margin:12px 0 10px; padding:10px 12px; border:1px solid var(--border); border-radius:14px; background:linear-gradient(145deg,#171720,#101016); }
-.open-count-buttons { display:flex; gap:7px; margin-top:7px; }
-.open-count-btn { flex:1; border:1px solid var(--border); background:#22212b; color:#aaa; border-radius:10px; padding:10px; font-weight:900; }
-.open-count-btn.active { color:#fff; border-color:var(--red); background:linear-gradient(100deg,rgba(255,49,88,.25),rgba(165,44,255,.25)); box-shadow:0 0 16px rgba(255,49,88,.16); }
-.open-total { text-align:center; margin-top:7px; font-size:9px; color:var(--muted); }
-.roulette-glow { position:absolute; inset:15% 35%; background:radial-gradient(circle,rgba(255,49,88,.35),transparent 70%); filter:blur(18px); pointer-events:none; }
-.result-batch { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; max-height:330px; overflow:auto; }
-.result-batch-card { background:#171720; border:1px solid var(--border); border-radius:12px; padding:8px; text-align:center; }
-.result-batch-card img { width:100%; height:80px; object-fit:contain; }
-.result-batch-card b { display:block; font-size:8px; line-height:1.3; margin-top:4px; }
-.result-batch-card span { display:block; color:var(--gold); font-size:9px; margin-top:4px; }
-
-/* CASE PAGE */
-
-.back-row {
-    display:flex;
-    align-items:center;
-    gap:10px;
-    margin:8px 0 18px;
-}
-
-.back-btn {
-    background:#1c1b25;
-    color:white;
-    border:1px solid var(--border);
-    width:35px;
-    height:35px;
-    border-radius:10px;
-    font-size:17px;
-}
-
-.case-heading {
-    font-size:19px;
-    font-weight:900;
-}
-
-.case-info {
-    color:var(--muted);
-    font-size:10px;
-}
-
-.roulette-box {
-    position:relative;
-    overflow:hidden;
-    height:140px;
-    border-radius:16px;
-    background:
-        radial-gradient(ellipse at center,rgba(130,75,255,.15),transparent 65%),
-        #111119;
-    border:1px solid rgba(135,87,255,.3);
-    margin:18px 0;
-}
-
-.roulette-pointer {
-    position:absolute;
-    z-index:5;
-    left:50%;
-    top:0;
-    bottom:0;
-    width:2px;
-    background:var(--red);
-    box-shadow:0 0 12px var(--red);
-}
-
-.roulette-pointer:before {
-    content:"▼";
-    position:absolute;
-    top:0;
-    left:-6px;
-    color:var(--red);
-    font-size:12px;
-}
-
-.roulette-track {
-    height:100%;
-    display:flex;
-    align-items:center;
-    gap:9px;
-    padding:0 50%;
-    width:max-content;
-    transform:translateX(0);
-}
-
-.roulette-card {
-    flex:0 0 105px;
-    width:105px;
-    height:105px;
-    border-radius:12px;
-    border:1px solid var(--border);
-    background:#1b1b27;
-    display:flex;
-    flex-direction:column;
-    justify-content:center;
-    align-items:center;
-    padding:7px;
-}
-
-.roulette-card img {
-    width:65px;
-    height:60px;
-    object-fit:contain;
-}
-
-.roulette-card small {
-    font-size:8px;
-    color:#ccc;
-    text-align:center;
-    margin-top:5px;
-}
-
-.roulette-card.winner {
-    border-color:var(--gold);
-    box-shadow:0 0 25px rgba(255,196,92,.4);
-}
-
-.item-grid {
-    display:grid;
-    grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:8px;
-}
-
-.item-card {
-    min-width:0;
-    padding:9px 6px;
-    background:#15151e;
-    border:1px solid var(--border);
-    border-radius:12px;
-    text-align:center;
-}
-
-.item-card img {
-    width:100%;
-    height:62px;
-    object-fit:contain;
-}
-
-.item-card b {
-    display:block;
-    font-size:8px;
-    line-height:1.3;
-    margin-top:4px;
-    overflow-wrap:anywhere;
-}
-
-.item-card small {
-    color:var(--gold);
-    font-size:9px;
-    display:block;
-    margin-top:5px;
-}
-
-.skin-image-fallback {
-    height:60px; width:100%; display:flex; flex-direction:column;
-    align-items:center; justify-content:center; gap:3px;
-    border-radius:8px; background:radial-gradient(circle at 50% 35%,#343047,#171720 72%);
-    color:#b9a8ff; overflow:hidden;
-}
-.skin-image-fallback span {font-size:16px;font-weight:900;letter-spacing:2px}
-.skin-image-fallback small {max-width:95%;font-size:8px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
-/* Единый компонент изображения предмета для кейсов, рулетки, ленты, апгрейда и инвентаря */
-.skin-visual {
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    width:100%;
-    min-width:0;
-    min-height:0;
-    overflow:hidden;
-    border-radius:9px;
-    background:radial-gradient(ellipse at 50% 55%,rgba(132,91,255,.13),rgba(20,19,29,0) 72%);
-}
-.skin-visual img.skin-image {
-    display:block;
-    width:100%;
-    height:100%;
-    max-width:100%;
-    object-fit:contain;
-    opacity:0;
-    transform:translateY(5px) scale(.96);
-    filter:drop-shadow(0 0 9px rgba(137,100,255,.22));
-    transition:opacity .38s ease,transform .38s ease,filter .38s ease;
-}
-.skin-visual img.skin-image.is-loaded {
-    opacity:1;
-    transform:translateY(0) scale(1);
-    filter:drop-shadow(0 0 11px rgba(137,100,255,.3));
-}
-.skin-visual .skin-image-fallback {width:100%;height:100%;min-height:55px;}
-.item-card .skin-visual {height:100px;margin-bottom:3px;}
-.roulette-card .skin-visual {width:100%;height:72px;}
-.live-item .skin-visual {height:58px;}
-.inventory-card .skin-visual {width:82px;height:76px;flex:0 0 82px;}
-.upgrade-item .skin-visual {height:74px;margin-bottom:4px;}
-.result-batch-card .skin-visual {height:96px;}
-.case-art .skin-visual {height:112px;}
-.result-single-visual {width:100%;height:145px;margin:0 auto 8px;}
-#resultImage {width:150px;height:135px;object-fit:contain;filter:drop-shadow(0 0 15px rgba(137,100,255,.3));}
-@media (prefers-reduced-motion:reduce) {
-    .skin-visual img.skin-image {transition:none;transform:none;}
-}
-
-/* UPGRADE */
-
-.upgrade-banner {
-    padding:17px;
-    background:
-        radial-gradient(circle at 100% 0,rgba(135,87,255,.25),transparent 55%),
-        #171521;
-    border:1px solid rgba(135,87,255,.25);
-    border-radius:16px;
-    margin-bottom:15px;
-}
-
-.upgrade-banner h2 {
-    margin:0;
-    font-size:19px;
-    font-weight:900;
-}
-
-.upgrade-banner p {
-    color:var(--muted);
-    font-size:10px;
-    margin-bottom:0;
-}
-
-.upgrade-layout {
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:9px;
-}
-
-.upgrade-panel {
-    min-width:0;
-    background:#111119;
-    border:1px solid var(--border);
-    border-radius:13px;
-    padding:9px;
-}
-
-.upgrade-panel-title {
-    font-size:10px;
-    font-weight:900;
-    margin-bottom:9px;
-}
-
-.upgrade-list {
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:7px;
-    max-height:330px;
-    overflow-y:auto;
-    scrollbar-width:thin;
-    scrollbar-color:#45404e transparent;
-}
-
-.upgrade-item {
-    min-width:0;
-    background:#1a1a25;
-    border:1px solid transparent;
-    border-radius:9px;
-    padding:6px 4px;
-    text-align:center;
-}
-
-.upgrade-item.selected {
-    border-color:var(--red);
-    background:rgba(255,49,88,.1);
-    box-shadow:0 0 12px rgba(255,49,88,.12);
-}
-
-.upgrade-item img {
-    width:100%;
-    height:55px;
-    object-fit:contain;
-}
-
-.upgrade-item b {
-    display:block;
-    font-size:8px;
-    line-height:1.3;
-    height:22px;
-    overflow:hidden;
-}
-
-.upgrade-item small {
-    font-size:9px;
-    color:var(--gold);
-    display:block;
-    margin-top:4px;
-}
-
-.upgrade-chance {
-    margin:14px 0;
-    padding:15px;
-    background:#15151e;
-    border:1px solid var(--border);
-    border-radius:13px;
-    text-align:center;
-}
-
-.chance-number {
-    font-size:29px;
-    font-weight:900;
-    color:var(--green);
-}
-
-.chance-bar {
-    height:7px;
-    border-radius:10px;
-    background:#30303b;
-    margin-top:10px;
-    overflow:hidden;
-}
-
-.chance-fill {
-    height:100%;
-    width:0;
-    background:linear-gradient(90deg,var(--red),var(--green));
-    border-radius:10px;
-    transition:.4s;
-}
-
-.upgrade-wheel-wrap {display:flex;justify-content:center;align-items:center;margin:12px auto 18px;padding:5px}
-.upgrade-wheel {--chance-angle:0deg;position:relative;width:min(76vw,270px);height:min(76vw,270px);border-radius:50%;background:conic-gradient(from 0deg,#2b2637 0deg 360deg);border:8px solid #292333;box-shadow:0 0 0 2px rgba(177,44,255,.45),0 0 30px rgba(135,87,255,.28),inset 0 0 22px #050509}
-.wheel-success-zone {position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(53,230,154,.9) 0deg var(--chance-angle),rgba(255,255,255,.035) var(--chance-angle) 360deg);mask:radial-gradient(circle,transparent 0 57%,#000 58% 100%)}
-.wheel-pointer {position:absolute;z-index:4;left:50%;top:4px;width:4px;height:calc(50% - 7px);transform-origin:50% calc(100% - 1px);transform:translateX(-50%) rotate(0deg)}
-.wheel-pointer i {position:absolute;top:-3px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:22px solid #fff;filter:drop-shadow(0 0 8px #ff3158)}
-.wheel-center {position:absolute;inset:31%;border-radius:50%;background:radial-gradient(circle,#282238,#100f17 75%);border:1px solid rgba(255,255,255,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2;box-shadow:0 0 18px rgba(0,0,0,.6)}
-.wheel-center strong {font-size:clamp(24px,8vw,37px);font-weight:900;color:var(--green)}
-.wheel-center small {font-size:7px;letter-spacing:.8px;color:#aaa;margin-top:3px}
-
-/* MINES */
-
-.mines-info {
-    display:flex;
-    gap:9px;
-    margin-bottom:14px;
-}
-
-.mines-stat {
-    flex:1;
-    background:#171720;
-    border:1px solid var(--border);
-    padding:12px;
-    border-radius:12px;
-}
-
-.mines-stat b {
-    display:block;
-    margin-top:5px;
-    font-size:17px;
-}
-
-.mines-settings {
-    padding:15px;
-    margin-bottom:13px;
-}
-
-.mines-settings input {
-    width:100%;
-    background:#0b0b11;
-    border:1px solid #333342;
-    padding:13px;
-    color:white;
-    border-radius:10px;
-    outline:none;
-    margin-top:7px;
-    margin-bottom:12px;
-    font-size:14px;
-}
-
-.mines-grid {
-    display:grid;
-    grid-template-columns:repeat(5,minmax(0,1fr));
-    gap:8px;
-    margin:15px 0;
-}
-
-.mine-cell {
-    aspect-ratio:1;
-    border-radius:11px;
-    background:linear-gradient(145deg,#282333,#17151e);
-    border:1px solid rgba(135,87,255,.22);
-    color:white;
-    font-size:21px;
-    box-shadow:inset 0 -4px 0 rgba(0,0,0,.3);
-    transition:.15s;
-}
-
-.mine-cell:active {
-    transform:scale(.92);
-}
-
-.mine-cell.safe {
-    background:rgba(53,230,154,.15);
-    border-color:var(--green);
-    animation:cellOpen .25s;
-}
-
-.mine-cell.boom {
-    background:rgba(255,49,88,.2);
-    border-color:var(--red);
-    animation:boom .35s;
-}
-
-@keyframes cellOpen {
-    from {transform:scale(.7)}
-    to {transform:scale(1)}
-}
-
-@keyframes boom {
-    0%,100% {transform:translateX(0)}
-    25% {transform:translateX(-4px)}
-    75% {transform:translateX(4px)}
-}
-
-/* INVENTORY */
-
-.inventory-card {
-    display:flex;
-    align-items:center;
-    gap:12px;
-    background:#15151e;
-    border:1px solid var(--border);
-    border-radius:13px;
-    padding:10px;
-    margin-bottom:9px;
-}
-
-.inventory-card img {
-    width:70px;
-    height:65px;
-    object-fit:contain;
-}
-
-.inventory-details {
-    flex:1;
-    min-width:0;
-}
-
-.inventory-details b {
-    display:block;
-    font-size:11px;
-    overflow-wrap:anywhere;
-}
-
-.inventory-details small {
-    color:var(--gold);
-    font-size:10px;
-    display:block;
-    margin-top:5px;
-}
-
-.inventory-actions {
-    display:flex;
-    flex-direction:column;
-    gap:6px;
-}
-
-.inventory-actions button {
-    font-size:9px;
-    padding:8px;
-    border-radius:8px;
-    color:white;
-    background:#302536;
-}
-
-.trade-input {
-    width:100%;
-    background:#0b0b11;
-    color:white;
-    border:1px solid #383442;
-    padding:13px;
-    border-radius:10px;
-    margin:10px 0;
-    font-size:11px;
-    outline:none;
-}
-
-/* PROFILE */
-
-.profile-card {
-    padding:19px;
-    text-align:center;
-    margin-bottom:14px;
-}
-
-.profile-avatar {
-    width:65px;
-    height:65px;
-    border-radius:20px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    background:linear-gradient(135deg,var(--red),var(--purple));
-    font-size:27px;
-    font-weight:900;
-    margin:0 auto 12px;
-}
-
-.profile-card h2 {
-    font-size:17px;
-    margin:0 0 5px;
-}
-
-.profile-card p {
-    font-size:10px;
-    color:var(--muted);
-}
-
-.ref-box {
-    background:#171720;
-    border:1px solid var(--border);
-    padding:13px;
-    border-radius:12px;
-    overflow-wrap:anywhere;
-    font-size:10px;
-    margin:10px 0;
-}
-
-.history-row {
-    display:flex;
-    justify-content:space-between;
-    padding:12px 0;
-    border-bottom:1px solid var(--border);
-    font-size:10px;
-    gap:10px;
-}
-
-.history-row:last-child {
-    border:0;
-}
-
-/* NAV */
-
-.bottom-nav {
-    position:fixed;
-    z-index:50;
-    bottom:0;
-    left:0;
-    right:0;
-    padding:9px 8px calc(9px + env(safe-area-inset-bottom));
-    background:rgba(10,10,15,.95);
-    backdrop-filter:blur(18px);
-    border-top:1px solid rgba(255,255,255,.08);
-}
-
-.nav-inner {
-    max-width:600px;
-    margin:auto;
-    display:grid;
-    grid-template-columns:repeat(6,minmax(0,1fr));
-    gap:1px;
-}
-
-.nav-btn {
-    min-width:0;
-    background:transparent;
-    color:#777785;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    gap:4px;
-    padding:6px 0;
-    border-radius:10px;
-    font-size:8px;
-    font-weight:800;
-}
-
-.nav-btn .icon {
-    font-size:19px;
-}
-
-.nav-btn.active {
-    color:white;
-    background:rgba(255,49,88,.12);
-}
-
-.nav-btn.active .icon {
-    filter:drop-shadow(0 0 7px var(--red));
-}
-
-/* TOAST */
-
-.toast {
-    position:fixed;
-    z-index:100;
-    left:50%;
-    bottom:100px;
-    transform:translate(-50%,20px);
-    opacity:0;
-    pointer-events:none;
-    background:#24232e;
-    border:1px solid rgba(255,255,255,.1);
-    color:white;
-    border-radius:12px;
-    padding:13px 18px;
-    font-size:11px;
-    font-weight:800;
-    max-width:90%;
-    text-align:center;
-    transition:.25s;
-}
-
-.toast.show {
-    opacity:1;
-    transform:translate(-50%,0);
-}
-
-/* RESULT MODAL */
-
-.modal {
-    position:fixed;
-    z-index:90;
-    inset:0;
-    background:rgba(0,0,0,.8);
-    backdrop-filter:blur(10px);
-    display:none;
-    align-items:center;
-    justify-content:center;
-    padding:20px;
-}
-
-.modal.show {
-    display:flex;
-    animation:pageIn .2s;
-}
-
-.modal-box {
-    width:100%;
-    max-width:340px;
-    background:linear-gradient(145deg,#211923,#12121a);
-    border:1px solid rgba(255,196,92,.35);
-    border-radius:20px;
-    padding:22px;
-    text-align:center;
-    box-shadow:0 0 50px rgba(255,49,88,.15);
-}
-
-.modal-box img {
-    width:150px;
-    height:125px;
-    object-fit:contain;
-}
-
-.modal-box h2 {
-    font-size:19px;
-    margin:12px 0 6px;
-}
-
-.modal-box p {
-    color:var(--muted);
-    font-size:11px;
-}
-
-.modal-value {
-    color:var(--gold);
-    font-weight:900;
-    font-size:24px;
-    margin:13px;
-}
-
-/* LOADING */
-
-.loading {
-    opacity:.5;
-    pointer-events:none;
-}
-
-.empty {
-    text-align:center;
-    color:var(--muted);
-    font-size:11px;
-    padding:25px 10px;
-}
-
-@keyframes pulse {
-    50% {opacity:.4}
-}
-
-@media(max-width:370px) {
-    .case-grid {gap:8px}
-    .case-card {padding:10px}
-    .upgrade-layout {gap:6px}
-    .upgrade-panel {padding:6px}
-    .upgrade-list {gap:5px}
-    .balance-value {font-size:29px}
-}
-
-@media(prefers-reduced-motion:reduce) {
-    *,*:before,*:after {
-        animation-duration:.01ms!important;
-        transition-duration:.01ms!important;
-    }
-}
-
-/* Neon 3D refresh + referral race */
-.panel,.upgrade-panel,.profile-card,.inventory-card{border:1px solid rgba(236,83,177,.22);box-shadow:0 12px 32px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.045);backdrop-filter:blur(12px)}
-.primary-btn{background:linear-gradient(115deg,#ff3f91,#b44cff);box-shadow:0 7px 22px rgba(239,55,151,.25),inset 0 1px rgba(255,255,255,.25);transition:transform .18s,filter .18s}
-.primary-btn:active,.secondary-btn:active{transform:translateY(2px) scale(.985)}
-.race-tabs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}.race-tab{padding:14px;border-radius:15px;background:#211b27;color:#e9dce8;border:1px solid #503448;font-weight:800}.race-tab.active{background:linear-gradient(120deg,#54253f,#34223f);border-color:#ed559b;box-shadow:0 0 20px #e83d8b33}
-.race-board{padding:14px}.race-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 16px;align-items:stretch}.race-podium-card{min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 5px;border-radius:17px;background:linear-gradient(155deg,#392b36,#211b28 70%);border:1px solid #76516a;box-shadow:inset 0 1px #ffffff12,0 8px 20px #0005;gap:6px}.race-podium-card.place-1{transform:translateY(-7px);border-color:#d8ae55;box-shadow:0 0 22px #e5b34b22}.race-podium-card.place-2{border-color:#a5a3b9}.race-podium-card.place-3{border-color:#a87855}.podium-medal{font-size:28px}.race-place{font-size:10px;font-weight:900;color:#ffd58a}.race-podium-card b{font-size:12px;overflow-wrap:anywhere}.race-podium-card strong{font-size:12px;color:#ffd66d}.race-podium-card small{font-size:10px;color:var(--muted)}.race-podium-card em{font-size:10px;font-style:normal;color:#ff9dce;overflow-wrap:anywhere}.race-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:9px;padding:12px 9px;margin-top:8px;border-radius:15px;background:linear-gradient(110deg,#29212d,#211b27);border:1px solid #483345}.race-number{background:#3b2d3c;border-radius:9px;padding:7px;text-align:center;font-weight:900}.race-row b{font-size:13px}.race-row small{grid-column:2;font-size:10px;color:var(--muted)}.race-row strong{grid-column:3;grid-row:1/3;color:#ffd36b;font-size:11px;text-align:right;max-width:110px;overflow-wrap:anywhere}.race-prize-edit{display:grid;grid-template-columns:65px 1fr 1fr;gap:7px;align-items:center;margin:10px 0}.race-prize-edit b{font-size:12px}.race-prize-edit input:last-child{grid-column:2/4}.invite-card{padding:20px;margin:18px 0;background:radial-gradient(ellipse at 100% 0%,#9a2c7540,transparent 48%),linear-gradient(145deg,#241321,#17111e);border-radius:24px}.invite-card h2{margin:0 0 7px;font-size:22px}.invite-card p{color:#c6b4c8;font-size:13px;line-height:1.5}.invite-card p b{color:#ffd56e}.invite-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.invite-stats div{background:#100b16;border-radius:15px;padding:13px 5px;text-align:center}.invite-stats b{display:block;font-size:22px}.invite-stats small{display:block;color:var(--muted);font-size:10px;margin-top:5px}.invite-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.invite-actions button{margin:0;padding:13px 5px;font-size:12px}.invite-list-btn{width:100%;margin-top:12px;padding:15px;border-radius:16px;background:linear-gradient(100deg,#3b1b39,#281c35);border:1px solid #8b3d76;color:white;text-align:left;font-weight:800}.invite-list-btn span{float:right;font-size:22px}
-
-
-/* JACONI neon motion + screenshot-style referral podium */
-:root{--moon:#d9d7e8}
-body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),transparent 32%),radial-gradient(ellipse at 92% 28%,rgba(137,54,255,.17),transparent 35%),radial-gradient(ellipse at 50% 85%,rgba(255,73,158,.08),transparent 40%)}
-.panel,.upgrade-panel,.profile-card,.inventory-card,.invite-card{position:relative;overflow:hidden}
-.panel:before,.upgrade-panel:before,.profile-card:before,.inventory-card:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.055),transparent 28%,transparent 70%,rgba(255,63,159,.045))}
-.primary-btn,.race-tab,.upgrade-wheel{will-change:transform,filter}
-.primary-btn{filter:saturate(1.12)}
-.primary-btn:not(:disabled):hover{filter:brightness(1.16);box-shadow:0 0 24px rgba(239,55,151,.38),inset 0 1px rgba(255,255,255,.3)}
-.upgrade-launch-btn{display:block;width:min(100%,430px);margin:0 auto 5px;padding:16px 18px;font-size:15px;letter-spacing:.04em;box-shadow:0 0 24px rgba(239,55,151,.28),0 9px 25px rgba(0,0,0,.3)}
-.upgrade-launch-note{text-align:center;font-size:9px;color:var(--muted);margin:0 0 14px}
-.upgrade-wheel{box-shadow:0 0 0 2px rgba(177,44,255,.45),0 0 28px rgba(221,51,163,.24),0 0 65px rgba(128,55,255,.16)}
-.race-board{padding:16px 13px 18px;background:radial-gradient(ellipse at 50% 0%,rgba(255,79,165,.12),transparent 52%),linear-gradient(155deg,#241a28,#1b1520 70%);border:1px solid rgba(224,132,190,.38);box-shadow:0 14px 38px #0007,0 0 24px rgba(224,65,155,.09)}
-.race-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:18px 0 17px;align-items:end}
-.race-podium-card{min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:42px 7px 12px;border-radius:17px;background:linear-gradient(155deg,#3a2938,#211a29 72%);border:1px solid #805a76;box-shadow:inset 0 1px #ffffff18,0 9px 20px #0006;gap:7px;overflow:visible}
-.race-podium-card:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.10),transparent 34%,transparent 70%,rgba(255,61,155,.08))}
-.race-podium-card.place-1{min-height:218px;border-color:#e4bb67;box-shadow:0 0 25px rgba(236,181,75,.19),inset 0 1px #fff3;z-index:2}
-.race-podium-card.place-3{min-height:188px;border-color:#b88b67}
-.race-podium-card.place-2{min-height:202px;border-color:#aaa1c5}
-.race-ribbon{position:absolute;top:0;left:10%;width:80%;padding:8px 2px 10px;background:linear-gradient(110deg,#ffe29b,#f2c96c);color:#342333;font-size:12px;font-weight:950;clip-path:polygon(0 0,100% 0,100% 82%,50% 100%,0 82%);text-shadow:none}
-.place-2 .race-ribbon{background:linear-gradient(110deg,#eee8ff,#cfc4ee)}
-.place-3 .race-ribbon{background:linear-gradient(110deg,#ffd9ae,#c88d64)}
-.podium-medal{font-size:32px;filter:drop-shadow(0 4px 9px #0008);margin-top:1px}
-.race-podium-card b{font-size:12px;line-height:1.25;overflow-wrap:anywhere;position:relative;z-index:1}
-.race-podium-card strong{font-size:11px;color:#ffdc83;position:relative;z-index:1}
-.race-podium-card small{font-size:10px;color:#c9b9ca;position:relative;z-index:1}
-.race-podium-card em{font-size:10px;font-style:normal;color:#ffadd5;overflow-wrap:anywhere;position:relative;z-index:1}
-.race-row{background:linear-gradient(110deg,#2b202e,#211a28);border:1px solid rgba(164,111,151,.5);box-shadow:inset 0 1px #ffffff0b,0 5px 12px #0003}
-.race-number{background:linear-gradient(145deg,#443347,#302333);color:#f4e9f3}
-@media(max-width:380px){.race-podium{gap:6px}.race-podium-card{padding-left:4px;padding-right:4px}.race-podium-card b{font-size:10px}.race-podium-card em{font-size:9px}.race-ribbon{font-size:10px}}
-
-
-/* Compact referral directory and skin exchange picker */
-.referral-list-head{display:flex;justify-content:space-between;align-items:center;margin:16px 2px 9px;font-size:11px;letter-spacing:.06em;color:#f5d5ec}
-.referral-list-head small{font-size:10px;color:var(--muted);letter-spacing:0}
-.referral-list{display:grid;gap:7px;min-height:36px}
-.referral-row{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:9px;align-items:center;padding:9px;border-radius:14px;background:linear-gradient(110deg,#211a28,#17131e);border:1px solid #493246}
-.referral-avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#49334b;border:1px solid #a65b91}
-.referral-avatar-fallback{display:grid;place-items:center;color:#fff;font-weight:900;font-size:15px}
-.referral-main{min-width:0}.referral-main b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.referral-main small{display:block;font-size:9px;color:var(--muted);margin-top:3px;line-height:1.35}
-.referral-status{font-size:9px;font-weight:800;padding:5px 7px;border-radius:20px;white-space:nowrap}.referral-status.active{color:#8ff0bd;background:#16432f}.referral-status.inactive{color:#c2b8c9;background:#39313f}
-.referral-pagination{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.referral-pagination button{margin:0;padding:10px 8px;font-size:11px}.referral-pagination button:disabled{opacity:.35;filter:grayscale(1)}
-.exchange-modal-backdrop{position:fixed;inset:0;z-index:9999;background:#050309c9;display:flex;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(8px)}
-.exchange-modal{width:min(100%,440px);max-height:min(82vh,720px);overflow:hidden;border:1px solid #78466f;border-radius:23px;background:linear-gradient(155deg,#251b2b,#15121c);box-shadow:0 22px 70px #000b;display:flex;flex-direction:column}
-.exchange-modal-head{padding:17px 17px 12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.exchange-modal-head b{font-size:15px}.exchange-modal-head small{display:block;color:var(--muted);font-size:10px;margin-top:5px}.exchange-close{border:0;border-radius:50%;width:32px;height:32px;background:#ffffff16;color:#fff;font-size:19px}
-.exchange-target-list{overflow:auto;padding:0 13px 10px;display:grid;gap:7px}.exchange-target{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px;border-radius:14px;background:#ffffff08;border:1px solid #ffffff12;color:#fff;text-align:left}.exchange-target img{width:48px;height:42px;object-fit:contain}.exchange-target b{display:block;font-size:11px;line-height:1.3}.exchange-target small{display:block;color:#d4a7ca;font-size:10px;margin-top:4px}.exchange-target strong{font-size:11px;color:#ffd36b;white-space:nowrap}.exchange-target:active{transform:scale(.985);border-color:#d34b9b}
-.exchange-modal-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-top:1px solid #ffffff12}.exchange-modal-foot small{font-size:10px;color:var(--muted)}.exchange-modal-foot button{margin:0;padding:9px 12px;font-size:11px}.exchange-empty{padding:22px 10px;text-align:center;color:var(--muted);font-size:12px}
-
-
-/* BATTLE PASS */
-.bp-card{padding:14px;margin:14px 0 18px;border:1px solid rgba(177,44,255,.42);background:linear-gradient(135deg,#21122f,#11111b 68%,#24152b);border-radius:18px;box-shadow:0 12px 34px #0008;overflow:hidden}
-.header-balance{font-size:11px;font-weight:900;color:#f4d7ff;background:#ffffff0d;border:1px solid #ffffff20;border-radius:10px;padding:8px 9px;white-space:nowrap}
-.bp-ticket{position:relative;margin-top:13px;padding:9px 0 10px;background:#09080f;border:1px dashed #9a64bd;border-radius:12px;overflow:hidden}
-.bp-lane-label{font-size:9px;font-weight:950;letter-spacing:.8px;padding:0 11px 6px}.free-label{color:#e8e8f2}.premium-label{color:#d9a6ff;padding-top:8px;border-top:1px dashed #ffffff25}.premium-label span{color:#f0d7ff}
-.bp-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.bp-title{font-size:19px;font-weight:950;letter-spacing:.5px}.bp-sub{font-size:11px;color:var(--muted);margin-top:4px}.bp-badge{font-size:10px;font-weight:900;color:#e8c8ff;background:#7737a833;border:1px solid #a75ce966;padding:7px 9px;border-radius:20px}
-.bp-progress{height:7px;background:#ffffff15;border-radius:9px;overflow:hidden;margin:13px 0 7px}.bp-progress>i{display:block;height:100%;background:linear-gradient(90deg,#8b3dff,#ff59bb);border-radius:9px;width:0}
-.bp-progress-label{display:flex;justify-content:space-between;color:#aaa;font-size:10px}.bp-tracks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}.bp-track{border:1px solid #ffffff16;border-radius:13px;padding:10px;background:#ffffff08}.bp-track b{display:block;font-size:12px;margin-bottom:4px}.bp-track small{font-size:10px;color:#aaa;line-height:1.4}.bp-actions{display:flex;gap:8px;margin-top:12px}.bp-actions button{flex:1;min-width:0;padding:11px 8px;border-radius:12px;font-size:11px}.bp-days{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;padding:0 10px 7px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#9b54c7 #ffffff12}.bp-day{flex:0 0 76px;scroll-snap-align:start;border:1px solid #ffffff20;background:#ffffff08;border-radius:8px;padding:7px 4px;text-align:center;min-height:110px;display:flex;flex-direction:column;gap:6px}.bp-day b{display:block;font-size:9px;white-space:nowrap}.bp-day small{display:block;font-size:9px;color:#b9a9c6;margin-top:5px;line-height:1.2}.bp-reward-strip{min-height:28px;display:flex;align-items:center;justify-content:center;border-radius:5px;font-size:10px;font-weight:900;line-height:1.1;padding:3px 2px}.bp-free-reward{background:#ffffff12;color:#f0eff8}.bp-premium-reward{background:#7137a633;color:#edcaff;border:1px solid #a75ce933}.bp-mystery-skin{position:relative;display:inline-flex;align-items:center;justify-content:center;width:36px;height:25px;filter:grayscale(1) brightness(.55);opacity:.85}.bp-mystery-skin svg{width:38px;height:20px;color:#b8b8c2}.bp-mystery-skin i{position:absolute;font-style:normal;font-size:13px;font-weight:1000;color:#fff;text-shadow:0 1px 4px #000;filter:none}.bp-day .bp-free-reward{color:#d9d9e5}.bp-day .bp-premium-reward{color:#e8b9ff}.bp-day.done{border-color:#39d99a88;background:#1b6c4b22}.bp-day.current{border-color:#c05aff;box-shadow:0 0 12px #a83cff33}.bp-day.locked{opacity:.6}.bp-note{font-size:10px;color:#aaa;line-height:1.45;margin-top:10px}
-.avatar{cursor:pointer;border:0}.avatar-menu{display:none;position:absolute;right:0;top:48px;z-index:1000;min-width:155px;padding:7px;background:#19151f;border:1px solid #ffffff20;border-radius:13px;box-shadow:0 12px 30px #000b}.avatar-menu.open{display:block}.avatar-menu button{display:block;width:100%;text-align:left;background:transparent;border:0;color:#fff;padding:11px;border-radius:9px;font-weight:800}.avatar-menu button:active{background:#ffffff12}.header-right{position:relative}
-
-
-/* BATTLE PASS clean ticket + referral race preview */
-.bp-card{width:calc(100% + 16px);margin:14px -8px 18px;padding:16px;border-radius:22px;background:radial-gradient(ellipse at 100% 0%,#8b36b733,transparent 48%),linear-gradient(145deg,#21162b,#100f19 70%,#24152a);border-color:#8b43a7;box-shadow:0 16px 38px #0008,0 0 24px #9a3dc522}
-.bp-ticket{padding:10px 4px;border-radius:16px;background:linear-gradient(145deg,#0c0b12,#17111f);border-color:#a86ac8}
-.bp-days{gap:9px;padding:4px 8px 10px}
-.bp-day{flex-basis:92px;min-height:124px;padding:8px 6px;border-radius:12px;gap:7px}
-.bp-day b{font-size:9px;letter-spacing:.25px}
-.bp-reward-strip{min-height:38px;flex-direction:column;gap:3px;padding:5px 3px;border-radius:8px;white-space:normal;overflow:hidden}
-.bp-reward-strip small{font-size:9px;font-weight:900;line-height:1;color:#fff9;margin:0}
-.bp-reward-strip strong{font-size:11px;line-height:1.1;max-width:100%;overflow-wrap:anywhere}
-.bp-claim-reward{width:100%;border:1px solid #ffffff35;cursor:pointer;box-shadow:0 3px 9px #0004}
-.bp-free-reward{background:linear-gradient(145deg,#24414b,#172c37);border:1px solid #5792a5;color:#e9faff}
-.bp-premium-reward{background:linear-gradient(145deg,#583b20,#35231d);border:1px solid #b9874e;color:#fff0c8}
-.bp-actions{margin-top:12px}.bp-actions button{width:100%;padding:14px 10px;border-radius:14px;font-size:12px}
-.home-race-card{margin:18px 0;padding:16px;border:1px solid #8c3d70;border-radius:22px;background:radial-gradient(ellipse at 100% 0%,#a42d7130,transparent 55%),linear-gradient(145deg,#211521,#100d17);box-shadow:0 12px 30px #0006}
-.home-race-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.home-race-head h2{font-size:19px;margin:0}.home-race-head p{font-size:11px;color:#bdaabb;margin:5px 0 0}.home-race-head>span{font-size:9px;font-weight:900;color:#ff8bbd;border:1px solid #a63c76;border-radius:20px;padding:6px 8px}
-.home-race-row{display:grid;grid-template-columns:28px 34px minmax(0,1fr) auto;align-items:center;gap:9px;padding:9px 7px;margin-top:7px;border:1px solid #69425e;border-radius:13px;background:#ffffff08}.home-race-row img,.home-race-avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#56314f;display:grid;place-items:center;font-weight:900}.home-race-place{background:#503b37;border-radius:9px;padding:7px;text-align:center;font-weight:900;color:#ffdb8b}.home-race-row b{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.home-race-row strong{font-size:11px;color:#ffda75;white-space:nowrap}.home-race-join{width:100%;margin-top:13px;padding:14px 10px;font-size:11px}.home-race-join b{float:right;font-size:18px;line-height:12px}
-.race-join-btn{width:100%;margin:12px 0;padding:15px;border-radius:15px}.race-join-btn:disabled{opacity:.65;background:linear-gradient(110deg,#236d50,#174c3c);box-shadow:none}
-.race-avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#56314f;border:1px solid #a65b91;display:block}.race-avatar-fallback{display:grid;place-items:center;font-weight:900;color:#fff}.race-podium-card .race-avatar{width:54px;height:54px;margin-top:2px}.race-row{grid-template-columns:30px 36px minmax(0,1fr) auto}.race-row b{grid-column:3;grid-row:1;font-size:12px}.race-row small{grid-column:3;grid-row:2}.race-row strong{grid-column:4;grid-row:1/3}
-@media(min-width:500px){.bp-card{width:calc(100% + 24px);margin-left:-12px;margin-right:-12px}}
-</style>
-</head>
-
-<body>
-
-<div id="app">
-
-<header class="header">
-    <div class="logo">JAKONI <span>UP</span></div>
-
-    <div class="header-right">
-        <div class="online-pill">
-            <span class="online-dot"></span>
-            <span id="onlineCount">0</span> ONLINE
-        </div>
-        <div class="header-balance"><span id="headerBalance">0.00</span> 🌑</div>
-
-        <button class="avatar" id="headerAvatar" type="button" aria-label="Меню пользователя" onclick="toggleAvatarMenu()">J</button>
-        <div class="avatar-menu" id="avatarMenu"><button onclick="showPage('inventory');toggleAvatarMenu(true)">🎒 Инвентарь</button></div>
-    </div>
-</header>
-
-
-<!-- HOME -->
-
-<section class="page active" id="page-home">
-
-    <div class="bp-card" id="battlePassCard">
-      <div class="bp-head"><div><div class="bp-title">⚔️ BATTLE PASS</div><div class="bp-sub">30 дней наград · личный прогресс</div></div><span class="bp-badge" id="bpBadge">FREE</span></div>
-      <div class="bp-progress"><i id="bpProgressBar"></i></div><div class="bp-progress-label"><span id="bpProgressText">0 / 30 дней</span><span id="bpTimer">День 1 доступен</span></div>
-      <div class="bp-ticket">
-        <div class="bp-days" id="bpDays"><div class="empty">Загружаем награды...</div></div>
-      </div>
-      <div class="bp-actions"><button class="secondary-btn" id="bpPremiumButton" onclick="buyBattlePassPremium()">КУПИТЬ PREMIUM · 899 🌑</button></div>
-      <div class="bp-note" id="bpNote">Следующий день открывается через 24 часа после предыдущего получения. Пропуски не сжигают награды.</div>
-    </div>
-
-
-
-
-
-
-
-    <section class="home-race-card">
-      <div class="home-race-head"><div><h2>🏆 Гонка рефералов</h2><p>Топ участников по приглашённым друзьям</p></div><span>LIVE</span></div>
-      <div id="homeRacePreview"><div class="empty">Загрузка участников...</div></div>
-      <button class="primary-btn home-race-join" onclick="showPage('race')">УЧАСТВОВАТЬ В РЕФЕРАЛЬНОЙ ГОНКЕ <b>›</b></button>
-    </section>
-</section>
-
-
-<!-- CASES TAB -->
-<section class="page" id="page-cases">
-
-    <div style="margin:8px 0 18px">
-        <div class="live-head"><div class="live-title">🔴 LIVE DROP</div><div class="live-badge">В РЕАЛЬНОМ ВРЕМЕНИ</div></div>
-        <div class="live-feed" id="liveFeed"><div class="empty">Загружаем последние дропы...</div></div>
-    </div>
-
-    <div class="hero">
-      <h2>ОТКРЫВАЙ.<br><span>ЗАБИРАЙ.</span><br>ПОБЕЖДАЙ.</h2>
-      <p>ТВОЙ ПУТЬ К РЕДКИМ CS2 СКИНАМ НАЧИНАЕТСЯ ЗДЕСЬ.</p>
-    </div>
-
-    <div class="section-title">🎁 КЕЙСЫ</div>
-    <div class="section-subtitle">ВЫБИРАЙ КЕЙС И ЗАБИРАЙ РЕДКИЕ ПРЕДМЕТЫ</div>
-
-    <div class="case-grid" id="caseGrid"></div>
-
-</section>
-
-
-<!-- CASE -->
-
-<section class="page" id="page-case">
-
-    <div class="back-row">
-        <button class="back-btn" onclick="showPage('cases')">‹</button>
-
-        <div>
-            <div class="case-heading" id="caseTitle">КЕЙС</div>
-            <div class="case-info" id="casePrice">JAKONI STARS</div>
-        </div>
-    </div>
-
-    <div class="roulette-box">
-        <div class="roulette-glow"></div>
-        <div class="roulette-pointer"></div>
-        <div class="roulette-track" id="rouletteTrack"></div>
-    </div>
-
-    <div class="open-count" id="openCountBox">
-        <div class="small-label">СКОЛЬКО ОТКРЫТЬ</div>
-        <div class="open-count-buttons">
-            <button class="open-count-btn active" data-count="1" onclick="setOpenCount(1)">1×</button>
-            <button class="open-count-btn" data-count="3" onclick="setOpenCount(3)">3×</button>
-            <button class="open-count-btn" data-count="5" onclick="setOpenCount(5)">5×</button>
-        </div>
-        <div class="open-total" id="openTotal">1 кейс · 0.00 🌑</div>
-    </div>
-
-    <button class="primary-btn" id="openCaseBtn" onclick="openCase()">
-        🔥 ОТКРЫТЬ КЕЙС
-    </button>
-
-    <div class="section-title">ВОЗМОЖНЫЙ ДРОП</div>
-    <div class="item-grid" id="caseItems"></div>
-
-</section>
-
-
-<!-- UPGRADE -->
-<section class="page" id="page-upgrade">
-    <div class="upgrade-banner">
-        <h2>⚡ UPGRADE</h2>
-        <p>ТОЛЬКО CS2 · КАТАЛОГ ИЗ 170 ПРЕДМЕТОВ · ФИКСИРОВАННЫЕ ЦЕНЫ 🌑</p>
-    </div>
-
-    <div class="upgrade-wheel-wrap">
-        <div class="upgrade-wheel" id="upgradeAnimation" style="--chance-angle:0deg">
-            <div class="wheel-success-zone" id="wheelSuccessZone"></div>
-            <div class="wheel-pointer" id="wheelPointer"><i></i></div>
-            <div class="wheel-center"><strong id="wheelChance">0%</strong><small>ШАНС ПОБЕДЫ</small></div>
-        </div>
-    </div>
-
-    <button class="primary-btn upgrade-launch-btn" id="upgradeBtn" onclick="doUpgrade()">⚡ ЗАПУСТИТЬ АПГРЕЙД</button>
-    <div class="panel" style="padding:10px;margin:8px auto;max-width:430px"><label class="small-label" for="upgradeAddBalance">ДОБАВИТЬ К СТАВКЕ, 🌑</label><input class="trade-input" id="upgradeAddBalance" type="number" min="0" step="0.01" value="0" placeholder="0" oninput="updateChance()"></div>
-    <div class="upgrade-launch-note">RTP 70% · ДОПОЛНИТЕЛЬНАЯ СТАВКА УВЕЛИЧИВАЕТ ШАНС · РЕЗУЛЬТАТ НА СЕРВЕРЕ</div>
-
-    <div class="upgrade-layout">
-        <div class="upgrade-panel">
-            <div class="upgrade-panel-title">📥 ТВОИ ПРЕДМЕТЫ</div>
-            <select class="trade-input" style="margin:0 0 8px;padding:8px" id="sourceSort" onchange="sortUpgradeLists()"><option value="asc">Дешевле → дороже</option><option value="desc">Дороже → дешевле</option></select>
-            <div class="upgrade-list" id="upgradeSources"><div class="empty">Загрузка...</div></div>
-        </div>
-        <div class="upgrade-panel">
-            <div class="upgrade-panel-title">🎯 CS2 · <span id="upgradeCatalogCount">0/170</span></div>
-            <select class="trade-input" style="margin:0 0 8px;padding:8px" id="targetSort" onchange="sortUpgradeLists()"><option value="asc">Дешевле → дороже</option><option value="desc">Дороже → дешевле</option></select>
-            <div class="upgrade-list" id="upgradeTargets"><div class="empty">Загружаем каталог Steam...</div></div>
-        </div>
-    </div>
-
-</section>
-
-
-<!-- MINES -->
-
-<section class="page" id="page-mines">
-
-    <div class="upgrade-banner">
-        <h2>💣 MINES</h2>
-        <p>ИЩИ БЕЗОПАСНЫЕ КЛЕТКИ. НЕ ПОПАДИСЬ НА МИНУ.</p>
-    </div>
-
-    <div class="mines-info">
-        <div class="mines-stat">
-            <div class="small-label">МНОЖИТЕЛЬ</div>
-            <b id="mineMultiplier">1.00x</b>
-        </div>
-
-        <div class="mines-stat">
-            <div class="small-label">ВОЗМОЖНЫЙ ВЫИГРЫШ</div>
-            <b id="minePayout">0.00 🌑</b>
-        </div>
-    </div>
-
-    <div class="panel mines-settings" id="mineSettings">
-
-        <div class="small-label">СТАВКА В JAKONI STARS</div>
-        <input type="number" id="mineStake" value="10" min="1" max="1000">
-
-        <div class="small-label">КОЛИЧЕСТВО МИН</div>
-        <input type="number" id="mineCount" value="3" min="2" max="24">
-
-        <button class="primary-btn" onclick="startMines()">
-            💣 НАЧАТЬ ИГРУ
-        </button>
-    </div>
-
-    <div class="mines-grid" id="minesGrid"></div>
-
-    <button class="primary-btn" id="cashoutBtn" onclick="cashout()" style="display:none">
-        💰 ЗАБРАТЬ ВЫИГРЫШ
-    </button>
-
-</section>
-
-
-<!-- TASKS -->
-<section class="page" id="page-tasks">
-  <div class="upgrade-banner"><h2>🎯 ЗАДАНИЯ</h2><p>Выполняй активности и забирай награды в лунах.</p></div>
-  <div id="tasksList"><div class="empty">Загрузка заданий...</div></div>
-  <div id="adminTasksPanel" class="panel" style="display:none;padding:14px;margin-top:18px">
-    <h3 style="margin:0 0 12px">🛠 АДМИН-ПАНЕЛЬ · ЗАДАНИЯ</h3>
-    <input class="trade-input" id="adminTaskTitle" placeholder="Название задания">
-    <input class="trade-input" id="adminTaskDescription" placeholder="Описание / условие">
-    <select class="trade-input" id="adminTaskType" onchange="toggleTaskChannel()">
-      <option value="manual">Обычное задание</option>
-      <option value="telegram_subscription">Проверка подписки на Telegram-канал</option>
-    </select>
-    <input class="trade-input" id="adminTaskChannel" placeholder="Username канала, например @jakoni_news" style="display:none">
-    <input class="trade-input" id="adminTaskReward" type="number" min="0.01" step="0.01" placeholder="Награда, 🌑">
-    <button class="primary-btn" onclick="adminCreateTask()">ДОБАВИТЬ ЗАДАНИЕ</button>
-    <div class="small-label" style="margin-top:16px">УПРАВЛЕНИЕ ЗАДАНИЯМИ</div>
-    <div id="adminTaskList" class="admin-task-list"></div>
-    <hr style="border:0;border-top:1px solid var(--border);margin:16px 0">
-    <h3 style="margin:0 0 10px">🎟️ ПРОМОКОДЫ · БЕСПЛАТНЫЙ КЕЙС</h3>
-    <input class="trade-input" id="adminPromoCode" placeholder="Промокод, например FREE100">
-    <select class="trade-input" id="adminPromoCase">
-      <option value="promo_free">🎁 БЕСПЛАТНЫЙ ПРОМО-КЕЙС</option>
-      <option value="starter">ПЕРВЫЙ ДРОП</option>
-      <option value="bronze">БРОНЗОВЫЙ РЕЙД</option>
-      <option value="silver">СЕРЕБРЯНЫЙ АРСЕНАЛ</option>
-      <option value="gold">ЗОЛОТОЙ СЕЙФ</option>
-      <option value="platinum">ПЛАТИНОВЫЙ КОНТРАКТ</option>
-      <option value="diamond">АЛМАЗНЫЙ УРОВЕНЬ</option>
-      <option value="elite">ЭЛИТНЫЙ ЛУТ</option>
-      <option value="jackpot">ДЖЕКПОТ 777</option>
-    </select>
-    <input class="trade-input" id="adminPromoUses" type="number" min="1" placeholder="Количество активаций">
-    <button class="primary-btn" onclick="adminCreatePromo()">СОЗДАТЬ ПРОМОКОД</button>
-    <div id="adminPromoList" class="admin-task-list"></div>
-    <hr style="border:0;border-top:1px solid var(--border);margin:16px 0">
-    <h3>🌑 ПРОМОКОДЫ НА БАЛАНС</h3>
-    <input class="trade-input" id="adminStarPromoCode" placeholder="Код, например BONUS100">
-    <input class="trade-input" id="adminStarPromoAmount" type="number" min="0.01" step="0.01" placeholder="Начисление, 🌑">
-    <input class="trade-input" id="adminStarPromoUses" type="number" min="1" placeholder="Количество активаций">
-    <button class="primary-btn" onclick="adminCreateStarPromo()">СОЗДАТЬ STAR-ПРОМОКОД</button>
-    <div id="adminStarPromoList" class="admin-task-list"></div>
-    <hr style="border:0;border-top:1px solid var(--border);margin:16px 0">
-    <h3>📦 ЗАЯВКИ НА ВЫВОД</h3><div id="adminWithdrawList" class="admin-task-list">Загрузка...</div>
-    <hr style="border:0;border-top:1px solid var(--border);margin:18px 0">
-    <h3 style="margin:0 0 8px">📢 ЦЕНТР РАССЫЛОК</h3>
-    <p class="muted" style="font-size:10px">Создай сообщение, добавь фото, видео или GIF и URL-кнопки. Сначала отправь тест себе, затем запускай рассылку.</p>
-    <input class="trade-input" id="broadcastTitle" maxlength="100" placeholder="Название рассылки">
-    <textarea class="trade-input" id="broadcastText" rows="5" maxlength="4096" placeholder="Текст сообщения. HTML: &lt;b&gt;жирный&lt;/b&gt;, &lt;i&gt;курсив&lt;/i&gt;, &lt;a href="https://..."&gt;ссылка&lt;/a&gt;"></textarea>
-    <div class="small-label" style="margin:10px 0 6px">ВЛОЖЕНИЕ (НЕОБЯЗАТЕЛЬНО)</div>
-    <select class="trade-input" id="broadcastMediaType"><option value="photo">📷 Фото</option><option value="video">🎬 Видео</option><option value="animation">🎞 GIF</option></select>
-    <input class="trade-input" id="broadcastMedia" type="file" accept="image/*,video/mp4,image/gif">
-    <div id="broadcastMediaPreview" class="muted" style="font-size:10px;margin:4px 0 10px">Файл не выбран</div>
-    <div class="small-label" style="margin:10px 0 6px">АУДИТОРИЯ</div>
-    <select class="trade-input" id="broadcastTarget"><option value="all">Все активные пользователи бота</option><option value="active_7d">Активные за последние 7 дней</option></select>
-    <div class="small-label" style="margin:12px 0 6px">КНОПКИ · ОДНА НА СТРОКУ (НАЗВАНИЕ | HTTPS-ССЫЛКА)</div>
-    <textarea class="trade-input" id="broadcastButtons" rows="4" placeholder="🎁 Открыть JAKONI | https://t.me/jakonigifts_bot
-📢 Наш канал | https://t.me/your_channel"></textarea>
-    <button class="secondary-btn" style="width:100%;margin:8px 0" onclick="previewBroadcast()">👁 ПРЕДПРОСМОТР</button>
-    <div id="broadcastPreview" class="panel" style="display:none;padding:12px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere"></div>
-    <button class="primary-btn" onclick="createBroadcast()">СОХРАНИТЬ РАССЫЛКУ</button>
-    <div id="broadcastDraftActions" style="display:none;gap:8px;margin-top:8px">
-      <button class="secondary-btn" style="flex:1" onclick="testBroadcast()">🧪 ТЕСТ СЕБЕ</button>
-      <button class="primary-btn" style="flex:1" onclick="startBroadcast()">🚀 НАЧАТЬ</button>
-    </div>
-    <div class="small-label" style="margin-top:18px">ИСТОРИЯ И СТАТИСТИКА</div>
-    <div id="broadcastHistory" class="admin-task-list">Загрузка...</div>
-  </div>
-</section>
-
-<!-- REFERRAL RACE -->
-<section class="page" id="page-race">
-  <div class="upgrade-banner"><h2>🏁 РЕФЕРАЛЬНАЯ ГОНКА</h2><p>Топ участников по количеству приглашённых друзей.</p></div>
-  <div class="panel" style="padding:13px;margin-bottom:12px"><div class="small-label">ТВОЯ ССЫЛКА</div><div class="ref-box" id="raceRefLink">Загрузка...</div><button class="primary-btn" onclick="copyRef()">СКОПИРОВАТЬ ССЫЛКУ</button><p class="muted" style="font-size:10px">Реферальные уровни: 12 🌑 / 6 🌑 / 3 🌑</p></div>
-  <button class="primary-btn race-join-btn" id="raceJoinButton" onclick="joinReferralRace()">🏁 УЧАСТВОВАТЬ В ГОНКЕ</button>
-  <div class="race-tabs"><button class="race-tab active" data-race-mode="weekly" onclick="setRaceMode('weekly')">За неделю</button><button class="race-tab" data-race-mode="all" onclick="setRaceMode('all')">За всё время</button></div>
-  <div id="raceTable"><div class="empty">Загрузка рейтинга...</div></div>
-  <div id="adminRacePanel" class="panel" style="display:none;padding:14px;margin-top:16px">
-    <h3 style="margin:0 0 8px">🛠 ПРИЗЫ ТОП-10</h3><p class="muted">Для каждого места выбери монеты бота или скин. Название скина указывается вручную; фактическая отправка предмета выполняется администратором.</p>
-    <div id="racePrizeInputs"></div>
-    <button class="primary-btn" onclick="adminSavePrizes()">СОХРАНИТЬ ПРИЗЫ</button>
-  </div>
-</section>
-
-<!-- INVENTORY -->
-
-<section class="page" id="page-inventory">
-
-    <div class="section-title">🎒 МОЙ ИНВЕНТАРЬ</div>
-    <div class="section-subtitle">ТВОИ ПОЛУЧЕННЫЕ ПРЕДМЕТЫ</div>
-
-    <div class="panel" style="padding:14px;margin:12px 0">
-      <div class="small-label">🎟️ АКТИВИРОВАТЬ ПРОМОКОД НА ЛУНЫ</div>
-      <input class="trade-input" id="starPromoInput" placeholder="ВВЕДИ ПРОМОКОД" maxlength="64">
-      <button class="primary-btn" onclick="redeemStarPromo()">АКТИВИРОВАТЬ</button>
-    </div>
-    <div id="inventoryList">
-        <div class="empty">Загрузка инвентаря...</div>
-    </div>
-
-    <div class="invite-card panel" id="inventoryInviteCard">
-      <h2>Приглашай друзей ✦</h2>
-      <p>Приглашай друзей по своей ссылке, следи за активностью команды и поднимайся в таблице лидеров.</p>
-      <div class="invite-stats"><div><b id="inviteTotal">0</b><small>приглашено</small></div><div><b id="inviteActive">0</b><small>активны</small></div><div><b id="inviteEarned">0 🪙</b><small>заработано</small></div></div>
-      <div class="invite-actions"><button class="primary-btn" onclick="shareInvite()">Пригласить</button><button class="secondary-btn" onclick="copyRef()">Копировать ссылку</button></div>
-      <div class="referral-list-head"><b>👥 ТВОИ РЕФЕРАЛЫ</b><small id="referralPageInfo">Страница 1</small></div>
-      <div id="referralList" class="referral-list"><div class="empty">Загрузка списка...</div></div>
-      <div class="referral-pagination"><button id="referralPrev" class="secondary-btn" onclick="changeReferralPage(-1)" disabled>← Назад</button><button id="referralNext" class="secondary-btn" onclick="changeReferralPage(1)" disabled>Вперёд →</button></div>
-      <button class="invite-list-btn" onclick="showPage('race')">🏆 Участвовать в реферальной гонке <span>›</span></button>
-    </div>
-
-    <div class="section-title">🔗 STEAM TRADE URL</div>
-
-    <div class="panel" style="padding:14px">
-        <div class="small-label">ССЫЛКА ДЛЯ ПОЛУЧЕНИЯ ПРЕДМЕТОВ</div>
-
-        <input
-            class="trade-input"
-            id="tradeUrl"
-            placeholder="https://steamcommunity.com/tradeoffer/new/..."
-        >
-
-        <button class="primary-btn" onclick="saveTrade()">
-            СОХРАНИТЬ TRADE URL
-        </button>
-
-        <p style="font-size:9px;color:var(--muted);line-height:1.5">
-            Минимальный вывод от 85 🌑. Один вывод на пользователя каждые 24 часа.
-        </p>
-    </div>
-
-</section>
-
-
-<!-- PROFILE -->
-
-<section class="page" id="page-profile">
-
-    <div class="profile-card panel">
-        <div class="profile-avatar" id="profileAvatar">J</div>
-        <h2 id="profileName">Игрок JAKONI</h2>
-        <p id="profileId">ID: —</p>
-    </div>
-
-    <div class="section-title">👥 РЕФЕРАЛЬНАЯ СИСТЕМА</div>
-
-    <div class="panel" style="padding:15px">
-        <div class="small-label">ТВОЯ РЕФЕРАЛЬНАЯ ССЫЛКА</div>
-        <div class="ref-box" id="refLink">Загрузка...</div>
-
-        <button class="primary-btn" onclick="copyRef()">
-            📋 СКОПИРОВАТЬ ССЫЛКУ
-        </button>
-    </div>
-
-    <div class="section-title">📊 СТАТИСТИКА</div>
-
-    <div class="mines-info">
-        <div class="mines-stat">
-            <div class="small-label">РЕФЕРАЛЫ</div>
-            <b id="profileRefs">0</b>
-        </div>
-
-        <div class="mines-stat">
-            <div class="small-label">ЗАКАЗЫ</div>
-            <b id="profileOrders">0</b>
-        </div>
-    </div>
-
-    <div class="section-title">📜 ИСТОРИЯ ОПЕРАЦИЙ</div>
-
-    <div class="panel" style="padding:13px" id="historyList">
-        <div class="empty">Пока нет операций</div>
-    </div>
-
-</section>
-
-</div>
-
-
-<!-- NAVIGATION -->
-
-<nav class="bottom-nav">
-    <div class="nav-inner">
-
-        <button class="nav-btn active" data-page="home" onclick="showPage('home')"><span class="icon">🏠</span>ГЛАВНАЯ</button>
-        <button class="nav-btn" data-page="cases" onclick="showPage('cases')"><span class="icon">🎁</span>КЕЙСЫ</button>
-
-        <button class="nav-btn" data-page="upgrade" onclick="showPage('upgrade')">
-            <span class="icon">⚡</span>
-            АПГРЕЙД
-        </button>
-
-        <button class="nav-btn" data-page="mines" onclick="showPage('mines')">
-            <span class="icon">💣</span>
-            MINES
-        </button>
-
-        <button class="nav-btn" data-page="tasks" onclick="showPage('tasks')"><span class="icon">🎯</span>ЗАДАНИЯ</button>
-        <button class="nav-btn" data-page="race" onclick="showPage('race')"><span class="icon">🏁</span>ГОНКА</button>
-
-    </div>
-</nav>
-
-
-<!-- RESULT MODAL -->
-
-<div class="modal" id="resultModal">
-    <div class="modal-box">
-
-        <div id="resultSingle">
-            <div class="skin-visual result-single-visual"><img id="resultImage" class="skin-image" src="" alt="" onload="this.classList.add('is-loaded')" onerror="skinImageFailed(this)"></div>
-            <h2 id="resultTitle">ПОЛУЧЕНО!</h2>
-            <p id="resultName">Предмет</p>
-            <div class="modal-value" id="resultValue">0 🌑</div>
-        </div>
-        <div id="resultBatch" class="result-batch" style="display:none"></div>
-
-        <button class="primary-btn" onclick="closeResult()">
-            ЗАБРАТЬ
-        </button>
-
-    </div>
-</div>
-
-
-<div class="toast" id="toast"></div>
-
-
-<script>
-
-/* =====================================================
-   TELEGRAM
-===================================================== */
-
-const tg = window.Telegram?.WebApp;
-
-if (tg) {
-    tg.ready();
-    tg.expand();
-
-    try {
-        tg.setHeaderColor('#08080c');
-        tg.setBackgroundColor('#08080c');
-    } catch(e) {}
-}
-
-const INIT_DATA = tg?.initData || '';
-
-const API_BASE = '';
-
-let profile = null;
-let cases = [];
-let currentCase = null;
-let caseItems = [];
-
-let inventory = [];
-let targets = [];
-
-let selectedSource = null;
-let selectedTarget = null;
-
-let currentGame = null;
-let mineMultiplier = 1;
-let minePayout = 0;
-
-let busy = false;
-let rouletteBusy = false;
-let openCaseCount = 1;
-
-
-/* =====================================================
-   HELPERS
-===================================================== */
-
-function money(v) {
-    return (Number(v || 0) / 100).toFixed(2);
-}
-
-function escapeHtml(s) {
-    return String(s ?? '').replace(/[&<>"']/g, c => ({
-        '&':'&amp;',
-        '<':'&lt;',
-        '>':'&gt;',
-        '"':'&quot;',
-        "'":'&#39;'
-    }[c]));
-}
-
-function notify(text) {
-    const el = document.getElementById('toast');
-
-    el.textContent = text;
-    el.classList.add('show');
-
-    clearTimeout(window.toastTimer);
-
-    window.toastTimer = setTimeout(() => {
-        el.classList.remove('show');
-    }, 2600);
-}
-
-function itemImage(url) {
-    if (!url) return '';
-    return escapeHtml(url);
-}
-
-function resetResultImage() {
-    const img = document.getElementById('resultImage');
-    if (!img) return null;
-    const next = img.nextElementSibling;
-    if (next && next.classList.contains('skin-image-fallback')) next.remove();
-    img.style.display = '';
-    img.classList.remove('is-loaded');
-    img.dataset.failed = '0';
-    img.onerror = () => skinImageFailed(img);
-    return img;
-}
-
-function skinImageFailed(img) {
-    if (!img || img.dataset.failed === '1') return;
-    img.dataset.failed = '1';
-    const name = img.alt || 'Предмет';
-    const fallback = document.createElement('div');
-    fallback.className = 'skin-image-fallback';
-    fallback.setAttribute('role', 'img');
-    fallback.setAttribute('aria-label', name);
-    const icon = document.createElement('span');
-    icon.textContent = '✦';
-    const label = document.createElement('small');
-    label.textContent = 'Изображение недоступно';
-    fallback.append(icon, label);
-
-    // Не удаляем общий resultImage из DOM: его повторно используют
-    // результаты открытия кейсов и апгрейдов.
-    if (img.id === 'resultImage') {
-        img.style.display = 'none';
-        const next = img.nextElementSibling;
-        if (next && next.classList.contains('skin-image-fallback')) next.remove();
-        img.insertAdjacentElement('afterend', fallback);
-        return;
-    }
-    img.replaceWith(fallback);
-}
-
-function imageHtml(url, name='') {
-    const src = itemImage(url);
-    if (!src) {
-        return `<div class="skin-visual"><div class="skin-image-fallback" role="img" aria-label="${escapeHtml(name)}"><span>✦</span><small>Изображение загружается</small></div></div>`;
-    }
-    return `<div class="skin-visual"><img class="skin-image" src="${src}" alt="${escapeHtml(name)}" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')" onerror="skinImageFailed(this)"></div>`;
-}
-
-async function api(path, method='GET', body=null) {
-
-    const headers = {
-        'X-Telegram-Init-Data': INIT_DATA
-    };
-
-    if (body !== null) {
-        headers['Content-Type'] = 'application/json';
+import hashlib
+import hmac
+import json
+import os
+import re
+import time
+import secrets
+import random
+import base64
+import mimetypes
+import asyncio
+import aiohttp
+
+from pathlib import Path
+from urllib.parse import parse_qsl, quote
+from decimal import Decimal
+
+import aiosqlite
+from fastapi import FastAPI, Header, HTTPException, Depends
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+
+BOT_TOKEN = os.getenv('BOT_TOKEN', '').strip()
+DB_PATH = os.getenv('DB_PATH', 'jakoni.sqlite3')
+BOT_USERNAME = os.getenv(
+    'BOT_USERNAME',
+    'jakonigifts_bot'
+).strip().lstrip('@')
+
+BASE_DIR = Path(__file__).parent
+WEB_DIR = BASE_DIR / 'webapp'
+
+app = FastAPI(title='JAKONI Mini App')
+
+WEB_DIR.mkdir(parents=True, exist_ok=True)
+
+# Локальная база изображений предметов. Найденные изображения сохраняются
+# в webapp/skins и далее отдаются самим приложением, а не с чужого CDN.
+SKIN_IMAGE_DIR = WEB_DIR / 'skins'
+SKIN_IMAGE_DIR.mkdir(parents=True, exist_ok=True)
+_skin_image_locks = {}
+
+app.mount(
+    '/static',
+    StaticFiles(directory=WEB_DIR),
+    name='static'
+)
+
+
+# =========================================================
+# КЕЙСЫ
+# =========================================================
+
+CASES = [{'id': 'starter',
+  'case_image_url': '/static/cases/case1.png',
+  'name': 'ПЕРВЫЙ ДРОП',
+  'emoji': '🟣',
+  'case_market_name': 'Kilowatt Case',
+  'price': 3600,
+  'lo': 300,
+  'hi': 6000,
+  'color': '#8065ff',
+  'items': [('Glock-18 | Moonrise', 'Pistol', 300, 300),
+            ('MP9 | Starlight Protector', 'SMG', 589, 589),
+            ('P250 | Cassette', 'Pistol', 878, 878),
+            ('Nova | Caged Steel', 'Shotgun', 1167, 1167),
+            ('UMP-45 | Exposure', 'SMG', 1456, 1456),
+            ('USP-S | Ticket to Hell', 'Pistol', 1744, 1744),
+            ('M4A1-S | Night Terror', 'Rifle', 2033, 2033),
+            ('AK-47 | Slate', 'Rifle', 2322, 2322),
+            ('AWP | Atheris', 'Sniper', 2611, 2611),
+            ('AK-47 | Redline', 'Rifle', 2900, 2900),
+            ('Five-SeveN | Scrawl', 'Pistol', 3100, 3100),
+            ('MAC-10 | Ensnared', 'SMG', 3825, 3825),
+            ('Galil AR | Connexion', 'Rifle', 4550, 4550),
+            ('Desert Eagle | Light Rail', 'Pistol', 5275, 5275),
+            ('M4A4 | Magnesium', 'Rifle', 6000, 6000)]},
+ {'id': 'bronze',
+  'case_image_url': '/static/cases/case2.png',
+  'name': 'БРОНЗОВЫЙ РЕЙД',
+  'emoji': '🥉',
+  'case_market_name': 'Recoil Case',
+  'price': 8040,
+  'lo': 700,
+  'hi': 13000,
+  'color': '#b9784b',
+  'items': [('MAC-10 | Sakkaku', 'SMG', 700, 700),
+            ('Five-SeveN | Angry Mob', 'Pistol', 1356, 1356),
+            ('M4A4 | Tooth Fairy', 'Rifle', 2011, 2011),
+            ('AK-47 | Ice Coaled', 'Rifle', 2667, 2667),
+            ('AWP | Chromatic Aberration', 'Sniper', 3322, 3322),
+            ('USP-S | Printstream', 'Pistol', 3978, 3978),
+            ('Desert Eagle | Printstream', 'Pistol', 4633, 4633),
+            ('AK-47 | Nightwish', 'Rifle', 5289, 5289),
+            ('M4A1-S | Printstream', 'Rifle', 5944, 5944),
+            ('AWP | Asiimov', 'Sniper', 6600, 6600),
+            ('P90 | Shallow Grave', 'SMG', 6800, 6800),
+            ('Glock-18 | Snack Attack', 'Pistol', 8350, 8350),
+            ('FAMAS | Rapid Eye Movement', 'Rifle', 9900, 9900),
+            ('M4A4 | Neo-Noir', 'Rifle', 11450, 11450),
+            ('AK-47 | Phantom Disruptor', 'Rifle', 13000, 13000)]},
+ {'id': 'silver',
+  'case_image_url': '/static/cases/case3.png',
+  'name': 'СЕРЕБРЯНЫЙ АРСЕНАЛ',
+  'emoji': '🥈',
+  'case_market_name': 'Fracture Case',
+  'price': 11880,
+  'lo': 1800,
+  'hi': 18000,
+  'color': '#9aa9c6',
+  'items': [('P90 | Neoqueen', 'SMG', 1800, 1800),
+            ('Glock-18 | Vogue', 'Pistol', 2689, 2689),
+            ('M4A4 | Neo-Noir', 'Rifle', 3578, 3578),
+            ('AK-47 | Frontside Misty', 'Rifle', 4467, 4467),
+            ('AWP | Neo-Noir', 'Sniper', 5356, 5356),
+            ('Desert Eagle | Code Red', 'Pistol', 6244, 6244),
+            ('AK-47 | The Empress', 'Rifle', 7133, 7133),
+            ('M4A1-S | Hyper Beast', 'Rifle', 8022, 8022),
+            ('USP-S | Kill Confirmed', 'Pistol', 8911, 8911),
+            ('AK-47 | Vulcan', 'Rifle', 9800, 9800),
+            ('M4A4 | The Emperor', 'Rifle', 10000, 10000),
+            ('AWP | Wildfire', 'Sniper', 12000, 12000),
+            ('Desert Eagle | Kumicho Dragon', 'Pistol', 14000, 14000),
+            ('AK-47 | Neon Revolution', 'Rifle', 16000, 16000),
+            ('M4A1-S | Mecha Industries', 'Rifle', 18000, 18000)]},
+ {'id': 'gold',
+  'case_image_url': '/static/cases/case4.png',
+  'name': 'ЗОЛОТОЙ СЕЙФ',
+  'emoji': '🥇',
+  'case_market_name': 'Dreams & Nightmares Case',
+  'price': 22680,
+  'lo': 3500,
+  'hi': 34000,
+  'color': '#e7b85c',
+  'items': [('FAMAS | Mecha Industries', 'Rifle', 3500, 3500),
+            ('AWP | Chromatic Aberration', 'Sniper', 5200, 5200),
+            ('M4A4 | The Emperor', 'Rifle', 6900, 6900),
+            ('AK-47 | Bloodsport', 'Rifle', 8600, 8600),
+            ('Desert Eagle | Blaze', 'Pistol', 10300, 10300),
+            ('AWP | Containment Breach', 'Sniper', 12000, 12000),
+            ('M4A1-S | Golden Coil', 'Rifle', 13700, 13700),
+            ('AK-47 | Fire Serpent', 'Rifle', 15400, 15400),
+            ('★ Bayonet | Lore', 'Knife', 17100, 17100),
+            ('★ Karambit | Doppler', 'Knife', 18800, 18800),
+            ('★ Shadow Daggers | Fade', 'Knife', 19000, 19000),
+            ('★ Gut Knife | Marble Fade', 'Knife', 22750, 22750),
+            ('★ Huntsman Knife | Slaughter', 'Knife', 26500, 26500),
+            ('★ Bowie Knife | Tiger Tooth', 'Knife', 30250, 30250),
+            ('★ Flip Knife | Lore', 'Knife', 34000, 34000)]},
+ {'id': 'platinum',
+  'case_image_url': '/static/cases/case5.png',
+  'name': 'ПЛАТИНОВЫЙ КОНТРАКТ',
+  'emoji': '💠',
+  'case_market_name': 'Spectrum 2 Case',
+  'price': 39960,
+  'lo': 6900,
+  'hi': 62000,
+  'color': '#6ed8e7',
+  'items': [('AWP | Duality', 'Sniper', 6900, 6900),
+            ('AK-47 | Head Shot', 'Rifle', 9822, 9822),
+            ('M4A1-S | Printstream', 'Rifle', 12744, 12744),
+            ('★ Shadow Daggers | Doppler', 'Knife', 15667, 15667),
+            ('★ Gut Knife | Fade', 'Knife', 18589, 18589),
+            ('★ Huntsman Knife | Slaughter', 'Knife', 21511, 21511),
+            ('★ Bowie Knife | Doppler', 'Knife', 24433, 24433),
+            ('★ Bayonet | Fade', 'Knife', 27356, 27356),
+            ('★ Butterfly Knife | Crimson Web', 'Knife', 30278, 30278),
+            ('★ Karambit | Fade', 'Knife', 33200, 33200),
+            ('★ Falchion Knife | Doppler', 'Knife', 33400, 33400),
+            ('★ Ursus Knife | Fade', 'Knife', 40550, 40550),
+            ('★ Talon Knife | Ultraviolet', 'Knife', 47700, 47700),
+            ('★ Flip Knife | Tiger Tooth', 'Knife', 54850, 54850),
+            ('★ Navaja Knife | Doppler', 'Knife', 62000, 62000)]},
+ {'id': 'diamond',
+  'case_image_url': '/static/cases/case6.png',
+  'name': 'АЛМАЗНЫЙ УРОВЕНЬ',
+  'emoji': '💎',
+  'case_market_name': 'Gamma Case',
+  'price': 93240,
+  'lo': 13000,
+  'hi': 130000,
+  'color': '#67c9ff',
+  'items': [('★ Navaja Knife | Marble Fade', 'Knife', 13000, 13000),
+            ('★ Ursus Knife | Doppler', 'Knife', 20178, 20178),
+            ('★ Falchion Knife | Fade', 'Knife', 27356, 27356),
+            ('★ Flip Knife | Doppler', 'Knife', 34533, 34533),
+            ('★ Talon Knife | Tiger Tooth', 'Knife', 41711, 41711),
+            ('★ M9 Bayonet | Lore', 'Knife', 48889, 48889),
+            ('★ Butterfly Knife | Slaughter', 'Knife', 56067, 56067),
+            ('★ Karambit | Doppler', 'Knife', 63244, 63244),
+            ('★ Butterfly Knife | Fade', 'Knife', 70422, 70422),
+            ('★ M9 Bayonet | Sapphire', 'Knife', 77600, 77600),
+            ('★ Bayonet | Gamma Doppler', 'Knife', 77800, 77800),
+            ('★ Huntsman Knife | Fade', 'Knife', 90850, 90850),
+            ('★ Stiletto Knife | Doppler', 'Knife', 103900, 103900),
+            ('★ Skeleton Knife | Crimson Web', 'Knife', 116950, 116950),
+            ('★ Classic Knife | Fade', 'Knife', 130000, 130000)]},
+ {'id': 'elite',
+  'case_image_url': '/static/cases/case7.png',
+  'name': 'ЭЛИТНЫЙ ЛУТ',
+  'emoji': '👑',
+  'case_market_name': 'Glove Case',
+  'price': 119880,
+  'lo': 23000,
+  'hi': 190000,
+  'color': '#e58bff',
+  'items': [('★ Specialist Gloves | Marble Fade', 'Gloves', 23000, 23000),
+            ('★ Driver Gloves | Snow Leopard', 'Gloves', 31533, 31533),
+            ('★ Sport Gloves | Omega', 'Gloves', 40067, 40067),
+            ('★ Butterfly Knife | Tiger Tooth', 'Knife', 48600, 48600),
+            ('★ Karambit | Lore', 'Knife', 57133, 57133),
+            ('★ M9 Bayonet | Gamma Doppler', 'Knife', 65667, 65667),
+            ('★ Sport Gloves | Vice', 'Gloves', 74200, 74200),
+            ('★ Butterfly Knife | Doppler Ruby', 'Knife', 82733, 82733),
+            ('★ Karambit | Doppler Sapphire', 'Knife', 91267, 91267),
+            ('★ Butterfly Knife | Doppler Sapphire', 'Knife', 99800, 99800),
+            ('★ Sport Gloves | Pandora’s Box', 'Gloves', 100000, 100000),
+            ('★ Driver Gloves | King Snake', 'Gloves', 122500, 122500),
+            ('★ Moto Gloves | Spearmint', 'Gloves', 145000, 145000),
+            ('★ Specialist Gloves | Fade', 'Gloves', 167500, 167500),
+            ('★ Hand Wraps | Cobalt Skulls', 'Gloves', 190000, 190000)]},
+ {'id': 'jackpot',
+  'case_image_url': '/static/cases/case8.png',
+  'name': 'ДЖЕКПОТ 777',
+  'emoji': '🔥',
+  'case_market_name': 'CS:GO Weapon Case',
+  'price': 360000,
+  'lo': 45000,
+  'hi': 560000,
+  'color': '#ff6b7d',
+  'items': [('★ Sport Gloves | Scarlet Shamagh', 'Gloves', 45000, 45000),
+            ('★ Specialist Gloves | Tiger Strike', 'Gloves', 73322, 73322),
+            ('★ Butterfly Knife | Marble Fade', 'Knife', 101644, 101644),
+            ('★ Karambit | Crimson Web', 'Knife', 129967, 129967),
+            ('★ M9 Bayonet | Doppler Ruby', 'Knife', 158289, 158289),
+            ('★ Butterfly Knife | Doppler Emerald', 'Knife', 186611, 186611),
+            ('★ Karambit | Doppler Ruby', 'Knife', 214933, 214933),
+            ('★ Sport Gloves | Vice', 'Gloves', 243256, 243256),
+            ('★ Butterfly Knife | Fade', 'Knife', 271578, 271578),
+            ('★ Karambit | Doppler Sapphire', 'Knife', 299900, 299900),
+            ('★ Sport Gloves | Pandora’s Box', 'Gloves', 300100, 300100),
+            ('★ Driver Gloves | King Snake', 'Gloves', 365075, 365075),
+            ('★ Butterfly Knife | Doppler Black Pearl', 'Knife', 430050, 430050),
+            ('★ M9 Bayonet | Sapphire', 'Knife', 495025, 495025),
+            ('★ Karambit | Gamma Doppler Emerald', 'Knife', 560000, 560000)]}]
+
+
+PROMO_FREE_CASE = {'id': 'promo_free',
+ 'case_image_url': '/static/cases/case9.png',
+ 'name': 'БЕСПЛАТНЫЙ ПРОМО-КЕЙС',
+ 'emoji': '🎁',
+ 'price': 0,
+ 'lo': 500,
+ 'hi': 7000,
+ 'color': '#b12cff',
+ 'case_market_name': 'Operation Broken Fang Case',
+ 'items': [('MAC-10 | Disco Tech', 'SMG', 500, 964),
+           ('AK-47 | Slate', 'Rifle', 964, 1428),
+           ('USP-S | Printstream', 'Pistol', 1428, 1892),
+           ('M4A1-S | Decimator', 'Rifle', 1892, 2357),
+           ('AWP | Atheris', 'Sniper', 2357, 2821),
+           ('AK-47 | Neon Rider', 'Rifle', 2821, 3285),
+           ('M4A1-S | Printstream', 'Rifle', 3285, 3750),
+           ('AWP | Asiimov', 'Sniper', 3750, 4214),
+           ('AK-47 | The Empress', 'Rifle', 4214, 4678),
+           ('★ Falchion Knife | Fade', 'Knife', 4678, 5142),
+           ('Five-SeveN | Hyper Beast', 'Pistol', 5142, 5607),
+           ('Galil AR | Chatterbox', 'Rifle', 5607, 6071),
+           ('Desert Eagle | Kumicho Dragon', 'Pistol', 6071, 6535),
+           ('M4A4 | The Emperor', 'Rifle', 6535, 7000),
+           ('★ Gut Knife | Fade', 'Knife', 7000, 7000)]}
+
+DAILY_FREE_CASE = {'id': 'daily_free',
+ 'case_image_url': '',
+ 'name': 'ЕЖЕДНЕВНЫЙ БЕСПЛАТНЫЙ КЕЙС',
+ 'emoji': '🎉',
+ 'price': 0,
+ 'lo': 1400,
+ 'hi': 10500,
+ 'color': '#35d6a2',
+ 'case_market_name': 'Snakebite Case',
+ 'items': [('MAC-10 | Disco Tech', 'SMG', 1400, 1400),
+           ('AK-47 | Slate', 'Rifle', 2050, 2050),
+           ('USP-S | Printstream', 'Pistol', 2700, 2700),
+           ('M4A1-S | Decimator', 'Rifle', 3350, 3350),
+           ('AWP | Atheris', 'Sniper', 4000, 4000),
+           ('AK-47 | Neon Rider', 'Rifle', 4650, 4650),
+           ('M4A1-S | Printstream', 'Rifle', 5300, 5300),
+           ('AWP | Asiimov', 'Sniper', 5950, 5950),
+           ('AK-47 | The Empress', 'Rifle', 6600, 6600),
+           ('★ Falchion Knife | Fade', 'Knife', 7250, 7250),
+           ('Five-SeveN | Hyper Beast', 'Pistol', 7900, 7900),
+           ('Galil AR | Chatterbox', 'Rifle', 8550, 8550),
+           ('Desert Eagle | Kumicho Dragon', 'Pistol', 9200, 9200),
+           ('M4A4 | The Emperor', 'Rifle', 9850, 9850),
+           ('★ Gut Knife | Fade', 'Knife', 10500, 10500)]}
+
+
+# =========================================================
+# STEAM И КАТАЛОГ ИЗОБРАЖЕНИЙ CS2
+# =========================================================
+
+STEAM_APP_ID = 730
+STEAM_CURRENCY = 5
+STEAM_COUNTRY = 'RU'
+
+PRICE_CACHE_TTL = 100 * 365 * 24 * 60 * 60  # Успешный снимок цены фиксируется практически навсегда
+IMAGE_CACHE_TTL = 12 * 60 * 60
+
+STEAM_CATALOG_URL = (
+    'https://raw.githubusercontent.com/ByMykel/CSGO-API/'
+    'main/public/api/en/skins_not_grouped.json'
+)
+STEAM_CATALOG_GROUPED_URL = (
+    'https://raw.githubusercontent.com/ByMykel/CSGO-API/'
+    'main/public/api/en/skins.json'
+)
+STEAM_CASE_CATALOG_URL = (
+    'https://raw.githubusercontent.com/ByMykel/CSGO-API/'
+    'main/public/api/en/crates.json'
+)
+STEAM_CATALOG_FALLBACK_URL = (
+    'https://raw.githubusercontent.com/ByMykel/CSGO-API/'
+    'main/public/api/en/all.json'
+)
+
+_steam_semaphore = asyncio.Semaphore(4)
+_steam_lock = asyncio.Lock()
+_steam_requests = []
+
+_catalog_lock = asyncio.Lock()
+_catalog_loaded_at = 0
+_catalog_images = {}
+_case_images = {}
+# Кэш изображений кейсов: обязательно объявляем до первого запроса /api/cases.
+_case_catalog_loaded_at = 0
+_case_catalog_images = {}
+_upgrade_population_task = None
+_upgrade_image_retry_at = 0
+
+# JAKONI economy policy. Amounts are stored in cents (1 🌑 = 100 cents).
+PAID_CASE_TARGET_RTP = 0.70       # 70% expected item value / case cost
+UPGRADE_TARGET_RTP = 0.70          # effective upgrade RTP
+UPGRADE_COMMISSION = 0.0
+WITHDRAW_MIN_VALUE_CENTS = 8500    # minimum item value: 85 🌑
+WITHDRAW_COOLDOWN_SECONDS = 24 * 60 * 60
+
+def case_item_weights(case):
+    """Choose case-drop weights around a controlled expected item value.
+
+    Paid cases target 70% of their price on average. Expensive items receive
+    exponentially lower weights; the tilt is calibrated against the actual
+    item value ranges and never depends on client-side data.
+    """
+    items = case.get('items', [])
+    means = [max(1.0, (int(x[2]) + int(x[3])) / 2) for x in items]
+    if not items:
+        return []
+    price = int(case.get('price') or 0)
+    if price <= 0:
+        return [1.0 / (v ** 1.35) for v in means]
+
+    desired = price * PAID_CASE_TARGET_RTP
+    low, high = min(means), max(means)
+    desired = min(high, max(low, desired))
+    span = max(1.0, high - low)
+
+    # Find exponential tilt so weighted mean is as close as possible to target.
+    def weighted_mean(k):
+        weights = [pow(2.718281828, max(-60.0, min(60.0, -k * (v-low) / span))) for v in means]
+        total = sum(weights) or 1.0
+        return sum(v*w for v, w in zip(means, weights)) / total
+
+    left, right = -30.0, 30.0
+    for _ in range(64):
+        mid = (left + right) / 2
+        if weighted_mean(mid) > desired:
+            left = mid
+        else:
+            right = mid
+    k = (left + right) / 2
+    return [pow(2.718281828, max(-60.0, min(60.0, -k * (v-low) / span))) for v in means]
+
+
+def case_item_chances(case):
+    weights = case_item_weights(case)
+    total = sum(weights) or 1
+    return [w * 100 / total for w in weights]
+
+
+def normalize_item_name(name):
+    name = str(name or '').strip()
+    name = name.replace('Pandora’s Box', "Pandora's Box")
+    name = re.sub(r'\s+', ' ', name)
+    return name.casefold()
+
+
+def _skin_image_filename(name, url):
+    """Stable filename for a skin; name is preferred so CDN URL changes do not duplicate it."""
+    import hashlib
+    key = normalize_item_name(name) or str(url or '')
+    return hashlib.sha256(key.encode('utf-8')).hexdigest()[:32]
+
+
+async def cache_skin_image(url, name='skin'):
+    """Return a usable image URL without downloading 170 files during an API request.
+
+    Remote CS2 CDN URLs are intentionally returned as-is: the Telegram WebView can
+    request them concurrently and use its HTTP cache. The old implementation opened
+    a new aiohttp session and downloaded each image serially from upgrade_targets,
+    which made the catalog appear slowly and often timed out halfway through.
+    Local images remain supported for bundled case artwork.
+    """
+    url = str(url or '').strip()
+    if not url:
+        return ''
+    if url.startswith('/static/'):
+        local_path = WEB_DIR / url.removeprefix('/static/')
+        return url if local_path.is_file() else ''
+    if url.startswith(('https://', 'http://')):
+        return url
+    return ''
+
+
+def market_hash_name(name, kind):
+    clean = name.replace('Pandora’s Box', "Pandora's Box")
+
+    clean = re.sub(
+        r' Doppler (?:Ruby|Sapphire|Emerald)$',
+        ' Doppler',
+        clean
+    )
+
+    special = (
+        'Doppler',
+        'Fade',
+        'Blaze',
+        'Marble Fade',
+        'Tiger Tooth',
+        'Sapphire',
+        'Emerald',
+        'Gamma Doppler',
+        'Lore'
+    )
+
+    wear = (
+        'Factory New'
+        if any(x in clean for x in special)
+        else 'Field-Tested'
+    )
+
+    return f'{clean} ({wear})'
+
+
+def fallback_value(item):
+    name, kind, lo, hi = item
+    return max(1, int(lo + (hi - lo) * 0.35))
+
+
+def pick_item(case):
+    item = random.choices(
+        case['items'],
+        weights=case_item_weights(case),
+        k=1
+    )[0]
+
+    name, kind, lo, hi = item
+
+    floor = max(case['lo'], lo)
+    ceiling = min(case['hi'], hi)
+
+    value = random.randint(
+        floor,
+        max(floor, ceiling)
+    )
+
+    return {
+        'name': name,
+        'kind': kind,
+        'value': value,
+        'image': ''
     }
 
-    const response = await fetch(API_BASE + path, {
-        method,
-        headers,
-        body: body !== null ? JSON.stringify(body) : null
-    });
 
-    let data = {};
+async def load_image_catalog(force=False):
+    """Load CS2 skin images from the current ByMykel API formats.
 
-    try {
-        data = await response.json();
-    } catch(e) {}
+    skins_not_grouped.json contains market_hash_name variants, while
+    skins.json contains grouped base names and wear variants. We accept both
+    formats and never replace a working cache with an empty/invalid response.
+    """
+    global _catalog_loaded_at, _catalog_images
 
-    if (!response.ok) {
-        throw new Error(data.detail || data.message || `Ошибка сервера (HTTP ${response.status})`);
+    now = time.time()
+    if not force and _catalog_images and now - _catalog_loaded_at < IMAGE_CACHE_TTL:
+        return _catalog_images
+
+    async with _catalog_lock:
+        now = time.time()
+        if not force and _catalog_images and now - _catalog_loaded_at < IMAGE_CACHE_TTL:
+            return _catalog_images
+
+        images = {}
+        timeout = aiohttp.ClientTimeout(total=40, connect=10, sock_read=25)
+        urls = (STEAM_CATALOG_URL, STEAM_CATALOG_GROUPED_URL, STEAM_CATALOG_FALLBACK_URL)
+
+        try:
+            async with aiohttp.ClientSession(
+                timeout=timeout,
+                headers={'User-Agent': 'Mozilla/5.0 JAKONI-STARS/2.0'}
+            ) as session:
+                for catalog_url in urls:
+                    try:
+                        async with session.get(catalog_url) as resp:
+                            if resp.status != 200:
+                                print(f'[JAKONI] Skin catalog HTTP {resp.status}: {catalog_url}')
+                                continue
+                            data = await resp.json(content_type=None)
+                    except Exception as exc:
+                        print(f'[JAKONI] Skin catalog request failed: {type(exc).__name__}: {exc}')
+                        continue
+
+                    # all.json is an object keyed by item id; normalize it to rows.
+                    if isinstance(data, dict):
+                        rows = [v for v in data.values() if isinstance(v, dict)]
+                    elif isinstance(data, list):
+                        rows = data
+                    else:
+                        continue
+
+                    for item in rows:
+                        if not isinstance(item, dict):
+                            continue
+                        name = str(item.get('market_hash_name') or item.get('name') or '').strip()
+                        image = str(item.get('image') or item.get('image_url') or item.get('thumbnail') or '').strip()
+                        if not name or not image or not image.startswith(('https://', 'http://')):
+                            continue
+
+                        # Exact market name (with wear) and base display name.
+                        images.setdefault(normalize_item_name(name), image)
+                        short_name = re.sub(
+                            r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$',
+                            '', name, flags=re.IGNORECASE
+                        )
+                        images.setdefault(normalize_item_name(short_name), image)
+
+                        # Grouped skins expose wear variants in a separate array.
+                        wears = item.get('wears') or []
+                        if isinstance(wears, list):
+                            for wear in wears:
+                                if isinstance(wear, dict):
+                                    wear_name = str(wear.get('name') or wear.get('market_hash_name') or '').strip()
+                                    wear_image = str(wear.get('image') or image).strip()
+                                else:
+                                    wear_name = str(wear or '').strip()
+                                    wear_image = image
+                                if wear_name:
+                                    variant = wear_name if '(' in wear_name else f'{short_name} ({wear_name})'
+                                    images.setdefault(normalize_item_name(variant), wear_image)
+
+                    # The ungrouped catalog contains the complete wear-specific list.
+                    # Stop here once it supplied a substantial catalog instead of
+                    # downloading the much larger grouped/all.json files on every cold start.
+                    if catalog_url == STEAM_CATALOG_URL and len(images) >= 1000:
+                        break
+
+            if images:
+                _catalog_images = images
+                _catalog_loaded_at = time.time()
+                print(f'[JAKONI] CS2 skin image catalog loaded: {len(images)} names.')
+            else:
+                print('[JAKONI] CS2 skin image catalog returned no usable images.')
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            print(f'[JAKONI] Skin image catalog failed: {type(exc).__name__}: {exc}')
+
+    return _catalog_images
+
+
+async def load_case_image_catalog(force=False):
+    global _case_catalog_loaded_at
+    global _case_catalog_images
+    now = time.time()
+    if not force and _case_catalog_images and now - _case_catalog_loaded_at < IMAGE_CACHE_TTL:
+        return _case_catalog_images
+    try:
+        timeout = aiohttp.ClientTimeout(total=25)
+        async with aiohttp.ClientSession(timeout=timeout, headers={'User-Agent': 'JAKONI-STARS/1.0'}) as session:
+            async with session.get(STEAM_CASE_CATALOG_URL) as resp:
+                if resp.status != 200:
+                    return _case_catalog_images
+                data = await resp.json(content_type=None)
+        images = {}
+        if isinstance(data, list):
+            for item in data:
+                if not isinstance(item, dict):
+                    continue
+                name = str(item.get('name') or item.get('market_hash_name') or '').strip()
+                image = str(item.get('image') or item.get('image_url') or '').strip()
+                if name and image:
+                    images[normalize_item_name(name)] = image
+        if images:
+            _case_catalog_images = images
+            _case_catalog_loaded_at = time.time()
+    except Exception:
+        pass
+    return _case_catalog_images
+
+
+async def get_case_image(case_name):
+    images = await load_case_image_catalog()
+    wanted = normalize_item_name(case_name)
+    if wanted in images:
+        return await cache_skin_image(images[wanted], case_name)
+    aliases = {
+        'ПЕРВЫЙ ДРОП': 'CS:GO Weapon Case',
+        'БРОНЗОВЫЙ РЕЙД': 'Prisma Case',
+        'СЕРЕБРЯНЫЙ АРСЕНАЛ': 'Spectrum 2 Case',
+        'ЗОЛОТОЙ СЕЙФ': 'Dreams & Nightmares Case',
+        'ПЛАТИНОВЫЙ КОНТРАКТ': 'Fracture Case',
+        'АЛМАЗНЫЙ УРОВЕНЬ': 'Gamma Case',
+        'ЭЛИТНЫЙ ЛУТ': 'Operation Breakout Weapon Case',
+        'ДЖЕКПОТ 777': 'Chroma Case',
+        'БЕСПЛАТНЫЙ ПРОМО-КЕЙС': 'Operation Broken Fang Case',
     }
-
-    return data;
-}
-
-
-/* =====================================================
-   BATTLE PASS
-===================================================== */
-let battlePassData = null;
-let bpRefreshTimer = null;
-const bpRewardPreview = [
-  '5 🌑','7 🌑','10 🌑','Скин','15 🌑','10 🌑','25 🌑','12 🌑','15 🌑','30 🌑',
-  '17 🌑','Скин','20 🌑','37 🌑','50 🌑','25 🌑','30 🌑','Скин','40 🌑','60 🌑',
-  '50 🌑','Скин','62 🌑','75 🌑','Скин','87 🌑','100 🌑','Редкий скин','125 🌑','Эпик'
-];
-const bpPremiumPreview = [
-  '15 🌑','Скин','25 🌑','35 🌑','Скин','40 🌑','50 🌑','Скин','60 🌑','Скин',
-  '50 🌑','75 🌑','Скин','100 🌑','Эпик','75 🌑','100 🌑','Скин','125 🌑','150 🌑',
-  '2 скина','150 🌑','Эпик','175 🌑','200 🌑','Скин','225 🌑','250 🌑','Эпик','Легендарный'
-];
-async function loadBattlePass(){
-  const box=document.getElementById('bpDays'); if(!box)return;
-  try{
-    battlePassData=await api('/api/battle-pass');
-    const d=battlePassData, progress=Number(d.progress_day||0), next=progress+1;
-    document.getElementById('bpProgressText').textContent=`${progress} / 30 дней`;
-    document.getElementById('bpProgressBar').style.width=(progress/30*100)+'%';
-    document.getElementById('bpBadge').textContent=d.premium?'PREMIUM АКТИВЕН':'FREE';
-    document.getElementById('bpPremiumButton').textContent=d.premium?'PREMIUM АКТИВЕН':'КУПИТЬ PREMIUM · 899 🌑';
-    document.getElementById('bpPremiumButton').disabled=!!d.premium;
-    document.getElementById('bpTimer').textContent=progress>=30?'Все дни пройдены':(d.ready?`День ${next} доступен`:`Следующий через ${formatBpTime(d.seconds_to_next)}`);
-    const claimed=new Set((d.claims||[]).map(x=>`${x.day}:${x.track}`));
-    box.innerHTML=Array.from({length:30},(_,i)=>{
-      const day=i+1,done=day<=progress,cur=day===next&&d.ready;
-      const icon=done?'✓':cur?'●':'🔒';
-      const freeSkin=/скин|эпик/i.test(bpRewardPreview[i]);
-      const freeReward=freeSkin?'<span class="bp-mystery-skin"><svg viewBox="0 0 48 20" aria-hidden="true"><path d="M2 7h8l3-4h8l3 4h7l3 3h11v4H32l-4-2h-7l-2 5h-5l1-6H7L5 9H2z" fill="currentColor"/></svg><i>?</i></span>':`<span>${bpRewardPreview[i]}</span>`;
-      const canFree=cur&&!claimed.has(day+':free');
-      const canPremium=cur&&d.premium&&!claimed.has(day+':premium');
-      const freeHtml=canFree?`<button class="bp-reward-strip bp-free-reward bp-claim-reward" onclick="claimBattlePass('free')"><small>Забрать</small><strong>${freeReward}</strong></button>`:`<div class="bp-reward-strip bp-free-reward"><strong>${freeReward}</strong></div>`;
-      const premText=bpPremiumPreview[i].replace(/💎/g,'🌑');
-      const premHtml=canPremium?`<button class="bp-reward-strip bp-premium-reward bp-claim-reward" onclick="claimBattlePass('free')"><small>Забрать</small><strong>${premText}</strong></button>`:`<div class="bp-reward-strip bp-premium-reward"><strong>${premText}</strong></div>`;
-      return `<div class="bp-day ${done?'done':cur?'current':'locked'}"><b>${icon} ДЕНЬ ${day}</b>${freeHtml}${premHtml}</div>`;
-    }).join('');
-    if(d.premium)document.getElementById('bpNote').textContent='PREMIUM активен: при получении доступного дня начисляются обе награды.';
-  }catch(e){box.innerHTML=`<div class="empty">${escapeHtml(e.message||'Не удалось загрузить BATTLE PASS')}</div>`}
-}
-function formatBpTime(sec){sec=Math.max(0,Number(sec)||0);const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;return `${h}ч ${m}м ${s}с`}
-async function claimBattlePass(track){
-  try{const r=await api('/api/battle-pass/claim','POST',{track});notify(r.message||'Награда получена');await Promise.all([loadBattlePass(),loadMe(),loadInventory()]);}
-  catch(e){notify(e.message)}
-}
-async function buyBattlePassPremium(){
-  if(!confirm('Купить BATTLE PASS PREMIUM за 899 🌑? Награды за уже открытые дни будут выданы сразу.'))return;
-  try{const r=await api('/api/battle-pass/premium','POST',{});notify(r.message||'PREMIUM активирован');await Promise.all([loadBattlePass(),loadMe(),loadInventory()]);}
-  catch(e){notify(e.message)}
-}
-function toggleAvatarMenu(forceClose=false){const menu=document.getElementById('avatarMenu');if(!menu)return;if(forceClose)menu.classList.remove('open');else menu.classList.toggle('open')}
-document.addEventListener('click',e=>{const menu=document.getElementById('avatarMenu'),avatar=document.getElementById('headerAvatar');if(menu&&!menu.contains(e.target)&&e.target!==avatar)menu.classList.remove('open')});
-
-/* =====================================================
-   NAVIGATION
-===================================================== */
-
-function showPage(name) {
-
-    document.querySelectorAll('.page').forEach(p => {
-        p.classList.remove('active');
-    });
-
-    document.querySelectorAll('.nav-btn').forEach(b => {
-        b.classList.toggle(
-            'active',
-            b.dataset.page === name
-        );
-    });
-
-    const page = document.getElementById('page-' + name);
-
-    if (!page) return;
-
-    page.classList.add('active');
-
-    if (name === 'home') { loadBattlePass(); loadRace(); }
-
-    if (name === 'upgrade') {
-        loadInventory();
-        loadTargets();
-    }
-
-    if (name === 'inventory') {
-        loadInventory();
-        loadReferrals();
-    }
-
-    if (name === 'tasks') loadTasks();
-    if (name === 'race') loadRace();
-
-    if (name === 'profile') {
-        loadMe();
-    }
-
-    if (tg) {
-        tg.BackButton.hide();
-    }
-
-    window.scrollTo(0, 0);
-}
+    alias = aliases.get(str(case_name))
+    if alias and normalize_item_name(alias) in images:
+        return await cache_skin_image(images[normalize_item_name(alias)], alias)
+    if alias:
+        try:
+            hash_name = f'{alias}'
+            timeout = aiohttp.ClientTimeout(total=12)
+            async with aiohttp.ClientSession(timeout=timeout, headers={'User-Agent': 'Mozilla/5.0'}) as session:
+                image = await fetch_steam_image(session, hash_name)
+            if image:
+                return await cache_skin_image(image, alias)
+        except Exception:
+            pass
+    return ''
 
 
-function showBackButton() {
-    if (tg) {
-        tg.BackButton.show();
+async def get_catalog_image(hash_name):
+    """Resolve a skin image by exact market name, base name or normalized alias."""
+    images = await load_image_catalog()
+    raw_name = str(hash_name or '').strip()
+    if not raw_name:
+        return ''
 
-        tg.BackButton.onClick(() => {
-            showPage('home');
-        });
-    }
-}
+    key = normalize_item_name(raw_name)
+    image = images.get(key, '')
 
+    # Remove wear and StatTrak/Souvenir prefixes/suffixes for catalog matching.
+    candidates = [
+        re.sub(
+            r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$',
+            '', raw_name, flags=re.IGNORECASE
+        ),
+        re.sub(r'^StatTrak™?\s+', '', raw_name, flags=re.IGNORECASE),
+        re.sub(r'^Souvenir\s+', '', raw_name, flags=re.IGNORECASE),
+    ]
+    for candidate in candidates:
+        if image:
+            break
+        image = images.get(normalize_item_name(candidate), '')
 
-/* =====================================================
-   PROFILE
-===================================================== */
+    # Some grouped entries store a base skin name while the market name has
+    # an extra wear suffix. Compare normalized base names as a final fallback.
+    if not image:
+        wanted = normalize_item_name(candidates[0])
+        for catalog_name, catalog_image in images.items():
+            if catalog_name == wanted or catalog_name.startswith(wanted + ' ('):
+                image = catalog_image
+                break
 
-async function loadMe() {
-
-    try {
-
-        profile = await api('/api/me');
-        const adminTasks=document.getElementById('adminTasksPanel');
-        const adminRace=document.getElementById('adminRacePanel');
-        if(adminTasks) adminTasks.style.display=profile.is_admin?'block':'none';
-        if(adminRace) adminRace.style.display=profile.is_admin?'block':'none';
-        if(profile.is_admin) loadBroadcastHistory();
-
-        const headerBalance=document.getElementById('headerBalance');
-        if(headerBalance) headerBalance.textContent=money(profile.balance_cents);
-
-        const earnedEl=document.getElementById('earned'); if(earnedEl) earnedEl.textContent=money(profile.earned_cents)+' 🌑';
-        const referralsEl=document.getElementById('referrals'); if(referralsEl) referralsEl.textContent=profile.referrals||0;
-        const ordersEl=document.getElementById('orders'); if(ordersEl) ordersEl.textContent=profile.orders||0;
-
-        document.getElementById('profileRefs').textContent =
-            profile.referrals || 0;
-        ['inviteTotal','inviteActive'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=(id==='inviteTotal'?(profile.referrals_total??profile.referrals):(profile.referrals||0));});
-        const ie=document.getElementById('inviteEarned'); if(ie) ie.textContent=money(profile.referral_earned_cents||0)+' 🪙';
-
-        document.getElementById('profileOrders').textContent =
-            profile.orders || 0;
-
-        document.getElementById('profileName').textContent =
-            profile.name || 'Игрок JAKONI';
-
-        document.getElementById('profileId').textContent =
-            'ID: ' + profile.id;
-
-        const initial = (
-            profile.name || 'J'
-        ).trim().charAt(0).toUpperCase();
-
-        document.getElementById('profileAvatar').textContent =
-            initial;
-
-        document.getElementById('headerAvatar').textContent =
-            initial;
-
-        document.getElementById('refLink').textContent =
-            profile.referral_link || 'Ссылка недоступна';
-        const raceLink = document.getElementById('raceRefLink');
-        if (raceLink) raceLink.textContent = profile.referral_link || 'Ссылка недоступна';
-
-        document.getElementById('tradeUrl').value =
-            profile.steam_trade_url || '';
-
-        renderHistory(profile.history || []);
-
-    } catch(e) {
-        notify(e.message);
-    }
-}
+    return await cache_skin_image(image, raw_name) if image else ''
 
 
-function renderHistory(rows) {
+def parse_steam_price(value):
+    if not value:
+        return None
 
-    const el = document.getElementById('historyList');
+    raw = str(value).replace('\xa0', ' ').replace(' ', '')
+    raw = re.sub(r'[^0-9,.]', '', raw)
 
-    if (!rows.length) {
-        el.innerHTML = '<div class="empty">Пока нет операций</div>';
-        return;
-    }
+    if not raw:
+        return None
 
-    el.innerHTML = rows.map(x => {
+    if ',' in raw and '.' in raw:
+        dec = ',' if raw.rfind(',') > raw.rfind('.') else '.'
+        thousands = '.' if dec == ',' else ','
+        raw = raw.replace(thousands, '').replace(dec, '.')
 
-        const positive = x.amount_cents >= 0;
+    elif ',' in raw or '.' in raw:
+        sep = ',' if ',' in raw else '.'
+        tail = raw.rsplit(sep, 1)[-1]
 
-        return `
-            <div class="history-row">
-                <div>
-                    <b>${escapeHtml(x.reason)}</b>
-                    <div class="muted" style="margin-top:4px">
-                        ${escapeHtml(x.created_at)}
-                    </div>
-                </div>
+        if len(tail) in (1, 2):
+            raw = raw.replace(sep, '.')
+        else:
+            raw = raw.replace(sep, '')
 
-                <b style="color:${positive ? 'var(--green)' : 'var(--red)'}">
-                    ${positive ? '+' : ''}${money(x.amount_cents)} 🌑
-                </b>
-            </div>
-        `;
+    try:
+        amount = Decimal(raw)
 
-    }).join('');
-}
+        if amount <= 0:
+            return None
 
+        return int(amount * 100)
 
-/* =====================================================
-   CASES
-===================================================== */
-
-async function loadCases() {
-    try {
-        const data = await api('/api/cases');
-        cases = data.cases || [];
-        document.getElementById('caseGrid').innerHTML = cases.map(c => {
-            const isPromo = !!c.promo_only || c.id === 'promo_free';
-            const isDailyFree = !!c.daily_free || c.id === 'daily_free';
-            return `<div class="case-card ${(isPromo || isDailyFree) ? 'promo-case-card' : ''}" onclick="selectCase('${escapeHtml(c.id)}')">
-                <div class="case-tag">${(isPromo || isDailyFree) ? 'FREE' : 'JAKONI'}</div>
-                <div class="case-art">
-                    ${c.case_image_url ? imageHtml(c.case_image_url, c.name) : `<span style="font-size:52px">${escapeHtml(c.emoji || '🎁')}</span>`}
-                </div>
-                <h3>${escapeHtml(c.name)}</h3>
-                <div class="case-price">${isPromo ? '🎟️ ПО ПРОМОКОДУ' : (isDailyFree ? '🎁 БЕСПЛАТНО · 1 РАЗ В 24 ЧАСА' : `⚡ ${money(c.price_cents)} 🌑`)}</div>
-            </div>`;
-        }).join('');
-    } catch(e) { notify(e.message); }
-}
+    except Exception:
+        return None
 
 
-async function selectCase(id) {
-    try {
-        const data = await api('/api/cases/' + encodeURIComponent(id));
-        currentCase = data.case;
-        caseItems = data.items || [];
-        document.getElementById('caseTitle').textContent = currentCase.name;
-        const isPromo = currentCase.id === 'promo_free';
-        const isDailyFree = currentCase.id === 'daily_free';
-        document.getElementById('casePrice').textContent = isPromo ? 'БЕСПЛАТНО ПО ПРОМОКОДУ' : (isDailyFree ? 'БЕСПЛАТНО · 1 РАЗ В 24 ЧАСА' : 'Цена: ' + money(currentCase.price_cents) + ' 🌑');
-        document.querySelector('.promo-open-box')?.remove();
-        const countBox = document.getElementById('openCountBox');
-        countBox.style.display = (isPromo || isDailyFree) ? 'none' : 'block';
-        const openBtn = document.getElementById('openCaseBtn');
-        openBtn.textContent = isPromo ? '🎟️ АКТИВИРОВАТЬ ПРОМОКОД' : (isDailyFree ? '🎁 ОТКРЫТЬ БЕСПЛАТНО' : '🔥 ОТКРЫТЬ КЕЙС');
-        if (isPromo) {
-            openBtn.insertAdjacentHTML('beforebegin', `<div class="promo-open-box"><input id="promoCodeInput" class="trade-input" placeholder="ВВЕДИ ПРОМОКОД" maxlength="64"><div class="muted" style="font-size:10px;margin-top:6px">Промокод выдаёт случайный предмет из этого кейса.</div></div>`);
+async def steam_request_slot():
+    async with _steam_lock:
+        now = time.time()
+
+        while _steam_requests and now - _steam_requests[0] >= 60:
+            _steam_requests.pop(0)
+
+        if len(_steam_requests) >= 18:
+            await asyncio.sleep(
+                max(
+                    0.1,
+                    60 - (now - _steam_requests[0]) + 0.1
+                )
+            )
+
+            now = time.time()
+
+            while _steam_requests and now - _steam_requests[0] >= 60:
+                _steam_requests.pop(0)
+
+        _steam_requests.append(time.time())
+
+
+async def fetch_steam_image(session, hash_name, app_id=STEAM_APP_ID):
+    # Сначала используем публичный Steam Market search/render API.
+    # Он возвращает icon_url даже тогда, когда HTML карточки не содержит og:image.
+    try:
+        search_url = 'https://steamcommunity.com/market/search/render/'
+        params = {
+            'query': str(hash_name), 'start': '0', 'count': '10',
+            'search_descriptions': '0', 'sort_column': 'popular',
+            'sort_dir': 'desc', 'appid': str(int(app_id)),
+            'norender': '1'
         }
-        document.getElementById('caseItems').innerHTML = caseItems.map(x => `<div class="item-card">${imageHtml(x.image_url, x.name)}<b>${escapeHtml(x.display_name || x.name)}</b><small>${money(x.price_cents)} 🌑</small></div>`).join('');
-        setOpenCount(1);
-        createRoulette(caseItems);
-        showPage('case');
-        showBackButton();
-    } catch(e) { notify(e.message); }
-}
-
-function setOpenCount(count) {
-    count = [1,3,5].includes(Number(count)) ? Number(count) : 1;
-    window.openCaseCount = count;
-    document.querySelectorAll('.open-count-btn').forEach(btn => btn.classList.toggle('active', Number(btn.dataset.count) === count));
-    const total = (Number(currentCase?.price_cents || 0) * count) / 100;
-    const label = count === 1 ? 'кейс' : 'кейса';
-    const el = document.getElementById('openTotal');
-    if (el) el.textContent = `${count} ${label} · ${total.toFixed(2)} 🌑`;
-}
-
-
-/* =====================================================
-   ROULETTE
-===================================================== */
-
-function createRoulette(items, finalItem=null, durationMs=3000) {
-    const track = document.getElementById('rouletteTrack');
-    const list = [];
-    const rounds = finalItem ? 52 : 34;
-    for (let i = 0; i < rounds; i++) list.push(items[Math.floor(Math.random() * items.length)]);
-    if (finalItem) list.push(finalItem); else list.push(items[0]);
-    track.style.transition = 'none';
-    track.style.transform = 'translateX(0px)';
-    track.innerHTML = list.map(x => `<div class="roulette-card">${imageHtml(x.image_url, x.name)}<small>${escapeHtml(x.display_name || x.name)}</small></div>`).join('');
-    return new Promise(resolve => {
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-            if (!finalItem) { resolve(); return; }
-            const cards = track.children, winner = cards[cards.length - 1], box = track.parentElement;
-            const distance = (winner.offsetLeft + winner.offsetWidth / 2) - box.clientWidth / 2;
-            track.style.transition = `transform ${durationMs}ms cubic-bezier(.08,.78,.08,1)`;
-            track.style.transform = `translateX(${-distance}px)`;
-            setTimeout(() => { winner.classList.add('winner'); resolve(); }, durationMs + 80);
-        }));
-    });
-}
-
-async function openCase() {
-    if (!currentCase || busy) return;
-    if (currentCase.id === 'promo_free') {
-        const code = document.getElementById('promoCodeInput')?.value.trim();
-        if (!code) { notify('Введи промокод'); return; }
-        busy = true; const btn = document.getElementById('openCaseBtn'); btn.disabled = true; btn.textContent = '⏳ АКТИВИРУЕМ...';
-        try {
-            const result = await api('/api/promocode/redeem', 'POST', {code});
-            await createRoulette(caseItems, {name:result.item.name,display_name:result.item.name,image_url:result.item.image_url,price_cents:result.item.value_cents},2600);
-            showBatchResults([result.item], '🎁 БЕСПЛАТНЫЙ ДРОП!');
-            await loadInventory(); await loadFeed(); await loadMe();
-        } catch(e) { notify(e.message); }
-        finally { busy=false; btn.disabled=false; btn.textContent='🎟️ АКТИВИРОВАТЬ ПРОМОКОД'; }
-        return;
-    }
-    const count = window.openCaseCount || 1;
-    busy=true; const btn=document.getElementById('openCaseBtn'); btn.disabled=true; btn.textContent=`⏳ ОТКРЫВАЕМ ${count}×...`;
-    try {
-        const result=await api('/api/cases/open','POST',{case_id:currentCase.id,count});
-        const results=result.items || [result.item];
-        for (const item of results) await createRoulette(caseItems,{name:item.name,display_name:item.name,image_url:item.image_url,price_cents:item.value_cents},count===1?3200:1500);
-        showBatchResults(results,count===1?'🔥 ТВОЙ ДРОП!':`🔥 ${count} ДРОПА!`);
-        await loadMe(); await loadInventory(); await loadFeed();
-    } catch(e) { notify(e.message); }
-    finally { busy=false; btn.disabled=false; btn.textContent=currentCase?.id==='daily_free'?'🎁 ОТКРЫТЬ БЕСПЛАТНО':'🔥 ОТКРЫТЬ КЕЙС'; }
-}
-
-function showBatchResults(items,title) {
-    const single=document.getElementById('resultSingle'), batch=document.getElementById('resultBatch');
-    if(items.length===1){
-        single.style.display='block'; batch.style.display='none';
-        const resultImage = resetResultImage();
-        if (resultImage) {
-            resultImage.src=items[0].image_url||'';
-            resultImage.alt=items[0].name || 'Предмет';
-            if (!items[0].image_url) skinImageFailed(resultImage);
-        }
-        document.getElementById('resultTitle').textContent=title;
-        document.getElementById('resultName').textContent=items[0].name;
-        document.getElementById('resultValue').textContent=money(items[0].value_cents)+' 🌑';
-    } else {
-        single.style.display='none'; batch.style.display='grid';
-        batch.innerHTML=items.map(x=>`<div class="result-batch-card">${imageHtml(x.image_url,x.name)}<b>${escapeHtml(x.name)}</b><span>${money(x.value_cents)} 🌑</span></div>`).join('');
-    }
-    document.getElementById('resultModal').classList.add('show');
-}
-
-
-function closeResult() {
-
-    document.getElementById('resultModal').classList.remove('show');
-
-    loadInventory();
-    loadFeed();
-}
-
-
-/* =====================================================
-   LIVE DROP
-===================================================== */
-
-async function loadFeed() {
-
-    try {
-
-        const data = await api('/api/live');
-
-        document.getElementById('onlineCount').textContent =
-            data.online || 0;
-
-        const drops = data.drops || [];
-
-        document.getElementById('liveFeed').innerHTML =
-            drops.length ? drops.map(x => `
-                <div class="live-item">
-
-                    ${imageHtml(x.image, x.item)}
-
-                    <b>${escapeHtml(x.name)}</b>
-
-                    <small>+${money(x.value)} 🌑</small>
-
-                </div>
-            `).join('') :
-            '<div class="empty">Пока нет дропов</div>';
-
-    } catch(e) {}
-}
-
-
-async function presence() {
-
-    try {
-        await api('/api/presence', 'POST', {});
-    } catch(e) {}
-}
-
-
-/* =====================================================
-   INVENTORY
-===================================================== */
-
-async function loadInventory() {
-
-    try {
-
-        const data = await api('/api/inventory');
-
-        inventory = data.items || [];
-        window.inventoryStats = data.stats || {opened_cases:0,upgrades:0,activated_promocodes:0};
-
-        renderInventory();
-
-        renderUpgradeSources();
-
-    } catch(e) {
-        notify(e.message);
-    }
-}
-
-
-function renderInventory() {
-
-    const el = document.getElementById('inventoryList');
-
-    const stats = window.inventoryStats || {opened_cases:0,upgrades:0,activated_promocodes:0};
-    if (!inventory.length) {
-        el.innerHTML = `<div class="panel" style="padding:12px;margin:10px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center"><div><b>${Number(stats.opened_cases||0)}</b><small class="muted" style="display:block">Открыто кейсов</small></div><div><b>${Number(stats.upgrades||0)}</b><small class="muted" style="display:block">Апгрейдов</small></div><div><b>${Number(stats.activated_promocodes||0)}</b><small class="muted" style="display:block">Промокодов</small></div></div><div class="panel empty">🎒 ТВОЙ ИНВЕНТАРЬ ПОКА ПУСТ.<br><br>Открой кейс и получи первый предмет!</div>`;
-        return;
-    }
-
-    const statsHtml = `<div class="panel" style="padding:12px;margin:10px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center"><div><b>${Number(stats.opened_cases||0)}</b><small class="muted" style="display:block">Открыто кейсов</small></div><div><b>${Number(stats.upgrades||0)}</b><small class="muted" style="display:block">Апгрейдов</small></div><div><b>${Number(stats.activated_promocodes||0)}</b><small class="muted" style="display:block">Промокодов</small></div></div>`;
-    el.innerHTML = statsHtml + inventory.map(x => {
-
-        const status = x.status === 'available'
-            ? 'Доступен'
-            : 'Заявка на вывод';
-
-        return `
-            <div class="inventory-card">
-
-                ${imageHtml(x.image, x.name)}
-
-                <div class="inventory-details">
-                    <b>${escapeHtml(x.name)}</b>
-
-                    <small>${money(x.value_cents)} 🌑</small>
-
-                    <div class="muted" style="font-size:9px;margin-top:5px">
-                        ${status}
-                    </div>
-                </div>
-
-                <div class="inventory-actions">
-
-                    ${x.status === 'available' ? `
-                        <button onclick="sellItem(${x.id})">ПРОДАТЬ</button>
-                        <button onclick="exchangeItem(${x.id})">ОБМЕНЯТЬ</button>
-                        ${Number(x.value_cents||0) >= 8500
-                            ? `<button onclick="withdraw(${x.id})">ВЫВЕСТИ</button>`
-                            : `<button disabled title="Минимальная стоимость — 85 🌑">МИНИМУМ 85 🌑</button>`}
-                    ` : ''}
-
-                </div>
-
-            </div>
-        `;
-
-    }).join('');
-}
-
-
-let exchangePicker = {itemId:null, page:1, pages:1, busy:false, targets:[]};
-
-function closeExchangePicker(){document.getElementById('exchangePickerModal')?.remove();exchangePicker={itemId:null,page:1,pages:1,busy:false,targets:[]};}
-
-async function exchangeItem(id) {
-    const item = inventory.find(x => Number(x.id) === Number(id));
-    if (!item) return;
-    exchangePicker={itemId:Number(id),page:1,pages:1,busy:false,targets:[]};
-    document.getElementById('exchangePickerModal')?.remove();
-    const modal=document.createElement('div');
-    modal.id='exchangePickerModal';modal.className='exchange-modal-backdrop';
-    modal.innerHTML=`<div class="exchange-modal" role="dialog" aria-modal="true">
-      <div class="exchange-modal-head"><div><b>🔄 Выбери предмет для обмена</b><small>Доступны скины стоимостью до ${money(item.value_cents)} 🌑</small></div><button class="exchange-close" onclick="closeExchangePicker()">×</button></div>
-      <div id="exchangeTargetList" class="exchange-target-list"><div class="exchange-empty">Загружаем подходящие скины...</div></div>
-      <div class="exchange-modal-foot"><small id="exchangePageInfo">Страница 1</small><div style="display:flex;gap:7px"><button id="exchangePrev" class="secondary-btn" onclick="changeExchangePage(-1)" disabled>←</button><button id="exchangeNext" class="secondary-btn" onclick="changeExchangePage(1)" disabled>→</button></div></div>
-    </div>`;
-    modal.addEventListener('click',e=>{if(e.target===modal)closeExchangePicker();});
-    document.body.appendChild(modal);
-    await loadExchangeTargets();
-}
-
-async function loadExchangeTargets(){
-    if(exchangePicker.busy||!exchangePicker.itemId)return;
-    exchangePicker.busy=true;
-    const list=document.getElementById('exchangeTargetList');
-    if(list)list.innerHTML='<div class="exchange-empty">Загружаем подходящие скины...</div>';
-    try{
-        const d=await api(`/api/inventory/exchange-targets?item_id=${exchangePicker.itemId}&page=${exchangePicker.page}`);
-        exchangePicker.page=Number(d.page||1);exchangePicker.pages=Number(d.pages||1);
-        if(!d.items?.length){list.innerHTML='<div class="exchange-empty">Нет подходящих предметов для обмена.</div>';}
-        else { exchangePicker.targets=d.items; list.innerHTML=d.items.map((x,i)=>`<button class="exchange-target" onclick="selectExchangeTarget(${i})"><img src="${escapeHtml(x.image_url||'')}" alt="" onerror="this.style.visibility='hidden'"><span><b>${escapeHtml(x.display_name||x.name)}</b><small>Из каталога апгрейдов</small></span><strong>${money(x.value_cents)} 🌑</strong></button>`).join(''); }
-        const info=document.getElementById('exchangePageInfo');if(info)info.textContent=`${exchangePicker.page} / ${exchangePicker.pages} · ${d.total} скинов`;
-        const prev=document.getElementById('exchangePrev'),next=document.getElementById('exchangeNext');if(prev)prev.disabled=exchangePicker.page<=1;if(next)next.disabled=exchangePicker.page>=exchangePicker.pages;
-    }catch(e){if(list)list.innerHTML=`<div class="exchange-empty">${escapeHtml(e.message)}</div>`;}
-    finally{exchangePicker.busy=false;}
-}
-
-async function changeExchangePage(delta){const next=exchangePicker.page+delta;if(next<1||next>exchangePicker.pages)return;exchangePicker.page=next;await loadExchangeTargets();}
-
-function selectExchangeTarget(index){const target=exchangePicker.targets[index];if(target)confirmInventoryExchange(exchangePicker.itemId,target.name);}
-
-async function confirmInventoryExchange(id,targetName){
-    if(!confirm('Обменять предмет на выбранный скин?'))return;
-    try{const result=await api('/api/inventory/exchange','POST',{item_id:id,target_name:targetName});closeExchangePicker();notify(result.message||'Обмен выполнен');await loadInventory();await loadMe();}
-    catch(e){notify(e.message);}
-}
-
-let referralPage=1,referralPages=1,referralLoading=false;
-async function loadReferrals(){
-    const list=document.getElementById('referralList');if(!list||referralLoading)return;
-    referralLoading=true;list.innerHTML='<div class="empty">Загрузка рефералов...</div>';
-    try{
-        const d=await api(`/api/referrals?page=${referralPage}`);referralPage=Number(d.page||1);referralPages=Number(d.pages||1);
-        list.innerHTML=(d.items||[]).map(r=>{
-            const avatar=r.avatar?`<img class="referral-avatar" src="${escapeHtml(r.avatar)}" alt="" onerror="this.style.display='none'">`:`<div class="referral-avatar referral-avatar-fallback">${escapeHtml((r.name||'И').charAt(0).toUpperCase())}</div>`;
-            const invited=r.invited_at?escapeHtml(String(r.invited_at)):'—';
-            const activated=r.activated_at?escapeHtml(r.activated_at):'ещё не открывал Mini App';
-            const last=r.last_active_at?`Последняя активность: ${escapeHtml(r.last_active_at)}`:'Активность не зафиксирована';
-            return `<div class="referral-row">${avatar}<div class="referral-main"><b>${escapeHtml(r.name||'Игрок')}</b><small>Приглашён: ${invited}<br>Активирован: ${activated}<br>${last}</small></div><span class="referral-status ${r.active?'active':'inactive'}">${r.active?'АКТИВЕН':'НЕАКТИВЕН'}</span></div>`;
-        }).join('')||'<div class="empty">Пока нет приглашённых друзей</div>';
-        const info=document.getElementById('referralPageInfo');if(info)info.textContent=`Страница ${referralPage} из ${referralPages}`;
-        const prev=document.getElementById('referralPrev'),next=document.getElementById('referralNext');if(prev)prev.disabled=referralPage<=1;if(next)next.disabled=referralPage>=referralPages;
-    }catch(e){list.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`;}
-    finally{referralLoading=false;}
-}
-async function changeReferralPage(delta){const next=referralPage+delta;if(next<1||next>referralPages)return;referralPage=next;await loadReferrals();}
-
-async function sellItem(id) {
-    if (!confirm('Продать предмет по зафиксированной цене и получить луны на баланс?')) return;
-    try {
-        const result = await api('/api/inventory/sell', 'POST', {item_id:id});
-        notify(result.message || 'Предмет продан');
-        await loadInventory();
-        await loadMe();
-    } catch(e) { notify(e.message); }
-}
-
-
-async function saveTrade() {
-
-    const url = document.getElementById('tradeUrl').value.trim();
-
-    try {
-
-        await api('/api/trade-url', 'POST', {
-            url
-        });
-
-        notify('Steam Trade URL сохранён!');
-
-    } catch(e) {
-        notify(e.message);
-    }
-}
-
-
-async function withdraw(id) {
-
-    if (!confirm('Создать заявку на вывод этого предмета?')) {
-        return;
-    }
-
-    try {
-
-        const result = await api('/api/withdraw', 'POST', {
-            item_id:id
-        });
-
-        notify(result.message || 'Заявка создана');
-
-        await loadInventory();
-
-    } catch(e) {
-        notify(e.message);
-    }
-}
-
-
-/* =====================================================
-   UPGRADE
-===================================================== */
-
-async function loadTargets() {
-
-    try {
-
-        const data = await api('/api/upgrade/targets');
-
-        targets = data.targets || [];
-        const countEl = document.getElementById('upgradeCatalogCount');
-        if (countEl) countEl.textContent = `${Number(data.catalog_count ?? targets.length)}/${Number(data.catalog_goal || 170)}`;
-        renderTargets();
-        if (data.catalog_loading) setTimeout(() => loadTargets(), 15000);
-
-    } catch(e) {
-        notify(e.message);
-    }
-}
-
-
-function sortUpgradeLists(){
-    renderUpgradeSources(); renderTargets();
-}
-
-function renderUpgradeSources() {
-
-    const el = document.getElementById('upgradeSources');
-
-    const available = inventory.filter(x => x.status === 'available').sort((a,b)=>{const d=a.value_cents-b.value_cents;return document.getElementById('sourceSort')?.value==='desc'?-d:d;});
-
-    if (!available.length) {
-
-        el.innerHTML = '<div class="empty">Нет предметов</div>';
-
-        return;
-    }
-
-    el.innerHTML = available.map(x => `
-        <div
-            class="upgrade-item ${selectedSource?.id === x.id ? 'selected' : ''}"
-            onclick="selectSource(${x.id})"
-        >
-            ${imageHtml(x.image, x.name)}
-
-            <b>${escapeHtml(x.name)}</b>
-
-            <small>${money(x.value_cents)} 🌑</small>
-        </div>
-    `).join('');
-}
-
-
-function renderTargets() {
-
-    const el = document.getElementById('upgradeTargets');
-
-    if (!targets.length) {
-        el.innerHTML = '<div class="empty">Каталог Steam наполняется. Цены и иконки загружаются…</div>';
-        return;
-    }
-
-    const sortedTargets=[...targets].sort((a,b)=>{const d=a.value_cents-b.value_cents;return document.getElementById('targetSort')?.value==='desc'?-d:d;});
-    el.innerHTML = sortedTargets.map((x, index) => `
-        <div
-            class="upgrade-item ${selectedTarget?.name === x.name ? 'selected' : ''}"
-            data-target="${escapeHtml(x.name)}" onclick="selectTargetFromElement(this)"
-        >
-            ${imageHtml(x.image_url, x.display_name)}
-
-            <b>${escapeHtml(x.display_name)}</b>
-
-            <small>${money(x.value_cents)} 🌑</small>
-        </div>
-    `).join('');
-}
-
-
-function selectSource(id) {
-
-    selectedSource = inventory.find(
-        x => x.id === id
-    );
-
-    renderUpgradeSources();
-
-    updateChance();
-}
-
-
-function selectTargetFromElement(el) {
-    const name = el?.dataset?.target || '';
-    selectedTarget = targets.find(x => x.name === name) || null;
-    renderTargets();
-    updateChance();
-}
-
-
-function updateChance() {
-    let chance = 0;
-    const addMoon = Math.max(0, Number(document.getElementById('upgradeAddBalance')?.value || 0));
-    if (selectedSource && selectedTarget && Number(selectedTarget.value_cents) > Number(selectedSource.value_cents)) {
-        chance = Math.max(0.01, Math.min(90, Math.round(((Number(selectedSource.value_cents) + Math.round(addMoon*100)) * 0.70 / Number(selectedTarget.value_cents)) * 10000) / 100));
-    }
-    const wheel = document.getElementById('upgradeAnimation');
-    if (wheel) {
-        wheel.style.setProperty('--chance-angle', (chance * 3.6) + 'deg');
-        document.getElementById('wheelChance').textContent = chance.toFixed(2).replace(/\.00$/,'') + '%';
-    }
-    const btn=document.getElementById('upgradeBtn');
-    if(btn) btn.disabled=!!(selectedSource && selectedTarget && Number(selectedTarget.value_cents)<=Number(selectedSource.value_cents));
-}
-
-
-async function doUpgrade() {
-
-    if (busy) return;
-
-    if (!selectedSource || !selectedTarget) {
-        notify('Сначала выбери исходный предмет и цель');
-        return;
-    }
-
-    busy = true;
-
-    const btn = document.getElementById('upgradeBtn');
-    const animation = document.getElementById('upgradeAnimation');
-    const pointer = document.getElementById('wheelPointer');
-
-    btn.disabled = true;
-    btn.textContent = '⚡ АПГРЕЙД ЗАПУЩЕН...';
-
-    animation.classList.add('show', 'spinning');
-
-    pointer.style.transition = 'none';
-    pointer.style.transform = 'translateX(-50%) rotate(0deg)';
-    void pointer.offsetWidth;
-
-    try {
-
-        // Сервер принимает решение о выигрыше.
-        const result = await api('/api/upgrade', 'POST', {
-            item_id:selectedSource.id,
-            target_name:selectedTarget.name,
-            add_balance_cents:Math.round(Math.max(0, Number(document.getElementById('upgradeAddBalance')?.value || 0))*100)
-        });
-
-        // Outcome is decided by backend; animation only visualizes that outcome.
-        const chance = Number(result.chance || 0);
-        const successArc = chance * 3.6;
-        const stopAngle = result.win
-            ? (4 + Math.random() * Math.max(1, successArc - 8))
-            : (successArc + 8 + Math.random() * Math.max(1, 352 - successArc));
-        const finalRotation = 360 * 5 + stopAngle;
-        pointer.style.transition = 'transform 3.4s cubic-bezier(.12,.72,.08,1)';
-        pointer.style.transform = `translateX(-50%) rotate(${finalRotation}deg)`;
-        await new Promise(resolve => setTimeout(resolve, 3500));
-        animation.classList.remove('show', 'spinning');
-
-        // This modal is shared with case-opening results. Reset its mode before
-        // rendering upgrade output, otherwise a previous multi-drop case can remain visible.
-        const resultSingle = document.getElementById('resultSingle');
-        const resultBatch = document.getElementById('resultBatch');
-        resultSingle.style.display = 'block';
-        resultBatch.style.display = 'none';
-        resultBatch.innerHTML = '';
-
-        if (result.win && result.target_item) {
-
-            const item = result.target_item;
-
-            const resultImage = resetResultImage();
-            if (resultImage) {
-                resultImage.src = item.image_url || '';
-                resultImage.alt = item.display_name || item.name || 'Предмет апгрейда';
-                if (!item.image_url) skinImageFailed(resultImage);
-            }
-
-            document.getElementById('resultTitle').textContent =
-                '⚡ АПГРЕЙД УДАЛСЯ!';
-
-            document.getElementById('resultName').textContent =
-                item.display_name || item.name;
-
-            document.getElementById('resultValue').textContent =
-                money(item.value_cents) + ' 🌑';
-
-        } else {
-
-            const resultImage = resetResultImage();
-            if (resultImage) {
-                resultImage.removeAttribute('src');
-                resultImage.alt = '';
-            }
-
-            document.getElementById('resultTitle').textContent =
-                '💥 НЕ ПОВЕЗЛО!';
-
-            document.getElementById('resultName').textContent =
-                'Предмет потерян. Попробуй ещё раз!';
-
-            document.getElementById('resultValue').textContent =
-                result.chance + '% шанс';
-
+        async with session.get(
+            search_url, params=params,
+            headers={'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json'},
+            timeout=aiohttp.ClientTimeout(total=12)
+        ) as resp:
+            if resp.status == 200:
+                payload = await resp.json(content_type=None)
+                results = payload.get('results') or [] if isinstance(payload, dict) else []
+                wanted = normalize_item_name(hash_name)
+                chosen = None
+                for result in results:
+                    result_name = result.get('hash_name') or result.get('name') or ''
+                    if normalize_item_name(result_name) == wanted:
+                        chosen = result
+                        break
+                if chosen is None and results:
+                    chosen = results[0]
+                if chosen:
+                    desc = chosen.get('asset_description') or {}
+                    icon = desc.get('icon_url') or chosen.get('icon_url') or ''
+                    if not icon:
+                        assets = chosen.get('assets') or {}
+                        app_assets = assets.get(str(int(app_id))) or assets.get(int(app_id)) or {}
+                        for context in app_assets.values() if isinstance(app_assets, dict) else []:
+                            if isinstance(context, dict):
+                                for asset in context.values():
+                                    if isinstance(asset, dict):
+                                        icon = (asset.get('description') or {}).get('icon_url', '')
+                                        if icon:
+                                            break
+                            if icon:
+                                break
+                    if icon:
+                        return 'https://community.cloudflare.steamstatic.com/economy/image/' + icon.lstrip('/')
+    except Exception:
+        pass
+
+    # Резерв: HTML страницы конкретного лота.
+    url = f'https://steamcommunity.com/market/listings/{int(app_id)}/{quote(hash_name, safe="")}'
+    try:
+        async with session.get(url, headers={'User-Agent': 'Mozilla/5.0', 'Accept-Language': 'en-US,en;q=0.9'}, timeout=aiohttp.ClientTimeout(total=12)) as resp:
+            if resp.status != 200:
+                return ''
+            page = await resp.text(errors='ignore')
+            match = re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)', page, re.I)
+            if not match:
+                match = re.search(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image', page, re.I)
+            return match.group(1).replace('&amp;', '&') if match else ''
+    except Exception:
+        return ''
+
+
+async def get_steam_market_data(hash_name):
+    now = time.time()
+
+    async with aiosqlite.connect(DB_PATH) as con:
+        cur = await con.execute(
+            '''
+            SELECT price_cents, price_text, image_url, fetched_at, success
+            FROM steam_price_cache
+            WHERE market_hash_name=?
+            ''',
+            (hash_name,)
+        )
+
+        row = await cur.fetchone()
+
+    catalog_image = ''
+
+    if not row or not row[2]:
+        catalog_image = await get_catalog_image(hash_name)
+
+    # Успешный кэш Steam.
+    if row and row[4] and now - row[3] < PRICE_CACHE_TTL:
+        image = row[2] or catalog_image
+
+        if image and not row[2]:
+            async with aiosqlite.connect(DB_PATH) as con:
+                await con.execute(
+                    '''
+                    UPDATE steam_price_cache
+                    SET image_url=?
+                    WHERE market_hash_name=?
+                    ''',
+                    (image, hash_name)
+                )
+                await con.commit()
+
+        return {
+            'price_cents': row[0],
+            'price_text': row[1],
+            'image_url': image,
+            'fetched_at': row[3],
+            'success': True,
+            'source': 'steam'
         }
 
-        document.getElementById('resultModal').classList.add('show');
+    # Отрицательный кэш цены, но изображение всё равно доступно.
+    if row and not row[4] and now - row[3] < 900:
+        image = row[2] or catalog_image
 
-        selectedSource = null;
-        selectedTarget = null;
+        return {
+            'price_cents': None,
+            'price_text': 'Цена Steam пока недоступна',
+            'image_url': image,
+            'fetched_at': row[3],
+            'success': False,
+            'source': 'estimate'
+        }
 
-        updateChance();
+    async with _steam_semaphore:
+        await steam_request_slot()
 
-        await loadInventory();
-        await loadFeed();
-        await loadMe();
+        try:
+            timeout = aiohttp.ClientTimeout(total=15)
 
-    } catch(e) {
+            async with aiohttp.ClientSession(
+                timeout=timeout,
+                headers={'User-Agent': 'Mozilla/5.0'}
+            ) as session:
 
-        animation.classList.remove('show', 'spinning');
-
-        notify(e.message);
-
-    } finally {
-
-        busy = false;
-
-        btn.disabled = false;
-        btn.textContent = '⚡ ЗАПУСТИТЬ АПГРЕЙД';
-    }
-}
-
-
-/* =====================================================
-   MINES
-===================================================== */
-
-async function startMines() {
-
-    if (busy) return;
-
-    const stake = Math.round(
-        Number(document.getElementById('mineStake').value) * 100
-    );
-
-    const mines = Number(
-        document.getElementById('mineCount').value
-    );
-
-    if (!stake || stake < 100 || stake > 100000) {
-        notify('Ставка должна быть от 1 до 1000 🌑');
-        return;
-    }
-
-    if (mines < 2 || mines > 24) {
-        notify('Количество мин: от 2 до 24');
-        return;
-    }
-
-    try {
-
-        const result = await api('/api/mines/start', 'POST', {
-            stake,
-            mines
-        });
-
-        currentGame = {
-            session_id:result.session_id,
-            stake,
-            mines,
-            revealed:[]
-        };
-
-        mineMultiplier = 1;
-        minePayout = 0;
-
-        document.getElementById('mineMultiplier').textContent =
-            '1.00x';
-
-        document.getElementById('minePayout').textContent =
-            '0.00 🌑';
-
-        document.getElementById('minesGrid').innerHTML =
-            Array.from({length:25}, (_,i) => `
-                <button class="mine-cell" id="mine-${i}" onclick="revealCell(${i})">
-                    ?
-                </button>
-            `).join('');
-
-        document.getElementById('cashoutBtn').style.display =
-            'block';
-
-        await loadMe();
-
-        notify('Игра началась! Удачи!');
-
-    } catch(e) {
-        notify(e.message);
-    }
-}
-
-
-async function revealCell(cell) {
-
-    if (!currentGame) return;
-
-    if (currentGame.revealed.includes(cell)) return;
-
-    const button = document.getElementById('mine-' + cell);
-
-    button.disabled = true;
-
-    try {
-
-        const result = await api('/api/mines/reveal', 'POST', {
-            session_id:currentGame.session_id,
-            cell
-        });
-
-        currentGame.revealed = result.revealed || [];
-
-        if (result.mine) {
-
-            (result.mine_cells || []).forEach(i => {
-
-                const el = document.getElementById('mine-' + i);
-
-                if (el) {
-                    el.textContent = '💣';
-                    el.classList.add('boom');
+                params = {
+                    'country': STEAM_COUNTRY,
+                    'currency': str(STEAM_CURRENCY),
+                    'appid': str(STEAM_APP_ID),
+                    'market_hash_name': hash_name
                 }
-            });
 
-            button.textContent = '💥';
-            button.classList.add('boom');
+                async with session.get(
+                    'https://steamcommunity.com/market/priceoverview/',
+                    params=params
+                ) as resp:
 
-            notify('БАХ! Ты попал на мину.');
+                    if resp.status != 200:
+                        raise RuntimeError('Steam HTTP error')
 
-            currentGame = null;
+                    data = await resp.json(content_type=None)
 
-            document.getElementById('cashoutBtn').style.display =
-                'none';
+                if data.get('success') is not True:
+                    raise RuntimeError('Steam price unavailable')
 
-            await loadMe();
+                price_text = (
+                    data.get('lowest_price')
+                    or data.get('median_price')
+                    or ''
+                )
 
-            return;
+                price_cents = parse_steam_price(price_text)
+
+                if not price_cents:
+                    raise RuntimeError('Invalid Steam price')
+
+                image = (
+                    catalog_image
+                    or (row[2] if row and row[2] else '')
+                )
+
+                if not image:
+                    image = await fetch_steam_image(
+                        session,
+                        hash_name
+                    )
+
+                fetched = time.time()
+
+                async with aiosqlite.connect(DB_PATH) as con:
+                    await con.execute(
+                        '''
+                        INSERT INTO steam_price_cache
+                        (
+                            market_hash_name,
+                            price_cents,
+                            price_text,
+                            image_url,
+                            fetched_at,
+                            success
+                        )
+                        VALUES (?, ?, ?, ?, ?, 1)
+
+                        ON CONFLICT(market_hash_name)
+                        DO UPDATE SET
+                            price_cents=excluded.price_cents,
+                            price_text=excluded.price_text,
+                            image_url=CASE
+                                WHEN excluded.image_url=''
+                                THEN steam_price_cache.image_url
+                                ELSE excluded.image_url
+                            END,
+                            fetched_at=excluded.fetched_at,
+                            success=1
+                        ''',
+                        (
+                            hash_name,
+                            price_cents,
+                            price_text,
+                            image,
+                            fetched
+                        )
+                    )
+
+                    await con.commit()
+
+                return {
+                    'price_cents': price_cents,
+                    'price_text': price_text,
+                    'image_url': image,
+                    'fetched_at': fetched,
+                    'success': True,
+                    'source': 'steam'
+                }
+
+        except Exception:
+            if row and row[0]:
+                image = row[2] or catalog_image
+
+                return {
+                    'price_cents': row[0],
+                    'price_text': row[1] or 'Кэш Steam',
+                    'image_url': image,
+                    'fetched_at': row[3],
+                    'success': True,
+                    'stale': True,
+                    'source': 'steam_cache'
+                }
+
+            failed_at = time.time()
+
+            async with aiosqlite.connect(DB_PATH) as con:
+                await con.execute(
+                    '''
+                    INSERT INTO steam_price_cache
+                    (
+                        market_hash_name,
+                        price_cents,
+                        price_text,
+                        image_url,
+                        fetched_at,
+                        success
+                    )
+                    VALUES (?, NULL, ?, ?, ?, 0)
+
+                    ON CONFLICT(market_hash_name)
+                    DO UPDATE SET
+                        fetched_at=excluded.fetched_at,
+                        success=0,
+                        image_url=CASE
+                            WHEN excluded.image_url=''
+                            THEN steam_price_cache.image_url
+                            ELSE excluded.image_url
+                        END
+                    ''',
+                    (
+                        hash_name,
+                        'Цена Steam пока недоступна',
+                        catalog_image,
+                        failed_at
+                    )
+                )
+
+                await con.commit()
+
+            return {
+                'price_cents': None,
+                'price_text': 'Цена Steam пока недоступна',
+                'image_url': catalog_image,
+                'fetched_at': failed_at,
+                'success': False,
+                'source': 'estimate'
+            }
+
+
+async def item_market_record(item):
+    name, kind, lo, hi = item
+    hash_name = market_hash_name(name, kind)
+
+    # Resolve the image from the already-loaded CS2 catalog first. Do not make
+    # the image depend on Steam priceoverview availability or its rate limit.
+    image_url = await get_catalog_image(hash_name)
+    if not image_url:
+        image_url = await get_catalog_image(name)
+
+    # Price lookup is best-effort. Steam rate limits priceoverview requests;
+    # cap the wait so one slow response cannot hold the whole case screen.
+    try:
+        data = await asyncio.wait_for(get_steam_market_data(hash_name), timeout=4.0)
+    except asyncio.TimeoutError:
+        data = {
+            'price_cents': None,
+            'price_text': 'Цена Steam пока недоступна',
+            'image_url': '',
+            'fetched_at': None,
+            'success': False,
+            'source': 'estimate'
+        }
+    except Exception as exc:
+        print(f'[JAKONI] Market data skipped for {hash_name}: {type(exc).__name__}: {exc}')
+        data = {
+            'price_cents': None,
+            'price_text': 'Цена Steam пока недоступна',
+            'image_url': '',
+            'fetched_at': None,
+            'success': False,
+            'source': 'estimate'
         }
 
-        button.textContent = '💎';
-        button.classList.add('safe');
+    if not image_url:
+        image_url = data.get('image_url', '') or ''
+    if not image_url:
+        image_url = await get_catalog_image(hash_name) or await get_catalog_image(name)
 
-        mineMultiplier = result.multiplier;
-        minePayout = result.payout_cents;
+    if data.get('success') and data.get('price_cents'):
+        value = int(data['price_cents'])
+        price_text = data.get('price_text') or 'Цена Steam'
+        source = data.get('source', 'steam')
+    else:
+        value = fallback_value(item)
+        price_text = 'Оценка JAKONI'
+        source = 'estimate'
 
-        document.getElementById('mineMultiplier').textContent =
-            mineMultiplier.toFixed(2) + 'x';
-
-        document.getElementById('minePayout').textContent =
-            money(minePayout) + ' 🌑';
-
-    } catch(e) {
-
-        button.disabled = false;
-
-        notify(e.message);
-    }
-}
-
-
-async function cashout() {
-
-    if (!currentGame) return;
-
-    try {
-
-        const result = await api('/api/mines/cashout', 'POST', {
-            session_id:currentGame.session_id
-        });
-
-        notify(
-            'Ты забрал ' + money(result.payout_cents) + ' 🌑!'
-        );
-
-        currentGame = null;
-
-        document.getElementById('cashoutBtn').style.display =
-            'none';
-
-        await loadMe();
-
-    } catch(e) {
-        notify(e.message);
-    }
-}
-
-
-/* =====================================================
-   TASKS & REFERRAL RACE
-===================================================== */
-let currentBroadcastId = null;
-let broadcastMediaData = '';
-let broadcastMediaName = '';
-
-document.addEventListener('change', async (event) => {
-    if (event.target?.id !== 'broadcastMedia') return;
-    const file = event.target.files?.[0];
-    const preview = document.getElementById('broadcastMediaPreview');
-    broadcastMediaData = ''; broadcastMediaName = '';
-    if (!file) { preview.textContent = 'Файл не выбран'; return; }
-    if (file.size > 20 * 1024 * 1024) { event.target.value=''; preview.textContent='Файл больше 20 МБ'; notify('Максимальный размер файла — 20 МБ'); return; }
-    const type = document.getElementById('broadcastMediaType').value;
-    const valid = type==='photo' ? file.type.startsWith('image/') && file.type!=='image/gif' : type==='video' ? file.type==='video/mp4' : file.type==='image/gif';
-    if (!valid) { event.target.value=''; preview.textContent='Формат не соответствует выбранному типу'; notify('Выбери файл подходящего формата'); return; }
-    const dataUrl = await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});
-    broadcastMediaData = String(dataUrl).split(',')[1] || ''; broadcastMediaName=file.name;
-    preview.textContent = `Выбрано: ${file.name} · ${(file.size/1024/1024).toFixed(2)} МБ`;
-});
-
-function readBroadcastButtons() {
-    const lines=(document.getElementById('broadcastButtons')?.value||'').split('\n').map(x=>x.trim()).filter(Boolean);
-    return lines.map(line=>{const parts=line.split('|');return {text:(parts.shift()||'').trim(),url:parts.join('|').trim()};});
-}
-
-function previewBroadcast() {
-    const text=document.getElementById('broadcastText').value.trim();
-    const box=document.getElementById('broadcastPreview');
-    if(!text){notify('Добавь текст сообщения');return;}
-    const buttons=readBroadcastButtons();
-    box.style.display='block';
-    box.innerHTML=`<div style="font-weight:900;color:var(--gold);margin-bottom:8px">ПРЕДПРОСМОТР · JAKONI UP</div>${escapeHtml(text).replace(/&lt;(\/?)(b|i|u|s|code|pre)&gt;/gi,'<$1$2>').replace(/&lt;a href=&quot;([^&]+)&quot;&gt;([\s\S]*?)&lt;\/a&gt;/gi,'$2')}<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px">${buttons.map(b=>`<span class="secondary-btn">${escapeHtml(b.text||'Кнопка')}</span>`).join('')}</div>`;
-}
-
-async function createBroadcast() {
-    try {
-        const text=document.getElementById('broadcastText').value.trim();
-        if(!text){notify('Добавь текст сообщения');return;}
-        const data=await api('/api/admin/broadcasts','POST',{
-            title:document.getElementById('broadcastTitle').value.trim()||'Рассылка', text,
-            target:document.getElementById('broadcastTarget').value,
-            media_type:broadcastMediaData?document.getElementById('broadcastMediaType').value:'',
-            media_data:broadcastMediaData, media_name:broadcastMediaName, buttons:readBroadcastButtons()
-        });
-        currentBroadcastId=data.id;
-        document.getElementById('broadcastDraftActions').style.display='flex';
-        notify('Рассылка сохранена. Отправь тест перед запуском.');
-        await loadBroadcastHistory();
-    } catch(e){notify(e.message);}
-}
-
-async function testBroadcast(){if(!currentBroadcastId){notify('Сначала сохрани рассылку');return;}try{await api(`/api/admin/broadcasts/${currentBroadcastId}/test`,'POST',{});notify('Тестовое сообщение отправлено тебе в Telegram');}catch(e){notify(e.message);}}
-
-async function startBroadcast(){if(!currentBroadcastId)return;if(!confirm('Запустить массовую рассылку? Сообщение получат выбранные пользователи.'))return;try{const d=await api(`/api/admin/broadcasts/${currentBroadcastId}/start`,'POST',{});notify(`Рассылка запущена · ${d.total} получателей`);await loadBroadcastHistory();}catch(e){notify(e.message);}}
-
-async function loadBroadcastHistory(){
-    const el=document.getElementById('broadcastHistory');if(!el||!profile?.is_admin)return;
-    try{const d=await api('/api/admin/broadcasts');el.innerHTML=d.campaigns.map(c=>{const pct=c.total?Math.round((c.sent+c.failed)/c.total*100):0;return `<div class="admin-task-row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b>#${c.id} · ${escapeHtml(c.title)}</b><b>${c.status==='completed'?'ГОТОВО':c.status==='sending'?'ОТПРАВКА':c.status==='paused'?'ПАУЗА':'ЧЕРНОВИК'}</b></div><small>${c.sent}/${c.total} доставлено · ошибок ${c.failed} · ${c.target==='active_7d'?'Активные 7 дней':'Все активные'}</small><div class="broadcast-progress"><span style="width:${pct}%"></span></div>${c.status==='draft'||c.status==='paused'?`<button class="secondary-btn" style="margin-top:7px" onclick="currentBroadcastId=${c.id};document.getElementById('broadcastDraftActions').style.display='flex';startBroadcast()">ЗАПУСТИТЬ / ПРОДОЛЖИТЬ</button>`:''}</div>`;}).join('')||'Рассылок пока нет';}
-    catch(e){el.textContent=e.message;}
-}
-
-if (!window._broadcastHistoryTimer) window._broadcastHistoryTimer=setInterval(()=>{if(profile?.is_admin)loadBroadcastHistory();},5000);
-
-function toggleTaskChannel() {
-    const type = document.getElementById('adminTaskType')?.value;
-    const field = document.getElementById('adminTaskChannel');
-    if (field) field.style.display = type === 'telegram_subscription' ? 'block' : 'none';
-}
-
-async function loadTasks() {
-    const el = document.getElementById('tasksList');
-    try {
-        const data = await api('/api/tasks');
-        if (!data.tasks?.length) {
-            el.innerHTML = '<div class="empty">Активных заданий пока нет</div>';
-        } else {
-            el.innerHTML = data.tasks.map(t => {
-                const subscription = t.task_type === 'telegram_subscription';
-                const channel = String(t.channel_username || '').replace(/^@/, '');
-                return `<div class="panel" style="padding:14px;margin-bottom:10px">
-                    <b>${escapeHtml(t.title)}</b>
-                    <p class="muted" style="font-size:11px">${escapeHtml(t.description || '')}</p>
-                    ${subscription ? `<a href="https://t.me/${encodeURIComponent(channel)}" target="_blank" rel="noopener" class="secondary-btn" style="display:inline-block;text-decoration:none;margin-bottom:10px">ОТКРЫТЬ КАНАЛ @${escapeHtml(channel)}</a>` : ''}
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-                        <b style="color:var(--gold)">+${money(t.reward_cents)} 🌑</b>
-                        <button class="secondary-btn" ${t.completed ? 'disabled' : ''} onclick="claimTask(${t.id},${subscription})">${t.completed ? 'ВЫПОЛНЕНО' : (subscription ? 'ПРОВЕРИТЬ ПОДПИСКУ' : 'ЗАБРАТЬ')}</button>
-                    </div>
-                </div>`;
-            }).join('');
-        }
-        await loadAdminTasks();
-        await loadAdminPromos();
-    } catch(e) { el.innerHTML = `<div class="empty">Не удалось загрузить задания: ${escapeHtml(e.message)}<br><button class="secondary-btn" style="margin-top:10px" onclick="loadTasks()">ПОВТОРИТЬ</button></div>`; }
-}
-
-async function loadAdminTasks() {
-    const el = document.getElementById('adminTaskList');
-    if (!el || !profile?.is_admin) return;
-    try {
-        const data = await api('/api/admin/tasks');
-        el.innerHTML = data.tasks.length ? data.tasks.map(t => `<div class="admin-task-row">
-            <div><b>${escapeHtml(t.title)}</b><small>${t.active ? 'Активно' : 'Выключено'} · +${money(t.reward_cents)} 🌑</small></div>
-            <div class="admin-task-actions"><button onclick="toggleAdminTask(${t.id},${t.active})">${t.active ? 'ВЫКЛ' : 'ВКЛ'}</button><button onclick="deleteAdminTask(${t.id})">УДАЛИТЬ</button></div>
-        </div>`).join('') : '<div class="muted" style="font-size:10px">Заданий пока нет.</div>';
-    } catch(e) { el.innerHTML = `<div class="muted">${escapeHtml(e.message)}</div>`; }
-}
-
-async function toggleAdminTask(id, active) {
-    try { await api('/api/admin/tasks/' + id, 'PATCH', {active: !active}); await loadTasks(); notify(active ? 'Задание выключено' : 'Задание включено'); }
-    catch(e) { notify(e.message); }
-}
-
-async function deleteAdminTask(id) {
-    if (!confirm('Удалить это задание?')) return;
-    try { await api('/api/admin/tasks/' + id, 'DELETE', {}); await loadTasks(); notify('Задание удалено'); }
-    catch(e) { notify(e.message); }
-}
-
-async function adminCreatePromo() {
-    try {
-        const code = document.getElementById('adminPromoCode').value.trim().toUpperCase();
-        const usesRaw = document.getElementById('adminPromoUses').value.trim();
-        const case_id = document.getElementById('adminPromoCase').value;
-
-        if (!code) { notify('Введи промокод'); return; }
-        if (!/^[A-Z0-9_-]{3,64}$/.test(code)) {
-            notify('Промокод: только A-Z, 0-9, _ и -; длина 3–64');
-            return;
-        }
-        if (!usesRaw || !/^[0-9]+$/.test(usesRaw)) {
-            notify('Укажи количество активаций');
-            return;
-        }
-        const max_uses = Number(usesRaw);
-        if (!Number.isSafeInteger(max_uses) || max_uses < 1 || max_uses > 1000000) {
-            notify('Количество активаций: от 1 до 1 000 000');
-            return;
-        }
-        if (!case_id) { notify('Выбери кейс'); return; }
-
-        await api('/api/admin/promocodes', 'POST', {code, case_id, max_uses});
-        document.getElementById('adminPromoCode').value = '';
-        document.getElementById('adminPromoUses').value = '';
-        await loadAdminPromos();
-        notify('Промокод создан');
-    } catch(e) { notify(e.message); }
-}
-
-async function loadAdminPromos() {
-    const el = document.getElementById('adminPromoList');
-    if (!el || !profile?.is_admin) return;
-    try {
-        const data = await api('/api/admin/promocodes');
-        el.innerHTML = data.promocodes.length ? data.promocodes.map(p => `<div class="admin-task-row">
-            <div><b>${escapeHtml(p.code)}</b><small>${p.uses}/${p.max_uses} активаций · ${p.active ? 'Активен' : 'Закрыт'}</small></div>
-            <div class="admin-task-actions"><button onclick="deleteAdminPromo(${p.id})">ВЫКЛ</button></div>
-        </div>`).join('') : '<div class="muted" style="font-size:10px">Промокодов пока нет.</div>';
-    } catch(e) { el.innerHTML = `<div class="muted">${escapeHtml(e.message)}</div>`; }
-    await loadAdminStarPromos(); await loadAdminWithdrawals();
-}
-
-async function deleteAdminPromo(id) {
-    try { await api('/api/admin/promocodes/' + id, 'PATCH', {active:false}); await loadAdminPromos(); notify('Промокод отключён'); }
-    catch(e) { notify(e.message); }
-}
-
-async function redeemStarPromo(){
-  const input=document.getElementById('starPromoInput'); const code=input?.value.trim().toUpperCase();
-  if(!code){notify('Введи промокод');return;}
-  try{const r=await api('/api/star-promocode/redeem','POST',{code});notify(r.message||'Промокод активирован');input.value='';await loadMe();}
-  catch(e){notify(e.message);}
-}
-async function adminCreateStarPromo(){
-  try{const code=document.getElementById('adminStarPromoCode').value.trim().toUpperCase();const amount=document.getElementById('adminStarPromoAmount').value;const max_uses=Number(document.getElementById('adminStarPromoUses').value);
-  await api('/api/admin/star-promocodes','POST',{code,amount,max_uses});notify('Star-промокод создан');document.getElementById('adminStarPromoCode').value='';await loadAdminStarPromos();}
-  catch(e){notify(e.message);}
-}
-async function loadAdminStarPromos(){const el=document.getElementById('adminStarPromoList');if(!el||!profile?.is_admin)return;try{const d=await api('/api/admin/star-promocodes');el.innerHTML=d.promocodes.map(p=>`<div class="admin-task-row"><b>${escapeHtml(p.code)}</b><small>${money(p.reward_cents)} 🌑 · ${p.uses}/${p.max_uses}</small></div>`).join('')||'Промокодов пока нет';}catch(e){el.textContent=e.message;}}
-async function loadAdminWithdrawals(){const el=document.getElementById('adminWithdrawList');if(!el||!profile?.is_admin)return;try{const d=await api('/api/admin/withdrawals');el.innerHTML=d.items.map(x=>`<div class="admin-task-row"><div><b>${escapeHtml(x.name)}</b><small>${escapeHtml(x.user_name)} · ID ${x.user_id} · ${money(x.value_cents)} 🌑<br><a href="${escapeHtml(x.trade_url)}" target="_blank">Steam Trade URL</a></small></div><div class="admin-task-actions"><button onclick="reviewWithdrawal(${x.id},'approve')">ОДОБРИТЬ</button><button onclick="reviewWithdrawal(${x.id},'reject')">ОТКЛОНИТЬ</button></div></div>`).join('')||'Новых заявок нет';}catch(e){el.textContent=e.message;}}
-async function reviewWithdrawal(id,action){if(!confirm(action==='approve'?'Подтвердить заявку? Предмет нужно будет отправить вручную в Steam.':'Отклонить заявку и вернуть предмет в инвентарь?'))return;try{await api('/api/admin/withdrawals/'+id,'POST',{action});notify('Заявка обработана');await loadAdminWithdrawals();await loadInventory();}catch(e){notify(e.message);}}
-
-async function claimTask(id, isSubscription=false) {
-    try {
-        const result = await api('/api/tasks/' + id + '/claim', 'POST', {});
-        notify(`Награда начислена: ${money(result.reward_cents)} 🌑`);
-        await loadTasks();
-        await loadMe();
-    } catch(e) { notify(e.message); }
-}
-
-async function adminCreateTask() {
-    try {
-        const type = document.getElementById('adminTaskType').value;
-        const created = await api('/api/admin/tasks', 'POST', {
-            title: document.getElementById('adminTaskTitle').value,
-            description: document.getElementById('adminTaskDescription').value,
-            task_type: type,
-            channel_username: document.getElementById('adminTaskChannel').value,
-            reward_cents: Math.round(Number(document.getElementById('adminTaskReward').value) * 100)
-        });
-        notify('Задание #' + created.id + ' создано и опубликовано');
-        document.getElementById('adminTaskTitle').value = '';
-        document.getElementById('adminTaskDescription').value = '';
-        document.getElementById('adminTaskChannel').value = '';
-        document.getElementById('adminTaskReward').value = '';
-        await loadTasks();
-    } catch(e) { notify(e.message); }
-}
-
-let raceMode = 'weekly';
-function setRaceMode(mode) {
-    raceMode = mode === 'all' ? 'all' : 'weekly';
-    document.querySelectorAll('.race-tab').forEach(b => b.classList.toggle('active', b.dataset.raceMode === raceMode));
-    loadRace();
-}
-function renderRacePrizeInputs(prizes=[]) {
-    const el = document.getElementById('racePrizeInputs');
-    if (!el) return;
-    const byPlace = new Map((prizes || []).map(x => [Number(x.place), x]));
-    el.innerHTML = Array.from({length:10}, (_,i) => {
-        const place=i+1, row=byPlace.get(place)||{}, value=Number(row.reward_cents||0)/100;
-        const kind=row.prize_type||'coins';
-        return `<div class="race-prize-edit"><b>${place} место</b><select class="trade-input" id="racePrizeType${place}"><option value="coins" ${kind==='coins'?'selected':''}>Монеты бота</option><option value="skin" ${kind==='skin'?'selected':''}>Скин</option></select><input class="trade-input" id="racePrize${place}" type="number" min="0" step="0.01" value="${value.toFixed(2)}" placeholder="Монеты"/><input class="trade-input" id="raceSkin${place}" value="${escapeHtml(row.skin_name||'')}" placeholder="Название скина (если выбран скин)"/></div>`;
-    }).join('');
-}
-async function loadRace() {
-    const el=document.getElementById('raceTable');
-    try {
-        const d=await api('/api/race?mode='+raceMode), rows=d.leaderboard||[];
-        const join=document.getElementById('raceJoinButton');
-        if(join){join.textContent=d.joined?'✓ ВЫ УЧАСТВУЕТЕ В ГОНКЕ':'🏁 УЧАСТВОВАТЬ В ГОНКЕ';join.disabled=!!d.joined;}
-        const podium=rows.filter(x=>Number(x.place)<=3), podiumOrder=[1,3,2].map(place=>podium.find(x=>Number(x.place)===place)).filter(Boolean), rest=rows.filter(x=>Number(x.place)>3);
-        const avatar=x=>x.avatar?`<img class="race-avatar" src="${escapeHtml(x.avatar)}" referrerpolicy="no-referrer" onerror="this.style.display='none'">`:`<span class="race-avatar race-avatar-fallback">${escapeHtml((x.name||'И').charAt(0).toUpperCase())}</span>`;
-        const podiumHtml=podiumOrder.length?`<div class="race-podium">${podiumOrder.map(x=>`<div class="race-podium-card place-${x.place}"><div class="race-ribbon">${x.place} МЕСТО</div><div class="podium-medal">${x.place===1?'👑':x.place===2?'🥈':'🥉'}</div>${avatar(x)}<b>${escapeHtml(x.name)}</b><strong>${Number(x.referrals||0).toLocaleString('ru-RU')} приглаш.</strong><small>${Number(x.points||0).toLocaleString('ru-RU')} очков</small><em>${x.prize_type==='skin'?'🎁 '+escapeHtml(x.skin_name||'Скин'):'🌑 '+money(x.prize_cents||0)}</em></div>`).join('')}</div>`:'';
-        const listHtml=rest.map(x=>`<div class="race-row"><span class="race-number">${x.place}</span>${avatar(x)}<b>${escapeHtml(x.name)}</b><small>${Number(x.referrals||0).toLocaleString('ru-RU')} приглаш. · ${Number(x.points||0).toLocaleString('ru-RU')} очков</small><strong>${x.prize_type==='skin'?'🎁 '+escapeHtml(x.skin_name||'Скин'):'🌑 '+money(x.prize_cents||0)}</strong></div>`).join('');
-        el.innerHTML=`<div class="panel race-board"><div class="live-head"><b>🏆 ${raceMode==='weekly'?'ТОП НЕДЕЛИ':'ТОП ЗА ВСЁ ВРЕМЯ'}</b><span class="muted">ПО ОЧКАМ</span></div>${podiumHtml}${listHtml||(!podium.length?'<div class="empty">Пока нет участников. Нажми «Участвовать в гонке» и приглашай друзей!</div>':'')}</div>`;
-        renderRacePrizeInputs(d.prizes||[]);
-        renderHomeRacePreview(d.leaderboard||[]);
-    } catch(e){el.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`;}
-}
-function renderHomeRacePreview(rows){
-  const el=document.getElementById('homeRacePreview');if(!el)return;
-  const top=(rows||[]).slice(0,5);
-  if(!top.length){el.innerHTML='<div class="empty">Пока нет участников — присоединяйся первым!</div>';return;}
-  el.innerHTML=top.map(x=>`<div class="home-race-row"><span class="home-race-place">${x.place}</span>${x.avatar?`<img src="${escapeHtml(x.avatar)}" referrerpolicy="no-referrer" onerror="this.style.display='none'">`:`<span class="home-race-avatar">${escapeHtml((x.name||'И').charAt(0).toUpperCase())}</span>`}<b>${escapeHtml(x.name)}</b><strong>+${Number(x.referrals||0)} 👥</strong></div>`).join('');
-}
-async function joinReferralRace(){
-  const b=document.getElementById('raceJoinButton');if(b)b.disabled=true;
-  try{const r=await api('/api/race/join','POST',{});notify(r.message||'Ты участвуешь в гонке!');await loadRace();}
-  catch(e){notify(e.message);if(b)b.disabled=false;}
-}
-async function adminSavePrizes() {
-    try {
-        const prizes=Array.from({length:10},(_,i)=>({place:i+1,prize_type:document.getElementById('racePrizeType'+(i+1))?.value||'coins',reward_cents:Math.round(Number(document.getElementById('racePrize'+(i+1))?.value||0)*100),skin_name:document.getElementById('raceSkin'+(i+1))?.value||''}));
-        await api('/api/admin/race-prizes','PUT',{prizes}); notify('Призы топ-10 сохранены'); await loadRace();
-    }catch(e){notify(e.message);}
-}
-function shareInvite(){const link=profile?.referral_link;if(!link)return notify('Ссылка пока недоступна');if(tg?.openTelegramLink){tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent('Залетай в JAKONI UP!'));}else copyRef();}
-
-/* =====================================================
-   REFERRALS
-===================================================== */
-
-async function copyRef() {
-
-    const link = profile?.referral_link;
-
-    if (!link) {
-        notify('Ссылка пока недоступна');
-        return;
+    return {
+        'name': name,
+        'display_name': name,
+        'kind': kind,
+        'market_hash_name': hash_name,
+        'price_cents': value,
+        'price_text': price_text,
+        'image_url': image_url,
+        'fetched_at': data.get('fetched_at'),
+        'success': bool(data.get('success')),
+        'price_source': source,
+        'stale': data.get('stale', False),
+        'chance_percent': 0
     }
 
-    try {
 
-        await navigator.clipboard.writeText(link);
+# =========================================================
+# TELEGRAM AUTH
+# =========================================================
 
-        notify('Ссылка скопирована!');
+def verify_init_data(init_data: str):
+    if not BOT_TOKEN or not init_data:
+        raise HTTPException(
+            401,
+            'Открой JAKONI из Telegram'
+        )
 
-    } catch(e) {
+    data = dict(
+        parse_qsl(
+            init_data,
+            keep_blank_values=True
+        )
+    )
 
-        const input = document.createElement('textarea');
+    received = data.pop('hash', None)
 
-        input.value = link;
+    if not received:
+        raise HTTPException(
+            401,
+            'Некорректная Telegram-сессия'
+        )
 
-        document.body.appendChild(input);
+    check = '\n'.join(
+        f'{k}={v}'
+        for k, v in sorted(data.items())
+    )
 
-        input.select();
+    secret = hmac.new(
+        b'WebAppData',
+        BOT_TOKEN.encode(),
+        hashlib.sha256
+    ).digest()
 
-        document.execCommand('copy');
+    calculated = hmac.new(
+        secret,
+        check.encode(),
+        hashlib.sha256
+    ).hexdigest()
 
-        input.remove();
+    if not hmac.compare_digest(calculated, received):
+        raise HTTPException(
+            401,
+            'Проверка Telegram не пройдена'
+        )
 
-        notify('Ссылка скопирована!');
+    try:
+        auth = int(data.get('auth_date', '0'))
+        user = json.loads(data.get('user', '{}'))
+
+    except Exception:
+        raise HTTPException(
+            401,
+            'Повреждённые данные Telegram'
+        )
+
+    if (
+        not auth
+        or auth > time.time() + 60
+        or time.time() - auth > 86400
+    ):
+        raise HTTPException(
+            401,
+            'Сессия устарела. Перезапусти Mini App.'
+        )
+
+    if not user.get('id'):
+        raise HTTPException(
+            401,
+            'Пользователь Telegram не найден'
+        )
+
+    return user
+
+
+async def authorized_user(
+    x_telegram_init_data: str = Header(default='')
+):
+    return verify_init_data(x_telegram_init_data)
+
+
+# =========================================================
+# DATABASE STARTUP
+# =========================================================
+
+@app.on_event('startup')
+async def startup():
+    WEB_DIR.mkdir(parents=True, exist_ok=True)
+
+    async with aiosqlite.connect(DB_PATH) as con:
+
+        await con.execute('''
+            CREATE TABLE IF NOT EXISTS app_presence (
+                user_id INTEGER PRIMARY KEY,
+                last_seen REAL NOT NULL
+            )
+        ''')
+
+        # Telegram profile snapshots used by the referral list. Existing users/data are preserved.
+        await con.execute('''
+            CREATE TABLE IF NOT EXISTS app_user_profiles (
+                user_id INTEGER PRIMARY KEY,
+                display_name TEXT NOT NULL DEFAULT '',
+                username TEXT NOT NULL DEFAULT '',
+                photo_url TEXT NOT NULL DEFAULT '',
+                first_seen_at REAL NOT NULL,
+                last_seen_at REAL NOT NULL
+            )
+        ''')
+
+        await con.execute('''
+            CREATE TABLE IF NOT EXISTS app_broadcasts (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                message_text TEXT NOT NULL,
+                target TEXT NOT NULL DEFAULT 'all',
+                media_type TEXT NOT NULL DEFAULT '',
+                media_path TEXT NOT NULL DEFAULT '',
+                media_name TEXT NOT NULL DEFAULT '',
+                buttons_json TEXT NOT NULL DEFAULT '[]',
+                status TEXT NOT NULL DEFAULT 'draft',
+                total INTEGER NOT NULL DEFAULT 0,
+                sent INTEGER NOT NULL DEFAULT 0,
+                failed INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                started_at TEXT,
+                finished_at TEXT
+            )
+        ''')
+        await con.execute('''
+            CREATE TABLE IF NOT EXISTS app_broadcast_recipients (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                broadcast_id INTEGER NOT NULL,
+                user_id INTEGER NOT NULL,
+                status TEXT NOT NULL DEFAULT 'pending',
+                error TEXT NOT NULL DEFAULT '',
+                sent_at TEXT,
+                UNIQUE(broadcast_id,user_id)
+            )
+        ''')
+        # Если процесс перезапустился во время отправки, рассылку можно продолжить из админки.
+        await con.execute("UPDATE app_broadcasts SET status='paused' WHERE status='sending'")
+
+        await con.execute('''
+            CREATE TABLE IF NOT EXISTS drop_feed (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                display_name TEXT NOT NULL,
+                item_name TEXT NOT NULL,
+                item_value INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+
+        # Безопасная миграция: только добавляем колонку.
+        cur = await con.execute(
+            'PRAGMA table_info(drop_feed)'
+        )
+
+        columns = {
+            row[1]
+            for row in await cur.fetchall()
+        }
+
+        if 'item_image' not in columns:
+            await con.execute(
+                '''
+                ALTER TABLE drop_feed
+                ADD COLUMN item_image TEXT NOT NULL DEFAULT ''
+                '''
+            )
+
+        await con.execute('''
+            CREATE TABLE IF NOT EXISTS user_inventory (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                item_name TEXT NOT NULL,
+                item_image TEXT NOT NULL DEFAULT '',
+                value_cents INTEGER NOT NULL DEFAULT 0,
+                status TEXT NOT NULL DEFAULT 'available',
+                source TEXT NOT NULL DEFAULT 'case',
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+
+        await con.execute('''
+            CREATE TABLE IF NOT EXISTS user_settings (
+                user_id INTEGER PRIMARY KEY,
+                steam_trade_url TEXT NOT NULL DEFAULT ''
+            )
+        ''')
+
+        await con.execute('CREATE TABLE IF NOT EXISTS withdraw_limits (user_id INTEGER PRIMARY KEY, last_requested_at REAL NOT NULL)')
+        await con.execute("CREATE TABLE IF NOT EXISTS economy_events (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, event_type TEXT NOT NULL, amount_cents INTEGER NOT NULL DEFAULT 0, details_json TEXT NOT NULL DEFAULT '{}', created_at REAL NOT NULL)")
+
+        await con.execute('''
+            CREATE TABLE IF NOT EXISTS steam_price_cache (
+                market_hash_name TEXT PRIMARY KEY,
+                price_cents INTEGER,
+                price_text TEXT,
+                image_url TEXT NOT NULL DEFAULT '',
+                fetched_at REAL NOT NULL,
+                success INTEGER NOT NULL DEFAULT 0
+            )
+        ''')
+
+        await con.execute('''
+            CREATE TABLE IF NOT EXISTS game_sessions (
+                id TEXT PRIMARY KEY,
+                user_id INTEGER NOT NULL,
+                stake INTEGER NOT NULL,
+                mines INTEGER NOT NULL,
+                mine_cells TEXT NOT NULL,
+                revealed TEXT NOT NULL DEFAULT '[]',
+                status TEXT NOT NULL DEFAULT 'active',
+                created_at REAL NOT NULL
+            )
+        ''')
+
+        await con.execute("""
+            CREATE TABLE IF NOT EXISTS app_tasks (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                description TEXT NOT NULL DEFAULT '',
+                reward_cents INTEGER NOT NULL DEFAULT 0,
+                active INTEGER NOT NULL DEFAULT 1
+            )
+        """)
+        await con.execute("""
+            CREATE TABLE IF NOT EXISTS task_claims (
+                user_id INTEGER NOT NULL,
+                task_id INTEGER NOT NULL,
+                claimed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY(user_id, task_id)
+            )
+        """)
+        await con.execute("""
+            CREATE TABLE IF NOT EXISTS race_prizes (
+                place INTEGER PRIMARY KEY,
+                reward_cents INTEGER NOT NULL DEFAULT 0
+            )
+        """)
+
+        # Явная регистрация участников реферальной гонки по Telegram user_id.
+        await con.execute("""
+            CREATE TABLE IF NOT EXISTS race_participants (
+                user_id INTEGER PRIMARY KEY,
+                joined_at REAL NOT NULL
+            )
+        """)
+
+        cur = await con.execute('PRAGMA table_info(race_prizes)')
+        race_columns = {row[1] for row in await cur.fetchall()}
+        if 'prize_type' not in race_columns:
+            await con.execute("ALTER TABLE race_prizes ADD COLUMN prize_type TEXT NOT NULL DEFAULT 'coins'")
+        if 'skin_name' not in race_columns:
+            await con.execute("ALTER TABLE race_prizes ADD COLUMN skin_name TEXT NOT NULL DEFAULT ''")
+
+        await con.execute("""
+            CREATE TABLE IF NOT EXISTS daily_case_claims (
+                user_id INTEGER PRIMARY KEY,
+                claimed_at REAL NOT NULL
+            )
+        """)
+
+        await con.execute("""
+            CREATE TABLE IF NOT EXISTS app_case_promo_codes (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                code TEXT NOT NULL UNIQUE,
+                case_id TEXT NOT NULL,
+                max_uses INTEGER NOT NULL DEFAULT 1,
+                uses INTEGER NOT NULL DEFAULT 0,
+                active INTEGER NOT NULL DEFAULT 1,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        await con.execute("""
+            CREATE TABLE IF NOT EXISTS app_case_promo_redemptions (
+                promo_id INTEGER NOT NULL,
+                user_id INTEGER NOT NULL,
+                redeemed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY(promo_id, user_id)
+            )
+        """)
+
+        await con.execute("""
+            CREATE TABLE IF NOT EXISTS upgrade_catalog (
+                market_hash_name TEXT PRIMARY KEY,
+                display_name TEXT NOT NULL,
+                image_url TEXT NOT NULL DEFAULT '',
+                price_cents INTEGER NOT NULL,
+                price_text TEXT NOT NULL DEFAULT 'Steam Market snapshot',
+                fetched_at REAL NOT NULL
+            )
+        """)
+
+        # Миграция старых заданий без потери данных.
+        cur = await con.execute('PRAGMA table_info(app_tasks)')
+        task_columns = {row[1] for row in await cur.fetchall()}
+        if 'task_type' not in task_columns:
+            await con.execute("ALTER TABLE app_tasks ADD COLUMN task_type TEXT NOT NULL DEFAULT 'manual'")
+        if 'channel_username' not in task_columns:
+            await con.execute("ALTER TABLE app_tasks ADD COLUMN channel_username TEXT NOT NULL DEFAULT ''")
+
+        # Создаём строки призов, чтобы админ всегда видел все 10 мест.
+        for place in range(1, 11):
+            await con.execute(
+                'INSERT OR IGNORE INTO race_prizes(place,reward_cents) VALUES(?,?)',
+                (place, 0)
+            )
+
+        # Индивидуальный 30-дневный Battle Pass. Миграция не затрагивает старые таблицы.
+        await con.execute('''
+            CREATE TABLE IF NOT EXISTS battle_pass_state (
+                user_id INTEGER PRIMARY KEY,
+                progress_day INTEGER NOT NULL DEFAULT 0,
+                last_claim_at REAL NOT NULL DEFAULT 0,
+                premium INTEGER NOT NULL DEFAULT 0,
+                premium_bought_at REAL NOT NULL DEFAULT 0
+            )
+        ''')
+        await con.execute('''
+            CREATE TABLE IF NOT EXISTS battle_pass_claims (
+                user_id INTEGER NOT NULL,
+                day INTEGER NOT NULL,
+                track TEXT NOT NULL,
+                reward_type TEXT NOT NULL,
+                reward_amount INTEGER NOT NULL DEFAULT 0,
+                reward_name TEXT NOT NULL DEFAULT '',
+                claimed_at REAL NOT NULL,
+                PRIMARY KEY(user_id, day, track)
+            )
+        ''')
+
+        await con.execute('''
+            CREATE TABLE IF NOT EXISTS game_actions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                game TEXT NOT NULL,
+                amount INTEGER NOT NULL,
+                detail TEXT NOT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+
+        await con.commit()
+
+    # Первичное заполнение каталога CS2: цены задаются локально и фиксируются в SQLite.
+    global _upgrade_population_task
+    if _upgrade_population_task is None or _upgrade_population_task.done():
+        _upgrade_population_task = asyncio.create_task(populate_upgrade_catalog())
+
+
+async def touch_app_user_profile(con, user):
+    """Store the Telegram profile supplied in the signed Mini App initData."""
+    uid = int(user['id'])
+    now = time.time()
+    display_name = ' '.join(x for x in (str(user.get('first_name') or '').strip(), str(user.get('last_name') or '').strip()) if x)
+    username = str(user.get('username') or '').strip()
+    photo_url = str(user.get('photo_url') or '').strip()
+    await con.execute('''
+        INSERT INTO app_user_profiles(user_id,display_name,username,photo_url,first_seen_at,last_seen_at)
+        VALUES(?,?,?,?,?,?)
+        ON CONFLICT(user_id) DO UPDATE SET
+            display_name=CASE WHEN excluded.display_name<>'' THEN excluded.display_name ELSE app_user_profiles.display_name END,
+            username=CASE WHEN excluded.username<>'' THEN excluded.username ELSE app_user_profiles.username END,
+            photo_url=CASE WHEN excluded.photo_url<>'' THEN excluded.photo_url ELSE app_user_profiles.photo_url END,
+            last_seen_at=excluded.last_seen_at
+    ''', (uid, display_name, username, photo_url, now, now))
+
+
+# =========================================================
+# MAIN
+# =========================================================
+
+@app.get('/')
+async def index():
+    return FileResponse(
+        WEB_DIR / 'index.html',
+        headers={
+            'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+            'Pragma': 'no-cache',
+            'Expires': '0'
+        }
+    )
+
+
+# =========================================================
+# USER PROFILE
+# =========================================================
+
+@app.get('/api/me')
+async def me(user=Depends(authorized_user)):
+    uid = int(user['id'])
+
+    async with aiosqlite.connect(DB_PATH) as con:
+        await touch_app_user_profile(con, user)
+        await con.commit()
+
+        cur = await con.execute(
+            '''
+            SELECT
+                balance_cents,
+                total_earned_cents,
+                created_at,
+                is_active
+            FROM users
+            WHERE user_id=?
+            ''',
+            (uid,)
+        )
+
+        row = await cur.fetchone()
+
+        if not row:
+            raise HTTPException(
+                404,
+                'Сначала открой бота и нажми /start'
+            )
+
+        bal, earned, created, active = row
+
+        cur = await con.execute(
+            '''
+            SELECT COUNT(*)
+            FROM users u
+            JOIN app_user_profiles p ON p.user_id=u.user_id
+            WHERE u.referrer_id=? AND p.last_seen_at>=?
+            ''',
+            (uid, time.time() - 3 * 86400)
+        )
+
+        refs = (await cur.fetchone())[0]
+        cur = await con.execute('SELECT COUNT(*) FROM users WHERE referrer_id=?', (uid,))
+        total_refs = (await cur.fetchone())[0]
+        cur = await con.execute("SELECT COALESCE(SUM(ABS(amount_cents)),0) FROM ledger WHERE user_id=? AND (LOWER(reason) LIKE '%ref%' OR LOWER(reason) LIKE '%реф%')", (uid,))
+        referral_earned = int((await cur.fetchone())[0] or 0)
+
+        cur = await con.execute(
+            '''
+            SELECT COUNT(*)
+            FROM orders
+            WHERE user_id=?
+            ''',
+            (uid,)
+        )
+
+        orders = (await cur.fetchone())[0]
+
+        cur = await con.execute(
+            '''
+            SELECT amount_cents, reason, created_at
+            FROM ledger
+            WHERE user_id=?
+            ORDER BY id DESC
+            LIMIT 10
+            ''',
+            (uid,)
+        )
+
+        hist = await cur.fetchall()
+
+        cur = await con.execute(
+            '''
+            SELECT steam_trade_url
+            FROM user_settings
+            WHERE user_id=?
+            ''',
+            (uid,)
+        )
+
+        st = await cur.fetchone()
+
+    return {
+        'id': uid,
+        'is_admin': uid == 1001346082,
+        'name': user.get('first_name', 'Участник'),
+        'balance_cents': bal,
+        'earned_cents': earned,
+        'is_active': bool(active),
+        'referrals': refs,
+        'referrals_total': total_refs,
+        'referral_earned_cents': referral_earned,
+        'orders': orders,
+        'steam_trade_url': st[0] if st else '',
+        'referral_link': (
+            f'https://t.me/{BOT_USERNAME}?start={uid}'
+            if BOT_USERNAME else ''
+        ),
+        'history': [
+            {
+                'amount_cents': a,
+                'reason': r,
+                'created_at': d
+            }
+            for a, r, d in hist
+        ]
     }
-}
 
 
-/* =====================================================
-   INITIALIZATION
-===================================================== */
+# =========================================================
+# CASES
+# =========================================================
 
-async function init() {
+# =========================================================
+# BATTLE PASS — 30 дней, индивидуальный прогресс
+# Все суммы хранятся в cents (100 = 1.00 🌑).
+# =========================================================
 
-    await loadMe();
+BP_PRICE_CENTS = 89900
+BP_FREE = [
+    ('coins',5),('coins',7),('coins',10),('skin',0),('coins',15),('coins',10),('coins',25),('coins',12),('coins',15),('coins',30),
+    ('coins',17),('skin',0),('coins',20),('coins',37),('coins',50),('coins',25),('coins',30),('skin',0),('coins',40),('coins',60),
+    ('coins',50),('skin',0),('coins',62),('coins',75),('skin',0),('coins',87),('coins',100),('skin_rare',0),('coins',125),('skin_epic',0)
+]
+BP_PREMIUM = [
+    ('coins',15),('skin',0),('coins',25),('coins',35),('skin',0),('coins',40),('coins',50),('skin',0),('coins',60),('skin',0),
+    ('coins',50),('coins',75),('skin',0),('coins',100),('skin_epic',0),('coins',75),('coins',100),('skin',0),('coins',125),('coins',150),
+    ('skin_double',0),('coins',150),('skin_epic',0),('coins',175),('coins',200),('skin',0),('coins',225),('coins',250),('skin_epic',0),('skin_legendary',0)
+]
 
-    await loadBattlePass();
+async def bp_pick_skin(con, kind='skin'):
+    """Pick a skin from the full existing upgrade catalog, priced 50–300 🌑."""
+    bands = [(5000,7000,85),(7001,10000,8),(10001,15000,4),(15001,20000,2),(20001,30000,1)]
+    if kind == 'skin_rare':
+        bands = [(10001,15000,4),(15001,20000,2),(20001,30000,1)]
+    elif kind == 'skin_epic':
+        bands = [(15001,20000,2),(20001,30000,1)]
+    elif kind == 'skin_legendary':
+        bands = [(25001,30000,1)]
+    elif kind == 'skin_double':
+        first = await bp_pick_skin(con, 'skin')
+        second = await bp_pick_skin(con, 'skin')
+        return [first, second]
+    usable = []
+    for lo, hi, weight in bands:
+        cur = await con.execute("""SELECT market_hash_name,display_name,image_url,price_cents
+            FROM upgrade_catalog WHERE price_cents BETWEEN ? AND ? AND market_hash_name NOT LIKE 'DOTA2::%' """, (lo,hi))
+        rows = await cur.fetchall()
+        if rows:
+            usable.append((rows, weight))
+    if not usable:
+        raise HTTPException(503, 'Каталог скинов пока загружается. Попробуй немного позже.')
+    rows, _ = random.choices(usable, weights=[x[1] for x in usable], k=1)[0]
+    row = random.choice(rows)
+    return {'name': row[1] or row[0], 'image': row[2] or '', 'value_cents': int(row[3] or 0)}
 
-    await loadRace();
+async def bp_grant_reward(con, uid, day, track, now):
+    reward = (BP_FREE if track == 'free' else BP_PREMIUM)[day-1]
+    kind, amount = reward
+    if kind == 'coins':
+        value = int(amount) * 100
+        await con.execute('UPDATE users SET balance_cents=balance_cents+?, total_earned_cents=total_earned_cents+? WHERE user_id=?', (value,value,uid))
+        await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)', (uid,value,f'BATTLE PASS {track.upper()} · День {day}'))
+        await con.execute('INSERT INTO battle_pass_claims(user_id,day,track,reward_type,reward_amount,claimed_at) VALUES(?,?,?,?,?,?)', (uid,day,track,'coins',value,now))
+        return {'type':'coins','amount_cents':value,'name':f'{amount} 🌑'}
+    if kind == 'skin_double':
+        skins = await bp_pick_skin(con, kind)
+    else:
+        skins = [await bp_pick_skin(con, kind)]
+    names=[]
+    for skin in skins:
+        await con.execute("""INSERT INTO user_inventory(user_id,item_name,item_image,value_cents,status,source)
+            VALUES(?,?,?,?,'available',?)""", (uid,skin['name'],skin['image'],skin['value_cents'],f'battle_pass_{track}'))
+        names.append(skin['name'])
+    display = ', '.join(names)
+    await con.execute('INSERT INTO battle_pass_claims(user_id,day,track,reward_type,reward_name,claimed_at) VALUES(?,?,?,?,?,?)', (uid,day,track,'skin',display,now))
+    return {'type':'skin','name':display,'items':skins}
 
-    await loadCases();
+@app.get('/api/battle-pass')
+async def battle_pass_state(user=Depends(authorized_user)):
+    uid=int(user['id']); now=time.time()
+    async with aiosqlite.connect(DB_PATH) as con:
+        await con.execute('INSERT OR IGNORE INTO battle_pass_state(user_id) VALUES(?)',(uid,))
+        cur=await con.execute('SELECT progress_day,last_claim_at,premium FROM battle_pass_state WHERE user_id=?',(uid,))
+        progress,last_claim,premium=await cur.fetchone()
+        cur=await con.execute('SELECT day,track,reward_type,reward_amount,reward_name FROM battle_pass_claims WHERE user_id=?',(uid,))
+        claims=[{'day':r[0],'track':r[1],'type':r[2],'amount_cents':r[3],'name':r[4]} for r in await cur.fetchall()]
+        await con.commit()
+    ready = progress < 30 and (progress == 0 or now >= float(last_claim)+86400)
+    wait = 0 if ready or progress>=30 else max(0,int(float(last_claim)+86400-now))
+    return {'price_cents':BP_PRICE_CENTS,'progress_day':progress,'premium':bool(premium),'ready':ready,'seconds_to_next':wait,'claims':claims,'max_days':30}
 
-    await loadFeed();
+@app.post('/api/battle-pass/claim')
+async def battle_pass_claim(payload: dict, user=Depends(authorized_user)):
+    uid=int(user['id']); track=str(payload.get('track','free')).lower(); now=time.time()
+    if track not in ('free','premium'):
+        raise HTTPException(400,'Неизвестная линия наград')
+    async with aiosqlite.connect(DB_PATH) as con:
+        await con.execute('BEGIN IMMEDIATE')
+        cur=await con.execute('SELECT progress_day,last_claim_at,premium FROM battle_pass_state WHERE user_id=?',(uid,))
+        state=await cur.fetchone()
+        if not state:
+            await con.execute('INSERT INTO battle_pass_state(user_id) VALUES(?)',(uid,)); progress,last_claim,premium=0,0,0
+        else: progress,last_claim,premium=state
+        if track=='premium' and not premium:
+            raise HTTPException(403,'Сначала приобрети PREMIUM')
+        if progress>=30 or (progress>0 and now<float(last_claim)+86400):
+            raise HTTPException(400,'Следующий день ещё не открыт')
+        day=progress+1
+        try:
+            reward=await bp_grant_reward(con,uid,day,track,now)
+            if track=='free':
+                await con.execute('UPDATE battle_pass_state SET progress_day=?,last_claim_at=? WHERE user_id=?',(day,now,uid))
+                if premium:
+                    await bp_grant_reward(con,uid,day,'premium',now)
+            await con.commit()
+        except Exception:
+            await con.rollback(); raise
+    return {'ok':True,'day':day,'reward':reward,'message':'Награда добавлена!'}
 
-    await presence();
+@app.post('/api/battle-pass/premium')
+async def battle_pass_buy_premium(user=Depends(authorized_user)):
+    uid=int(user['id']); now=time.time()
+    async with aiosqlite.connect(DB_PATH) as con:
+        await con.execute('BEGIN IMMEDIATE')
+        cur=await con.execute('SELECT balance_cents FROM users WHERE user_id=? AND is_active=1',(uid,)); row=await cur.fetchone()
+        if not row: raise HTTPException(404,'Пользователь не найден')
+        cur=await con.execute('SELECT progress_day,premium FROM battle_pass_state WHERE user_id=?',(uid,)); state=await cur.fetchone()
+        if not state:
+            await con.execute('INSERT INTO battle_pass_state(user_id) VALUES(?)',(uid,)); progress,premium=0,0
+        else: progress,premium=state
+        if premium: raise HTTPException(400,'PREMIUM уже приобретён')
+        if int(row[0])<BP_PRICE_CENTS: raise HTTPException(400,'Недостаточно средств')
+        await con.execute('UPDATE users SET balance_cents=balance_cents-? WHERE user_id=?',(BP_PRICE_CENTS,uid))
+        await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)',(uid,-BP_PRICE_CENTS,'Покупка BATTLE PASS PREMIUM'))
+        await con.execute('UPDATE battle_pass_state SET premium=1,premium_bought_at=? WHERE user_id=?',(now,uid))
+        # Сразу выдаём все PREMIUM-награды за уже открытые дни.
+        for day in range(1,int(progress)+1):
+            cur=await con.execute('SELECT 1 FROM battle_pass_claims WHERE user_id=? AND day=? AND track=\'premium\'',(uid,day))
+            if not await cur.fetchone(): await bp_grant_reward(con,uid,day,'premium',now)
+        await con.commit()
+    return {'ok':True,'price_cents':BP_PRICE_CENTS,'retroactive_days':int(progress),'message':'PREMIUM активирован! Все прошлые награды выданы.'}
 
-    setInterval(loadFeed, 10000);
+@app.get('/api/cases')
+async def cases(user=Depends(authorized_user)):
+    # The storefront uses real CS case artwork from Steam's public market pages.
+    # Cache the resolved CDN URLs so opening the home page does not hit Steam on every refresh.
+    async def resolve_case_image(case):
+        local_image = case.get('case_image_url', '')
+        if local_image:
+            return local_image
+        key = case.get('case_market_name', '')
+        if not key:
+            return ''
+        if key in _case_images:
+            return _case_images[key]
+        try:
+            timeout = aiohttp.ClientTimeout(total=10)
+            async with aiohttp.ClientSession(timeout=timeout) as session:
+                image = await fetch_steam_image(session, key)
+            if image:
+                image = await cache_skin_image(image, key)
+                _case_images[key] = image
+            return image
+        except Exception:
+            return ''
 
-    setInterval(presence, 30000);
+    storefront_cases = CASES + [PROMO_FREE_CASE, DAILY_FREE_CASE]
+    images = await asyncio.gather(*(resolve_case_image(c) for c in storefront_cases))
+    return {
+        'cases': [
+            {
+                'id': c['id'],
+                'name': c['name'],
+                'emoji': c['emoji'],
+                'case_image_url': images[i] or '',
+                'price_cents': c['price'],
+                'color': c['color'],
+                'items_count': len(c['items']),
+                'promo_only': c['id'] == PROMO_FREE_CASE['id'],
+                'daily_free': c['id'] == DAILY_FREE_CASE['id']
+            }
+            for i, c in enumerate(storefront_cases)
+        ]
+    }
 
-    setInterval(loadMe, 30000);
-}
+
+@app.get('/api/cases/{case_id}')
+async def case_detail(
+    case_id: str,
+    user=Depends(authorized_user)
+):
+    case = next(
+        (c for c in (CASES + [PROMO_FREE_CASE, DAILY_FREE_CASE]) if c['id'] == case_id),
+        None
+    )
+
+    if not case:
+        raise HTTPException(
+            404,
+            'Кейс не найден'
+        )
+
+    records = await asyncio.gather(
+        *(
+            item_market_record(x)
+            for x in case['items']
+        )
+    )
+
+    chances = case_item_chances(case)
+    for i, record in enumerate(records):
+        record['price_cents'] = fallback_value(case['items'][i])
+        record['chance_percent'] = round(chances[i], 3)
+    prices = [int(x[2]) for x in case['items']] + [int(x[3]) for x in case['items']]
+
+    return {
+        'case': {
+            'id': case['id'],
+            'name': case['name'],
+            'emoji': case['emoji'],
+            'image_url': case.get('case_image_url') or await get_case_image(case['name']),
+            'price_cents': case['price'],
+            'color': case['color'],
+            'min_cents': (
+                min(prices)
+                if prices else case['lo']
+            ),
+            'max_cents': (
+                max(prices)
+                if prices else case['hi']
+            )
+        },
+        'items': records
+    }
 
 
-init();
+@app.post('/api/cases/open')
+async def open_case(
+    payload: dict,
+    user=Depends(authorized_user)
+):
+    """Open 1/3/5 paid cases in one atomic server transaction."""
+    uid = int(user['id'])
+    cid = str(payload.get('case_id', '')).strip()
+    count = int(payload.get('count', 1) or 1)
 
-</script>
+    if count not in (1, 3, 5):
+        raise HTTPException(400, 'Можно открыть только 1, 3 или 5 кейсов')
 
-</body>
-</html>
+    case = next((c for c in CASES if c['id'] == cid), None)
+    is_daily_free = cid == DAILY_FREE_CASE['id']
+    if is_daily_free:
+        case = DAILY_FREE_CASE
+    if not case:
+        if cid == PROMO_FREE_CASE['id']:
+            raise HTTPException(400, 'Промо-кейс открывается только через промокод')
+        raise HTTPException(404, 'Кейс не найден')
+    if is_daily_free and count != 1:
+        raise HTTPException(400, 'Бесплатный кейс можно открыть один раз')
+
+    if is_daily_free:
+        async with aiosqlite.connect(DB_PATH) as con:
+            await con.execute('BEGIN IMMEDIATE')
+            cur = await con.execute('SELECT claimed_at FROM daily_case_claims WHERE user_id=?', (uid,))
+            claim = await cur.fetchone()
+            now = time.time()
+            if claim and now - float(claim[0]) < 86400:
+                await con.rollback()
+                left = int(86400 - (now - float(claim[0])))
+                raise HTTPException(429, f'Бесплатный кейс уже открыт. Попробуй через {left // 3600} ч.')
+            await con.execute('INSERT INTO daily_case_claims(user_id,claimed_at) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET claimed_at=excluded.claimed_at', (uid, now))
+            await con.commit()
+    drops = []
+    for _ in range(count):
+        drop = pick_item(case)
+        hash_name = market_hash_name(drop['name'], drop['kind'])
+        market = await get_steam_market_data(hash_name)
+        value = int(drop['value'])
+        price_source = 'case_value'
+        price_text = 'Стоимость JAKONI'
+        image = (market.get('image_url', '') if market else '') or await get_catalog_image(hash_name)
+        if image and not image.startswith('/static/skins/'):
+            image = await cache_skin_image(image, drop['name'])
+        drops.append({
+            'name': drop['name'], 'kind': drop['kind'], 'market_hash_name': hash_name,
+            'value_cents': value, 'image_url': image,
+            'price_source': price_source, 'price_text': price_text
+        })
+
+    total_price = 0 if is_daily_free else int(case['price']) * count
+    async with aiosqlite.connect(DB_PATH) as con:
+        await con.execute('BEGIN IMMEDIATE')
+        cur = await con.execute('SELECT balance_cents FROM users WHERE user_id=? AND is_active=1', (uid,))
+        row = await cur.fetchone()
+        if not row:
+            await con.rollback(); raise HTTPException(403, 'Аккаунт не активен или не найден')
+        if row[0] < total_price:
+            await con.rollback(); raise HTTPException(400, f'Недостаточно JAKONI Moon. Нужно {total_price/100:.2f} 🌑')
+        await con.execute('UPDATE users SET balance_cents=balance_cents-? WHERE user_id=?', (total_price, uid))
+        await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)', (uid, -total_price, f"Открытие {count}× кейса {case['name']}"))
+        if total_price > 0:
+            await con.execute(
+                'INSERT INTO economy_events(user_id,event_type,amount_cents,details_json,created_at) VALUES(?,?,?,?,?)',
+                (uid, 'paid_case_spend', total_price, json.dumps({'case_id': cid, 'count': count}, ensure_ascii=False), time.time())
+            )
+        item_ids = []
+        for drop in drops:
+            cur = await con.execute("""INSERT INTO user_inventory
+                (user_id,item_name,item_image,value_cents,status,source)
+                VALUES(?,?,?,?,?,?)""", (uid, drop['market_hash_name'], drop['image_url'], drop['value_cents'], 'available', f"case:{case['id']}:{drop['price_source']}"))
+            item_ids.append(cur.lastrowid)
+            await con.execute("""INSERT INTO drop_feed
+                (user_id,display_name,item_name,item_value,item_image)
+                VALUES(?,?,?,?,?)""", (uid, user.get('first_name', 'Игрок'), drop['name'], drop['value_cents'], drop['image_url']))
+            await con.execute("""INSERT INTO game_actions(user_id,game,amount,detail)
+                VALUES(?,?,?,?)""", (uid, 'case', -case['price'], json.dumps({'case': cid, 'item': drop['name'], 'value': drop['value_cents'], 'price_source': drop['price_source']}, ensure_ascii=False)))
+        await con.commit()
+
+    result_items = [{
+        'id': item_ids[i], 'name': d['name'], 'kind': d['kind'],
+        'market_hash_name': d['market_hash_name'], 'value_cents': d['value_cents'],
+        'image_url': d['image_url'], 'price_source': d['price_source'], 'price_text': d['price_text']
+    } for i, d in enumerate(drops)]
+    return {'ok': True, 'count': count, 'total_price_cents': total_price,
+            'items': result_items, 'item': result_items[0],
+            'balance_cents': max(0, int(row[0]) - total_price)}
+
+# =========================================================
+# INVENTORY
+# =========================================================
+
+@app.get('/api/inventory')
+async def inventory(user=Depends(authorized_user)):
+    async with aiosqlite.connect(DB_PATH) as con:
+
+        cur = await con.execute(
+            '''
+            SELECT
+                id,
+                item_name,
+                item_image,
+                value_cents,
+                status,
+                created_at
+            FROM user_inventory
+            WHERE user_id=? AND status IN ('available','withdraw_requested')
+            ORDER BY id DESC
+            LIMIT 100
+            ''',
+            (int(user['id']),)
+        )
+
+        rows = await cur.fetchall()
+
+    # Подставляем изображения старым предметам,
+    # у которых ранее image_url был пустым.
+    items = []
+
+    for i, n, img, v, s, d in rows:
+
+        if not img or not str(img).startswith('/static/skins/'):
+            img = await get_catalog_image(n) or await cache_skin_image(img, n)
+
+            if img:
+                async with aiosqlite.connect(DB_PATH) as con:
+                    await con.execute(
+                        '''
+                        UPDATE user_inventory
+                        SET item_image=?
+                        WHERE id=?
+                        ''',
+                        (img, i)
+                    )
+                    await con.commit()
+
+        items.append({
+            'id': i,
+            'name': n,
+            'image': img,
+            'value_cents': v,
+            'status': s,
+            'created_at': d
+        })
+
+    async with aiosqlite.connect(DB_PATH) as con:
+        cur = await con.execute("SELECT COUNT(*) FROM game_actions WHERE user_id=? AND game='case'", (int(user['id']),))
+        opened_cases = int((await cur.fetchone())[0] or 0)
+        cur = await con.execute("SELECT COUNT(*) FROM game_actions WHERE user_id=? AND game='upgrade'", (int(user['id']),))
+        upgrades = int((await cur.fetchone())[0] or 0)
+        try:
+            cur = await con.execute("SELECT COUNT(*) FROM app_star_promo_redemptions WHERE user_id=?", (int(user['id']),))
+            star_promos = int((await cur.fetchone())[0] or 0)
+        except Exception:
+            star_promos = 0
+        try:
+            cur = await con.execute("SELECT COUNT(*) FROM app_case_promo_redemptions WHERE user_id=?", (int(user['id']),))
+            case_promos = int((await cur.fetchone())[0] or 0)
+        except Exception:
+            case_promos = 0
+    return {'items': items, 'stats': {'opened_cases': opened_cases, 'upgrades': upgrades, 'activated_promocodes': star_promos + case_promos}}
+
+
+@app.get('/api/referrals')
+async def referral_list(page: int = 1, user=Depends(authorized_user)):
+    uid = int(user['id'])
+    page = max(1, int(page or 1))
+    page_size = 10
+    now = time.time()
+    cutoff = now - 3 * 86400
+    async with aiosqlite.connect(DB_PATH) as con:
+        await touch_app_user_profile(con, user)
+        await con.commit()
+        cur = await con.execute('SELECT COUNT(*) FROM users WHERE referrer_id=?', (uid,))
+        total = int((await cur.fetchone())[0] or 0)
+        pages = max(1, (total + page_size - 1) // page_size)
+        page = min(page, pages)
+        cur = await con.execute('''
+            SELECT u.user_id, u.created_at,
+                   COALESCE(p.display_name,''), COALESCE(p.username,''), COALESCE(p.photo_url,''),
+                   p.first_seen_at, p.last_seen_at
+            FROM users u
+            LEFT JOIN app_user_profiles p ON p.user_id=u.user_id
+            WHERE u.referrer_id=?
+            ORDER BY u.created_at DESC, u.user_id DESC
+            LIMIT ? OFFSET ?
+        ''', (uid, page_size, (page - 1) * page_size))
+        rows = await cur.fetchall()
+    referrals = []
+    for rid, invited_at, display_name, username, photo_url, first_seen, last_seen in rows:
+        # Telegram display name may contain multiple words; show only its first word.
+        label_source = (display_name or username or 'Игрок').strip()
+        first_word = label_source.split()[0] if label_source else 'Игрок'
+        is_active = bool(last_seen and float(last_seen) >= cutoff)
+        referrals.append({
+            'user_id': rid,
+            'name': first_word,
+            'username': username,
+            'avatar': photo_url,
+            'invited_at': invited_at or '',
+            'activated_at': (time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(first_seen)) if first_seen else ''),
+            'last_active_at': (time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(last_seen)) if last_seen else ''),
+            'active': is_active
+        })
+    return {'items': referrals, 'page': page, 'pages': pages, 'total': total, 'page_size': page_size}
+
+
+@app.get('/api/inventory/exchange-targets')
+async def inventory_exchange_targets(item_id: int, page: int = 1, user=Depends(authorized_user)):
+    uid = int(user['id'])
+    page = max(1, int(page or 1))
+    page_size = 10
+    async with aiosqlite.connect(DB_PATH) as con:
+        cur = await con.execute("SELECT value_cents FROM user_inventory WHERE id=? AND user_id=? AND status='available'", (item_id, uid))
+        source = await cur.fetchone()
+        if not source:
+            raise HTTPException(404, 'Предмет не найден или уже недоступен')
+        max_value = int(source[0] or 0)
+        cur = await con.execute('SELECT COUNT(*) FROM upgrade_catalog WHERE price_cents<=?', (max_value,))
+        total = int((await cur.fetchone())[0] or 0)
+        pages = max(1, (total + page_size - 1) // page_size)
+        page = min(page, pages)
+        cur = await con.execute('''
+            SELECT market_hash_name,display_name,price_cents,image_url
+            FROM upgrade_catalog WHERE price_cents<=?
+            ORDER BY price_cents DESC, display_name COLLATE NOCASE ASC
+            LIMIT ? OFFSET ?
+        ''', (max_value, page_size, (page - 1) * page_size))
+        rows = await cur.fetchall()
+    image_map = await load_image_catalog()
+    items = []
+    for name, display, price, image in rows:
+        resolved_image = (image or '').strip() or image_map.get(normalize_item_name(name), '') or image_map.get(normalize_item_name(display or name), '')
+        items.append({'name': name, 'display_name': display, 'value_cents': int(price), 'image_url': resolved_image})
+    return {'items': items, 'page': page, 'pages': pages, 'total': total, 'page_size': page_size, 'max_value_cents': max_value}
+
+
+@app.post('/api/inventory/exchange')
+async def exchange_inventory_item(payload: dict, user=Depends(authorized_user)):
+    uid = int(user['id'])
+    item_id = int(payload.get('item_id', 0) or 0)
+    target_name = str(payload.get('target_name', '')).strip()
+    async with aiosqlite.connect(DB_PATH) as con:
+        await con.execute('BEGIN IMMEDIATE')
+        cur = await con.execute("SELECT item_name,value_cents FROM user_inventory WHERE id=? AND user_id=? AND status='available'", (item_id, uid))
+        source = await cur.fetchone()
+        cur = await con.execute('SELECT display_name,price_cents,image_url FROM upgrade_catalog WHERE market_hash_name=?', (target_name,))
+        target = await cur.fetchone()
+        if not source or not target:
+            await con.rollback()
+            raise HTTPException(404, 'Предмет или предмет для обмена не найден')
+        old_value = int(source[1]); new_value = int(target[1])
+        if new_value > old_value:
+            await con.rollback()
+            raise HTTPException(400, 'Для обмена можно выбрать предмет такой же стоимости или дешевле')
+        refund = old_value - new_value
+        await con.execute("UPDATE user_inventory SET status='exchanged' WHERE id=? AND user_id=?", (item_id, uid))
+        await con.execute("INSERT INTO user_inventory(user_id,item_name,item_image,value_cents,status,source) VALUES(?,?,?,?,?,?)", (uid, target[0], target[2] or '', new_value, 'available', 'inventory_exchange'))
+        if refund:
+            await con.execute('UPDATE users SET balance_cents=balance_cents+? WHERE user_id=?', (refund, uid))
+            await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)', (uid, refund, 'Возврат разницы при обмене скина'))
+        await con.commit()
+    return {'ok': True, 'refund_cents': refund, 'message': f'Обмен выполнен. Возвращено {refund/100:.2f} 🌑'}
+
+
+# =========================================================
+# LIVE FEED
+# =========================================================
+
+@app.get('/api/live')
+async def live(user=Depends(authorized_user)):
+    now = time.time()
+
+    async with aiosqlite.connect(DB_PATH) as con:
+
+        cur = await con.execute(
+            '''
+            SELECT COUNT(*)
+            FROM app_presence
+            WHERE last_seen>=?
+            ''',
+            (now - 90,)
+        )
+
+        online = (await cur.fetchone())[0]
+
+        cur = await con.execute(
+            '''
+            SELECT
+                display_name,
+                item_name,
+                item_value,
+                created_at,
+                item_image
+            FROM drop_feed
+            ORDER BY id DESC
+            LIMIT 30
+            '''
+        )
+
+        rows = await cur.fetchall()
+
+    drops = []
+
+    for n, i, v, d, img in rows:
+
+        if not img or not str(img).startswith('/static/skins/'):
+            img = await get_catalog_image(i) or await cache_skin_image(img, i)
+
+        drops.append({
+            'name': n,
+            'item': i,
+            'value': v,
+            'created_at': d,
+            'image': img
+        })
+
+    return {
+        'online': online,
+        'drops': drops
+    }
+
+
+@app.post('/api/presence')
+async def presence(user=Depends(authorized_user)):
+    async with aiosqlite.connect(DB_PATH) as con:
+        await touch_app_user_profile(con, user)
+
+        await con.execute(
+            '''
+            INSERT INTO app_presence(
+                user_id,
+                last_seen
+            )
+            VALUES(?,?)
+
+            ON CONFLICT(user_id)
+            DO UPDATE SET
+                last_seen=excluded.last_seen
+            ''',
+            (
+                int(user['id']),
+                time.time()
+            )
+        )
+
+        await con.commit()
+
+    return {
+        'ok': True
+    }
+
+
+# =========================================================
+# UPGRADE CATALOG: 170 CS2 SKINS
+# Prices are fixed JAKONI Moon snapshots in the 30..600 range.
+# price_cents stores hundredths: 30.00 -> 3000, 600.00 -> 60000.
+# =========================================================
+async def populate_upgrade_catalog():
+    """Keep exactly 170 CS2 skins in the upgrade catalog; no Dota 2 entries."""
+    try:
+        # Keep an already-correct catalog stable. Rebuild old mixed catalogs and
+        # catalogs whose prices were created with the previous wider range.
+        async with aiosqlite.connect(DB_PATH) as con:
+            cur = await con.execute('''
+                SELECT COUNT(*),
+                       SUM(CASE WHEN market_hash_name LIKE 'DOTA2::%' THEN 1 ELSE 0 END),
+                       MIN(price_cents), MAX(price_cents)
+                FROM upgrade_catalog
+            ''')
+            row = await cur.fetchone()
+            count = int(row[0] or 0)
+            dota_count = int(row[1] or 0)
+            min_price = int(row[2] or 0)
+            max_price = int(row[3] or 0)
+
+            catalog_is_current = (
+                count == 170 and dota_count == 0
+                and 3000 <= min_price <= 60000
+                and 3000 <= max_price <= 60000
+            )
+            if catalog_is_current:
+                cur = await con.execute(
+                    "SELECT market_hash_name FROM upgrade_catalog "
+                    "WHERE image_url='' OR image_url IS NULL"
+                )
+                missing = [r[0] for r in await cur.fetchall()]
+                if not missing:
+                    return
+                image_map = await load_image_catalog()
+                updates = []
+                for name in missing:
+                    image = image_map.get(normalize_item_name(name), '')
+                    if not image:
+                        base = re.sub(
+                            r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$',
+                            '', str(name), flags=re.IGNORECASE
+                        )
+                        image = image_map.get(normalize_item_name(base), '')
+                    if image:
+                        updates.append((image, name))
+                if updates:
+                    await con.executemany(
+                        "UPDATE upgrade_catalog SET image_url=? "
+                        "WHERE market_hash_name=? AND (image_url IS NULL OR image_url='')",
+                        updates
+                    )
+                    await con.commit()
+                    print(f'[JAKONI] Upgrade CS2 images repaired: {len(updates)}/{len(missing)}')
+                return
+
+        timeout = aiohttp.ClientTimeout(total=150, connect=12, sock_read=25)
+        connector = aiohttp.TCPConnector(limit=8, ttl_dns_cache=300)
+        headers = {'User-Agent': 'Mozilla/5.0 JAKONI-UP/3.0'}
+        async with aiohttp.ClientSession(timeout=timeout, connector=connector, headers=headers) as session:
+            candidates = []
+            seen = set()
+            # The ungrouped feed is preferred. Supplement it with grouped/full
+            # feeds only when the first source is temporarily incomplete.
+            for catalog_url in (STEAM_CATALOG_URL, STEAM_CATALOG_GROUPED_URL, STEAM_CATALOG_FALLBACK_URL):
+                try:
+                    async with session.get(catalog_url) as resp:
+                        if resp.status != 200:
+                            print(f'[JAKONI] Upgrade CS2 catalog HTTP {resp.status}: {catalog_url}')
+                            continue
+                        data = await resp.json(content_type=None)
+                except Exception as exc:
+                    print(f'[JAKONI] Upgrade CS2 catalog request failed: {type(exc).__name__}: {exc}')
+                    continue
+
+                if isinstance(data, dict):
+                    rows = [v for v in data.values() if isinstance(v, dict)]
+                elif isinstance(data, list):
+                    rows = data
+                else:
+                    continue
+
+                for item in rows:
+                    if not isinstance(item, dict):
+                        continue
+                    name = str(item.get('market_hash_name') or item.get('name') or '').strip()
+                    image = str(item.get('image') or item.get('image_url') or item.get('thumbnail') or '').strip()
+                    if not name or not image.startswith(('https://', 'http://')):
+                        continue
+                    if '(Souvenir' in name or '(StatTrak™' in name or '(StatTrak' in name:
+                        continue
+                    key = normalize_item_name(name)
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    display = re.sub(
+                        r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$',
+                        '', name, flags=re.IGNORECASE
+                    )
+                    candidates.append((name, display, image))
+
+                if len(candidates) >= 170:
+                    break
+
+        if len(candidates) < 170:
+            raise RuntimeError(f'Only {len(candidates)} CS2 skins with images found; 170 required')
+
+        rng = random.SystemRandom()
+        rng.shuffle(candidates)
+        now = time.time()
+        entries = []
+        for name, display, image in candidates[:170]:
+            fixed_price = rng.randint(3000, 60000)
+            entries.append((name, display, image, fixed_price,
+                            f'{fixed_price / 100:.2f} 🌑 · CS2', now))
+
+        async with aiosqlite.connect(DB_PATH) as con:
+            await con.execute('BEGIN IMMEDIATE')
+            await con.execute('DELETE FROM upgrade_catalog')
+            await con.executemany('''
+                INSERT INTO upgrade_catalog
+                (market_hash_name,display_name,image_url,price_cents,price_text,fetched_at)
+                VALUES(?,?,?,?,?,?)
+            ''', entries)
+            await con.commit()
+
+        print('[JAKONI] Upgrade catalog loaded: 170 CS2 skins; prices 30.00–600.00 🌑; Dota 2 removed.')
+    except asyncio.CancelledError:
+        raise
+    except Exception as exc:
+        print(f'[JAKONI] upgrade catalogue initialization failed: {type(exc).__name__}: {exc}')
+
+
+# =========================================================
+# UPGRADE TARGETS
+# =========================================================
+
+@app.get('/api/upgrade/targets')
+async def upgrade_targets(user=Depends(authorized_user)):
+    async with aiosqlite.connect(DB_PATH) as con:
+        cur = await con.execute('''
+            SELECT market_hash_name, display_name, price_cents, price_text, image_url
+            FROM upgrade_catalog
+            ORDER BY price_cents ASC
+        ''')
+        rows = await cur.fetchall()
+        cur = await con.execute('''
+            SELECT COUNT(*),
+                   SUM(CASE WHEN market_hash_name LIKE 'DOTA2::%' THEN 1 ELSE 0 END),
+                   MIN(price_cents), MAX(price_cents)
+            FROM upgrade_catalog
+        ''')
+        stats = await cur.fetchone()
+        count = int(stats[0] or 0)
+        dota_count = int(stats[1] or 0)
+        min_price = int(stats[2] or 0)
+        max_price = int(stats[3] or 0)
+    global _upgrade_population_task, _upgrade_image_retry_at
+    has_missing_images = any(not (r[4] or '').strip() for r in rows)
+    invalid_catalog = (count != 170 or dota_count > 0 or min_price < 3000 or max_price > 60000)
+    retry_allowed = invalid_catalog or (has_missing_images and time.time() >= _upgrade_image_retry_at)
+    if retry_allowed and (_upgrade_population_task is None or _upgrade_population_task.done()):
+        # Retry missing images at most once per 15 minutes; do not hammer Steam on every screen refresh.
+        _upgrade_image_retry_at = time.time() + 900
+        _upgrade_population_task = asyncio.create_task(populate_upgrade_catalog())
+    # Hide legacy Dota rows immediately while the new CS2-only catalog is built.
+    rows = [r for r in rows if not str(r[0]).startswith('DOTA2::')]
+    target_rows = []
+    # Image URLs are resolved from in-memory catalog and returned directly.
+    # Browser/WebView loads them in parallel; no per-item HTTP download here.
+    image_map = await load_image_catalog()
+    for r in rows:
+        image = (r[4] or '').strip()
+        if not image:
+            image = image_map.get(normalize_item_name(r[0]), '')
+        if not image:
+            display_key = normalize_item_name(r[1] or r[0])
+            image = image_map.get(display_key, '')
+            if not image:
+                base_key = re.sub(
+                    r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$',
+                    '', str(r[0]), flags=re.IGNORECASE
+                )
+                image = image_map.get(normalize_item_name(base_key), '')
+        target_rows.append({
+            'name': r[0], 'display_name': r[1], 'value_cents': r[2],
+            'price_text': r[3], 'image_url': image, 'price_source': 'fixed_catalog'
+        })
+    return {
+        'targets': target_rows,
+        'catalog_count': len(rows),
+        'catalog_goal': 170,
+        'catalog_loading': invalid_catalog
+    }
+
+
+# =========================================================
+# UPGRADE
+# =========================================================
+
+@app.post('/api/upgrade')
+async def upgrade(
+    payload: dict,
+    user=Depends(authorized_user)
+):
+    uid = int(user['id'])
+
+    src = int(payload.get('item_id', 0))
+    target = str(payload.get('target_name', ''))
+    add_balance = int(payload.get('add_balance_cents', 0) or 0)
+    if add_balance < 0 or add_balance > 10000000:
+        raise HTTPException(400, 'Некорректная дополнительная ставка')
+
+    async with aiosqlite.connect(DB_PATH) as con:
+        cur = await con.execute(
+            'SELECT display_name, price_cents, image_url FROM upgrade_catalog WHERE market_hash_name=?',
+            (target,)
+        )
+        target_item = await cur.fetchone()
+
+    if not target_item:
+        raise HTTPException(404, 'Целевой предмет не найден в зафиксированном каталоге')
+
+    # Используем неизменяемый снимок Steam из upgrade_catalog.
+    target_display_name = target_item[0]
+    target_value = int(target_item[1])
+    image = target_item[2] or await get_catalog_image(target)
+    if image and not image.startswith('/static/skins/'):
+        image = await cache_skin_image(image, target_display_name)
+    price_source = 'fixed_catalog'
+
+    if target_value < 3000 or target_value > 60000:
+        raise HTTPException(
+            400,
+            'Для апгрейда доступны цели стоимостью от 5 до 6000 JAKONI Moon'
+        )
+
+    async with aiosqlite.connect(DB_PATH) as con:
+
+        await con.execute('BEGIN IMMEDIATE')
+
+        cur = await con.execute(
+            '''
+            SELECT
+                id,
+                item_name,
+                value_cents
+            FROM user_inventory
+            WHERE id=?
+            AND user_id=?
+            AND status='available'
+            ''',
+            (src, uid)
+        )
+
+        item = await cur.fetchone()
+
+        if not item:
+            await con.rollback()
+
+            raise HTTPException(
+                404,
+                'Предмет не найден или уже использован'
+            )
+
+        if target_value <= int(item[2]):
+            await con.rollback()
+            raise HTTPException(400, 'Целевой скин должен быть дороже исходного')
+
+        cur = await con.execute('SELECT balance_cents FROM users WHERE user_id=?', (uid,))
+        balance_row = await cur.fetchone()
+        if not balance_row or int(balance_row[0] or 0) < add_balance:
+            await con.rollback()
+            raise HTTPException(400, 'Недостаточно лун для дополнительной ставки')
+
+        effective_stake = int(item[2]) + add_balance
+        raw_chance = (effective_stake * UPGRADE_TARGET_RTP / target_value) * 100
+        chance_bps = max(1, min(9000, int(round(raw_chance * 100))))
+        chance = round(chance_bps / 100, 2)
+
+        # Result is generated only on the server using cryptographic randomness.
+        win = secrets.randbelow(10000) < chance_bps
+
+        if add_balance:
+            await con.execute('UPDATE users SET balance_cents=balance_cents-? WHERE user_id=?', (add_balance, uid))
+            await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)', (uid, -add_balance, 'Дополнительная ставка на апгрейд'))
+
+        await con.execute(
+            '''
+            UPDATE user_inventory
+            SET status='consumed'
+            WHERE id=?
+            ''',
+            (src,)
+        )
+
+        new_id = None
+
+        if win:
+
+            cur = await con.execute(
+                '''
+                INSERT INTO user_inventory
+                (
+                    user_id,
+                    item_name,
+                    item_image,
+                    value_cents,
+                    status,
+                    source
+                )
+                VALUES(?,?,?,?,?,?)
+                ''',
+                (
+                    uid,
+                    target_display_name,
+                    image,
+                    target_value,
+                    'available',
+                    f'upgrade:{price_source}'
+                )
+            )
+
+            new_id = cur.lastrowid
+
+            await con.execute(
+                '''
+                INSERT INTO drop_feed
+                (
+                    user_id,
+                    display_name,
+                    item_name,
+                    item_value,
+                    item_image
+                )
+                VALUES(?,?,?,?,?)
+                ''',
+                (
+                    uid,
+                    user.get('first_name', 'Игрок'),
+                    target_item[0],
+                    target_value,
+                    image
+                )
+            )
+
+        await con.execute(
+            'INSERT INTO economy_events(user_id,event_type,amount_cents,details_json,created_at) VALUES(?,?,?,?,?)',
+            (uid, 'upgrade_attempt', int(item[2]), json.dumps({'target_value_cents': target_value, 'chance_percent': chance, 'add_balance_cents': add_balance, 'win': win}, ensure_ascii=False), time.time())
+        )
+
+        await con.execute(
+            '''
+            INSERT INTO game_actions(
+                user_id,
+                game,
+                amount,
+                detail
+            )
+            VALUES(?,?,?,?)
+            ''',
+            (
+                uid,
+                'upgrade',
+                0,
+                json.dumps(
+                    {
+                        'source': item[1],
+                        'target': target,
+                        'chance': chance,
+                        'add_balance_cents': add_balance,
+                        'win': win,
+                        'price_source': price_source
+                    },
+                    ensure_ascii=False
+                )
+            )
+        )
+
+        await con.commit()
+
+    target_result = None
+
+    if win:
+        target_result = {
+            'id': new_id,
+            'name': target,
+            'display_name': target_display_name,
+            'image_url': image,
+            'value_cents': target_value,
+            'price_source': price_source
+        }
+
+    return {
+        'ok': True,
+        'win': win,
+        'chance': chance,
+        'add_balance_cents': add_balance,
+        'target': target if win else None,
+        'target_item': target_result,
+        'item_id': new_id,
+        'price_source': price_source,
+        'message': (
+            'Апгрейд успешен!'
+            if win
+            else 'Не повезло — предмет потерян.'
+        )
+    }
+
+
+# =========================================================
+# MINES
+# =========================================================
+
+@app.post('/api/mines/start')
+async def mines_start(
+    payload: dict,
+    user=Depends(authorized_user)
+):
+    uid = int(user['id'])
+
+    stake = int(payload.get('stake', 0))
+    mines = int(payload.get('mines', 3))
+
+    if (
+        stake < 100
+        or stake > 100000
+        or mines < 2
+        or mines > 24
+    ):
+        raise HTTPException(
+            400,
+            'Ставка: от 1 до 1000 🌑. Мин: от 2 до 24.'
+        )
+
+    sid = secrets.token_urlsafe(12)
+
+    cells = secrets.SystemRandom().sample(
+        range(25),
+        mines
+    )
+
+    async with aiosqlite.connect(DB_PATH) as con:
+
+        await con.execute('BEGIN IMMEDIATE')
+
+        cur = await con.execute(
+            '''
+            SELECT balance_cents
+            FROM users
+            WHERE user_id=? AND is_active=1
+            ''',
+            (uid,)
+        )
+
+        row = await cur.fetchone()
+
+        if not row:
+            await con.rollback()
+
+            raise HTTPException(
+                403,
+                'Аккаунт не активен'
+            )
+
+        if row[0] < stake:
+            await con.rollback()
+
+            raise HTTPException(
+                400,
+                'Недостаточно JAKONI Moon'
+            )
+
+        await con.execute(
+            '''
+            UPDATE users
+            SET balance_cents=balance_cents-?
+            WHERE user_id=?
+            ''',
+            (stake, uid)
+        )
+
+        await con.execute(
+            '''
+            INSERT INTO ledger(
+                user_id,
+                amount_cents,
+                reason
+            )
+            VALUES(?,?,?)
+            ''',
+            (
+                uid,
+                -stake,
+                'Игра «Мины» — ставка'
+            )
+        )
+
+        await con.execute(
+            '''
+            INSERT INTO game_sessions
+            (
+                id,
+                user_id,
+                stake,
+                mines,
+                mine_cells,
+                revealed,
+                status,
+                created_at
+            )
+            VALUES(?,?,?,?,?,?,?,?)
+            ''',
+            (
+                sid,
+                uid,
+                stake,
+                mines,
+                json.dumps(cells),
+                '[]',
+                'active',
+                time.time()
+            )
+        )
+
+        await con.commit()
+
+    return {
+        'session_id': sid,
+        'stake': stake,
+        'mines': mines,
+        'revealed': [],
+        'multiplier': 1.0,
+        'balance_cents': row[0] - stake
+    }
+
+
+@app.post('/api/mines/reveal')
+async def mines_reveal(
+    payload: dict,
+    user=Depends(authorized_user)
+):
+    uid = int(user['id'])
+
+    sid = str(payload.get('session_id', ''))
+    cell = int(payload.get('cell', -1))
+
+    if cell < 0 or cell > 24:
+        raise HTTPException(
+            400,
+            'Неверная клетка'
+        )
+
+    async with aiosqlite.connect(DB_PATH) as con:
+
+        await con.execute('BEGIN IMMEDIATE')
+
+        cur = await con.execute(
+            '''
+            SELECT
+                stake,
+                mines,
+                mine_cells,
+                revealed,
+                status
+            FROM game_sessions
+            WHERE id=? AND user_id=?
+            ''',
+            (sid, uid)
+        )
+
+        row = await cur.fetchone()
+
+        if not row or row[4] != 'active':
+            await con.rollback()
+
+            raise HTTPException(
+                404,
+                'Активная игра не найдена'
+            )
+
+        stake, mines, mine_json, rev_json, _ = row
+
+        mine_cells = json.loads(mine_json)
+        revealed = json.loads(rev_json)
+
+        if cell in revealed:
+            await con.rollback()
+
+            raise HTTPException(
+                400,
+                'Эта клетка уже открыта'
+            )
+
+        if cell in mine_cells:
+
+            await con.execute(
+                '''
+                UPDATE game_sessions
+                SET status='lost'
+                WHERE id=?
+                ''',
+                (sid,)
+            )
+
+            await con.execute(
+                '''
+                INSERT INTO game_actions(
+                    user_id,
+                    game,
+                    amount,
+                    detail
+                )
+                VALUES(?,?,?,?)
+                ''',
+                (
+                    uid,
+                    'mines',
+                    -stake,
+                    json.dumps({
+                        'result': 'mine',
+                        'cell': cell
+                    })
+                )
+            )
+
+            await con.commit()
+
+            return {
+                'mine': True,
+                'status': 'lost',
+                'revealed': revealed + [cell],
+                'mine_cells': mine_cells,
+                'multiplier': 0,
+                'payout_cents': 0
+            }
+
+        revealed.append(cell)
+
+        await con.execute(
+            '''
+            UPDATE game_sessions
+            SET revealed=?
+            WHERE id=?
+            ''',
+            (
+                json.dumps(revealed),
+                sid
+            )
+        )
+
+        await con.commit()
+
+    safe_total = 25 - mines
+
+    mult = 1.0
+
+    for k in range(1, len(revealed) + 1):
+
+        mult *= (
+            (25 - (k - 1)) /
+            (safe_total - (k - 1))
+        ) * 0.97
+
+    return {
+        'mine': False,
+        'status': 'active',
+        'revealed': revealed,
+        'multiplier': round(mult, 3),
+        'payout_cents': int(stake * mult)
+    }
+
+
+@app.post('/api/mines/cashout')
+async def mines_cashout(
+    payload: dict,
+    user=Depends(authorized_user)
+):
+    uid = int(user['id'])
+
+    sid = str(payload.get('session_id', ''))
+
+    async with aiosqlite.connect(DB_PATH) as con:
+
+        await con.execute('BEGIN IMMEDIATE')
+
+        cur = await con.execute(
+            '''
+            SELECT
+                stake,
+                mines,
+                revealed,
+                status
+            FROM game_sessions
+            WHERE id=? AND user_id=?
+            ''',
+            (sid, uid)
+        )
+
+        row = await cur.fetchone()
+
+        if not row or row[3] != 'active':
+            await con.rollback()
+
+            raise HTTPException(
+                404,
+                'Активная игра не найдена'
+            )
+
+        stake, mines, rev_json, _ = row
+
+        count = len(
+            json.loads(rev_json)
+        )
+
+        if count < 1:
+            await con.rollback()
+
+            raise HTTPException(
+                400,
+                'Открой хотя бы одну безопасную клетку'
+            )
+
+        mult = 1.0
+
+        for k in range(1, count + 1):
+
+            mult *= (
+                (25 - (k - 1)) /
+                (25 - mines - (k - 1))
+            ) * 0.97
+
+        payout = int(stake * mult)
+
+        await con.execute(
+            '''
+            UPDATE game_sessions
+            SET status='cashed_out'
+            WHERE id=?
+            ''',
+            (sid,)
+        )
+
+        await con.execute(
+            '''
+            UPDATE users
+            SET
+                balance_cents=balance_cents+?,
+                total_earned_cents=total_earned_cents+?
+            WHERE user_id=?
+            ''',
+            (
+                payout,
+                payout,
+                uid
+            )
+        )
+
+        await con.execute(
+            '''
+            INSERT INTO ledger(
+                user_id,
+                amount_cents,
+                reason
+            )
+            VALUES(?,?,?)
+            ''',
+            (
+                uid,
+                payout,
+                'Выигрыш в «Мины»'
+            )
+        )
+
+        await con.execute(
+            '''
+            INSERT INTO game_actions(
+                user_id,
+                game,
+                amount,
+                detail
+            )
+            VALUES(?,?,?,?)
+            ''',
+            (
+                uid,
+                'mines',
+                payout,
+                json.dumps({
+                    'result': 'cashout',
+                    'multiplier': round(mult, 3),
+                    'opened': count
+                })
+            )
+        )
+
+        await con.commit()
+
+    return {
+        'ok': True,
+        'payout_cents': payout,
+        'multiplier': round(mult, 3)
+    }
+
+
+# =========================================================
+# STEAM TRADE URL
+# =========================================================
+
+class TradeLink(BaseModel):
+    url: str
+
+
+@app.post('/api/trade-url')
+async def save_trade_url(
+    payload: TradeLink,
+    user=Depends(authorized_user)
+):
+    url = payload.url.strip()
+
+    if url and (
+        len(url) > 500
+        or not re.fullmatch(
+            r'https://steamcommunity\.com/tradeoffer/new/'
+            r'\?partner=\d+&token=[A-Za-z0-9_-]+',
+            url
+        )
+    ):
+        raise HTTPException(
+            400,
+            'Вставь корректную Steam Trade URL'
+        )
+
+    async with aiosqlite.connect(DB_PATH) as con:
+
+        await con.execute(
+            '''
+            INSERT INTO user_settings(
+                user_id,
+                steam_trade_url
+            )
+            VALUES(?,?)
+
+            ON CONFLICT(user_id)
+            DO UPDATE SET
+                steam_trade_url=excluded.steam_trade_url
+            ''',
+            (
+                int(user['id']),
+                url
+            )
+        )
+
+        await con.commit()
+
+    return {
+        'ok': True,
+        'url': url
+    }
+
+
+# =========================================================
+# SELL INVENTORY ITEM
+# =========================================================
+@app.post('/api/inventory/sell')
+async def sell_inventory_item(payload: dict, user=Depends(authorized_user)):
+    uid = int(user['id'])
+    item_id = int(payload.get('item_id', 0))
+    async with aiosqlite.connect(DB_PATH) as con:
+        await con.execute('BEGIN IMMEDIATE')
+        cur = await con.execute('''
+            SELECT item_name, value_cents FROM user_inventory
+            WHERE id=? AND user_id=? AND status='available'
+        ''', (item_id, uid))
+        item = await cur.fetchone()
+        if not item:
+            await con.rollback()
+            raise HTTPException(404, 'Предмет недоступен для продажи')
+        name, value = item
+        await con.execute("UPDATE user_inventory SET status='sold' WHERE id=? AND user_id=?", (item_id, uid))
+        await con.execute('UPDATE users SET balance_cents=balance_cents+?, total_earned_cents=total_earned_cents+? WHERE user_id=?', (value, value, uid))
+        await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)', (uid, value, f'Продажа предмета: {name}'))
+        await con.execute('INSERT INTO game_actions(user_id,game,amount,detail) VALUES(?,?,?,?)', (uid, 'sell', value, json.dumps({'item_id':item_id,'item':name}, ensure_ascii=False)))
+        await con.commit()
+    return {'ok': True, 'sold_cents': value, 'message': f'Предмет продан за {value/100:.2f} 🌑'}
+
+
+# =========================================================
+# WITHDRAW
+# =========================================================
+
+@app.post('/api/withdraw')
+async def withdraw(
+    payload: dict,
+    user=Depends(authorized_user)
+):
+    uid = int(user['id'])
+
+    item_id = int(
+        payload.get('item_id', 0)
+    )
+
+    async with aiosqlite.connect(DB_PATH) as con:
+
+        await con.execute('BEGIN IMMEDIATE')
+
+        cur = await con.execute(
+            'SELECT last_requested_at FROM withdraw_limits WHERE user_id=?',
+            (uid,)
+        )
+        cooldown_row = await cur.fetchone()
+        now_ts = time.time()
+        if cooldown_row and now_ts - float(cooldown_row[0]) < WITHDRAW_COOLDOWN_SECONDS:
+            remaining = int(WITHDRAW_COOLDOWN_SECONDS - (now_ts - float(cooldown_row[0])))
+            await con.rollback()
+            hours, rem = divmod(remaining, 3600)
+            minutes = rem // 60
+            raise HTTPException(429, f'Вывод доступен один раз в 24 часа. Повтори через {hours} ч. {minutes} мин.')
+
+        cur = await con.execute(
+            '''
+            SELECT steam_trade_url
+            FROM user_settings
+            WHERE user_id=?
+            ''',
+            (uid,)
+        )
+
+        s = await cur.fetchone()
+
+        if not s or not s[0]:
+            await con.rollback()
+
+            raise HTTPException(
+                400,
+                'Сначала сохрани Steam Trade URL в инвентаре'
+            )
+
+        cur = await con.execute(
+            '''
+            SELECT item_name,status,value_cents
+            FROM user_inventory
+            WHERE id=? AND user_id=?
+            ''',
+            (
+                item_id,
+                uid
+            )
+        )
+
+        it = await cur.fetchone()
+
+        if not it or it[1] != 'available':
+            await con.rollback()
+
+            raise HTTPException(
+                404,
+                'Предмет недоступен для вывода'
+            )
+
+        if int(it[2] or 0) < WITHDRAW_MIN_VALUE_CENTS:
+            await con.rollback()
+            raise HTTPException(
+                400,
+                'Минимальная стоимость предмета для вывода — 85 🌑.'
+            )
+
+        await con.execute(
+            '''
+            UPDATE user_inventory
+            SET status='withdraw_requested'
+            WHERE id=? AND user_id=? AND status='available'
+            ''',
+            (item_id, uid)
+        )
+
+        await con.execute(
+            'INSERT INTO withdraw_limits(user_id,last_requested_at) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET last_requested_at=excluded.last_requested_at',
+            (uid, now_ts)
+        )
+
+        await con.execute(
+            'INSERT INTO economy_events(user_id,event_type,amount_cents,details_json,created_at) VALUES(?,?,?,?,?)',
+            (uid, 'withdraw_request', int(it[2] or 0), json.dumps({'item_id': item_id}, ensure_ascii=False), now_ts)
+        )
+
+        await con.execute(
+            '''
+            INSERT INTO game_actions(
+                user_id,
+                game,
+                amount,
+                detail
+            )
+            VALUES(?,?,?,?)
+            ''',
+            (
+                uid,
+                'withdraw',
+                0,
+                json.dumps(
+                    {
+                        'item_id': item_id,
+                        'item': it[0]
+                    },
+                    ensure_ascii=False
+                )
+            )
+        )
+
+        await con.commit()
+
+    # Уведомляем администратора после фиксации заявки в базе.
+    if BOT_TOKEN:
+        try:
+            text_msg = (f"📦 Заявка на вывод\nПользователь: {user.get('first_name','Игрок')}\n"
+                        f"Telegram ID: {uid}\nПредмет: {it[0]}\nTrade URL: {s[0]}\n"
+                        f"ID предмета: {item_id}\nПроверь заявку в админ-панели Mini App.")
+            timeout = aiohttp.ClientTimeout(total=8)
+            async with aiohttp.ClientSession(timeout=timeout) as session:
+                await session.post(f'https://api.telegram.org/bot{BOT_TOKEN}/sendMessage',
+                                   json={'chat_id': ADMIN_ID, 'text': text_msg, 'disable_web_page_preview': True})
+        except Exception:
+            pass
+
+    return {'ok': True, 'message': 'Заявка создана. Она будет обработана вручную в течение 24-х часов.'}
+
+# =========================================================
+# TASKS, REFERRAL RACE AND ADMIN
+# =========================================================
+ADMIN_ID = 1001346082
+
+
+def require_admin(user):
+    if int(user.get('id', 0)) != ADMIN_ID:
+        raise HTTPException(403, 'Доступ только для администратора')
+
+
+async def ensure_app_star_promo_schema(con):
+    await con.execute("""CREATE TABLE IF NOT EXISTS app_star_promos (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT NOT NULL UNIQUE,
+        reward_cents INTEGER NOT NULL, max_uses INTEGER NOT NULL,
+        uses INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
+    await con.execute("""CREATE TABLE IF NOT EXISTS app_star_promo_redemptions (
+        promo_id INTEGER NOT NULL, user_id INTEGER NOT NULL,
+        amount_cents INTEGER NOT NULL, redeemed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY(promo_id,user_id))""")
+    await con.commit()
+
+
+@app.get('/api/admin/withdrawals')
+async def admin_withdrawals(user=Depends(authorized_user)):
+    require_admin(user)
+    async with aiosqlite.connect(DB_PATH) as con:
+        cur = await con.execute("""SELECT i.id,i.user_id,i.item_name,i.value_cents,
+            COALESCE(u.first_name,'Игрок'),COALESCE(s.steam_trade_url,'')
+            FROM user_inventory i LEFT JOIN users u ON u.user_id=i.user_id
+            LEFT JOIN user_settings s ON s.user_id=i.user_id
+            WHERE i.status='withdraw_requested' ORDER BY i.id DESC LIMIT 100""")
+        rows=await cur.fetchall()
+    return {'items':[{'id':r[0],'user_id':r[1],'name':r[2],'value_cents':r[3],'user_name':r[4],'trade_url':r[5]} for r in rows]}
+
+
+@app.post('/api/admin/withdrawals/{item_id}')
+async def admin_review_withdrawal(item_id:int,payload:dict,user=Depends(authorized_user)):
+    require_admin(user)
+    action=str(payload.get('action','')).lower()
+    if action not in ('approve','reject'):
+        raise HTTPException(400,'Неизвестное действие')
+    new_status='withdraw_approved' if action=='approve' else 'available'
+    async with aiosqlite.connect(DB_PATH) as con:
+        await con.execute('BEGIN IMMEDIATE')
+        cur=await con.execute("UPDATE user_inventory SET status=? WHERE id=? AND status='withdraw_requested'",(new_status,item_id))
+        if cur.rowcount != 1:
+            await con.rollback(); raise HTTPException(404,'Заявка уже обработана или не найдена')
+        await con.execute('INSERT INTO game_actions(user_id,game,amount,detail) SELECT user_id,?,?,? FROM user_inventory WHERE id=?',
+                          ('withdraw_'+action,0,json.dumps({'item_id':item_id},ensure_ascii=False),item_id))
+        await con.commit()
+    return {'ok':True,'status':new_status}
+
+
+@app.post('/api/star-promocode/redeem')
+async def redeem_star_promocode(payload:dict,user=Depends(authorized_user)):
+    uid=int(user['id']); code=str(payload.get('code','')).strip().upper()[:64]
+    if not code: raise HTTPException(400,'Введи промокод')
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_app_star_promo_schema(con)
+        await con.execute('BEGIN IMMEDIATE')
+        cur=await con.execute('SELECT id,reward_cents,max_uses,uses FROM app_star_promos WHERE code=? AND active=1',(code,)); row=await cur.fetchone()
+        if not row: await con.rollback(); raise HTTPException(404,'Промокод не найден или отключён')
+        if row[3]>=row[2]: await con.rollback(); raise HTTPException(409,'Лимит активаций исчерпан')
+        cur=await con.execute('SELECT 1 FROM app_star_promo_redemptions WHERE promo_id=? AND user_id=?',(row[0],uid))
+        if await cur.fetchone(): await con.rollback(); raise HTTPException(409,'Ты уже активировал этот промокод')
+        await con.execute('INSERT INTO app_star_promo_redemptions(promo_id,user_id,amount_cents) VALUES(?,?,?)',(row[0],uid,row[1]))
+        await con.execute('UPDATE app_star_promos SET uses=uses+1 WHERE id=?',(row[0],))
+        await con.execute('UPDATE users SET balance_cents=balance_cents+?, total_earned_cents=total_earned_cents+? WHERE user_id=?',(row[1],row[1],uid))
+        await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)',(uid,row[1],f'Промокод {code}'))
+        await con.commit()
+    return {'ok':True,'reward_cents':row[1],'message':f'Начислено {row[1]/100:g} 🌑'}
+
+
+@app.get('/api/admin/star-promocodes')
+async def admin_star_promocodes(user=Depends(authorized_user)):
+    require_admin(user)
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_app_star_promo_schema(con)
+        cur=await con.execute('SELECT id,code,reward_cents,max_uses,uses,active FROM app_star_promos ORDER BY id DESC')
+        rows=await cur.fetchall()
+    return {'promocodes':[{'id':r[0],'code':r[1],'reward_cents':r[2],'max_uses':r[3],'uses':r[4],'active':bool(r[5])} for r in rows]}
+
+
+@app.post('/api/admin/star-promocodes')
+async def admin_create_star_promocode(payload:dict,user=Depends(authorized_user)):
+    require_admin(user)
+    code=str(payload.get('code','')).strip().upper()[:64]
+    try: reward=int(round(float(payload.get('amount',0))*100)); uses=int(payload.get('max_uses',0))
+    except (TypeError,ValueError): raise HTTPException(400,'Проверь сумму и количество активаций')
+    if not re.fullmatch(r'[A-Z0-9_-]{3,64}',code): raise HTTPException(400,'Код: A-Z, 0-9, _ или -, от 3 до 64 символов')
+    if reward<1 or reward>100000000 or uses<1 or uses>1000000: raise HTTPException(400,'Сумма или количество активаций вне допустимого диапазона')
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_app_star_promo_schema(con)
+        try: await con.execute('INSERT INTO app_star_promos(code,reward_cents,max_uses) VALUES(?,?,?)',(code,reward,uses)); await con.commit()
+        except aiosqlite.IntegrityError: await con.rollback(); raise HTTPException(409,'Такой промокод уже существует')
+    return {'ok':True,'code':code}
+
+
+async def ensure_task_schema(con):
+    """Idempotent task schema repair for deployments that missed startup migrations."""
+    await con.execute("""CREATE TABLE IF NOT EXISTS app_tasks (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        description TEXT NOT NULL DEFAULT '',
+        reward_cents INTEGER NOT NULL DEFAULT 0,
+        active INTEGER NOT NULL DEFAULT 1
+    )""")
+    cur = await con.execute('PRAGMA table_info(app_tasks)')
+    cols = {row[1] for row in await cur.fetchall()}
+    if 'task_type' not in cols:
+        await con.execute("ALTER TABLE app_tasks ADD COLUMN task_type TEXT NOT NULL DEFAULT 'manual'")
+    if 'channel_username' not in cols:
+        await con.execute("ALTER TABLE app_tasks ADD COLUMN channel_username TEXT NOT NULL DEFAULT ''")
+    await con.execute("""CREATE TABLE IF NOT EXISTS task_claims (
+        user_id INTEGER NOT NULL, task_id INTEGER NOT NULL,
+        claimed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY(user_id, task_id)
+    )""")
+    cur = await con.execute('PRAGMA table_info(task_claims)')
+    claim_cols = {row[1] for row in await cur.fetchall()}
+    if 'user_id' not in claim_cols:
+        await con.execute('ALTER TABLE task_claims ADD COLUMN user_id INTEGER NOT NULL DEFAULT 0')
+    if 'task_id' not in claim_cols:
+        await con.execute('ALTER TABLE task_claims ADD COLUMN task_id INTEGER NOT NULL DEFAULT 0')
+    if 'claimed_at' not in claim_cols:
+        await con.execute("ALTER TABLE task_claims ADD COLUMN claimed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP")
+    await con.commit()
+
+
+async def verify_task_subscription(task, telegram_user_id):
+    channel = str(task[5] or '').strip()
+    if not channel:
+        raise HTTPException(400, 'У задания не указан Telegram-канал')
+    if not BOT_TOKEN:
+        raise HTTPException(503, 'Проверка подписки недоступна: не настроен BOT_TOKEN')
+    if not channel.startswith('@'):
+        channel = '@' + channel.lstrip('@')
+    url = f'https://api.telegram.org/bot{BOT_TOKEN}/getChatMember'
+    try:
+        timeout = aiohttp.ClientTimeout(total=12)
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.get(url, params={'chat_id': channel, 'user_id': int(telegram_user_id)}) as resp:
+                data = await resp.json(content_type=None)
+        if not data.get('ok'):
+            raise HTTPException(400, 'Не удалось проверить канал. Добавь бота администратором канала и проверь @username.')
+        member = data.get('result') or {}
+        status = member.get('status')
+        if status in ('creator', 'administrator', 'member') or (status == 'restricted' and member.get('is_member')):
+            return True
+        return False
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(502, 'Telegram временно не ответил. Попробуй ещё раз.')
+
+
+@app.get('/api/tasks')
+async def get_tasks(user=Depends(authorized_user)):
+    uid = int(user['id'])
+    try:
+        async with aiosqlite.connect(DB_PATH) as con:
+            await ensure_task_schema(con)
+            cur = await con.execute('''
+                SELECT id,title,description,reward_cents,
+                       COALESCE(task_type,'manual'),COALESCE(channel_username,'')
+                FROM app_tasks WHERE active=1 ORDER BY id DESC
+            ''')
+            rows = await cur.fetchall()
+            cur = await con.execute('SELECT task_id FROM task_claims WHERE user_id=?', (uid,))
+            claimed = {int(row[0]) for row in await cur.fetchall()}
+        return {'tasks': [{
+            'id': int(r[0]), 'title': r[1], 'description': r[2],
+            'reward_cents': int(r[3] or 0), 'task_type': r[4],
+            'channel_username': r[5], 'completed': int(r[0]) in claimed
+        } for r in rows]}
+    except Exception as exc:
+        print(f'[JAKONI] GET /api/tasks failed: {type(exc).__name__}: {exc}')
+        raise HTTPException(500, 'Не удалось загрузить задания. Проверь схему app_tasks/task_claims в SQLite.')
+
+
+@app.post('/api/tasks/{task_id}/claim')
+async def claim_task(task_id:int,user=Depends(authorized_user)):
+    uid=int(user['id'])
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_task_schema(con)
+        cur=await con.execute('SELECT id,title,description,reward_cents,task_type,channel_username FROM app_tasks WHERE id=? AND active=1',(task_id,))
+        task=await cur.fetchone()
+        if not task:
+            raise HTTPException(404,'Задание не найдено')
+
+        # Subscription is verified before the claim is created.
+        if task[4] == 'telegram_subscription':
+            if not await verify_task_subscription(task, uid):
+                raise HTTPException(403, 'Подписка не найдена. Подпишись на канал и нажми «Проверить подписку» ещё раз.')
+
+        reward=int(task[3] or 0)
+        reason=f'Награда за задание #{task_id}'
+
+        await con.execute('BEGIN IMMEDIATE')
+        try:
+            cur=await con.execute('SELECT claimed_at FROM task_claims WHERE user_id=? AND task_id=?',(uid,task_id))
+            existing=await cur.fetchone()
+            if existing:
+                # Older deployments used a generic ledger reason and could leave a claim
+                # without the corresponding credit. Repair only when the new task-specific
+                # ledger entry is missing; normal already-paid claims remain idempotent.
+                cur=await con.execute('SELECT 1 FROM ledger WHERE user_id=? AND reason=? LIMIT 1',(uid,reason))
+                already_paid=await cur.fetchone()
+                if not already_paid:
+                    # Legacy versions used the generic reason "Награда за задание".
+                    # If the number of legacy reward entries already covers all claims,
+                    # do not credit the user a second time. Otherwise repair the missing credit.
+                    cur=await con.execute(
+                        "SELECT COUNT(*) FROM ledger WHERE user_id=? AND reason='Награда за задание'",
+                        (uid,)
+                    )
+                    legacy_rewards=int((await cur.fetchone())[0] or 0)
+                    cur=await con.execute('SELECT COUNT(*) FROM task_claims WHERE user_id=?',(uid,))
+                    total_claims=int((await cur.fetchone())[0] or 0)
+                    if legacy_rewards >= total_claims:
+                        already_paid=True
+
+                if already_paid:
+                    await con.rollback()
+                    raise HTTPException(409,'Задание уже выполнено')
+
+                await con.execute('UPDATE users SET balance_cents=balance_cents+?, total_earned_cents=total_earned_cents+? WHERE user_id=?',(reward,reward,uid))
+                await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)',(uid,reward,reason))
+                await con.commit()
+                return {'ok':True,'reward_cents':reward,'repaired':True}
+
+            await con.execute('INSERT INTO task_claims(user_id,task_id) VALUES(?,?)',(uid,task_id))
+            await con.execute('UPDATE users SET balance_cents=balance_cents+?, total_earned_cents=total_earned_cents+? WHERE user_id=?',(reward,reward,uid))
+            await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)',(uid,reward,reason))
+            await con.commit()
+        except HTTPException:
+            raise
+        except Exception as exc:
+            await con.rollback()
+            print(f'[JAKONI] claim_task failed: {type(exc).__name__}: {exc}')
+            raise HTTPException(500,'Не удалось начислить награду. Попробуй ещё раз.')
+
+    return {'ok':True,'reward_cents':reward}
+
+
+@app.post('/api/race/join')
+async def join_referral_race(user=Depends(authorized_user)):
+    uid = int(user['id'])
+    now = time.time()
+    async with aiosqlite.connect(DB_PATH) as con:
+        await touch_app_user_profile(con, user)
+        await con.execute(
+            'INSERT OR IGNORE INTO race_participants(user_id,joined_at) VALUES(?,?)',
+            (uid, now)
+        )
+        await con.commit()
+    return {'ok': True, 'joined': True, 'message': 'Ты участвуешь в реферальной гонке!'}
+
+
+@app.get('/api/race')
+async def referral_race(mode: str = 'weekly', user=Depends(authorized_user)):
+    mode = 'all' if mode == 'all' else 'weekly'
+    uid = int(user['id'])
+    async with aiosqlite.connect(DB_PATH) as con:
+        await touch_app_user_profile(con, user)
+        cur = await con.execute('SELECT 1 FROM race_participants WHERE user_id=?', (uid,))
+        joined = bool(await cur.fetchone())
+        if mode == 'weekly':
+            date_filter = "AND datetime(r.created_at) >= datetime('now','-7 days')"
+        else:
+            date_filter = ''
+        cur = await con.execute(f"""SELECT rp.user_id,
+                COALESCE(NULLIF(p.display_name,''),NULLIF(p.username,''),'Участник') AS display_name,
+                COALESCE(p.username,''),COALESCE(p.photo_url,''),COUNT(r.user_id) AS refs
+            FROM race_participants rp
+            JOIN users u ON u.user_id=rp.user_id AND u.is_active=1
+            LEFT JOIN app_user_profiles p ON p.user_id=rp.user_id
+            LEFT JOIN users r ON r.referrer_id=rp.user_id AND r.is_active=1 {date_filter}
+            GROUP BY rp.user_id,p.display_name,p.username,p.photo_url
+            ORDER BY refs DESC,rp.joined_at ASC LIMIT 50""")
+        rows = await cur.fetchall()
+        cur = await con.execute('SELECT place,reward_cents,prize_type,skin_name FROM race_prizes ORDER BY place LIMIT 10')
+        prizes = await cur.fetchall()
+    prize_map = {int(x[0]): x for x in prizes}
+    leaderboard = []
+    for i, row in enumerate(rows):
+        place = i + 1
+        raw_name = (row[1] or row[2] or 'Участник').strip()
+        # Показываем только первое слово Telegram-имени, как в макете.
+        display_name = raw_name.split()[0] if raw_name.split() else 'Участник'
+        prize = prize_map.get(place, (place, 0, 'coins', ''))
+        refs = int(row[4] or 0)
+        leaderboard.append({
+            'place': place,
+            'telegram_id': int(row[0]),
+            'name': display_name,
+            'username': row[2] or '',
+            'avatar': row[3] or '',
+            'referrals': refs,
+            'points': refs * 100,
+            'prize_cents': int(prize[1] or 0),
+            'prize_type': prize[2] or 'coins',
+            'skin_name': prize[3] or ''
+        })
+    return {
+        'mode': mode,
+        'joined': joined,
+        'leaderboard': leaderboard,
+        'prizes': [{'place': p, 'reward_cents': v, 'prize_type': t or 'coins', 'skin_name': sn or ''} for p, v, t, sn in prizes]
+    }
+
+
+@app.post('/api/promocode/redeem')
+async def redeem_promocode(payload: dict, user=Depends(authorized_user)):
+    uid = int(user['id'])
+    code = str(payload.get('code', '')).strip().upper()[:64]
+    if not code:
+        raise HTTPException(400, 'Введи промокод')
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_promocode_schema(con)
+        await con.execute('BEGIN IMMEDIATE')
+        cur = await con.execute("SELECT id,code,case_id,max_uses,uses FROM app_case_promo_codes WHERE code=? AND active=1", (code,))
+        promo = await cur.fetchone()
+        if not promo:
+            await con.rollback(); raise HTTPException(404, 'Промокод не найден или отключён')
+        if int(promo[4]) >= int(promo[3]):
+            await con.rollback(); raise HTTPException(409, 'Лимит активаций промокода исчерпан')
+        cur = await con.execute('SELECT 1 FROM app_case_promo_redemptions WHERE promo_id=? AND user_id=?', (promo[0], uid))
+        if await cur.fetchone():
+            await con.rollback(); raise HTTPException(409, 'Ты уже активировал этот промокод')
+        case = next((c for c in (CASES + [PROMO_FREE_CASE, DAILY_FREE_CASE]) if c['id'] == promo[2]), None)
+        if not case and promo[2] == PROMO_FREE_CASE['id']:
+            case = PROMO_FREE_CASE
+        if not case:
+            await con.rollback(); raise HTTPException(400, 'Кейс промокода больше не существует')
+        drop = pick_item(case)
+        hash_name = market_hash_name(drop['name'], drop['kind'])
+        market = await get_steam_market_data(hash_name)
+        value = int(drop['value']); image = (market.get('image_url', '') if market else '') or await get_catalog_image(hash_name); price_source = 'case_value'
+        if image and not image.startswith('/static/skins/'):
+            image = await cache_skin_image(image, drop['name'])
+        await con.execute('INSERT INTO app_case_promo_redemptions(promo_id,user_id) VALUES(?,?)', (promo[0], uid))
+        await con.execute('UPDATE app_case_promo_codes SET uses=uses+1 WHERE id=?', (promo[0],))
+        await con.execute('INSERT INTO user_inventory(user_id,item_name,item_image,value_cents,status,source) VALUES(?,?,?,?,?,?)', (uid, hash_name, image, value, 'available', f'promo:{code}:{price_source}'))
+        await con.execute('INSERT INTO drop_feed(user_id,display_name,item_name,item_value,item_image) VALUES(?,?,?,?,?)', (uid, user.get('first_name', 'Игрок'), drop['name'], value, image))
+        await con.execute('INSERT INTO game_actions(user_id,game,amount,detail) VALUES(?,?,?,?)', (uid, 'promo_case', 0, json.dumps({'code': code, 'case': case['id'], 'item': drop['name'], 'value': value}, ensure_ascii=False)))
+        await con.commit()
+    return {'ok': True, 'code': code, 'case_name': case['name'], 'item': {'name': drop['name'], 'image_url': image, 'value_cents': value}}
+
+
+
+async def ensure_promocode_schema(con):
+    """Создаёт и безопасно мигрирует таблицы промокодов, сохраняя старые записи."""
+    await con.execute('BEGIN IMMEDIATE')
+    try:
+        cur = await con.execute('PRAGMA table_info(race_prizes)')
+        race_columns = {row[1] for row in await cur.fetchall()}
+        if 'prize_type' not in race_columns:
+            await con.execute("ALTER TABLE race_prizes ADD COLUMN prize_type TEXT NOT NULL DEFAULT 'coins'")
+        if 'skin_name' not in race_columns:
+            await con.execute("ALTER TABLE race_prizes ADD COLUMN skin_name TEXT NOT NULL DEFAULT ''")
+
+        await con.execute("""
+            CREATE TABLE IF NOT EXISTS daily_case_claims (
+                user_id INTEGER PRIMARY KEY,
+                claimed_at REAL NOT NULL
+            )
+        """)
+
+        await con.execute("""
+            CREATE TABLE IF NOT EXISTS app_case_promo_codes (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                code TEXT NOT NULL UNIQUE,
+                case_id TEXT NOT NULL,
+                max_uses INTEGER NOT NULL DEFAULT 1,
+                uses INTEGER NOT NULL DEFAULT 0,
+                active INTEGER NOT NULL DEFAULT 1,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+
+        cur = await con.execute('PRAGMA table_info(app_case_promo_codes)')
+        info = await cur.fetchall()
+        columns = {row[1] for row in info}
+        id_is_primary_key = any(row[1] == 'id' and int(row[5] or 0) == 1 for row in info)
+        required = {'id', 'code', 'case_id', 'max_uses', 'uses', 'active', 'created_at'}
+
+        # Старые версии могли создать app_case_promo_codes без id. CREATE TABLE IF NOT EXISTS
+        # такую таблицу не меняет, поэтому пересобираем её в правильном формате.
+        if not required.issubset(columns) or not id_is_primary_key:
+            if 'code' not in columns or 'case_id' not in columns:
+                raise RuntimeError(
+                    'Таблица app_case_promo_codes не содержит обязательные поля code/case_id; '
+                    'автоматическая миграция остановлена для защиты данных.'
+                )
+
+            id_expr = 'id' if 'id' in columns else 'rowid'
+            max_uses_expr = 'COALESCE(max_uses, 1)' if 'max_uses' in columns else '1'
+            uses_expr = 'COALESCE(uses, 0)' if 'uses' in columns else '0'
+            active_expr = 'COALESCE(active, 1)' if 'active' in columns else '1'
+            created_expr = 'COALESCE(created_at, CURRENT_TIMESTAMP)' if 'created_at' in columns else 'CURRENT_TIMESTAMP'
+
+            await con.execute('DROP TABLE IF EXISTS app_case_promo_codes__new')
+            await con.execute("""
+                CREATE TABLE app_case_promo_codes__new (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    code TEXT NOT NULL UNIQUE,
+                    case_id TEXT NOT NULL,
+                    max_uses INTEGER NOT NULL DEFAULT 1,
+                    uses INTEGER NOT NULL DEFAULT 0,
+                    active INTEGER NOT NULL DEFAULT 1,
+                    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                )
+            """)
+            await con.execute(f"""
+                INSERT INTO app_case_promo_codes__new
+                    (id, code, case_id, max_uses, uses, active, created_at)
+                SELECT {id_expr}, code, case_id, {max_uses_expr}, {uses_expr},
+                       {active_expr}, {created_expr}
+                FROM app_case_promo_codes
+                ORDER BY rowid
+            """)
+            await con.execute('DROP TABLE app_case_promo_codes')
+            await con.execute('ALTER TABLE app_case_promo_codes__new RENAME TO app_case_promo_codes')
+
+        await con.execute("""
+            CREATE TABLE IF NOT EXISTS app_case_promo_redemptions (
+                promo_id INTEGER NOT NULL,
+                user_id INTEGER NOT NULL,
+                redeemed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY(promo_id, user_id)
+            )
+        """)
+        await con.commit()
+    except Exception:
+        await con.rollback()
+        raise
+
+
+@app.get('/api/admin/promocodes')
+async def admin_promocodes(user=Depends(authorized_user)):
+    require_admin(user)
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_promocode_schema(con)
+        cur = await con.execute('SELECT id,code,case_id,max_uses,uses,active,created_at FROM app_case_promo_codes ORDER BY id DESC')
+        rows = await cur.fetchall()
+    return {'promocodes': [{'id':r[0],'code':r[1],'case_id':r[2],'max_uses':r[3],'uses':r[4],'active':bool(r[5]),'created_at':r[6]} for r in rows]}
+
+
+@app.post('/api/admin/promocodes')
+async def admin_create_promocode(payload: dict, user=Depends(authorized_user)):
+    require_admin(user)
+    code = str(payload.get('code', '') or '').strip().upper()[:64]
+    case_id = str(payload.get('case_id', '') or '').strip()
+
+    # Number(null) in JS becomes NaN and JSON.stringify(NaN) becomes null.
+    # Never let that reach int() and turn a bad form submission into HTTP 500.
+    raw_max_uses = payload.get('max_uses', 1)
+    try:
+        if raw_max_uses is None or str(raw_max_uses).strip() == '':
+            raise ValueError
+        max_uses = int(raw_max_uses)
+    except (TypeError, ValueError):
+        raise HTTPException(400, 'Количество активаций должно быть целым числом от 1 до 1 000 000')
+
+    if not code or not re.fullmatch(r'[A-Z0-9_-]{3,64}', code):
+        raise HTTPException(400, 'Промокод: только A-Z, 0-9, _ и -; длина 3–64')
+    if not case_id:
+        raise HTTPException(400, 'Выбери кейс для промокода')
+    if case_id != PROMO_FREE_CASE['id'] and not any(c['id'] == case_id for c in CASES):
+        raise HTTPException(400, 'Выбранный кейс не найден')
+    if max_uses < 1 or max_uses > 1000000:
+        raise HTTPException(400, 'Количество активаций должно быть от 1 до 1 000 000')
+
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_promocode_schema(con)
+        cur = None
+        try:
+            cur = await con.execute(
+                'INSERT INTO app_case_promo_codes(code,case_id,max_uses) VALUES(?,?,?)',
+                (code, case_id, max_uses)
+            )
+            await con.commit()
+        except aiosqlite.IntegrityError:
+            await con.rollback()
+            raise HTTPException(409, 'Такой промокод уже существует')
+        except Exception as exc:
+            await con.rollback()
+            # Do not hide unexpected DB errors as a generic 500.
+            raise HTTPException(500, f'Не удалось создать промокод: {exc}')
+    return {'ok': True, 'id': cur.lastrowid, 'code': code, 'case_id': case_id, 'max_uses': max_uses}
+
+
+@app.patch('/api/admin/promocodes/{promo_id}')
+async def admin_update_promocode(promo_id:int, payload:dict, user=Depends(authorized_user)):
+    require_admin(user)
+    active = 1 if payload.get('active', True) else 0
+    async with aiosqlite.connect(DB_PATH) as con:
+        await con.execute('UPDATE app_case_promo_codes SET active=? WHERE id=?', (active,promo_id)); await con.commit()
+    return {'ok': True}
+
+
+@app.get('/api/admin/tasks')
+async def admin_tasks(user=Depends(authorized_user)):
+    require_admin(user)
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_task_schema(con)
+        cur=await con.execute('SELECT id,title,description,reward_cents,active,task_type,channel_username FROM app_tasks ORDER BY id DESC')
+        rows=await cur.fetchall()
+    return {'tasks':[{'id':r[0],'title':r[1],'description':r[2],'reward_cents':r[3],'active':bool(r[4]),'task_type':r[5],'channel_username':r[6]} for r in rows]}
+
+
+@app.post('/api/admin/tasks')
+async def admin_create_task(payload:dict,user=Depends(authorized_user)):
+    require_admin(user)
+    title=str(payload.get('title','')).strip()[:120]
+    description=str(payload.get('description','')).strip()[:500]
+    reward=int(payload.get('reward_cents',0))
+    task_type=str(payload.get('task_type','manual'))
+    channel=str(payload.get('channel_username','')).strip().lstrip('@')
+    if task_type not in ('manual','telegram_subscription'):
+        raise HTTPException(400,'Неизвестный тип задания')
+    if task_type == 'telegram_subscription' and not channel:
+        raise HTTPException(400,'Для проверки подписки укажи username канала')
+    if not title or reward<1 or reward>100000000:
+        raise HTTPException(400,'Укажи название и корректную награду')
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_task_schema(con)
+        cur=await con.execute('INSERT INTO app_tasks(title,description,reward_cents,active,task_type,channel_username) VALUES(?,?,?,1,?,?)',(title,description,reward,task_type,channel))
+        await con.commit()
+        return {'ok':True,'id':cur.lastrowid}
+
+
+@app.patch('/api/admin/tasks/{task_id}')
+async def admin_update_task(task_id:int,payload:dict,user=Depends(authorized_user)):
+    require_admin(user)
+    active=1 if payload.get('active',True) else 0
+    async with aiosqlite.connect(DB_PATH) as con:
+        await con.execute('UPDATE app_tasks SET active=? WHERE id=?',(active,task_id)); await con.commit()
+    return {'ok':True}
+
+
+@app.put('/api/admin/race-prizes')
+async def admin_race_prizes(payload:dict,user=Depends(authorized_user)):
+    require_admin(user)
+    prizes=payload.get('prizes',[])
+    if len(prizes) != 10:
+        raise HTTPException(400,'Нужно передать призы для всех 10 мест')
+    async with aiosqlite.connect(DB_PATH) as con:
+        await con.execute('BEGIN IMMEDIATE')
+        for row in prizes:
+            place=int(row.get('place',0)); reward=int(row.get('reward_cents',0))
+            prize_type=str(row.get('prize_type','coins')).lower()
+            skin_name=str(row.get('skin_name','')).strip()[:160]
+            if not 1<=place<=10 or reward<0 or reward>100000000 or prize_type not in ('coins','skin'):
+                await con.rollback(); raise HTTPException(400,'Некорректный приз')
+            if prize_type=='skin' and not skin_name:
+                await con.rollback(); raise HTTPException(400,f'Укажи название скина для {place} места')
+            await con.execute("INSERT INTO race_prizes(place,reward_cents,prize_type,skin_name) VALUES(?,?,?,?) ON CONFLICT(place) DO UPDATE SET reward_cents=excluded.reward_cents,prize_type=excluded.prize_type,skin_name=excluded.skin_name",(place,reward,prize_type,skin_name))
+        await con.commit()
+    return {'ok':True}
+
+
+# =========================================================
+# ADMIN BROADCAST CENTER
+# =========================================================
+
+BROADCAST_DIR = WEB_DIR / 'broadcasts'
+BROADCAST_DIR.mkdir(parents=True, exist_ok=True)
+_broadcast_jobs = {}
+
+
+def _broadcast_keyboard(buttons):
+    rows = []
+    for item in buttons:
+        label = str(item.get('text', '')).strip()[:64]
+        url = str(item.get('url', '')).strip()
+        if not label or not re.match(r'^https://[^\s]+$', url, re.I):
+            raise HTTPException(400, 'Каждая кнопка должна содержать название и HTTPS-ссылку')
+        rows.append([{'text': label, 'url': url}])
+    if len(rows) > 20:
+        raise HTTPException(400, 'Можно добавить не более 20 кнопок')
+    return {'inline_keyboard': rows} if rows else None
+
+
+async def _telegram_send_broadcast(chat_id, campaign, test=False):
+    if not BOT_TOKEN:
+        raise RuntimeError('На сервере не настроен BOT_TOKEN')
+    buttons = json.loads(campaign['buttons_json'] or '[]')
+    markup = _broadcast_keyboard(buttons) if buttons else None
+    base = f'https://api.telegram.org/bot{BOT_TOKEN}/'
+    timeout = aiohttp.ClientTimeout(total=90)
+    async with aiohttp.ClientSession(timeout=timeout) as session:
+        media_type = campaign['media_type']
+        media_path = campaign['media_path']
+        text = campaign['message_text']
+        if media_type and media_path and Path(media_path).is_file():
+            method = {'photo':'sendPhoto','video':'sendVideo','animation':'sendAnimation'}.get(media_type)
+            if not method:
+                raise RuntimeError('Неизвестный тип вложения')
+            caption = text if len(text) <= 1024 else ''
+            form = aiohttp.FormData()
+            form.add_field('chat_id', str(chat_id))
+            form.add_field('caption', caption)
+            form.add_field('parse_mode', 'HTML')
+            if markup:
+                form.add_field('reply_markup', json.dumps(markup, ensure_ascii=False))
+            with open(media_path, 'rb') as media_file:
+                form.add_field({'photo':'photo','video':'video','animation':'animation'}[media_type], media_file, filename=Path(media_path).name, content_type=mimetypes.guess_type(media_path)[0] or 'application/octet-stream')
+                async with session.post(base + method, data=form) as resp:
+                    data = await resp.json(content_type=None)
+            if not data.get('ok'):
+                raise RuntimeError(str(data.get('description', 'Telegram API error'))[:300])
+            if text and not caption:
+                payload = {'chat_id':chat_id,'text':text,'parse_mode':'HTML','disable_web_page_preview':True}
+                if markup: payload['reply_markup'] = markup
+                async with session.post(base+'sendMessage', json=payload) as resp:
+                    data = await resp.json(content_type=None)
+                if not data.get('ok'):
+                    raise RuntimeError(str(data.get('description', 'Telegram API error'))[:300])
+        else:
+            payload = {'chat_id':chat_id,'text':text,'parse_mode':'HTML','disable_web_page_preview':True}
+            if markup: payload['reply_markup'] = markup
+            async with session.post(base+'sendMessage', json=payload) as resp:
+                data = await resp.json(content_type=None)
+            if not data.get('ok'):
+                raise RuntimeError(str(data.get('description', 'Telegram API error'))[:300])
+
+
+async def _run_broadcast(broadcast_id):
+    try:
+        async with aiosqlite.connect(DB_PATH) as con:
+            con.row_factory = aiosqlite.Row
+            cur = await con.execute('SELECT * FROM app_broadcasts WHERE id=?', (broadcast_id,))
+            campaign = await cur.fetchone()
+            if not campaign: return
+            campaign = dict(campaign)
+            cur = await con.execute("SELECT id,user_id FROM app_broadcast_recipients WHERE broadcast_id=? AND status='pending' ORDER BY id", (broadcast_id,))
+            recipients = await cur.fetchall()
+        for rec in recipients:
+            try:
+                await _telegram_send_broadcast(int(rec['user_id']), campaign)
+                status, error = 'sent', ''
+            except Exception as exc:
+                status, error = 'failed', str(exc)[:300]
+            async with aiosqlite.connect(DB_PATH) as con:
+                await con.execute('UPDATE app_broadcast_recipients SET status=?,error=?,sent_at=CURRENT_TIMESTAMP WHERE id=?', (status,error,rec['id']))
+                if status == 'sent':
+                    await con.execute('UPDATE app_broadcasts SET sent=sent+1 WHERE id=?', (broadcast_id,))
+                else:
+                    await con.execute('UPDATE app_broadcasts SET failed=failed+1 WHERE id=?', (broadcast_id,))
+                await con.commit()
+            # Telegram recommends avoiding bursts; 20 messages/second leaves headroom.
+            await asyncio.sleep(0.05)
+        async with aiosqlite.connect(DB_PATH) as con:
+            await con.execute("UPDATE app_broadcasts SET status='completed',finished_at=CURRENT_TIMESTAMP WHERE id=?", (broadcast_id,))
+            await con.commit()
+    except Exception:
+        async with aiosqlite.connect(DB_PATH) as con:
+            await con.execute("UPDATE app_broadcasts SET status='paused' WHERE id=?", (broadcast_id,))
+            await con.commit()
+    finally:
+        _broadcast_jobs.pop(broadcast_id, None)
+
+
+@app.get('/api/admin/broadcasts')
+async def admin_list_broadcasts(user=Depends(authorized_user)):
+    require_admin(user)
+    async with aiosqlite.connect(DB_PATH) as con:
+        con.row_factory = aiosqlite.Row
+        cur = await con.execute('SELECT id,title,target,status,total,sent,failed,created_at FROM app_broadcasts ORDER BY id DESC LIMIT 30')
+        rows = [dict(r) for r in await cur.fetchall()]
+    return {'campaigns':rows}
+
+
+@app.post('/api/admin/broadcasts')
+async def admin_create_broadcast(payload:dict,user=Depends(authorized_user)):
+    require_admin(user)
+    title = str(payload.get('title','Рассылка')).strip()[:100] or 'Рассылка'
+    message = str(payload.get('text','')).strip()
+    target = str(payload.get('target','all'))
+    media_type = str(payload.get('media_type',''))
+    media_data = str(payload.get('media_data',''))
+    media_name = str(payload.get('media_name','')).strip()[:160]
+    buttons = payload.get('buttons', [])
+    if not message: raise HTTPException(400,'Добавь текст сообщения')
+    if len(message) > 4096: raise HTTPException(400,'Текст не должен превышать 4096 символов')
+    if target not in ('all','active_7d'): raise HTTPException(400,'Неизвестная аудитория')
+    if media_type not in ('','photo','video','animation'): raise HTTPException(400,'Неизвестный тип вложения')
+    if not isinstance(buttons,list): raise HTTPException(400,'Некорректные кнопки')
+    _broadcast_keyboard(buttons) if buttons else None
+    media_path = ''
+    if media_data:
+        try: raw = base64.b64decode(media_data, validate=True)
+        except Exception: raise HTTPException(400,'Не удалось прочитать файл вложения')
+        max_size = 10*1024*1024 if media_type=='photo' else 20*1024*1024
+        if len(raw) > max_size: raise HTTPException(413,'Файл слишком большой для Telegram')
+        ext = Path(media_name).suffix.lower()
+        allowed = { 'photo':{'.jpg','.jpeg','.png'}, 'video':{'.mp4'}, 'animation':{'.gif'} }
+        if ext not in allowed.get(media_type,set()): raise HTTPException(400,'Формат файла не соответствует типу вложения')
+        filename = f'{secrets.token_hex(16)}{ext}'
+        media_path = str(BROADCAST_DIR / filename)
+        Path(media_path).write_bytes(raw)
+    elif media_type:
+        raise HTTPException(400,'Выбран тип вложения, но файл не загружен')
+    async with aiosqlite.connect(DB_PATH) as con:
+        cur = await con.execute('INSERT INTO app_broadcasts(title,message_text,target,media_type,media_path,media_name,buttons_json) VALUES(?,?,?,?,?,?,?)', (title,message,target,media_type,media_path,media_name,json.dumps(buttons,ensure_ascii=False)))
+        await con.commit()
+        return {'ok':True,'id':cur.lastrowid}
+
+
+@app.post('/api/admin/broadcasts/{broadcast_id}/test')
+async def admin_test_broadcast(broadcast_id:int,user=Depends(authorized_user)):
+    require_admin(user)
+    async with aiosqlite.connect(DB_PATH) as con:
+        con.row_factory=aiosqlite.Row
+        cur = await con.execute('SELECT * FROM app_broadcasts WHERE id=?', (broadcast_id,))
+        row = await cur.fetchone()
+    if not row: raise HTTPException(404,'Рассылка не найдена')
+    try: await _telegram_send_broadcast(ADMIN_ID, dict(row), test=True)
+    except Exception as exc: raise HTTPException(502,f'Не удалось отправить тест: {str(exc)[:250]}')
+    return {'ok':True}
+
+
+@app.post('/api/admin/broadcasts/{broadcast_id}/start')
+async def admin_start_broadcast(broadcast_id:int,user=Depends(authorized_user)):
+    require_admin(user)
+    if not BOT_TOKEN: raise HTTPException(503,'На сервере не настроен BOT_TOKEN')
+    if broadcast_id in _broadcast_jobs and not _broadcast_jobs[broadcast_id].done():
+        raise HTTPException(409,'Эта рассылка уже выполняется')
+    async with aiosqlite.connect(DB_PATH) as con:
+        await con.execute('BEGIN IMMEDIATE')
+        cur = await con.execute('SELECT target,status FROM app_broadcasts WHERE id=?', (broadcast_id,))
+        row = await cur.fetchone()
+        if not row: await con.rollback(); raise HTTPException(404,'Рассылка не найдена')
+        if row[1] not in ('draft','paused'): await con.rollback(); raise HTTPException(409,'Эту рассылку нельзя запустить повторно')
+        cur = await con.execute('SELECT COUNT(*) FROM app_broadcast_recipients WHERE broadcast_id=?', (broadcast_id,))
+        existing = (await cur.fetchone())[0]
+        if not existing:
+            if row[0]=='active_7d':
+                cur = await con.execute('SELECT u.user_id FROM users u JOIN app_presence p ON p.user_id=u.user_id WHERE u.is_active=1 AND p.last_seen>=?', (time.time()-7*86400,))
+            else:
+                cur = await con.execute('SELECT user_id FROM users WHERE is_active=1')
+            ids = [int(r[0]) for r in await cur.fetchall()]
+            await con.executemany('INSERT OR IGNORE INTO app_broadcast_recipients(broadcast_id,user_id) VALUES(?,?)', [(broadcast_id,x) for x in ids])
+        cur = await con.execute("SELECT COUNT(*) FROM app_broadcast_recipients WHERE broadcast_id=? AND status='pending'", (broadcast_id,))
+        total_pending = (await cur.fetchone())[0]
+        cur = await con.execute("SELECT COUNT(*) FROM app_broadcast_recipients WHERE broadcast_id=?", (broadcast_id,))
+        total = (await cur.fetchone())[0]
+        if total == 0: await con.rollback(); raise HTTPException(400,'В выбранной аудитории нет пользователей')
+        await con.execute("UPDATE app_broadcasts SET status='sending',total=?,started_at=COALESCE(started_at,CURRENT_TIMESTAMP) WHERE id=?", (total,broadcast_id))
+        await con.commit()
+    task = asyncio.create_task(_run_broadcast(broadcast_id))
+    _broadcast_jobs[broadcast_id] = task
+    return {'ok':True,'total':total,'pending':total_pending}
