@@ -1341,7 +1341,8 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
     </div>
 
     <button class="primary-btn upgrade-launch-btn" id="upgradeBtn" onclick="doUpgrade()">⚡ ЗАПУСТИТЬ АПГРЕЙД</button>
-    <div class="upgrade-launch-note">КОМИССИЯ 15% · RTP 40–60% · РЕЗУЛЬТАТ НА СЕРВЕРЕ</div>
+    <div class="panel" style="padding:10px;margin:8px auto;max-width:430px"><label class="small-label" for="upgradeAddBalance">ДОБАВИТЬ К СТАВКЕ, 🌑</label><input class="trade-input" id="upgradeAddBalance" type="number" min="0" step="0.01" value="0" placeholder="0" oninput="updateChance()"></div>
+    <div class="upgrade-launch-note">RTP 70% · ДОПОЛНИТЕЛЬНАЯ СТАВКА УВЕЛИЧИВАЕТ ШАНС · РЕЗУЛЬТАТ НА СЕРВЕРЕ</div>
 
     <div class="upgrade-layout">
         <div class="upgrade-panel">
@@ -2131,6 +2132,7 @@ async function loadInventory() {
         const data = await api('/api/inventory');
 
         inventory = data.items || [];
+        window.inventoryStats = data.stats || {opened_cases:0,upgrades:0,activated_promocodes:0};
 
         renderInventory();
 
@@ -2146,19 +2148,14 @@ function renderInventory() {
 
     const el = document.getElementById('inventoryList');
 
+    const stats = window.inventoryStats || {opened_cases:0,upgrades:0,activated_promocodes:0};
     if (!inventory.length) {
-
-        el.innerHTML = `
-            <div class="panel empty">
-                🎒 ТВОЙ ИНВЕНТАРЬ ПОКА ПУСТ.<br><br>
-                Открой кейс и получи первый предмет!
-            </div>
-        `;
-
+        el.innerHTML = `<div class="panel" style="padding:12px;margin:10px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center"><div><b>${Number(stats.opened_cases||0)}</b><small class="muted" style="display:block">Открыто кейсов</small></div><div><b>${Number(stats.upgrades||0)}</b><small class="muted" style="display:block">Апгрейдов</small></div><div><b>${Number(stats.activated_promocodes||0)}</b><small class="muted" style="display:block">Промокодов</small></div></div><div class="panel empty">🎒 ТВОЙ ИНВЕНТАРЬ ПОКА ПУСТ.<br><br>Открой кейс и получи первый предмет!</div>`;
         return;
     }
 
-    el.innerHTML = inventory.map(x => {
+    const statsHtml = `<div class="panel" style="padding:12px;margin:10px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center"><div><b>${Number(stats.opened_cases||0)}</b><small class="muted" style="display:block">Открыто кейсов</small></div><div><b>${Number(stats.upgrades||0)}</b><small class="muted" style="display:block">Апгрейдов</small></div><div><b>${Number(stats.activated_promocodes||0)}</b><small class="muted" style="display:block">Промокодов</small></div></div>`;
+    el.innerHTML = statsHtml + inventory.map(x => {
 
         const status = x.status === 'available'
             ? 'Доступен'
@@ -2183,6 +2180,7 @@ function renderInventory() {
 
                     ${x.status === 'available' ? `
                         <button onclick="sellItem(${x.id})">ПРОДАТЬ</button>
+                        <button onclick="exchangeItem(${x.id})">ОБМЕНЯТЬ</button>
                         ${Number(x.value_cents||0) >= 8500
                             ? `<button onclick="withdraw(${x.id})">ВЫВЕСТИ</button>`
                             : `<button disabled title="Минимальная стоимость — 85 🌑">МИНИМУМ 85 🌑</button>`}
@@ -2196,6 +2194,18 @@ function renderInventory() {
     }).join('');
 }
 
+
+async function exchangeItem(id) {
+    const item = inventory.find(x => Number(x.id) === Number(id));
+    if (!item) return;
+    const name = prompt(`Введи точное название скина из каталога апгрейдов. Новый предмет должен стоить не дороже ${money(item.value_cents)} 🌑:`, '');
+    if (!name) return;
+    try {
+        const result = await api('/api/inventory/exchange', 'POST', {item_id:id, target_name:name.trim()});
+        notify(result.message || 'Обмен выполнен');
+        await loadInventory(); await loadMe();
+    } catch(e) { notify(e.message); }
+}
 
 async function sellItem(id) {
     if (!confirm('Продать предмет по зафиксированной цене и получить луны на баланс?')) return;
@@ -2348,30 +2358,18 @@ function selectTargetFromElement(el) {
 
 
 function updateChance() {
-
     let chance = 0;
-
-    if (selectedSource && selectedTarget) {
-
-        chance = Math.max(
-            1,
-            Math.min(
-                90,
-                Math.floor(
-                    selectedSource.value_cents *
-                    0.90 *
-                    100 /
-                    selectedTarget.value_cents
-                )
-            )
-        );
+    const addMoon = Math.max(0, Number(document.getElementById('upgradeAddBalance')?.value || 0));
+    if (selectedSource && selectedTarget && Number(selectedTarget.value_cents) > Number(selectedSource.value_cents)) {
+        chance = Math.max(0.01, Math.min(90, Math.round(((Number(selectedSource.value_cents) + Math.round(addMoon*100)) * 0.70 / Number(selectedTarget.value_cents)) * 10000) / 100));
     }
-
     const wheel = document.getElementById('upgradeAnimation');
     if (wheel) {
         wheel.style.setProperty('--chance-angle', (chance * 3.6) + 'deg');
-        document.getElementById('wheelChance').textContent = chance + '%';
+        document.getElementById('wheelChance').textContent = chance.toFixed(2).replace(/\.00$/,'') + '%';
     }
+    const btn=document.getElementById('upgradeBtn');
+    if(btn) btn.disabled=!!(selectedSource && selectedTarget && Number(selectedTarget.value_cents)<=Number(selectedSource.value_cents));
 }
 
 
@@ -2404,7 +2402,8 @@ async function doUpgrade() {
         // Сервер принимает решение о выигрыше.
         const result = await api('/api/upgrade', 'POST', {
             item_id:selectedSource.id,
-            target_name:selectedTarget.name
+            target_name:selectedTarget.name,
+            add_balance_cents:Math.round(Math.max(0, Number(document.getElementById('upgradeAddBalance')?.value || 0))*100)
         });
 
         // Outcome is decided by backend; animation only visualizes that outcome.
