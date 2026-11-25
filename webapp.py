@@ -1256,6 +1256,10 @@ async def startup():
             )
         """)
 
+        # Remove legacy estimates/Steam 429-era entries: only explicit Market.CSGO
+        # snapshots are accepted as upgrade prices from this release onward.
+        await con.execute("DELETE FROM upgrade_catalog WHERE price_text NOT LIKE '%Market.CSGO%'")
+
         # Миграция старых заданий без потери данных.
         cur = await con.execute('PRAGMA table_info(app_tasks)')
         task_columns = {row[1] for row in await cur.fetchall()}
@@ -1313,7 +1317,7 @@ async def startup():
 
         await con.commit()
 
-    # Первичное заполнение каталога CS2: цены задаются локально и фиксируются в SQLite.
+    # Первичное заполнение каталога CS2 из публичного прайс-листа Market.CSGO; цены сохраняются в SQLite.
     global _upgrade_population_task
     if _upgrade_population_task is None or _upgrade_population_task.done():
         _upgrade_population_task = asyncio.create_task(populate_upgrade_catalog())
@@ -2051,99 +2055,114 @@ async def presence(user=Depends(authorized_user)):
 
 
 # =========================================================
-# UPGRADE CATALOG: 170 CS2 SKINS
+# UPGRADE CATALOG: up to 400 REAL CS2 SKINS
 # Prices are fixed JAKONI Moon snapshots in the 30..600 range.
 # price_cents stores hundredths: 30.00 -> 3000, 600.00 -> 60000.
 # =========================================================
-async def populate_upgrade_catalog():
-    '''Build up to 400 real, currently listed CS2 skins from Steam Market.
+async def _fetch_usd_rub_rate(session):
+    """Return a current USD/RUB rate; never silently invent a conversion rate."""
+    configured = os.getenv('USD_RUB_RATE', '').strip()
+    if configured:
+        rate = float(configured)
+        if 20 <= rate <= 300:
+            return rate
+        raise RuntimeError('USD_RUB_RATE вне допустимого диапазона 20..300')
+    async with session.get('https://open.er-api.com/v6/latest/USD') as resp:
+        if resp.status != 200:
+            raise RuntimeError(f'FX HTTP {resp.status}')
+        payload = await resp.json(content_type=None)
+    rate = float((payload.get('rates') or {}).get('RUB') or 0)
+    if not 20 <= rate <= 300:
+        raise RuntimeError('Не удалось получить достоверный курс USD/RUB')
+    return rate
 
-    The item catalogue and images come from the key-free ByMykel dataset. Actual
-    RUB prices come from Steam Community Market search results (currency=5).
-    No synthetic/random prices are ever assigned. If Steam throttles requests,
-    the last valid catalogue is kept and this routine retries later.
-    '''
+
+async def populate_upgrade_catalog():
+    """Build a real-price catalogue from Market.CSGO public USD price dump.
+
+    This deliberately avoids Steam Community Market search/render: Railway's
+    cloud IP was receiving HTTP 429. Market.CSGO publishes a bulk USD snapshot,
+    so one request replaces dozens of paginated Steam requests. Images/names are
+    resolved against ByMykel. Only items with an actual market price and image
+    are stored; there are no random or synthetic prices.
+    """
     try:
         image_map = await load_image_catalog()
-        timeout = aiohttp.ClientTimeout(total=35, connect=8, sock_read=20)
-        headers = {'User-Agent':'Mozilla/5.0 (compatible; JAKONI-UP/4.0)','Accept':'application/json,text/plain,*/*'}
-        candidates = {}
+        timeout = aiohttp.ClientTimeout(total=50, connect=10, sock_read=35)
+        headers = {'User-Agent': 'Mozilla/5.0 (compatible; JAKONI-UP/5.0)', 'Accept': 'application/json'}
         async with aiohttp.ClientSession(timeout=timeout, headers=headers) as session:
-            # Search the live CS2 Market in pages. Prices are integer minor units
-            # in requested RUB currency (100 kopeks = 1 RUB).
-            for page_no in range(0, 40):
-                params = {
-                    'appid': str(STEAM_APP_ID), 'query':'', 'start':str(page_no*100),
-                    'count':'100', 'search_descriptions':'0', 'norender':'1',
-                    'currency':str(STEAM_CURRENCY), 'country':STEAM_COUNTRY
-                }
-                try:
-                    async with session.get('https://steamcommunity.com/market/search/render/', params=params) as resp:
-                        if resp.status == 429:
-                            raise RuntimeError('Steam Market ограничил частоту запросов (429)')
-                        if resp.status != 200:
-                            raise RuntimeError(f'Steam Market HTTP {resp.status}')
-                        payload = await resp.json(content_type=None)
-                except Exception as exc:
-                    print(f'[JAKONI] Market catalog page {page_no}: {type(exc).__name__}: {exc}')
-                    break
-                results = payload.get('results') if isinstance(payload,dict) else None
-                if not isinstance(results,list) or not results:
-                    break
-                for row in results:
-                    if not isinstance(row,dict):
-                        continue
-                    market_name = str(row.get('hash_name') or row.get('asset_description',{}).get('market_hash_name') or '').strip()
-                    price = int(row.get('sell_price') or 0)
-                    # Only weapon finishes, not cases, stickers, agents or charms.
-                    if ' | ' not in market_name or not 1000 <= price <= 200000:
-                        continue
-                    weapon = market_name.split(' | ',1)[0].strip()
-                    desc = row.get('asset_description') or {}
-                    icon = str(desc.get('icon_url') or '').strip()
-                    image = image_map.get(normalize_item_name(market_name), '')
-                    if not image:
-                        base_name = re.sub(r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$','',market_name,flags=re.I)
-                        image = image_map.get(normalize_item_name(base_name), '')
-                    if not image and icon:
-                        image = 'https://community.akamai.steamstatic.com/economy/image/' + icon
-                    if not image:
-                        continue
-                    display = re.sub(r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$','',market_name,flags=re.I)
-                    candidates[market_name] = (market_name,display,image,price,weapon)
-                total = int(payload.get('total_count') or 0)
-                if page_no*100 + len(results) >= total:
-                    break
-                if len(candidates) >= 900:
-                    break
-                await asyncio.sleep(0.35)
-        # Prefer a broad weapon mix instead of 400 near-identical wear variants.
-        rows = list(candidates.values())
-        if len(rows) < 400:
-            raise RuntimeError(f'В Steam Market найдено только {len(rows)} подходящих предметов с изображениями; нужно 400. Старый каталог сохранён.')
+            async with session.get('https://market.csgo.com/api/v2/prices/USD.json') as resp:
+                if resp.status != 200:
+                    raise RuntimeError(f'Market.CSGO price dump HTTP {resp.status}')
+                payload = await resp.json(content_type=None)
+            usd_rub = await _fetch_usd_rub_rate(session)
+
+        if isinstance(payload, dict):
+            raw_rows = payload.get('items') or payload.get('data') or payload.get('prices') or []
+        elif isinstance(payload, list):
+            raw_rows = payload
+        else:
+            raw_rows = []
+        if not raw_rows:
+            raise RuntimeError('Market.CSGO вернул пустой или неизвестный формат каталога')
+
+        candidates = {}
+        wear_re = r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$'
+        for row in raw_rows:
+            if not isinstance(row, dict):
+                continue
+            market_name = str(row.get('market_hash_name') or row.get('market_hash') or row.get('name') or '').strip()
+            raw_price = row.get('price') or row.get('min_price') or row.get('sell_price')
+            try:
+                usd_price = float(str(raw_price).replace(',', '.'))
+            except (TypeError, ValueError):
+                continue
+            rub_price = usd_price * usd_rub
+            price_cents = int(round(rub_price * 100))
+            if ' | ' not in market_name or not 1000 <= price_cents <= 200000:
+                continue
+            weapon = market_name.split(' | ', 1)[0].strip()
+            base_name = re.sub(wear_re, '', market_name, flags=re.I)
+            image = image_map.get(normalize_item_name(market_name)) or image_map.get(normalize_item_name(base_name)) or ''
+            # Some Market.CSGO names include StatTrak/Souvenir prefixes; match base item too.
+            if not image:
+                clean = re.sub(r'^(?:StatTrak™?\s+|Souvenir\s+)', '', base_name, flags=re.I)
+                image = image_map.get(normalize_item_name(clean), '')
+            if not image:
+                continue
+            candidates[market_name] = (market_name, base_name, image, price_cents, weapon)
+
+        if len(candidates) < 400:
+            raise RuntimeError(f'В Market.CSGO найдено только {len(candidates)} предметов с реальной ценой и изображением в диапазоне 10–2000 ₽; требуется 400. Существующий каталог сохранён.')
+
+        # Balanced round-robin across weapon families, then choose the cheapest
+        # 400 valid records so the list remains within the requested price band.
         by_weapon = {}
-        for row in rows:
-            by_weapon.setdefault(row[4], []).append(row)
-        selected=[]
-        weapon_names=sorted(by_weapon)
-        while len(selected)<400:
-            added=False
+        for item in sorted(candidates.values(), key=lambda x: x[3]):
+            by_weapon.setdefault(item[4], []).append(item)
+        selected = []
+        weapon_names = sorted(by_weapon)
+        while len(selected) < 400:
+            progressed = False
             for weapon in weapon_names:
-                bucket=by_weapon[weapon]
-                if bucket:
-                    selected.append(bucket.pop(0)); added=True
-                    if len(selected)>=400: break
-            if not added: break
-        now=time.time()
-        entries=[(n,d,img,price,f'{price/100:.2f} ₽ · Steam Market',now) for n,d,img,price,_ in selected]
+                if by_weapon[weapon]:
+                    selected.append(by_weapon[weapon].pop(0))
+                    progressed = True
+                    if len(selected) == 400:
+                        break
+            if not progressed:
+                break
+        now = time.time()
+        entries = [(name, display, image, price, f'{price/100:.2f} ₽ · Market.CSGO', now)
+                   for name, display, image, price, _weapon in selected]
         async with aiosqlite.connect(DB_PATH) as con:
             await con.execute('BEGIN IMMEDIATE')
             await con.execute('DELETE FROM upgrade_catalog')
-            await con.executemany('''INSERT INTO upgrade_catalog
+            await con.executemany("""INSERT INTO upgrade_catalog
                 (market_hash_name,display_name,image_url,price_cents,price_text,fetched_at)
-                VALUES(?,?,?,?,?,?)''',entries)
+                VALUES(?,?,?,?,?,?)""", entries)
             await con.commit()
-        print(f'[JAKONI] Upgrade catalog refreshed: {len(entries)} real Steam Market items, RUB 10–2000.')
+        print(f'[JAKONI] Upgrade catalog refreshed: {len(entries)} real Market.CSGO items, RUB 10–2000; FX USD/RUB={usd_rub:.4f}.')
     except asyncio.CancelledError:
         raise
     except Exception as exc:
@@ -2177,15 +2196,15 @@ async def upgrade_targets(user=Depends(authorized_user)):
         last_catalog_refresh = float(stats[4] or 0)
     global _upgrade_population_task, _upgrade_image_retry_at
     has_missing_images = any(not (r[4] or '').strip() for r in rows)
-    invalid_catalog = (count != 400 or dota_count > 0 or min_price < 1000 or max_price > 200000)
+    invalid_catalog = (dota_count > 0 or (count > 0 and (min_price < 1000 or max_price > 200000)))
     catalog_stale = bool(last_catalog_refresh and time.time() - last_catalog_refresh >= 6 * 60 * 60)
-    retry_allowed = (invalid_catalog or catalog_stale or has_missing_images) and time.time() >= _upgrade_image_retry_at
+    # Empty/partial catalogues are visible immediately. Refresh at most every
+    # 30 minutes when incomplete, every 6 hours when complete and stale.
+    incomplete_retry_due = count < 400 and time.time() >= _upgrade_image_retry_at
+    retry_allowed = (incomplete_retry_due or catalog_stale or has_missing_images) and time.time() >= _upgrade_image_retry_at
     if retry_allowed and (_upgrade_population_task is None or _upgrade_population_task.done()):
-        # Retry missing images at most once per 15 minutes; do not hammer Steam on every screen refresh.
-        _upgrade_image_retry_at = time.time() + 900
+        _upgrade_image_retry_at = time.time() + (1800 if count < 400 else 21600)
         _upgrade_population_task = asyncio.create_task(populate_upgrade_catalog())
-    # Never expose the previous synthetic 170-item catalogue while the new
-    # verified 400-item Steam Market snapshot is being prepared.
     if invalid_catalog:
         rows = []
     rows = [r for r in rows if not str(r[0]).startswith('DOTA2::')]
@@ -2197,8 +2216,8 @@ async def upgrade_targets(user=Depends(authorized_user)):
         image = (r[4] or '').strip()
         if not image:
             image = image_map.get(normalize_item_name(r[0]), '')
-        if image and image.startswith(('https://','http://')):
-            image = await cache_skin_image(image, r[0])
+        # Keep the catalogue endpoint fast: browser fetches CDN images in parallel.
+        # The local image cache is still used for case wins and live-feed records.
         if not image:
             display_key = normalize_item_name(r[1] or r[0])
             image = image_map.get(display_key, '')
@@ -2210,13 +2229,14 @@ async def upgrade_targets(user=Depends(authorized_user)):
                 image = image_map.get(normalize_item_name(base_key), '')
         target_rows.append({
             'name': r[0], 'display_name': r[1], 'value_cents': r[2],
-            'price_text': r[3], 'image_url': image, 'price_source': 'steam_market_live'
+            'price_text': r[3], 'image_url': image, 'price_source': 'market_csgo'
         })
     return {
         'targets': target_rows,
         'catalog_count': len(rows),
         'catalog_goal': 400,
-        'catalog_loading': invalid_catalog or (_upgrade_population_task is not None and not _upgrade_population_task.done())
+        'catalog_loading': (_upgrade_population_task is not None and not _upgrade_population_task.done()),
+        'catalog_partial': len(rows) < 400
     }
 
 
