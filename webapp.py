@@ -17,7 +17,7 @@ from decimal import Decimal
 
 import aiosqlite
 from fastapi import FastAPI, Header, HTTPException, Depends
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -1404,6 +1404,12 @@ async def startup():
             await con.execute("ALTER TABLE app_tasks ADD COLUMN task_type TEXT NOT NULL DEFAULT 'manual'")
         if 'channel_username' not in task_columns:
             await con.execute("ALTER TABLE app_tasks ADD COLUMN channel_username TEXT NOT NULL DEFAULT ''")
+        if 'task_link' not in task_columns:
+            await con.execute("ALTER TABLE app_tasks ADD COLUMN task_link TEXT NOT NULL DEFAULT ''")
+        if 'channel_photo_url' not in task_columns:
+            await con.execute("ALTER TABLE app_tasks ADD COLUMN channel_photo_url TEXT NOT NULL DEFAULT ''")
+        await con.execute("CREATE TABLE IF NOT EXISTS daily_username_claims (user_id INTEGER NOT NULL, claim_date TEXT NOT NULL, claimed_at REAL NOT NULL, PRIMARY KEY(user_id,claim_date))")
+        await con.execute("CREATE TABLE IF NOT EXISTS task_submissions (id INTEGER PRIMARY KEY AUTOINCREMENT,user_id INTEGER NOT NULL,task_id INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'pending',submitted_at REAL NOT NULL,reviewed_at REAL NOT NULL DEFAULT 0,UNIQUE(user_id,task_id))")
 
         # Создаём строки призов, чтобы админ всегда видел все 10 мест.
         for place in range(1, 11):
@@ -3011,6 +3017,17 @@ async def ensure_task_schema(con):
         await con.execute("ALTER TABLE app_tasks ADD COLUMN task_type TEXT NOT NULL DEFAULT 'manual'")
     if 'channel_username' not in cols:
         await con.execute("ALTER TABLE app_tasks ADD COLUMN channel_username TEXT NOT NULL DEFAULT ''")
+    if 'task_link' not in cols:
+        await con.execute("ALTER TABLE app_tasks ADD COLUMN task_link TEXT NOT NULL DEFAULT ''")
+    if 'channel_photo_url' not in cols:
+        await con.execute("ALTER TABLE app_tasks ADD COLUMN channel_photo_url TEXT NOT NULL DEFAULT ''")
+    await con.execute("""CREATE TABLE IF NOT EXISTS daily_username_claims (
+        user_id INTEGER NOT NULL, claim_date TEXT NOT NULL, claimed_at REAL NOT NULL,
+        PRIMARY KEY(user_id, claim_date))""")
+    await con.execute("""CREATE TABLE IF NOT EXISTS task_submissions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, task_id INTEGER NOT NULL,
+        status TEXT NOT NULL DEFAULT 'pending', submitted_at REAL NOT NULL, reviewed_at REAL NOT NULL DEFAULT 0,
+        UNIQUE(user_id,task_id))""")
     await con.execute("""CREATE TABLE IF NOT EXISTS task_claims (
         user_id INTEGER NOT NULL, task_id INTEGER NOT NULL,
         claimed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -3062,16 +3079,18 @@ async def get_tasks(user=Depends(authorized_user)):
             await ensure_task_schema(con)
             cur = await con.execute('''
                 SELECT id,title,description,reward_cents,
-                       COALESCE(task_type,'manual'),COALESCE(channel_username,'')
+                       COALESCE(task_type,'manual'),COALESCE(channel_username,''),COALESCE(task_link,''),COALESCE(channel_photo_url,'')
                 FROM app_tasks WHERE active=1 ORDER BY id DESC
             ''')
             rows = await cur.fetchall()
             cur = await con.execute('SELECT task_id FROM task_claims WHERE user_id=?', (uid,))
             claimed = {int(row[0]) for row in await cur.fetchall()}
+            cur = await con.execute("SELECT task_id FROM task_submissions WHERE user_id=? AND status='pending'", (uid,))
+            pending = {int(row[0]) for row in await cur.fetchall()}
         return {'tasks': [{
             'id': int(r[0]), 'title': r[1], 'description': r[2],
             'reward_cents': int(r[3] or 0), 'task_type': r[4],
-            'channel_username': r[5], 'completed': int(r[0]) in claimed
+            'channel_username': r[5], 'task_link': r[6], 'channel_photo_url': (f'/api/tasks/{int(r[0])}/channel-photo' if r[7] else ''), 'completed': int(r[0]) in claimed, 'pending': int(r[0]) in pending
         } for r in rows]}
     except Exception as exc:
         print(f'[JAKONI] GET /api/tasks failed: {type(exc).__name__}: {exc}')
@@ -3089,9 +3108,31 @@ async def claim_task(task_id:int,user=Depends(authorized_user)):
             raise HTTPException(404,'Задание не найдено')
 
         # Subscription is verified before the claim is created.
-        if task[4] == 'telegram_subscription':
-            if not await verify_task_subscription(task, uid):
+        if task[4] in ('telegram_subscription','telegram_boost'):
+            if task[4] == 'telegram_subscription' and not await verify_task_subscription(task, uid):
                 raise HTTPException(403, 'Подписка не найдена. Подпишись на канал и нажми «Проверить подписку» ещё раз.')
+
+        if task[4] == 'telegram_vote':
+            async with aiosqlite.connect(DB_PATH) as review_con:
+                await ensure_task_schema(review_con)
+                await review_con.execute("INSERT OR IGNORE INTO task_submissions(user_id,task_id,status,submitted_at) VALUES(?,?,'pending',?)",(uid,task_id,time.time()))
+                await review_con.commit()
+            return {'ok':True,'pending':True,'message':'Заявка отправлена администратору на проверку голоса'}
+
+        if task[4] == 'telegram_boost':
+            channel = '@' + str(task[5] or '').lstrip('@')
+            if not BOT_TOKEN:
+                raise HTTPException(503, 'Проверка буста недоступна: BOT_TOKEN не настроен')
+            try:
+                async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=12)) as session:
+                    async with session.get(f'https://api.telegram.org/bot{BOT_TOKEN}/getUserChatBoosts', params={'chat_id':channel,'user_id':uid}) as resp:
+                        boost_data=await resp.json(content_type=None)
+                if not boost_data.get('ok') or not (boost_data.get('result') or {}).get('boosts'):
+                    raise HTTPException(403, 'Буст от твоего аккаунта не найден. Сначала бусти канал, затем проверь снова.')
+            except HTTPException:
+                raise
+            except Exception:
+                raise HTTPException(502, 'Telegram временно не ответил при проверке буста')
 
         reward=int(task[3] or 0)
         reason=f'Награда за задание #{task_id}'
@@ -3141,6 +3182,50 @@ async def claim_task(task_id:int,user=Depends(authorized_user)):
             raise HTTPException(500,'Не удалось начислить награду. Попробуй ещё раз.')
 
     return {'ok':True,'reward_cents':reward}
+
+
+@app.get('/api/tasks/daily-username')
+async def daily_username_status(user=Depends(authorized_user)):
+    uid = int(user['id'])
+    name = ' '.join(str(user.get(k) or '').strip() for k in ('first_name','last_name')).strip()
+    eligible = '@jakonigifts_bot' in name.lower()
+    today = time.strftime('%Y-%m-%d', time.gmtime())
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_task_schema(con)
+        cur = await con.execute('SELECT 1 FROM daily_username_claims WHERE user_id=? AND claim_date=?', (uid,today))
+        claimed = bool(await cur.fetchone())
+    return {'eligible': eligible, 'claimed': claimed, 'reward_cents': 1000, 'claim_date': today}
+
+
+@app.post('/api/tasks/daily-username/claim')
+async def claim_daily_username(user=Depends(authorized_user)):
+    uid = int(user['id'])
+    name = ' '.join(str(user.get(k) or '').strip() for k in ('first_name','last_name')).strip()
+    if '@jakonigifts_bot' not in name.lower():
+        raise HTTPException(403, 'Добавь @jakonigifts_bot в имя или фамилию Telegram, затем перезапусти Mini App')
+    today = time.strftime('%Y-%m-%d', time.gmtime())
+    reward = 1000
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_task_schema(con)
+        await con.execute('BEGIN IMMEDIATE')
+        try:
+            cur = await con.execute('SELECT 1 FROM daily_username_claims WHERE user_id=? AND claim_date=?', (uid,today))
+            if await cur.fetchone():
+                await con.rollback()
+                raise HTTPException(409, 'Награда за сегодня уже получена')
+            cur = await con.execute('UPDATE users SET balance_cents=balance_cents+?, total_earned_cents=total_earned_cents+? WHERE user_id=?', (reward,reward,uid))
+            if cur.rowcount != 1:
+                raise RuntimeError('Профиль пользователя не найден в таблице users')
+            await con.execute('INSERT INTO daily_username_claims(user_id,claim_date,claimed_at) VALUES(?,?,?)', (uid,today,time.time()))
+            await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)', (uid,reward,'Ежедневная награда за @jakonigifts_bot'))
+            await con.commit()
+        except HTTPException:
+            raise
+        except Exception as exc:
+            await con.rollback()
+            print(f'[JAKONI] daily username claim failed: {type(exc).__name__}: {exc}')
+            raise HTTPException(500, 'Не удалось начислить ежедневную награду')
+    return {'ok': True, 'reward_cents': reward}
 
 
 @app.post('/api/race/join')
@@ -3415,14 +3500,96 @@ async def admin_update_promocode(promo_id:int, payload:dict, user=Depends(author
     return {'ok': True}
 
 
+@app.get('/api/tasks/{task_id}/channel-photo')
+async def task_channel_photo(task_id:int, user=Depends(authorized_user)):
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_task_schema(con)
+        cur=await con.execute('SELECT channel_photo_url FROM app_tasks WHERE id=? AND active=1',(task_id,))
+        row=await cur.fetchone()
+    file_id=str(row[0] or '') if row else ''
+    if not file_id or not BOT_TOKEN:
+        raise HTTPException(404,'Аватар канала не найден')
+    try:
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=12)) as session:
+            async with session.get(f'https://api.telegram.org/bot{BOT_TOKEN}/getFile',params={'file_id':file_id}) as resp:
+                data=await resp.json(content_type=None)
+            if not data.get('ok'):
+                raise HTTPException(502,'Telegram не вернул аватар канала')
+            file_path=(data.get('result') or {}).get('file_path')
+            if not file_path:
+                raise HTTPException(404,'Файл аватара не найден')
+            async with session.get(f'https://api.telegram.org/file/bot{BOT_TOKEN}/{file_path}') as resp:
+                if resp.status != 200:
+                    raise HTTPException(502,'Не удалось загрузить аватар канала')
+                body=await resp.read()
+                content_type=resp.headers.get('Content-Type','image/jpeg')
+        return Response(content=body,media_type=content_type,headers={'Cache-Control':'public, max-age=3600'})
+    except HTTPException:
+        raise
+    except Exception as exc:
+        print(f'[JAKONI] task channel photo proxy failed: {type(exc).__name__}: {exc}')
+        raise HTTPException(502,'Не удалось загрузить аватар канала')
+
+
+@app.get('/api/admin/task-submissions')
+async def admin_task_submissions(user=Depends(authorized_user)):
+    require_admin(user)
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_task_schema(con)
+        cur=await con.execute("""SELECT s.id,s.user_id,s.task_id,t.title,s.submitted_at,
+            COALESCE(NULLIF(p.display_name,''),NULLIF(p.username,''),'Игрок')
+            FROM task_submissions s JOIN app_tasks t ON t.id=s.task_id
+            LEFT JOIN app_user_profiles p ON p.user_id=s.user_id
+            WHERE s.status='pending' ORDER BY s.submitted_at ASC LIMIT 100""")
+        rows=await cur.fetchall()
+    return {'items':[{'id':r[0],'user_id':r[1],'task_id':r[2],'title':r[3],'submitted_at':r[4],'name':r[5]} for r in rows]}
+
+
+@app.post('/api/admin/task-submissions/{submission_id}')
+async def admin_review_task_submission(submission_id:int,payload:dict,user=Depends(authorized_user)):
+    require_admin(user)
+    action=str(payload.get('action','')).lower()
+    if action not in ('approve','reject'):
+        raise HTTPException(400,'Неизвестное действие')
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_task_schema(con)
+        await con.execute('BEGIN IMMEDIATE')
+        try:
+            cur=await con.execute("SELECT user_id,task_id,status FROM task_submissions WHERE id=?",(submission_id,))
+            row=await cur.fetchone()
+            if not row or row[2] != 'pending':
+                await con.rollback(); raise HTTPException(404,'Заявка уже обработана или не найдена')
+            uid,task_id=int(row[0]),int(row[1])
+            if action=='approve':
+                cur=await con.execute('SELECT reward_cents FROM app_tasks WHERE id=? AND active=1',(task_id,))
+                task=await cur.fetchone()
+                if not task:
+                    await con.rollback(); raise HTTPException(404,'Задание больше не активно')
+                reward=int(task[0] or 0)
+                await con.execute('INSERT OR IGNORE INTO task_claims(user_id,task_id) VALUES(?,?)',(uid,task_id))
+                await con.execute('UPDATE users SET balance_cents=balance_cents+?,total_earned_cents=total_earned_cents+? WHERE user_id=?',(reward,reward,uid))
+                await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)',(uid,reward,f'Награда за голос в канале · задание #{task_id}'))
+                status='approved'
+            else:
+                status='rejected'
+            await con.execute('UPDATE task_submissions SET status=?,reviewed_at=? WHERE id=?',(status,time.time(),submission_id))
+            await con.commit()
+        except HTTPException:
+            raise
+        except Exception as exc:
+            await con.rollback(); print(f'[JAKONI] task review failed: {type(exc).__name__}: {exc}')
+            raise HTTPException(500,'Не удалось обработать заявку')
+    return {'ok':True,'status':status}
+
+
 @app.get('/api/admin/tasks')
 async def admin_tasks(user=Depends(authorized_user)):
     require_admin(user)
     async with aiosqlite.connect(DB_PATH) as con:
         await ensure_task_schema(con)
-        cur=await con.execute('SELECT id,title,description,reward_cents,active,task_type,channel_username FROM app_tasks ORDER BY id DESC')
+        cur=await con.execute("SELECT id,title,description,reward_cents,active,task_type,channel_username,COALESCE(task_link,''),COALESCE(channel_photo_url,'') FROM app_tasks ORDER BY id DESC")
         rows=await cur.fetchall()
-    return {'tasks':[{'id':r[0],'title':r[1],'description':r[2],'reward_cents':r[3],'active':bool(r[4]),'task_type':r[5],'channel_username':r[6]} for r in rows]}
+    return {'tasks':[{'id':r[0],'title':r[1],'description':r[2],'reward_cents':r[3],'active':bool(r[4]),'task_type':r[5],'channel_username':r[6],'task_link':r[7],'channel_photo_url':r[8]} for r in rows]}
 
 
 @app.post('/api/admin/tasks')
@@ -3433,15 +3600,32 @@ async def admin_create_task(payload:dict,user=Depends(authorized_user)):
     reward=int(payload.get('reward_cents',0))
     task_type=str(payload.get('task_type','manual'))
     channel=str(payload.get('channel_username','')).strip().lstrip('@')
-    if task_type not in ('manual','telegram_subscription'):
+    task_link=str(payload.get('task_link','')).strip()[:500]
+    if task_type not in ('manual','telegram_subscription','telegram_vote','telegram_boost'):
         raise HTTPException(400,'Неизвестный тип задания')
-    if task_type == 'telegram_subscription' and not channel:
-        raise HTTPException(400,'Для проверки подписки укажи username канала')
+    if task_type in ('telegram_subscription','telegram_vote','telegram_boost') and not channel:
+        raise HTTPException(400,'Для задания укажи @username канала')
     if not title or reward<1 or reward>100000000:
         raise HTTPException(400,'Укажи название и корректную награду')
+    channel_photo=''
+    if task_type in ('telegram_subscription','telegram_vote','telegram_boost') and BOT_TOKEN:
+        try:
+            async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=8)) as session:
+                async with session.get(f'https://api.telegram.org/bot{BOT_TOKEN}/getChat',params={'chat_id':'@'+channel}) as resp:
+                    chat_data=await resp.json(content_type=None)
+            photo=(chat_data.get('result') or {}).get('photo') or {}
+            file_id=photo.get('big_file_id') or photo.get('small_file_id')
+            if file_id:
+                async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=8)) as session:
+                    async with session.get(f'https://api.telegram.org/bot{BOT_TOKEN}/getFile',params={'file_id':file_id}) as resp:
+                        file_data=await resp.json(content_type=None)
+                file_path=(file_data.get('result') or {}).get('file_path')
+                if file_path: channel_photo=str(file_id)
+        except Exception as exc:
+            print(f'[JAKONI] channel photo lookup failed: {type(exc).__name__}: {exc}')
     async with aiosqlite.connect(DB_PATH) as con:
         await ensure_task_schema(con)
-        cur=await con.execute('INSERT INTO app_tasks(title,description,reward_cents,active,task_type,channel_username) VALUES(?,?,?,1,?,?)',(title,description,reward,task_type,channel))
+        cur=await con.execute('INSERT INTO app_tasks(title,description,reward_cents,active,task_type,channel_username,task_link,channel_photo_url) VALUES(?,?,?,1,?,?,?,?)',(title,description,reward,task_type,channel,task_link,channel_photo))
         await con.commit()
         return {'ok':True,'id':cur.lastrowid}
 
