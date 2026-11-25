@@ -1203,6 +1203,23 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
 .race-number{background:linear-gradient(145deg,#443347,#302333);color:#f4e9f3}
 @media(max-width:380px){.race-podium{gap:6px}.race-podium-card{padding-left:4px;padding-right:4px}.race-podium-card b{font-size:10px}.race-podium-card em{font-size:9px}.race-ribbon{font-size:10px}}
 
+
+/* Compact referral directory and skin exchange picker */
+.referral-list-head{display:flex;justify-content:space-between;align-items:center;margin:16px 2px 9px;font-size:11px;letter-spacing:.06em;color:#f5d5ec}
+.referral-list-head small{font-size:10px;color:var(--muted);letter-spacing:0}
+.referral-list{display:grid;gap:7px;min-height:36px}
+.referral-row{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:9px;align-items:center;padding:9px;border-radius:14px;background:linear-gradient(110deg,#211a28,#17131e);border:1px solid #493246}
+.referral-avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#49334b;border:1px solid #a65b91}
+.referral-avatar-fallback{display:grid;place-items:center;color:#fff;font-weight:900;font-size:15px}
+.referral-main{min-width:0}.referral-main b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.referral-main small{display:block;font-size:9px;color:var(--muted);margin-top:3px;line-height:1.35}
+.referral-status{font-size:9px;font-weight:800;padding:5px 7px;border-radius:20px;white-space:nowrap}.referral-status.active{color:#8ff0bd;background:#16432f}.referral-status.inactive{color:#c2b8c9;background:#39313f}
+.referral-pagination{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.referral-pagination button{margin:0;padding:10px 8px;font-size:11px}.referral-pagination button:disabled{opacity:.35;filter:grayscale(1)}
+.exchange-modal-backdrop{position:fixed;inset:0;z-index:9999;background:#050309c9;display:flex;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(8px)}
+.exchange-modal{width:min(100%,440px);max-height:min(82vh,720px);overflow:hidden;border:1px solid #78466f;border-radius:23px;background:linear-gradient(155deg,#251b2b,#15121c);box-shadow:0 22px 70px #000b;display:flex;flex-direction:column}
+.exchange-modal-head{padding:17px 17px 12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.exchange-modal-head b{font-size:15px}.exchange-modal-head small{display:block;color:var(--muted);font-size:10px;margin-top:5px}.exchange-close{border:0;border-radius:50%;width:32px;height:32px;background:#ffffff16;color:#fff;font-size:19px}
+.exchange-target-list{overflow:auto;padding:0 13px 10px;display:grid;gap:7px}.exchange-target{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px;border-radius:14px;background:#ffffff08;border:1px solid #ffffff12;color:#fff;text-align:left}.exchange-target img{width:48px;height:42px;object-fit:contain}.exchange-target b{display:block;font-size:11px;line-height:1.3}.exchange-target small{display:block;color:#d4a7ca;font-size:10px;margin-top:4px}.exchange-target strong{font-size:11px;color:#ffd36b;white-space:nowrap}.exchange-target:active{transform:scale(.985);border-color:#d34b9b}
+.exchange-modal-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-top:1px solid #ffffff12}.exchange-modal-foot small{font-size:10px;color:var(--muted)}.exchange-modal-foot button{margin:0;padding:9px 12px;font-size:11px}.exchange-empty{padding:22px 10px;text-align:center;color:var(--muted);font-size:12px}
+
 </style>
 </head>
 
@@ -1506,6 +1523,9 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
       <p>Приглашай друзей по своей ссылке, следи за активностью команды и поднимайся в таблице лидеров.</p>
       <div class="invite-stats"><div><b id="inviteTotal">0</b><small>приглашено</small></div><div><b id="inviteActive">0</b><small>активны</small></div><div><b id="inviteEarned">0 🪙</b><small>заработано</small></div></div>
       <div class="invite-actions"><button class="primary-btn" onclick="shareInvite()">Пригласить</button><button class="secondary-btn" onclick="copyRef()">Копировать ссылку</button></div>
+      <div class="referral-list-head"><b>👥 ТВОИ РЕФЕРАЛЫ</b><small id="referralPageInfo">Страница 1</small></div>
+      <div id="referralList" class="referral-list"><div class="empty">Загрузка списка...</div></div>
+      <div class="referral-pagination"><button id="referralPrev" class="secondary-btn" onclick="changeReferralPage(-1)" disabled>← Назад</button><button id="referralNext" class="secondary-btn" onclick="changeReferralPage(1)" disabled>Вперёд →</button></div>
       <button class="invite-list-btn" onclick="showPage('race')">🏆 Участвовать в реферальной гонке <span>›</span></button>
     </div>
 
@@ -1811,6 +1831,7 @@ function showPage(name) {
 
     if (name === 'inventory') {
         loadInventory();
+        loadReferrals();
     }
 
     if (name === 'tasks') loadTasks();
@@ -2195,17 +2216,72 @@ function renderInventory() {
 }
 
 
+let exchangePicker = {itemId:null, page:1, pages:1, busy:false, targets:[]};
+
+function closeExchangePicker(){document.getElementById('exchangePickerModal')?.remove();exchangePicker={itemId:null,page:1,pages:1,busy:false,targets:[]};}
+
 async function exchangeItem(id) {
     const item = inventory.find(x => Number(x.id) === Number(id));
     if (!item) return;
-    const name = prompt(`Введи точное название скина из каталога апгрейдов. Новый предмет должен стоить не дороже ${money(item.value_cents)} 🌑:`, '');
-    if (!name) return;
-    try {
-        const result = await api('/api/inventory/exchange', 'POST', {item_id:id, target_name:name.trim()});
-        notify(result.message || 'Обмен выполнен');
-        await loadInventory(); await loadMe();
-    } catch(e) { notify(e.message); }
+    exchangePicker={itemId:Number(id),page:1,pages:1,busy:false,targets:[]};
+    document.getElementById('exchangePickerModal')?.remove();
+    const modal=document.createElement('div');
+    modal.id='exchangePickerModal';modal.className='exchange-modal-backdrop';
+    modal.innerHTML=`<div class="exchange-modal" role="dialog" aria-modal="true">
+      <div class="exchange-modal-head"><div><b>🔄 Выбери предмет для обмена</b><small>Доступны скины стоимостью до ${money(item.value_cents)} 🌑</small></div><button class="exchange-close" onclick="closeExchangePicker()">×</button></div>
+      <div id="exchangeTargetList" class="exchange-target-list"><div class="exchange-empty">Загружаем подходящие скины...</div></div>
+      <div class="exchange-modal-foot"><small id="exchangePageInfo">Страница 1</small><div style="display:flex;gap:7px"><button id="exchangePrev" class="secondary-btn" onclick="changeExchangePage(-1)" disabled>←</button><button id="exchangeNext" class="secondary-btn" onclick="changeExchangePage(1)" disabled>→</button></div></div>
+    </div>`;
+    modal.addEventListener('click',e=>{if(e.target===modal)closeExchangePicker();});
+    document.body.appendChild(modal);
+    await loadExchangeTargets();
 }
+
+async function loadExchangeTargets(){
+    if(exchangePicker.busy||!exchangePicker.itemId)return;
+    exchangePicker.busy=true;
+    const list=document.getElementById('exchangeTargetList');
+    if(list)list.innerHTML='<div class="exchange-empty">Загружаем подходящие скины...</div>';
+    try{
+        const d=await api(`/api/inventory/exchange-targets?item_id=${exchangePicker.itemId}&page=${exchangePicker.page}`);
+        exchangePicker.page=Number(d.page||1);exchangePicker.pages=Number(d.pages||1);
+        if(!d.items?.length){list.innerHTML='<div class="exchange-empty">Нет подходящих предметов для обмена.</div>';}
+        else { exchangePicker.targets=d.items; list.innerHTML=d.items.map((x,i)=>`<button class="exchange-target" onclick="selectExchangeTarget(${i})"><img src="${escapeHtml(x.image_url||'')}" alt="" onerror="this.style.visibility='hidden'"><span><b>${escapeHtml(x.display_name||x.name)}</b><small>Из каталога апгрейдов</small></span><strong>${money(x.value_cents)} 🌑</strong></button>`).join(''); }
+        const info=document.getElementById('exchangePageInfo');if(info)info.textContent=`${exchangePicker.page} / ${exchangePicker.pages} · ${d.total} скинов`;
+        const prev=document.getElementById('exchangePrev'),next=document.getElementById('exchangeNext');if(prev)prev.disabled=exchangePicker.page<=1;if(next)next.disabled=exchangePicker.page>=exchangePicker.pages;
+    }catch(e){if(list)list.innerHTML=`<div class="exchange-empty">${escapeHtml(e.message)}</div>`;}
+    finally{exchangePicker.busy=false;}
+}
+
+async function changeExchangePage(delta){const next=exchangePicker.page+delta;if(next<1||next>exchangePicker.pages)return;exchangePicker.page=next;await loadExchangeTargets();}
+
+function selectExchangeTarget(index){const target=exchangePicker.targets[index];if(target)confirmInventoryExchange(exchangePicker.itemId,target.name);}
+
+async function confirmInventoryExchange(id,targetName){
+    if(!confirm('Обменять предмет на выбранный скин?'))return;
+    try{const result=await api('/api/inventory/exchange','POST',{item_id:id,target_name:targetName});closeExchangePicker();notify(result.message||'Обмен выполнен');await loadInventory();await loadMe();}
+    catch(e){notify(e.message);}
+}
+
+let referralPage=1,referralPages=1,referralLoading=false;
+async function loadReferrals(){
+    const list=document.getElementById('referralList');if(!list||referralLoading)return;
+    referralLoading=true;list.innerHTML='<div class="empty">Загрузка рефералов...</div>';
+    try{
+        const d=await api(`/api/referrals?page=${referralPage}`);referralPage=Number(d.page||1);referralPages=Number(d.pages||1);
+        list.innerHTML=(d.items||[]).map(r=>{
+            const avatar=r.avatar?`<img class="referral-avatar" src="${escapeHtml(r.avatar)}" alt="" onerror="this.style.display='none'">`:`<div class="referral-avatar referral-avatar-fallback">${escapeHtml((r.name||'И').charAt(0).toUpperCase())}</div>`;
+            const invited=r.invited_at?escapeHtml(String(r.invited_at)):'—';
+            const activated=r.activated_at?escapeHtml(r.activated_at):'ещё не открывал Mini App';
+            const last=r.last_active_at?`Последняя активность: ${escapeHtml(r.last_active_at)}`:'Активность не зафиксирована';
+            return `<div class="referral-row">${avatar}<div class="referral-main"><b>${escapeHtml(r.name||'Игрок')}</b><small>Приглашён: ${invited}<br>Активирован: ${activated}<br>${last}</small></div><span class="referral-status ${r.active?'active':'inactive'}">${r.active?'АКТИВЕН':'НЕАКТИВЕН'}</span></div>`;
+        }).join('')||'<div class="empty">Пока нет приглашённых друзей</div>';
+        const info=document.getElementById('referralPageInfo');if(info)info.textContent=`Страница ${referralPage} из ${referralPages}`;
+        const prev=document.getElementById('referralPrev'),next=document.getElementById('referralNext');if(prev)prev.disabled=referralPage<=1;if(next)next.disabled=referralPage>=referralPages;
+    }catch(e){list.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`;}
+    finally{referralLoading=false;}
+}
+async function changeReferralPage(delta){const next=referralPage+delta;if(next<1||next>referralPages)return;referralPage=next;await loadReferrals();}
 
 async function sellItem(id) {
     if (!confirm('Продать предмет по зафиксированной цене и получить луны на баланс?')) return;
