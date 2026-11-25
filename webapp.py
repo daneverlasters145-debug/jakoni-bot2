@@ -341,16 +341,16 @@ _upgrade_population_task = None
 _upgrade_image_retry_at = 0
 
 # JAKONI economy policy. Amounts are stored in cents (1 🌑 = 100 cents).
-PAID_CASE_TARGET_RTP = 0.625       # 62.5% expected item value / case cost
-UPGRADE_TARGET_RTP = 0.50          # midpoint of the requested 40–60% band
-UPGRADE_COMMISSION = 0.15          # 15% commission on expected upgrade return
+PAID_CASE_TARGET_RTP = 0.70       # 70% expected item value / case cost
+UPGRADE_TARGET_RTP = 0.70          # effective upgrade RTP
+UPGRADE_COMMISSION = 0.0
 WITHDRAW_MIN_VALUE_CENTS = 8500    # minimum item value: 85 🌑
 WITHDRAW_COOLDOWN_SECONDS = 24 * 60 * 60
 
 def case_item_weights(case):
     """Choose case-drop weights around a controlled expected item value.
 
-    Paid cases target 62.5% of their price on average. Expensive items receive
+    Paid cases target 70% of their price on average. Expensive items receive
     exponentially lower weights; the tilt is calibrated against the actual
     item value ranges and never depends on client-side data.
     """
@@ -1768,9 +1768,50 @@ async def inventory(user=Depends(authorized_user)):
             'created_at': d
         })
 
-    return {
-        'items': items
-    }
+    async with aiosqlite.connect(DB_PATH) as con:
+        cur = await con.execute("SELECT COUNT(*) FROM game_actions WHERE user_id=? AND game='case'", (int(user['id']),))
+        opened_cases = int((await cur.fetchone())[0] or 0)
+        cur = await con.execute("SELECT COUNT(*) FROM game_actions WHERE user_id=? AND game='upgrade'", (int(user['id']),))
+        upgrades = int((await cur.fetchone())[0] or 0)
+        try:
+            cur = await con.execute("SELECT COUNT(*) FROM app_star_promo_redemptions WHERE user_id=?", (int(user['id']),))
+            star_promos = int((await cur.fetchone())[0] or 0)
+        except Exception:
+            star_promos = 0
+        try:
+            cur = await con.execute("SELECT COUNT(*) FROM app_case_promo_redemptions WHERE user_id=?", (int(user['id']),))
+            case_promos = int((await cur.fetchone())[0] or 0)
+        except Exception:
+            case_promos = 0
+    return {'items': items, 'stats': {'opened_cases': opened_cases, 'upgrades': upgrades, 'activated_promocodes': star_promos + case_promos}}
+
+
+@app.post('/api/inventory/exchange')
+async def exchange_inventory_item(payload: dict, user=Depends(authorized_user)):
+    uid = int(user['id'])
+    item_id = int(payload.get('item_id', 0) or 0)
+    target_name = str(payload.get('target_name', '')).strip()
+    async with aiosqlite.connect(DB_PATH) as con:
+        await con.execute('BEGIN IMMEDIATE')
+        cur = await con.execute("SELECT item_name,value_cents FROM user_inventory WHERE id=? AND user_id=? AND status='available'", (item_id, uid))
+        source = await cur.fetchone()
+        cur = await con.execute('SELECT display_name,price_cents,image_url FROM upgrade_catalog WHERE market_hash_name=?', (target_name,))
+        target = await cur.fetchone()
+        if not source or not target:
+            await con.rollback()
+            raise HTTPException(404, 'Предмет или предмет для обмена не найден')
+        old_value = int(source[1]); new_value = int(target[1])
+        if new_value > old_value:
+            await con.rollback()
+            raise HTTPException(400, 'Для обмена можно выбрать предмет такой же стоимости или дешевле')
+        refund = old_value - new_value
+        await con.execute("UPDATE user_inventory SET status='exchanged' WHERE id=? AND user_id=?", (item_id, uid))
+        await con.execute("INSERT INTO user_inventory(user_id,item_name,item_image,value_cents,status,source) VALUES(?,?,?,?,?,?)", (uid, target[0], target[2] or '', new_value, 'available', 'inventory_exchange'))
+        if refund:
+            await con.execute('UPDATE users SET balance_cents=balance_cents+? WHERE user_id=?', (refund, uid))
+            await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)', (uid, refund, 'Возврат разницы при обмене скина'))
+        await con.commit()
+    return {'ok': True, 'refund_cents': refund, 'message': f'Обмен выполнен. Возвращено {refund/100:.2f} 🌑'}
 
 
 # =========================================================
@@ -2071,6 +2112,9 @@ async def upgrade(
 
     src = int(payload.get('item_id', 0))
     target = str(payload.get('target_name', ''))
+    add_balance = int(payload.get('add_balance_cents', 0) or 0)
+    if add_balance < 0 or add_balance > 10000000:
+        raise HTTPException(400, 'Некорректная дополнительная ставка')
 
     async with aiosqlite.connect(DB_PATH) as con:
         cur = await con.execute(
@@ -2124,14 +2168,27 @@ async def upgrade(
                 'Предмет не найден или уже использован'
             )
 
-        # 50% gross RTP midpoint, then 15% commission on expected return.
-        # Example 50 -> 100 🌑: chance = 21.25%, effective RTP = 42.5%.
-        raw_chance = (int(item[2]) * UPGRADE_TARGET_RTP * (1.0 - UPGRADE_COMMISSION) / target_value) * 100
+        if target_value <= int(item[2]):
+            await con.rollback()
+            raise HTTPException(400, 'Целевой скин должен быть дороже исходного')
+
+        cur = await con.execute('SELECT balance_cents FROM users WHERE user_id=?', (uid,))
+        balance_row = await cur.fetchone()
+        if not balance_row or int(balance_row[0] or 0) < add_balance:
+            await con.rollback()
+            raise HTTPException(400, 'Недостаточно лун для дополнительной ставки')
+
+        effective_stake = int(item[2]) + add_balance
+        raw_chance = (effective_stake * UPGRADE_TARGET_RTP / target_value) * 100
         chance_bps = max(1, min(9000, int(round(raw_chance * 100))))
         chance = round(chance_bps / 100, 2)
 
         # Result is generated only on the server using cryptographic randomness.
         win = secrets.randbelow(10000) < chance_bps
+
+        if add_balance:
+            await con.execute('UPDATE users SET balance_cents=balance_cents-? WHERE user_id=?', (add_balance, uid))
+            await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)', (uid, -add_balance, 'Дополнительная ставка на апгрейд'))
 
         await con.execute(
             '''
@@ -2194,7 +2251,7 @@ async def upgrade(
 
         await con.execute(
             'INSERT INTO economy_events(user_id,event_type,amount_cents,details_json,created_at) VALUES(?,?,?,?,?)',
-            (uid, 'upgrade_attempt', int(item[2]), json.dumps({'target_value_cents': target_value, 'chance_percent': chance, 'commission_percent': int(UPGRADE_COMMISSION*100), 'win': win}, ensure_ascii=False), time.time())
+            (uid, 'upgrade_attempt', int(item[2]), json.dumps({'target_value_cents': target_value, 'chance_percent': chance, 'add_balance_cents': add_balance, 'win': win}, ensure_ascii=False), time.time())
         )
 
         await con.execute(
@@ -2216,6 +2273,7 @@ async def upgrade(
                         'source': item[1],
                         'target': target,
                         'chance': chance,
+                        'add_balance_cents': add_balance,
                         'win': win,
                         'price_source': price_source
                     },
@@ -2242,6 +2300,7 @@ async def upgrade(
         'ok': True,
         'win': win,
         'chance': chance,
+        'add_balance_cents': add_balance,
         'target': target if win else None,
         'target_item': target_result,
         'item_id': new_id,
