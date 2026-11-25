@@ -54,14 +54,14 @@ app.mount(
 # =========================================================
 
 CASES = [
-    {'id': 'starter', 'case_image_url': '/static/cases/case1.png', 'name': 'ПЕРВЫЙ ДРОП', 'emoji': '🟣', 'case_market_name': 'Kilowatt Case', 'price': 4200, 'lo': 300, 'hi': 5600, 'color': '#8065ff', 'items': [('P90 | Straight Dimes', 'SMG', 326, 326), ('Nova | Сердечник', 'Shotgun', 325, 325), ('Наклейка | Cxzi | Остин-2025', 'Sticker', 300, 300), ('Наклейка | SunPayus (блёстки) | Париж 2023', 'Sticker', 300, 300), ('SSG 08 | Мейнфрейм 001', 'Sniper', 1000, 1000), ('USP-S | PC-GRN', 'Pistol', 2000, 2000), ('M4A1-S | Помой меня пж', 'Rifle', 2000, 2000), ('Сувенирный MP5-SD | Подопытные крысы', 'SMG', 2000, 2000), ('UMP-45 | Арктический волк', 'SMG', 3051, 3051), ('MAG-7 | Зов монстра', 'Shotgun', 3100, 3100), ('MAC-10 | ensnared', 'SMG', 3800, 3800), ('USP-S | Неисправность', 'Pistol', 4700, 4700), ('Nova | Солдатик', 'Shotgun', 5100, 5100), ('Five-SeveN | Dark Polymer', 'Pistol', 5600, 5600)]},
-    {'id': 'bronze', 'case_image_url': '/static/cases/case2.png', 'name': 'БРОНЗОВЫЙ РЕЙД', 'emoji': '🥉', 'case_market_name': 'Recoil Case', 'price': 8700, 'lo': 700, 'hi': 13000, 'color': '#b9784b', 'items': [('Five-SeveN | Полуночное перекрытие', 'Pistol', 700, 700), ('Наклейка | fame | Рио 2022', 'Sticker', 1500, 1500), ('Сувенирный UMP-45 | Поздняя поездка', 'SMG', 2000, 2000), ('ПП-19 «Бизон» | Латунь', 'SMG', 2600, 2600), ('Glock-18 | Block-18', 'Pistol', 3300, 3300), ('SG 553 | Dragon Tech', 'Rifle', 4000, 4000), ('USP-S | Взгляд в прошлое', 'Pistol', 4700, 4700), ('Desert Eagle | Стрелковая дисциплина', 'Pistol', 5600, 5600), ('Автомат «Галиль» | Galigator', 'Rifle', 6000, 6000), ('Glock-18 | Захоронение', 'Pistol', 6566, 6566), ('CZ75-Auto | Эко', 'Pistol', 6800, 6800), ('P250 | Лучшее вино', 'Pistol', 8300, 8300), ('MAC-10 | Derailment', 'SMG', 11295, 11295), ('Наклейка | HEROIC (золотая) | Остин-2025', 'Sticker', 13000, 13000)]},
-    {'id': 'gold', 'case_image_url': '/static/cases/case4.png', 'name': 'ЗОЛОТОЙ СЕЙФ', 'emoji': '🥇', 'case_market_name': 'Dreams & Nightmares Case', 'price': 24500, 'lo': 3500, 'hi': 34000, 'color': '#e7b85c', 'items': [('AUG | Кот-истребитель', 'Rifle', 3500, 3500), ('Наклейка | Lost In Smoke (Foil)', 'Sticker', 5200, 5200), ('Автомат «Галиль» | Вандал', 'Rifle', 6876, 6876), ('Zeus x27 | Charged Up', 'Other', 8600, 8600), ('UMP-45 | Каркас', 'SMG', 10300, 10300), ('M4A1-S | Уединение', 'Rifle', 12000, 12000), ('M4A4 | Sheet Lightning', 'Rifle', 13500, 13500), ('UMP-45 | Арктический волк', 'SMG', 15400, 15400), ('Tec-9 | Снежная мгла', 'Pistol', 17000, 17000), ('MAC-10 | Сайба о́ни', 'SMG', 18800, 18800), ('AK-47 | Midnight Laminate', 'Rifle', 19000, 19000), ('MAC-10 | Малахит', 'SMG', 22700, 22700), ('M4A1-S | Stratosphere', 'Rifle', 26500, 26500), ('M4A1-S | Чёрный лотос', 'Rifle', 30000, 30000), ('AK-47 | Ледяной уголь', 'Rifle', 34000, 34000)]},
-    {'id': 'platinum', 'case_image_url': '/static/cases/case5.png', 'name': 'ПЛАТИНОВЫЙ КОНТРАКТ', 'emoji': '💠', 'case_market_name': 'Spectrum 2 Case', 'price': 43200, 'lo': 6900, 'hi': 62000, 'color': '#6ed8e7', 'items': [('P90 | Модуль', 'SMG', 6900, 6900), ('MAC-10 | Последнее погружение', 'SMG', 9800, 9800), ('Наклейка | Hard Cluck Life (Foil)', 'Sticker', 12700, 12700), ('P250 | Отпечаток лотоса', 'Pistol', 15600, 15600), ('AK-47 | Breakthrough', 'Rifle', 18525, 18525), ('Glock-18 | Лунная ночь', 'Pistol', 21400, 21400), ('M4A4 | Злобный даймё', 'Rifle', 24200, 24200), ('USP-S | Извилины', 'Pistol', 27211, 27211), ('M4A1-S | Чёрный лотос', 'Rifle', 30000, 30000), ('AUG | Арктический волк', 'Rifle', 33000, 33000), ('USP-S | Пиксельный камуфляж «Фиолетовый»', 'Pistol', 33366, 33366), ('MP9 | Арктический триколор', 'SMG', 40049, 40049), ('StatTrak™ AWP | Двойственность', 'Sniper', 47599, 47599), ('M4A1-S | Ночной кошмар', 'Rifle', 54786, 54786), ('P90 | Резной приклад', 'SMG', 62000, 62000)]},
-    {'id': 'diamond', 'case_image_url': '/static/cases/case6.png', 'name': 'АЛМАЗНЫЙ УРОВЕНЬ', 'emoji': '💎', 'case_market_name': 'Gamma Case', 'price': 100700, 'lo': 13000, 'hi': 130000, 'color': '#67c9ff', 'items': [('P90 | Элитное снаряжение', 'SMG', 13000, 13000), ('FAMAS | Сержант', 'Rifle', 20100, 20100), ('USP-S | Извилины', 'Pistol', 27358, 27358), ('MP7 | Дух бездны', 'SMG', 34444, 34444), ('AK-47 | Фантомный вредитель', 'Rifle', 41500, 41500), ('M4A1-S | Electrum', 'Rifle', 48670, 48670), ('P250 | Visions', 'Pistol', 56000, 56000), ('M4A1-S | Party Animal', 'Rifle', 62900, 62900), ('Nova | Умная пушка', 'Shotgun', 70000, 70000), ('MP7 | Заклятый враг', 'SMG', 76569, 76569), ('Glock-18 | Реактор', 'Pistol', 77600, 77600), ('M4A1-S | Северный лес', 'Rifle', 91000, 91000), ('AWP | Горячечные грёзы', 'Sniper', 103573, 103573), ('Dual Berettas | Возмездие', 'Pistol', 116752, 116752), ('AUG | Ляпис-лазурь', 'Rifle', 130000, 130000)]},
-    {'id': 'elite', 'case_image_url': '/static/cases/case7.png', 'name': 'ЭЛИТНЫЙ ЛУТ', 'emoji': '👑', 'case_market_name': 'Glove Case', 'price': 129500, 'lo': 23000, 'hi': 190000, 'color': '#e58bff', 'items': [('Автомат «Галиль» | Горн войны', 'Rifle', 23000, 23000), ('AWP | Экзоскелет', 'Sniper', 31500, 31500), ('Сувенирный M4A1-S | Северный лес', 'Rifle', 40000, 40000), ('USP-S | Нержавейка', 'Pistol', 48500, 48500), ('AWP | ЛАПКИ', 'Sniper', 56600, 56600), ('AUG | Смертоносные пёсики', 'Rifle', 65560, 65560), ('AK-47 | Steel Delta', 'Rifle', 74194, 74194), ('Desert Eagle | Кровавая паутина', 'Pistol', 83996, 83996), ('SSG 08 | Призрачный фанатик', 'Sniper', 90983, 90983), ('P90 | Спешный скараБей', 'SMG', 99575, 99575), ('Desert Eagle | Ночная буря', 'Pistol', 99999, 99999), ('Tec-9 | Опустошитель', 'Pistol', 121899, 121899), ('USP-S | Чудовищная смесь', 'Pistol', 144990, 144990), ('M4A1-S | Фатальный сбой', 'Rifle', 167134, 167134), ('Desert Eagle | Дракон-предводитель', 'Pistol', 190000, 190000)]},
-    {'id': 'jackpot', 'case_image_url': '/static/cases/case8.png', 'name': 'ДЖЕКПОТ 777', 'emoji': '🔥', 'case_market_name': 'CS:GO Weapon Case', 'price': 388800, 'lo': 45000, 'hi': 560000, 'color': '#ff6b7d', 'items': [('AUG | Динамика', 'Rifle', 45000, 45000), ('M4A1-S | Хрусталь', 'Rifle', 72704, 72704), ('AK-47 | Колымага', 'Rifle', 101570, 101570), ('Сувенирный Glock-18 | Ядерный сад', 'Pistol', 129331, 129331), ('USP-S | Спиральный сбой', 'Pistol', 157838, 157838), ('AWP | Чёрный ящик', 'Sniper', 184419, 184419), ('M4A4 | Темукау', 'Rifle', 214944, 214944), ('Glock-18 | Золотой зубок', 'Pistol', 239655, 239655), ('AWP | LongDog', 'Sniper', 271333, 271333), ('★ Обмотки рук | Жираф', 'Gloves', 299900, 299900), ('Сувенирный AK-47 | Плавный переход', 'Rifle', 300100, 300100), ('★ Наваха | Ночная полоса', 'Knife', 364999, 364999), ('★ Медвежий нож | Пиксельный камуфляж «Лес»', 'Knife', 429165, 429165), ('★ Нож Боуи | Чистая вода', 'Knife', 492311, 492311), ('Desert Eagle | Ржавый кобальт', 'Pistol', 560000, 560000)]},
-    {'id': 'farm', 'case_image_url': '/static/cases/case3.png', 'name': 'ФАРМ-КЕЙС', 'emoji': '🌱', 'case_market_name': 'Fracture Case', 'price': 1500, 'lo': 44, 'hi': 25000, 'color': '#35d6a2', 'items': [('MP9 | Pine', 'SMG', 44, 44), ('MP7 | Short Ochre', 'SMG', 44, 44), ('Zeus x27 | Swamp DDPAT', 'Other', 44, 44), ('Обрез | Crimson Batik', 'Shotgun', 44, 44), ('Запечатанный граффити | Удар в спину (Лягушачий зелёный)', 'Graffiti', 44, 44), ('SSG 08 | Grey Smoke', 'Sniper', 44, 44), ('P250 | Sleet', 'Pistol', 50, 50), ('Револьвер R8 | Cobalt Grip', 'Pistol', 44, 44), ('AK-47 | Slate', 'Rifle', 25000, 25000)]}
+    {'id': 'starter', 'case_image_url': '/static/cases/case1.png', 'name': 'ПЕРВЫЙ ДРОП', 'emoji': '🟣', 'case_market_name': 'Kilowatt Case', 'price': 4200, 'lo': 300, 'hi': 5600, 'color': '#8065ff', 'items': [('P90 | Straight Dimes', 'SMG', 326, 326), ('Nova | Core', 'Shotgun', 325, 325), ('Sticker | Cxzi | Austin 2025', 'Sticker', 300, 300), ('Sticker | SunPayus (Glitter) | Paris 2023', 'Sticker', 300, 300), ('SSG 08 | Mainframe 001', 'Sniper', 1000, 1000), ('USP-S | PC-GRN', 'Pistol', 2000, 2000), ('M4A1-S | Wash Me Please', 'Rifle', 2000, 2000), ('Souvenir MP5-SD | Lab Rats', 'SMG', 2000, 2000), ('UMP-45 | Arctic Wolf', 'SMG', 3051, 3051), ('MAG-7 | Monster Call', 'Shotgun', 3100, 3100), ('MAC-10 | ensnared', 'SMG', 3800, 3800), ('USP-S | Faulty Wiring', 'Pistol', 4700, 4700), ('Nova | Toy Soldier', 'Shotgun', 5100, 5100), ('Five-SeveN | Dark Polymer', 'Pistol', 5600, 5600)]},
+    {'id': 'bronze', 'case_image_url': '/static/cases/case2.png', 'name': 'БРОНЗОВЫЙ РЕЙД', 'emoji': '🥉', 'case_market_name': 'Recoil Case', 'price': 8700, 'lo': 700, 'hi': 13000, 'color': '#b9784b', 'items': [('Five-SeveN | Midnight Overlay', 'Pistol', 700, 700), ('Sticker | fame | Rio 2022', 'Sticker', 1500, 1500), ('Souvenir UMP-45 | Late Night Drive', 'SMG', 2000, 2000), ('PP-Bizon | Brass', 'SMG', 2600, 2600), ('Glock-18 | Block-18', 'Pistol', 3300, 3300), ('SG 553 | Dragon Tech', 'Rifle', 4000, 4000), ('USP-S | Flashback', 'Pistol', 4700, 4700), ('Desert Eagle | Trigger Discipline', 'Pistol', 5600, 5600), ('Galil AR | Galigator', 'Rifle', 6000, 6000), ('Glock-18 | Burial', 'Pistol', 6566, 6566), ('CZ75-Auto | Eco', 'Pistol', 6800, 6800), ('P250 | Best Wine', 'Pistol', 8300, 8300), ('MAC-10 | Derailment', 'SMG', 11295, 11295), ('Sticker | HEROIC (Gold) | Austin 2025', 'Sticker', 13000, 13000)]},
+    {'id': 'gold', 'case_image_url': '/static/cases/case4.png', 'name': 'ЗОЛОТОЙ СЕЙФ', 'emoji': '🥇', 'case_market_name': 'Dreams & Nightmares Case', 'price': 24500, 'lo': 3500, 'hi': 34000, 'color': '#e7b85c', 'items': [('AUG | Death by Puppy', 'Rifle', 3500, 3500), ('Наклейка | Lost In Smoke (Foil)', 'Sticker', 5200, 5200), ('Galil AR | Vandal', 'Rifle', 6876, 6876), ('Zeus x27 | Charged Up', 'Other', 8600, 8600), ('UMP-45 | Scaffold', 'SMG', 10300, 10300), ('M4A1-S | Solitude', 'Rifle', 12000, 12000), ('M4A4 | Sheet Lightning', 'Rifle', 13500, 13500), ('UMP-45 | Arctic Wolf', 'SMG', 15400, 15400), ('Tec-9 | Snowfall', 'Pistol', 17000, 17000), ('MAC-10 | Saibā Oni', 'SMG', 18800, 18800), ('AK-47 | Midnight Laminate', 'Rifle', 19000, 19000), ('MAC-10 | Malachite', 'SMG', 22700, 22700), ('M4A1-S | Stratosphere', 'Rifle', 26500, 26500), ('M4A1-S | Black Lotus', 'Rifle', 30000, 30000), ('AK-47 | Ice Coaled', 'Rifle', 34000, 34000)]},
+    {'id': 'platinum', 'case_image_url': '/static/cases/case5.png', 'name': 'ПЛАТИНОВЫЙ КОНТРАКТ', 'emoji': '💠', 'case_market_name': 'Spectrum 2 Case', 'price': 43200, 'lo': 6900, 'hi': 62000, 'color': '#6ed8e7', 'items': [('P90 | Module', 'SMG', 6900, 6900), ('MAC-10 | Last Dive', 'SMG', 9800, 9800), ('Sticker | Hard Cluck Life (Foil)', 'Sticker', 12700, 12700), ('P250 | Lotus Print', 'Pistol', 15600, 15600), ('AK-47 | Breakthrough', 'Rifle', 18525, 18525), ('Glock-18 | Moonrise', 'Pistol', 21400, 21400), ('M4A4 | Evil Daimyo', 'Rifle', 24200, 24200), ('USP-S | Cortex', 'Pistol', 27211, 27211), ('M4A1-S | Black Lotus', 'Rifle', 30000, 30000), ('AUG | Arctic Wolf', 'Rifle', 33000, 33000), ('USP-S | Purple DDPAT', 'Pistol', 33366, 33366), ('MP9 | Arctic Tri-Tone', 'SMG', 40049, 40049), ('StatTrak™ AWP | Duality', 'Sniper', 47599, 47599), ('M4A1-S | Nightmare', 'Rifle', 54786, 54786), ('P90 | Carved Stock', 'SMG', 62000, 62000)]},
+    {'id': 'diamond', 'case_image_url': '/static/cases/case6.png', 'name': 'АЛМАЗНЫЙ УРОВЕНЬ', 'emoji': '💎', 'case_market_name': 'Gamma Case', 'price': 100700, 'lo': 13000, 'hi': 130000, 'color': '#67c9ff', 'items': [('P90 | Elite Build', 'SMG', 13000, 13000), ('FAMAS | Sergeant', 'Rifle', 20100, 20100), ('USP-S | Cortex', 'Pistol', 27358, 27358), ('MP7 | Abyssal Apparition', 'SMG', 34444, 34444), ('AK-47 | Phantom Disruptor', 'Rifle', 41500, 41500), ('M4A1-S | Electrum', 'Rifle', 48670, 48670), ('P250 | Visions', 'Pistol', 56000, 56000), ('M4A1-S | Party Animal', 'Rifle', 62900, 62900), ('Nova | Smart Gun', 'Shotgun', 70000, 70000), ('MP7 | Nemesis', 'SMG', 76569, 76569), ('Glock-18 | Reactor', 'Pistol', 77600, 77600), ('M4A1-S | Boreal Forest', 'Rifle', 91000, 91000), ('AWP | Fever Dream', 'Sniper', 103573, 103573), ('Dual Berettas | Retribution', 'Pistol', 116752, 116752), ('AUG | Lapis G这', 'Rifle', 130000, 130000)]},
+    {'id': 'elite', 'case_image_url': '/static/cases/case7.png', 'name': 'ЭЛИТНЫЙ ЛУТ', 'emoji': '👑', 'case_market_name': 'Glove Case', 'price': 129500, 'lo': 23000, 'hi': 190000, 'color': '#e58bff', 'items': [('Galil AR | War Horn', 'Rifle', 23000, 23000), ('AWP | Экзоскелет', 'Sniper', 31500, 31500), ('Сувенирный M4A1-S | Boreal Forest', 'Rifle', 40000, 40000), ('USP-S | Stainless', 'Pistol', 48500, 48500), ('AWP | Paw', 'Sniper', 56600, 56600), ('AUG | Death by Puppy', 'Rifle', 65560, 65560), ('AK-47 | Steel Delta', 'Rifle', 74194, 74194), ('Desert Eagle | Crimson Web', 'Pistol', 83996, 83996), ('SSG 08 | Ghost Crusader', 'Sniper', 90983, 90983), ('P90 | Rush Scarab', 'SMG', 99575, 99575), ('Desert Eagle | Night Storm', 'Pistol', 99999, 99999), ('Tec-9 | Devastator', 'Pistol', 121899, 121899), ('USP-S | Monster Mashup', 'Pistol', 144990, 144990), ('M4A1-S | Fatal Error', 'Rifle', 167134, 167134), ('Desert Eagle | Dragon Leader', 'Pistol', 190000, 190000)]},
+    {'id': 'jackpot', 'case_image_url': '/static/cases/case8.png', 'name': 'ДЖЕКПОТ 777', 'emoji': '🔥', 'case_market_name': 'CS:GO Weapon Case', 'price': 388800, 'lo': 45000, 'hi': 560000, 'color': '#ff6b7d', 'items': [('AUG | Momentum', 'Rifle', 45000, 45000), ('M4A1-S | Crystal', 'Rifle', 72704, 72704), ('AK-47 | Wasteland Rebel', 'Rifle', 101570, 101570), ('Souvenir Glock-18 | Nuclear Garden', 'Pistol', 129331, 129331), ('USP-S | Spiral', 'Pistol', 157838, 157838), ('AWP | Black Box', 'Sniper', 184419, 184419), ('M4A4 | Temukau', 'Rifle', 214944, 214944), ('Glock-18 | Gold Tooth', 'Pistol', 239655, 239655), ('AWP | LongDog', 'Sniper', 271333, 271333), ('★ Hand Wraps | Giraffe', 'Gloves', 299900, 299900), ('Souvenir AK-47 | Smooth Transition', 'Rifle', 300100, 300100), ('★ Navaja Knife | Night Stripe', 'Knife', 364999, 364999), ('★ Ursus Knife | Forest DDPAT', 'Knife', 429165, 429165), ('★ Bowie Knife | Bright Water', 'Knife', 492311, 492311), ('Desert Eagle | Cobalt Rust', 'Pistol', 560000, 560000)]},
+    {'id': 'farm', 'case_image_url': '/static/cases/case3.png', 'name': 'ФАРМ-КЕЙС', 'emoji': '🌱', 'case_market_name': 'Fracture Case', 'price': 1500, 'lo': 44, 'hi': 25000, 'color': '#35d6a2', 'items': [('MP9 | Pine', 'SMG', 44, 44), ('MP7 | Short Ochre', 'SMG', 44, 44), ('Zeus x27 | Swamp DDPAT', 'Other', 44, 44), ('Sawed-Off | Crimson Batik', 'Shotgun', 44, 44), ('Sealed Graffiti | Backstab (Frog Green)', 'Graffiti', 44, 44), ('SSG 08 | Grey Smoke', 'Sniper', 44, 44), ('P250 | Sleet', 'Pistol', 50, 50), ('R8 Revolver | Cobalt Grip', 'Pistol', 44, 44), ('AK-47 | Slate', 'Rifle', 25000, 25000)]}
 ]
 
 PROMO_FREE_CASE = {'id': 'promo_free',
@@ -1533,111 +1533,134 @@ async def me(user=Depends(authorized_user)):
 # =========================================================
 
 # =========================================================
-# BATTLE PASS — 30 дней, индивидуальный прогресс
+# BATTLE PASS — 100 уровней, очки за игровые действия
 # Все суммы хранятся в cents (100 = 1.00 🌑).
 # =========================================================
 
-BP_PRICE_CENTS = 89900
-BP_FREE = [
-    ('coins',5),('coins',7),('coins',10),('skin',0),('coins',15),('coins',10),('coins',25),('coins',12),('coins',15),('coins',30),
-    ('coins',17),('skin',0),('coins',20),('coins',37),('coins',50),('coins',25),('coins',30),('skin',0),('coins',40),('coins',60),
-    ('coins',50),('skin',0),('coins',62),('coins',75),('skin',0),('coins',87),('coins',100),('skin_rare',0),('coins',125),('skin_epic',0)
-]
-BP_PREMIUM = [
-    ('coins',15),('skin',0),('coins',25),('coins',35),('skin',0),('coins',40),('coins',50),('skin',0),('coins',60),('skin',0),
-    ('coins',50),('coins',75),('skin',0),('coins',100),('skin_epic',0),('coins',75),('coins',100),('skin',0),('coins',125),('coins',150),
-    ('skin_double',0),('coins',150),('skin_epic',0),('coins',175),('coins',200),('skin',0),('coins',225),('coins',250),('skin_epic',0),('skin_legendary',0)
-]
+BP_PRICE_CENTS = 89900  # временная цена; будет пересчитана после тестирования экономики
+BP_MAX_LEVEL = 100
+
+def bp_level_requirement(level):
+    """Нелинейная стоимость уровня: каждый следующий уровень сложнее."""
+    level = max(1, min(BP_MAX_LEVEL, int(level)))
+    return 45 + level * 9 + level * level * 2
+
+def bp_total_requirement(level):
+    return sum(bp_level_requirement(x) for x in range(1, max(1, int(level)) + 1))
+
+def bp_level_task(level, premium=False):
+    level = int(level)
+    if premium:
+        tasks = [
+            (f'Открой {max(3, level // 3)} кейсов и выполни {max(1, level // 12)} апгрейдов', 'кейсы + апгрейды'),
+            (f'Выполни {max(2, level // 8)} успешных игровых действий', 'игровые действия'),
+            (f'Открой {max(5, level // 2)} кейсов', 'открытие кейсов'),
+            (f'Сделай {max(2, level // 6)} апгрейдов', 'апгрейды'),
+        ]
+    else:
+        tasks = [
+            (f'Открой {max(1, level // 8)} кейсов', 'открытие кейсов'),
+            (f'Набери {bp_level_requirement(level)} очков активности', 'очки активности'),
+            (f'Открой {max(2, level // 5)} кейса или выполни апгрейд', 'игровая активность'),
+        ]
+    return tasks[(level - 1) % len(tasks)][0]
 
 async def bp_pick_skin(con, kind='skin'):
-    """Pick a skin from the full existing upgrade catalog, priced 50–300 🌑."""
-    bands = [(5000,7000,85),(7001,10000,8),(10001,15000,4),(15001,20000,2),(20001,30000,1)]
-    if kind == 'skin_rare':
-        bands = [(10001,15000,4),(15001,20000,2),(20001,30000,1)]
-    elif kind == 'skin_epic':
-        bands = [(15001,20000,2),(20001,30000,1)]
-    elif kind == 'skin_legendary':
-        bands = [(25001,30000,1)]
-    elif kind == 'skin_double':
-        first = await bp_pick_skin(con, 'skin')
-        second = await bp_pick_skin(con, 'skin')
-        return [first, second]
-    usable = []
-    for lo, hi, weight in bands:
+    """Choose a distinct real CS2 skin from the fixed Market.CSGO snapshot."""
+    if kind == 'skin_rare': lo, hi = 15000, 35000
+    elif kind == 'skin_epic': lo, hi = 35001, 80000
+    elif kind == 'skin_legendary': lo, hi = 80001, 200000
+    else: lo, hi = 5000, 15000
+    cur = await con.execute("""SELECT market_hash_name,display_name,image_url,price_cents
+        FROM upgrade_catalog WHERE price_cents BETWEEN ? AND ?
+        AND market_hash_name NOT LIKE 'DOTA2::%' ORDER BY RANDOM() LIMIT 1""", (lo, hi))
+    row = await cur.fetchone()
+    if not row:
         cur = await con.execute("""SELECT market_hash_name,display_name,image_url,price_cents
-            FROM upgrade_catalog WHERE price_cents BETWEEN ? AND ? AND market_hash_name NOT LIKE 'DOTA2::%' """, (lo,hi))
-        rows = await cur.fetchall()
-        if rows:
-            usable.append((rows, weight))
-    if not usable:
+            FROM upgrade_catalog WHERE price_cents BETWEEN 1000 AND 200000
+            AND market_hash_name NOT LIKE 'DOTA2::%' ORDER BY RANDOM() LIMIT 1""")
+        row = await cur.fetchone()
+    if not row:
         raise HTTPException(503, 'Каталог скинов пока загружается. Попробуй немного позже.')
-    rows, _ = random.choices(usable, weights=[x[1] for x in usable], k=1)[0]
-    row = random.choice(rows)
     return {'name': row[1] or row[0], 'image': row[2] or '', 'value_cents': int(row[3] or 0)}
 
-async def bp_grant_reward(con, uid, day, track, now):
-    reward = (BP_FREE if track == 'free' else BP_PREMIUM)[day-1]
-    kind, amount = reward
-    if kind == 'coins':
-        value = int(amount) * 100
-        await con.execute('UPDATE users SET balance_cents=balance_cents+?, total_earned_cents=total_earned_cents+? WHERE user_id=?', (value,value,uid))
-        await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)', (uid,value,f'BATTLE PASS {track.upper()} · День {day}'))
-        await con.execute('INSERT INTO battle_pass_claims(user_id,day,track,reward_type,reward_amount,claimed_at) VALUES(?,?,?,?,?,?)', (uid,day,track,'coins',value,now))
-        return {'type':'coins','amount_cents':value,'name':f'{amount} 🌑'}
-    if kind == 'skin_double':
-        skins = await bp_pick_skin(con, kind)
+async def bp_grant_reward(con, uid, level, track, now):
+    # Reward values scale up across the 100 levels.
+    if track == 'free':
+        if level % 10 == 0:
+            skin = await bp_pick_skin(con, 'skin_rare' if level >= 50 else 'skin')
+            await con.execute("INSERT INTO user_inventory(user_id,item_name,item_image,value_cents,status,source) VALUES(?,?,?,?,'available','battle_pass_free')", (uid, skin['name'], skin['image'], skin['value_cents']))
+            await con.execute("INSERT INTO battle_pass_claims(user_id,day,track,reward_type,reward_name,claimed_at) VALUES(?,?,?,?,?,?)", (uid,level,track,'skin',skin['name'],now))
+            return {'type':'skin','name':skin['name'],'items':[skin]}
+        amount = 5 + level * 2
     else:
-        skins = [await bp_pick_skin(con, kind)]
-    names=[]
-    for skin in skins:
-        await con.execute("""INSERT INTO user_inventory(user_id,item_name,item_image,value_cents,status,source)
-            VALUES(?,?,?,?,'available',?)""", (uid,skin['name'],skin['image'],skin['value_cents'],f'battle_pass_{track}'))
-        names.append(skin['name'])
-    display = ', '.join(names)
-    await con.execute('INSERT INTO battle_pass_claims(user_id,day,track,reward_type,reward_name,claimed_at) VALUES(?,?,?,?,?,?)', (uid,day,track,'skin',display,now))
-    return {'type':'skin','name':display,'items':skins}
+        if level % 5 == 0:
+            kind = 'skin_legendary' if level >= 90 else ('skin_epic' if level >= 50 else 'skin_rare')
+            skin = await bp_pick_skin(con, kind)
+            await con.execute("INSERT INTO user_inventory(user_id,item_name,item_image,value_cents,status,source) VALUES(?,?,?,?,'available','battle_pass_premium')", (uid, skin['name'], skin['image'], skin['value_cents']))
+            await con.execute("INSERT INTO battle_pass_claims(user_id,day,track,reward_type,reward_name,claimed_at) VALUES(?,?,?,?,?,?)", (uid,level,track,'skin',skin['name'],now))
+            return {'type':'skin','name':skin['name'],'items':[skin]}
+        amount = 10 + level * 4
+    value = int(amount) * 100
+    await con.execute('UPDATE users SET balance_cents=balance_cents+?, total_earned_cents=total_earned_cents+? WHERE user_id=?', (value,value,uid))
+    await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)', (uid,value,f'BATTLE PASS {track.upper()} · Уровень {level}'))
+    await con.execute('INSERT INTO battle_pass_claims(user_id,day,track,reward_type,reward_amount,claimed_at) VALUES(?,?,?,?,?,?)', (uid,level,track,'coins',value,now))
+    return {'type':'coins','amount_cents':value,'name':f'{amount} 🌑'}
+
+async def bp_get_progress(con, uid):
+    cur = await con.execute("SELECT game, COUNT(*) FROM game_actions WHERE user_id=? GROUP BY game", (uid,))
+    counts = {str(r[0]): int(r[1]) for r in await cur.fetchall()}
+    # Actions that can be earned in the normal app flow; no passive or time-based XP.
+    points = counts.get('case', 0) * 10 + counts.get('promo_case', 0) * 10 + counts.get('upgrade', 0) * 20 + counts.get('contract', 0) * 15 + counts.get('sell', 0) * 5
+    level = 0
+    while level < BP_MAX_LEVEL and points >= bp_total_requirement(level + 1):
+        level += 1
+    current_floor = bp_total_requirement(level) if level else 0
+    next_total = bp_total_requirement(level + 1) if level < BP_MAX_LEVEL else current_floor
+    return {'points': points, 'level': level, 'current_level_points': points-current_floor, 'next_level_points': max(0,next_total-current_floor), 'next_level_total': next_total, 'counts': counts}
 
 @app.get('/api/battle-pass')
 async def battle_pass_state(user=Depends(authorized_user)):
     uid=int(user['id']); now=time.time()
     async with aiosqlite.connect(DB_PATH) as con:
         await con.execute('INSERT OR IGNORE INTO battle_pass_state(user_id) VALUES(?)',(uid,))
-        cur=await con.execute('SELECT progress_day,last_claim_at,premium FROM battle_pass_state WHERE user_id=?',(uid,))
-        progress,last_claim,premium=await cur.fetchone()
+        cur=await con.execute('SELECT premium FROM battle_pass_state WHERE user_id=?',(uid,)); row=await cur.fetchone()
+        premium=int(row[0] or 0) if row else 0
+        progress=await bp_get_progress(con,uid)
         cur=await con.execute('SELECT day,track,reward_type,reward_amount,reward_name FROM battle_pass_claims WHERE user_id=?',(uid,))
-        claims=[{'day':r[0],'track':r[1],'type':r[2],'amount_cents':r[3],'name':r[4]} for r in await cur.fetchall()]
+        claims=[{'day':r[0],'level':r[0],'track':r[1],'type':r[2],'amount_cents':r[3],'name':r[4]} for r in await cur.fetchall()]
         await con.commit()
-    ready = progress < 30 and (progress == 0 or now >= float(last_claim)+86400)
-    wait = 0 if ready or progress>=30 else max(0,int(float(last_claim)+86400-now))
-    return {'price_cents':BP_PRICE_CENTS,'progress_day':progress,'premium':bool(premium),'ready':ready,'seconds_to_next':wait,'claims':claims,'max_days':30}
+    levels=[]
+    for level in range(1,BP_MAX_LEVEL+1):
+        levels.append({'level':level,'required_points':bp_level_requirement(level),'total_points':bp_total_requirement(level),'free_task':bp_level_task(level,False),'premium_task':bp_level_task(level,True),'free_reward':(f'{5+level*2} 🌑' if level%10 else 'Скин'),'premium_reward':(f'{10+level*4} 🌑' if level%5 else ('Легендарный скин' if level>=90 else 'Редкий скин'))})
+    return {'price_cents':BP_PRICE_CENTS,'progress_day':progress['level'],'progress_level':progress['level'],'points':progress['points'],'current_level_points':progress['current_level_points'],'next_level_points':progress['next_level_points'],'next_level_total':progress['next_level_total'],'activity':progress['counts'],'premium':bool(premium),'ready':progress['level']>0,'seconds_to_next':0,'claims':claims,'max_days':BP_MAX_LEVEL,'max_levels':BP_MAX_LEVEL,'levels':levels}
 
 @app.post('/api/battle-pass/claim')
 async def battle_pass_claim(payload: dict, user=Depends(authorized_user)):
     uid=int(user['id']); track=str(payload.get('track','free')).lower(); now=time.time()
-    if track not in ('free','premium'):
-        raise HTTPException(400,'Неизвестная линия наград')
+    if track not in ('free','premium'): raise HTTPException(400,'Неизвестная линия наград')
     async with aiosqlite.connect(DB_PATH) as con:
         await con.execute('BEGIN IMMEDIATE')
-        cur=await con.execute('SELECT progress_day,last_claim_at,premium FROM battle_pass_state WHERE user_id=?',(uid,))
-        state=await cur.fetchone()
+        cur=await con.execute('SELECT premium FROM battle_pass_state WHERE user_id=?',(uid,)); state=await cur.fetchone()
         if not state:
-            await con.execute('INSERT INTO battle_pass_state(user_id) VALUES(?)',(uid,)); progress,last_claim,premium=0,0,0
-        else: progress,last_claim,premium=state
+            await con.execute('INSERT INTO battle_pass_state(user_id) VALUES(?)',(uid,)); premium=0
+        else: premium=int(state[0] or 0)
         if track=='premium' and not premium:
-            raise HTTPException(403,'Сначала приобрети PREMIUM')
-        if progress>=30 or (progress>0 and now<float(last_claim)+86400):
-            raise HTTPException(400,'Следующий день ещё не открыт')
-        day=progress+1
+            await con.rollback(); raise HTTPException(403,'Сначала приобрети PREMIUM')
+        progress=await bp_get_progress(con,uid); max_level=int(progress['level'])
+        level=int(payload.get('level', max_level) or max_level)
+        if level<1 or level>max_level or level>BP_MAX_LEVEL:
+            await con.rollback(); raise HTTPException(400,'Этот уровень Battle Pass ещё не открыт')
+        cur=await con.execute('SELECT 1 FROM battle_pass_claims WHERE user_id=? AND day=? AND track=?',(uid,level,track))
+        if await cur.fetchone():
+            await con.rollback(); raise HTTPException(400,'Награда этого уровня уже получена')
         try:
-            reward=await bp_grant_reward(con,uid,day,track,now)
-            if track=='free':
-                await con.execute('UPDATE battle_pass_state SET progress_day=?,last_claim_at=? WHERE user_id=?',(day,now,uid))
-                if premium:
-                    await bp_grant_reward(con,uid,day,'premium',now)
+            reward=await bp_grant_reward(con,uid,level,track,now)
+            await con.execute('UPDATE battle_pass_state SET progress_day=?,last_claim_at=? WHERE user_id=?',(level,now,uid))
             await con.commit()
         except Exception:
             await con.rollback(); raise
-    return {'ok':True,'day':day,'reward':reward,'message':'Награда добавлена!'}
+    return {'ok':True,'level':level,'day':level,'reward':reward,'message':'Награда Battle Pass получена!'}
 
 @app.post('/api/battle-pass/premium')
 async def battle_pass_buy_premium(user=Depends(authorized_user)):
@@ -1646,21 +1669,17 @@ async def battle_pass_buy_premium(user=Depends(authorized_user)):
         await con.execute('BEGIN IMMEDIATE')
         cur=await con.execute('SELECT balance_cents FROM users WHERE user_id=? AND is_active=1',(uid,)); row=await cur.fetchone()
         if not row: raise HTTPException(404,'Пользователь не найден')
-        cur=await con.execute('SELECT progress_day,premium FROM battle_pass_state WHERE user_id=?',(uid,)); state=await cur.fetchone()
+        cur=await con.execute('SELECT premium FROM battle_pass_state WHERE user_id=?',(uid,)); state=await cur.fetchone()
         if not state:
-            await con.execute('INSERT INTO battle_pass_state(user_id) VALUES(?)',(uid,)); progress,premium=0,0
-        else: progress,premium=state
+            await con.execute('INSERT INTO battle_pass_state(user_id) VALUES(?)',(uid,)); premium=0
+        else: premium=int(state[0] or 0)
         if premium: raise HTTPException(400,'PREMIUM уже приобретён')
         if int(row[0])<BP_PRICE_CENTS: raise HTTPException(400,'Недостаточно средств')
         await con.execute('UPDATE users SET balance_cents=balance_cents-? WHERE user_id=?',(BP_PRICE_CENTS,uid))
         await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)',(uid,-BP_PRICE_CENTS,'Покупка BATTLE PASS PREMIUM'))
         await con.execute('UPDATE battle_pass_state SET premium=1,premium_bought_at=? WHERE user_id=?',(now,uid))
-        # Сразу выдаём все PREMIUM-награды за уже открытые дни.
-        for day in range(1,int(progress)+1):
-            cur=await con.execute('SELECT 1 FROM battle_pass_claims WHERE user_id=? AND day=? AND track=\'premium\'',(uid,day))
-            if not await cur.fetchone(): await bp_grant_reward(con,uid,day,'premium',now)
         await con.commit()
-    return {'ok':True,'price_cents':BP_PRICE_CENTS,'retroactive_days':int(progress),'message':'PREMIUM активирован! Все прошлые награды выданы.'}
+    return {'ok':True,'price_cents':BP_PRICE_CENTS,'message':'PREMIUM активирован! Теперь доступны дополнительные награды.'}
 
 @app.get('/api/cases')
 async def cases(user=Depends(authorized_user)):
@@ -2131,9 +2150,9 @@ async def presence(user=Depends(authorized_user)):
 
 
 # =========================================================
-# UPGRADE CATALOG: up to 400 REAL CS2 SKINS
-# Prices are fixed JAKONI Moon snapshots in the 30..600 range.
-# price_cents stores hundredths: 30.00 -> 3000, 600.00 -> 60000.
+# UPGRADE CATALOG: up to 500 REAL CS2 SKINS
+# Prices are fixed JAKONI Moon snapshots in the 10..2000 range.
+# price_cents stores hundredths: 30.00 -> 3000, 2000.00 -> 200000.
 # =========================================================
 async def _fetch_usd_rub_rate(session):
     """Return a current USD/RUB rate; never silently invent a conversion rate."""
@@ -2208,23 +2227,33 @@ async def populate_upgrade_catalog():
                 continue
             candidates[market_name] = (market_name, base_name, image, price_cents, weapon)
 
-        if len(candidates) < 400:
+        if len(candidates) < 500:
             raise RuntimeError(f'В Market.CSGO найдено только {len(candidates)} предметов с реальной ценой и изображением в диапазоне 10–2000 ₽; требуется 400. Существующий каталог сохранён.')
 
-        # Balanced round-robin across weapon families, then choose the cheapest
-        # 400 valid records so the list remains within the requested price band.
-        by_weapon = {}
+        # Deduplicate wear variants by base skin name, then balance weapon families.
+        # Keep the cheapest real market listing for each distinct skin.
+        unique_skins = {}
         for item in sorted(candidates.values(), key=lambda x: x[3]):
+            base_name = re.sub(wear_re, '', item[0], flags=re.I)
+            base_name = re.sub(r'^(?:StatTrak™?\s+|Souvenir\s+)', '', base_name, flags=re.I)
+            base_key = normalize_item_name(base_name)
+            # Keep one representative wear/variant per actual skin to avoid
+            # catalogues filled with repeated copies of the same paint.
+            unique_skins.setdefault(base_key, item)
+        if len(unique_skins) < 500:
+            raise RuntimeError(f'После удаления повторяющихся вариантов осталось только {len(unique_skins)} уникальных скинов; требуется 500. Старый каталог сохранён.')
+        by_weapon = {}
+        for item in sorted(unique_skins.values(), key=lambda x: x[3]):
             by_weapon.setdefault(item[4], []).append(item)
         selected = []
         weapon_names = sorted(by_weapon)
-        while len(selected) < 400:
+        while len(selected) < 500:
             progressed = False
             for weapon in weapon_names:
                 if by_weapon[weapon]:
                     selected.append(by_weapon[weapon].pop(0))
                     progressed = True
-                    if len(selected) == 400:
+                    if len(selected) == 500:
                         break
             if not progressed:
                 break
@@ -2276,10 +2305,10 @@ async def upgrade_targets(user=Depends(authorized_user)):
     catalog_stale = bool(last_catalog_refresh and time.time() - last_catalog_refresh >= 6 * 60 * 60)
     # Empty/partial catalogues are visible immediately. Refresh at most every
     # 30 minutes when incomplete, every 6 hours when complete and stale.
-    incomplete_retry_due = count < 400 and time.time() >= _upgrade_image_retry_at
+    incomplete_retry_due = count < 500 and time.time() >= _upgrade_image_retry_at
     retry_allowed = (incomplete_retry_due or catalog_stale or has_missing_images) and time.time() >= _upgrade_image_retry_at
     if retry_allowed and (_upgrade_population_task is None or _upgrade_population_task.done()):
-        _upgrade_image_retry_at = time.time() + (1800 if count < 400 else 21600)
+        _upgrade_image_retry_at = time.time() + (1800 if count < 500 else 21600)
         _upgrade_population_task = asyncio.create_task(populate_upgrade_catalog())
     if invalid_catalog:
         rows = []
@@ -2310,9 +2339,9 @@ async def upgrade_targets(user=Depends(authorized_user)):
     return {
         'targets': target_rows,
         'catalog_count': len(rows),
-        'catalog_goal': 400,
+        'catalog_goal': 500,
         'catalog_loading': (_upgrade_population_task is not None and not _upgrade_population_task.done()),
-        'catalog_partial': len(rows) < 400
+        'catalog_partial': len(rows) < 500
     }
 
 
@@ -2351,10 +2380,10 @@ async def upgrade(
         image = await cache_skin_image(image, target_display_name)
     price_source = 'fixed_catalog'
 
-    if target_value < 3000 or target_value > 60000:
+    if target_value < 3000 or target_value > 200000:
         raise HTTPException(
             400,
-            'Для апгрейда доступны цели стоимостью от 5 до 6000 JAKONI Moon'
+            'Для апгрейда доступны цели стоимостью от 5 до 2000 JAKONI Moon'
         )
 
     async with aiosqlite.connect(DB_PATH) as con:
