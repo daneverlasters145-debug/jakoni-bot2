@@ -89,7 +89,7 @@ button {
 .header-right {
     display:flex;
     align-items:center;
-    gap:8px;
+    gap:6px;
 }
 
 .online-pill {
@@ -1222,10 +1222,13 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
 
 
 /* BATTLE PASS */
-.bp-card{padding:15px;margin:14px 0 18px;border:1px solid rgba(177,44,255,.35);background:linear-gradient(135deg,#21122f,#11111b 68%,#24152b);border-radius:20px;box-shadow:0 12px 34px #0008}
+.bp-card{padding:14px;margin:14px 0 18px;border:1px solid rgba(177,44,255,.42);background:linear-gradient(135deg,#21122f,#11111b 68%,#24152b);border-radius:18px;box-shadow:0 12px 34px #0008;overflow:hidden}
+.header-balance{font-size:11px;font-weight:900;color:#f4d7ff;background:#ffffff0d;border:1px solid #ffffff20;border-radius:10px;padding:8px 9px;white-space:nowrap}
+.bp-ticket{position:relative;margin-top:13px;padding:9px 0 10px;background:#09080f;border:1px dashed #9a64bd;border-radius:12px;overflow:hidden}
+.bp-lane-label{font-size:9px;font-weight:950;letter-spacing:.8px;padding:0 11px 6px}.free-label{color:#e8e8f2}.premium-label{color:#d9a6ff;padding-top:8px;border-top:1px dashed #ffffff25}.premium-label span{color:#f0d7ff}
 .bp-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.bp-title{font-size:19px;font-weight:950;letter-spacing:.5px}.bp-sub{font-size:11px;color:var(--muted);margin-top:4px}.bp-badge{font-size:10px;font-weight:900;color:#e8c8ff;background:#7737a833;border:1px solid #a75ce966;padding:7px 9px;border-radius:20px}
 .bp-progress{height:7px;background:#ffffff15;border-radius:9px;overflow:hidden;margin:13px 0 7px}.bp-progress>i{display:block;height:100%;background:linear-gradient(90deg,#8b3dff,#ff59bb);border-radius:9px;width:0}
-.bp-progress-label{display:flex;justify-content:space-between;color:#aaa;font-size:10px}.bp-tracks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}.bp-track{border:1px solid #ffffff16;border-radius:13px;padding:10px;background:#ffffff08}.bp-track b{display:block;font-size:12px;margin-bottom:4px}.bp-track small{font-size:10px;color:#aaa;line-height:1.4}.bp-actions{display:flex;gap:8px;margin-top:12px}.bp-actions button{flex:1;min-width:0;padding:11px 8px;border-radius:12px;font-size:11px}.bp-days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:14px}.bp-day{border:1px solid #ffffff16;background:#ffffff08;border-radius:10px;padding:8px 3px;text-align:center;min-height:82px}.bp-day b{display:block;font-size:11px}.bp-day small{display:block;font-size:9px;color:#b9a9c6;margin-top:5px;line-height:1.2}.bp-day .bp-free-reward{color:#d9d9e5}.bp-day .bp-premium-reward{color:#e8b9ff}.bp-day.done{border-color:#39d99a88;background:#1b6c4b22}.bp-day.current{border-color:#c05aff;box-shadow:0 0 12px #a83cff33}.bp-day.locked{opacity:.6}.bp-note{font-size:10px;color:#aaa;line-height:1.45;margin-top:10px}
+.bp-progress-label{display:flex;justify-content:space-between;color:#aaa;font-size:10px}.bp-tracks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}.bp-track{border:1px solid #ffffff16;border-radius:13px;padding:10px;background:#ffffff08}.bp-track b{display:block;font-size:12px;margin-bottom:4px}.bp-track small{font-size:10px;color:#aaa;line-height:1.4}.bp-actions{display:flex;gap:8px;margin-top:12px}.bp-actions button{flex:1;min-width:0;padding:11px 8px;border-radius:12px;font-size:11px}.bp-days{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;padding:0 10px 7px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#9b54c7 #ffffff12}.bp-day{flex:0 0 76px;scroll-snap-align:start;border:1px solid #ffffff20;background:#ffffff08;border-radius:8px;padding:7px 4px;text-align:center;min-height:110px;display:flex;flex-direction:column;gap:6px}.bp-day b{display:block;font-size:9px;white-space:nowrap}.bp-day small{display:block;font-size:9px;color:#b9a9c6;margin-top:5px;line-height:1.2}.bp-reward-strip{min-height:28px;display:flex;align-items:center;justify-content:center;border-radius:5px;font-size:10px;font-weight:900;line-height:1.1;padding:3px 2px}.bp-free-reward{background:#ffffff12;color:#f0eff8}.bp-premium-reward{background:#7137a633;color:#edcaff;border:1px solid #a75ce933}.bp-mystery-skin{position:relative;display:inline-flex;align-items:center;justify-content:center;width:36px;height:25px;filter:grayscale(1) brightness(.55);opacity:.85}.bp-mystery-skin svg{width:38px;height:20px;color:#b8b8c2}.bp-mystery-skin i{position:absolute;font-style:normal;font-size:13px;font-weight:1000;color:#fff;text-shadow:0 1px 4px #000;filter:none}.bp-day .bp-free-reward{color:#d9d9e5}.bp-day .bp-premium-reward{color:#e8b9ff}.bp-day.done{border-color:#39d99a88;background:#1b6c4b22}.bp-day.current{border-color:#c05aff;box-shadow:0 0 12px #a83cff33}.bp-day.locked{opacity:.6}.bp-note{font-size:10px;color:#aaa;line-height:1.45;margin-top:10px}
 .avatar{cursor:pointer;border:0}.avatar-menu{display:none;position:absolute;right:0;top:48px;z-index:1000;min-width:155px;padding:7px;background:#19151f;border:1px solid #ffffff20;border-radius:13px;box-shadow:0 12px 30px #000b}.avatar-menu.open{display:block}.avatar-menu button{display:block;width:100%;text-align:left;background:transparent;border:0;color:#fff;padding:11px;border-radius:9px;font-weight:800}.avatar-menu button:active{background:#ffffff12}.header-right{position:relative}
 
 </style>
@@ -1243,6 +1246,7 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
             <span class="online-dot"></span>
             <span id="onlineCount">0</span> ONLINE
         </div>
+        <div class="header-balance"><span id="headerBalance">0.00</span> 🌑</div>
 
         <button class="avatar" id="headerAvatar" type="button" aria-label="Меню пользователя" onclick="toggleAvatarMenu()">J</button>
         <div class="avatar-menu" id="avatarMenu"><button onclick="showPage('inventory');toggleAvatarMenu(true)">🎒 Инвентарь</button></div>
@@ -1257,46 +1261,13 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
     <div class="bp-card" id="battlePassCard">
       <div class="bp-head"><div><div class="bp-title">⚔️ BATTLE PASS</div><div class="bp-sub">30 дней наград · личный прогресс</div></div><span class="bp-badge" id="bpBadge">FREE</span></div>
       <div class="bp-progress"><i id="bpProgressBar"></i></div><div class="bp-progress-label"><span id="bpProgressText">0 / 30 дней</span><span id="bpTimer">День 1 доступен</span></div>
-      <div class="bp-tracks"><div class="bp-track"><b>🆓 FREE</b><small>Награда за каждый открытый день</small></div><div class="bp-track"><b>💎 PREMIUM</b><small>Дополнительные награды и скины</small></div></div>
+      <div class="bp-ticket">
+        <div class="bp-days" id="bpDays"><div class="empty">Загружаем награды...</div></div>
+      </div>
       <div class="bp-actions"><button class="primary-btn" id="bpClaimFree" onclick="claimBattlePass('free')">ЗАБРАТЬ FREE</button><button class="secondary-btn" id="bpPremiumButton" onclick="buyBattlePassPremium()">PREMIUM · 899 🌑</button></div>
-      <div class="bp-days" id="bpDays"><div class="empty">Загружаем награды...</div></div>
       <div class="bp-note" id="bpNote">Следующий день открывается через 24 часа после предыдущего получения. Пропуски не сжигают награды.</div>
     </div>
 
-    <div class="balance-card">
-        <div class="balance-top">
-            <div class="balance-title">ТВОЙ БАЛАНС</div>
-            <div style="font-size:22px">⚡</div>
-        </div>
-
-        <div class="balance-value">
-            <span id="balance">0.00</span>
-            <span>JS</span>
-        </div>
-
-        <div class="balance-bottom">
-            <div class="balance-stat">
-                <small>ЗАРАБОТАНО</small>
-                <b id="earned">0.00 🌑</b>
-            </div>
-
-            <div class="balance-stat">
-                <small>РЕФЕРАЛЫ</small>
-                <b id="referrals">0</b>
-            </div>
-
-            <div class="balance-stat">
-                <small>ЗАКАЗЫ</small>
-                <b id="orders">0</b>
-            </div>
-        </div>
-    </div>
-
-
-    <div class="hero">
-        <h2>ОТКРЫВАЙ.<br><span>ЗАБИРАЙ.</span><br>ПОБЕЖДАЙ.</h2>
-        <p>ТВОЙ ПУТЬ К РЕДКИМ CS2 СКИНАМ НАЧИНАЕТСЯ ЗДЕСЬ.</p>
-    </div>
 
 
 
@@ -1308,11 +1279,16 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
 <!-- CASES TAB -->
 <section class="page" id="page-cases">
 
+        <div class="hero">
+        <h2>ОТКРЫВАЙ.<br><span>ЗАБИРАЙ.</span><br>ПОБЕЖДАЙ.</h2>
+        <p>ТВОЙ ПУТЬ К РЕДКИМ CS2 СКИНАМ НАЧИНАЕТСЯ ЗДЕСЬ.</p>
+    </div>
+
+
     <div class="section-title">🎁 КЕЙСЫ</div>
     <div class="section-subtitle">ВЫБИРАЙ КЕЙС И ЗАБИРАЙ РЕДКИЕ ПРЕДМЕТЫ</div>
-    <div class="case-grid" id="caseGrid"></div>
 
-    <div style="margin-top:22px">
+    <div style="margin:14px 0 18px">
         <div class="live-head">
             <div class="live-title">🔴 LIVE DROP</div>
             <div class="live-badge">В РЕАЛЬНОМ ВРЕМЕНИ</div>
@@ -1321,6 +1297,7 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
             <div class="empty">Загружаем последние дропы...</div>
         </div>
     </div>
+    <div class="case-grid" id="caseGrid"></div>
 
 </section>
 
@@ -1852,7 +1829,7 @@ async function loadBattlePass(){
     document.getElementById('bpClaimFree').textContent=progress>=30?'СЕЗОН ЗАВЕРШЁН':(d.ready?'ЗАБРАТЬ FREE':'ОЖИДАНИЕ');
     document.getElementById('bpTimer').textContent=progress>=30?'Все дни пройдены':(d.ready?`День ${progress+1} доступен`:`Следующий через ${formatBpTime(d.seconds_to_next)}`);
     const claimed=new Set((d.claims||[]).map(x=>`${x.day}:${x.track}`));
-    box.innerHTML=Array.from({length:30},(_,i)=>{const day=i+1,done=day<=progress,cur=day===progress+1&&d.ready;let cls=done?'done':cur?'current':'locked';let icon=done?'✓':cur?'●':'🔒';let premiumDone=d.premium&&claimed.has(day+':premium');return `<div class="bp-day ${cls}"><b>${icon} ДЕНЬ ${day}</b><small class="bp-free-reward">FREE · ${bpRewardPreview[i]}</small><small class="bp-premium-reward">💎 ${bpPremiumPreview[i]}${premiumDone?' ✓':''}</small></div>`}).join('');
+    box.innerHTML=Array.from({length:30},(_,i)=>{const day=i+1,done=day<=progress,cur=day===progress+1&&d.ready;let cls=done?'done':cur?'current':'locked';let icon=done?'✓':cur?'●':'🔒';let premiumDone=d.premium&&claimed.has(day+':premium');const freeSkin=/скин|эпик/i.test(bpRewardPreview[i]);const freeReward=freeSkin?'<span class="bp-mystery-skin"><svg viewBox="0 0 48 20" aria-hidden="true"><path d="M2 7h8l3-4h8l3 4h7l3 3h11v4H32l-4-2h-7l-2 5h-5l1-6H7L5 9H2z" fill="currentColor"/><path d="M24 3h7v2h-7z" fill="currentColor"/></svg><i>?</i></span>':`<span>${bpRewardPreview[i]}</span>`;return `<div class="bp-day ${cls}"><b>${icon} ДЕНЬ ${day}</b><div class="bp-reward-strip bp-free-reward"><small>FREE</small>${freeReward}</div><div class="bp-reward-strip bp-premium-reward"><small>PREMIUM</small><span>${bpPremiumPreview[i].replace(/💎/g,'🌑')}</span>${premiumDone?' ✓':''}</div></div>`}).join('');
     if(d.premium){document.getElementById('bpNote').textContent='PREMIUM активен: награды за уже открытые дни выданы, следующие PREMIUM-награды будут начисляться вместе с FREE.'}
   }catch(e){box.innerHTML=`<div class="empty">${escapeHtml(e.message||'Не удалось загрузить BATTLE PASS')}</div>`}
 }
@@ -1945,17 +1922,12 @@ async function loadMe() {
         if(adminRace) adminRace.style.display=profile.is_admin?'block':'none';
         if(profile.is_admin) loadBroadcastHistory();
 
-        document.getElementById('balance').textContent =
-            money(profile.balance_cents);
+        const headerBalance=document.getElementById('headerBalance');
+        if(headerBalance) headerBalance.textContent=money(profile.balance_cents);
 
-        document.getElementById('earned').textContent =
-            money(profile.earned_cents) + ' 🌑';
-
-        document.getElementById('referrals').textContent =
-            profile.referrals || 0;
-
-        document.getElementById('orders').textContent =
-            profile.orders || 0;
+        const earnedEl=document.getElementById('earned'); if(earnedEl) earnedEl.textContent=money(profile.earned_cents)+' 🌑';
+        const referralsEl=document.getElementById('referrals'); if(referralsEl) referralsEl.textContent=profile.referrals||0;
+        const ordersEl=document.getElementById('orders'); if(ordersEl) ordersEl.textContent=profile.orders||0;
 
         document.getElementById('profileRefs').textContent =
             profile.referrals || 0;
