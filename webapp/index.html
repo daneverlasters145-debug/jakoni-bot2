@@ -1342,8 +1342,9 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
             <div class="upgrade-list" id="upgradeSources"><div class="empty">Загрузка...</div></div>
         </div>
         <div class="upgrade-panel">
-            <div class="upgrade-panel-title">🎯 CS2 · <span id="upgradeCatalogCount">0/170</span></div>
+            <div class="upgrade-panel-title">🎯 CS2 · <span id="upgradeCatalogCount">0/400</span></div>
             <select class="trade-input" style="margin:0 0 8px;padding:8px" id="targetSort" onchange="sortUpgradeLists()"><option value="asc">Дешевле → дороже</option><option value="desc">Дороже → дешевле</option></select>
+            <select class="trade-input" style="margin:0 0 8px;padding:8px" id="targetCategory" onchange="renderTargets()"><option value="all">Все виды оружия</option></select>
             <div class="upgrade-list" id="upgradeTargets"><div class="empty">Загружаем каталог Steam...</div></div>
         </div>
     </div>
@@ -1373,6 +1374,7 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
       <option value="telegram_subscription">Проверка подписки на Telegram-канал</option>
       <option value="telegram_vote">Голос за канал (ссылка + ручная проверка)</option>
       <option value="telegram_boost">Буст канала (автопроверка)</option>
+      <option value="giveaway">Принять участие в розыгрыше (регистрация в JAKONI)</option>
     </select>
     <input class="trade-input" id="adminTaskChannel" placeholder="Username канала, например @jakoni_news" style="display:none">
     <input class="trade-input" id="adminTaskLink" placeholder="Ссылка на голосование / буст (https://t.me/...)" style="display:none">
@@ -2369,7 +2371,7 @@ async function loadTargets() {
 
         targets = data.targets || [];
         const countEl = document.getElementById('upgradeCatalogCount');
-        if (countEl) countEl.textContent = `${Number(data.catalog_count ?? targets.length)}/${Number(data.catalog_goal || 170)}`;
+        if (countEl) countEl.textContent = `${Number(data.catalog_count ?? targets.length)}/${Number(data.catalog_goal || 400)}`;
         renderTargets();
         if (data.catalog_loading) setTimeout(() => loadTargets(), 15000);
 
@@ -2420,7 +2422,15 @@ function renderTargets() {
         return;
     }
 
-    const sortedTargets=[...targets].sort((a,b)=>{const d=a.value_cents-b.value_cents;return document.getElementById('targetSort')?.value==='desc'?-d:d;});
+    const categorySelect=document.getElementById('targetCategory');
+    if(categorySelect && categorySelect.options.length<=1){
+        const weapons=[...new Set(targets.map(x=>String(x.display_name||x.name||'').split(' | ')[0].trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+        categorySelect.innerHTML='<option value="all">Все виды оружия</option>'+weapons.map(w=>`<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join('');
+    }
+    const chosen=categorySelect?.value||'all';
+    const filtered=chosen==='all'?targets:targets.filter(x=>String(x.display_name||x.name||'').split(' | ')[0].trim()===chosen);
+    const sortedTargets=[...filtered].sort((a,b)=>{const d=a.value_cents-b.value_cents;return document.getElementById('targetSort')?.value==='desc'?-d:d;});
+    if(!sortedTargets.length){el.innerHTML='<div class="empty">В этой категории пока нет предметов</div>';return;}
     el.innerHTML = sortedTargets.map((x, index) => `
         <div
             class="upgrade-item ${selectedTarget?.name === x.name ? 'selected' : ''}"
@@ -2701,7 +2711,8 @@ function toggleTaskChannel() {
     const type = document.getElementById('adminTaskType')?.value;
     const field = document.getElementById('adminTaskChannel');
     if (field) field.style.display = ['telegram_subscription','telegram_vote','telegram_boost'].includes(type) ? 'block' : 'none';
-    const link=document.getElementById('adminTaskLink'); if(link) link.style.display=['telegram_vote','telegram_boost'].includes(type)?'block':'none';
+    const reward=document.getElementById('adminTaskReward'); if(reward){reward.disabled=type==='giveaway'; reward.placeholder=type==='giveaway'?'Для розыгрыша награда не начисляется':'Награда, 🌑'; if(type==='giveaway')reward.value='0'; else if(reward.value==='0')reward.value='';}
+    const link=document.getElementById('adminTaskLink'); if(link) link.style.display=['telegram_vote','telegram_boost','giveaway'].includes(type)?'block':'none';
 }
 
 async function loadTasks() {
@@ -2713,13 +2724,14 @@ async function loadTasks() {
         } else {
             el.innerHTML = data.tasks.map(t => {
                 const verified = ['telegram_subscription','telegram_boost'].includes(t.task_type);
+                const isGiveaway = t.task_type === 'giveaway';
                 const channel = String(t.channel_username || '').replace(/^@/, '');
                 const link = t.task_link || (channel ? `https://t.me/${encodeURIComponent(channel)}` : '');
                 return `<div class="panel task-card">
                     ${t.channel_photo_url ? `<img src="${escapeHtml(t.channel_photo_url)}" class="task-channel-avatar" onerror="this.style.display='none'">` : `<div class="task-channel-avatar task-channel-fallback">🎯</div>`}
                     <div class="task-card-copy"><b>${escapeHtml(t.title)}</b><p class="muted">${escapeHtml(t.description || '')}</p>
                     ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener" class="task-open-link">ОТКРЫТЬ</a>` : ''}</div>
-                    <div class="task-card-action"><b>+${money(t.reward_cents)} 🌑</b><button class="secondary-btn" ${(t.completed||t.pending) ? 'disabled' : ''} onclick="claimTask(${t.id})">${t.completed ? 'ВЫПОЛНЕНО' : (t.pending ? 'НА ПРОВЕРКЕ' : (verified ? 'ПРОВЕРИТЬ' : 'ЗАБРАТЬ'))}</button></div>
+                    <div class="task-card-action"><b>${isGiveaway ? '🎟 УЧАСТИЕ' : '+'+money(t.reward_cents)+' 🌑'}</b><button class="secondary-btn" ${(t.completed||t.pending) ? 'disabled' : ''} onclick="claimTask(${t.id})">${t.completed ? 'ВЫПОЛНЕНО' : (t.pending ? 'НА ПРОВЕРКЕ' : (isGiveaway ? 'УЧАСТВОВАТЬ' : (verified ? 'ПРОВЕРИТЬ' : 'ЗАБРАТЬ')))}</button></div>
                 </div>`;
             }).join('');
         }
@@ -2743,10 +2755,15 @@ async function loadAdminTasks() {
     try {
         const data = await api('/api/admin/tasks');
         el.innerHTML = data.tasks.length ? data.tasks.map(t => `<div class="admin-task-row">
-            <div><b>${escapeHtml(t.title)}</b><small>${t.active ? 'Активно' : 'Выключено'} · +${money(t.reward_cents)} 🌑</small></div>
-            <div class="admin-task-actions"><button onclick="toggleAdminTask(${t.id},${t.active})">${t.active ? 'ВЫКЛ' : 'ВКЛ'}</button><button onclick="deleteAdminTask(${t.id})">УДАЛИТЬ</button></div>
+            <div><b>${escapeHtml(t.title)}</b><small>${t.active ? 'Активно' : 'Выключено'} · ${t.task_type==='giveaway' ? 'Участников: '+Number(t.participants||0) : '+'+money(t.reward_cents)+' 🌑'}</small></div>
+            <div class="admin-task-actions">${t.task_type==='giveaway' ? `<button onclick="showGiveawayParticipants(${t.id})">УЧАСТНИКИ</button>` : ''}<button onclick="toggleAdminTask(${t.id},${t.active})">${t.active ? 'ВЫКЛ' : 'ВКЛ'}</button><button onclick="deleteAdminTask(${t.id})">УДАЛИТЬ</button></div>
         </div>`).join('') : '<div class="muted" style="font-size:10px">Заданий пока нет.</div>';
     } catch(e) { el.innerHTML = `<div class="muted">${escapeHtml(e.message)}</div>`; }
+}
+
+async function showGiveawayParticipants(id){
+    try{const data=await api('/api/admin/tasks/'+id+'/participants');const rows=data.participants||[];const list=rows.map((x,i)=>`${i+1}. Telegram ID ${x.user_id} · ${x.joined_at}`).join('\n');alert(rows.length?`Участники розыгрыша (${rows.length}):\n\n${list}`:'Пока никто не зарегистрировался.');}
+    catch(e){notify(e.message);}
 }
 
 async function toggleAdminTask(id, active) {
@@ -2847,6 +2864,7 @@ async function claimTask(id, isSubscription=false) {
     try {
         const result = await api('/api/tasks/' + id + '/claim', 'POST', {});
         if(result.pending){notify(result.message||'Заявка отправлена на проверку');await loadTasks();return;}
+        if(result.participating){notify(result.message||'Ты зарегистрирован в розыгрыше');await loadTasks();return;}
         notify(`Награда начислена: ${money(result.reward_cents)} 🌑`);
         await loadTasks();
         await loadMe();
@@ -2862,7 +2880,7 @@ async function adminCreateTask() {
             task_type: type,
             channel_username: document.getElementById('adminTaskChannel').value,
             task_link: document.getElementById('adminTaskLink').value,
-            reward_cents: Math.round(Number(document.getElementById('adminTaskReward').value) * 100)
+            reward_cents: type === 'giveaway' ? 0 : Math.round(Number(document.getElementById('adminTaskReward').value) * 100)
         });
         notify('Задание #' + created.id + ' создано и опубликовано');
         document.getElementById('adminTaskTitle').value = '';
