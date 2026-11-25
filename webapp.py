@@ -54,13 +54,13 @@ app.mount(
 # =========================================================
 
 CASES = [
-    {'id': 'starter', 'case_image_url': '', 'name': 'ПЕРВЫЙ ДРОП', 'emoji': '🟣', 'case_market_name': 'Kilowatt Case', 'price': 4200, 'lo': 300, 'hi': 5600, 'color': '#8065ff', 'items': [('P90 | Straight Dimes', 'SMG', 326, 326), ('Nova | Сердечник', 'Shotgun', 325, 325), ('Наклейка | Cxzi | Остин-2025', 'Sticker', 300, 300), ('Наклейка | SunPayus (блёстки) | Париж 2023', 'Sticker', 300, 300), ('SSG 08 | Мейнфрейм 001', 'Sniper', 1000, 1000), ('USP-S | PC-GRN', 'Pistol', 2000, 2000), ('M4A1-S | Помой меня пж', 'Rifle', 2000, 2000), ('Сувенирный MP5-SD | Подопытные крысы', 'SMG', 2000, 2000), ('UMP-45 | Арктический волк', 'SMG', 3051, 3051), ('MAG-7 | Зов монстра', 'Shotgun', 3100, 3100), ('MAC-10 | ensnared', 'SMG', 3800, 3800), ('USP-S | Неисправность', 'Pistol', 4700, 4700), ('Nova | Солдатик', 'Shotgun', 5100, 5100), ('Five-SeveN | Dark Polymer', 'Pistol', 5600, 5600)]},
-    {'id': 'bronze', 'case_image_url': '', 'name': 'БРОНЗОВЫЙ РЕЙД', 'emoji': '🥉', 'case_market_name': 'Recoil Case', 'price': 8700, 'lo': 700, 'hi': 13000, 'color': '#b9784b', 'items': [('Five-SeveN | Полуночное перекрытие', 'Pistol', 700, 700), ('Наклейка | fame | Рио 2022', 'Sticker', 1500, 1500), ('Сувенирный UMP-45 | Поздняя поездка', 'SMG', 2000, 2000), ('ПП-19 «Бизон» | Латунь', 'SMG', 2600, 2600), ('Glock-18 | Block-18', 'Pistol', 3300, 3300), ('SG 553 | Dragon Tech', 'Rifle', 4000, 4000), ('USP-S | Взгляд в прошлое', 'Pistol', 4700, 4700), ('Desert Eagle | Стрелковая дисциплина', 'Pistol', 5600, 5600), ('Автомат «Галиль» | Galigator', 'Rifle', 6000, 6000), ('Glock-18 | Захоронение', 'Pistol', 6566, 6566), ('CZ75-Auto | Эко', 'Pistol', 6800, 6800), ('P250 | Лучшее вино', 'Pistol', 8300, 8300), ('MAC-10 | Derailment', 'SMG', 11295, 11295), ('Наклейка | HEROIC (золотая) | Остин-2025', 'Sticker', 13000, 13000)]},
-    {'id': 'gold', 'case_image_url': '', 'name': 'ЗОЛОТОЙ СЕЙФ', 'emoji': '🥇', 'case_market_name': 'Dreams & Nightmares Case', 'price': 24500, 'lo': 3500, 'hi': 34000, 'color': '#e7b85c', 'items': [('AUG | Кот-истребитель', 'Rifle', 3500, 3500), ('Наклейка | Lost In Smoke (Foil)', 'Sticker', 5200, 5200), ('Автомат «Галиль» | Вандал', 'Rifle', 6876, 6876), ('Zeus x27 | Charged Up', 'Other', 8600, 8600), ('UMP-45 | Каркас', 'SMG', 10300, 10300), ('M4A1-S | Уединение', 'Rifle', 12000, 12000), ('M4A4 | Sheet Lightning', 'Rifle', 13500, 13500), ('UMP-45 | Арктический волк', 'SMG', 15400, 15400), ('Tec-9 | Снежная мгла', 'Pistol', 17000, 17000), ('MAC-10 | Сайба о́ни', 'SMG', 18800, 18800), ('AK-47 | Midnight Laminate', 'Rifle', 19000, 19000), ('MAC-10 | Малахит', 'SMG', 22700, 22700), ('M4A1-S | Stratosphere', 'Rifle', 26500, 26500), ('M4A1-S | Чёрный лотос', 'Rifle', 30000, 30000), ('AK-47 | Ледяной уголь', 'Rifle', 34000, 34000)]},
-    {'id': 'platinum', 'case_image_url': '', 'name': 'ПЛАТИНОВЫЙ КОНТРАКТ', 'emoji': '💠', 'case_market_name': 'Spectrum 2 Case', 'price': 43200, 'lo': 6900, 'hi': 62000, 'color': '#6ed8e7', 'items': [('P90 | Модуль', 'SMG', 6900, 6900), ('MAC-10 | Последнее погружение', 'SMG', 9800, 9800), ('Наклейка | Hard Cluck Life (Foil)', 'Sticker', 12700, 12700), ('P250 | Отпечаток лотоса', 'Pistol', 15600, 15600), ('AK-47 | Breakthrough', 'Rifle', 18525, 18525), ('Glock-18 | Лунная ночь', 'Pistol', 21400, 21400), ('M4A4 | Злобный даймё', 'Rifle', 24200, 24200), ('USP-S | Извилины', 'Pistol', 27211, 27211), ('M4A1-S | Чёрный лотос', 'Rifle', 30000, 30000), ('AUG | Арктический волк', 'Rifle', 33000, 33000), ('USP-S | Пиксельный камуфляж «Фиолетовый»', 'Pistol', 33366, 33366), ('MP9 | Арктический триколор', 'SMG', 40049, 40049), ('StatTrak™ AWP | Двойственность', 'Sniper', 47599, 47599), ('M4A1-S | Ночной кошмар', 'Rifle', 54786, 54786), ('P90 | Резной приклад', 'SMG', 62000, 62000)]},
-    {'id': 'diamond', 'case_image_url': '', 'name': 'АЛМАЗНЫЙ УРОВЕНЬ', 'emoji': '💎', 'case_market_name': 'Gamma Case', 'price': 100700, 'lo': 13000, 'hi': 130000, 'color': '#67c9ff', 'items': [('P90 | Элитное снаряжение', 'SMG', 13000, 13000), ('FAMAS | Сержант', 'Rifle', 20100, 20100), ('USP-S | Извилины', 'Pistol', 27358, 27358), ('MP7 | Дух бездны', 'SMG', 34444, 34444), ('AK-47 | Фантомный вредитель', 'Rifle', 41500, 41500), ('M4A1-S | Electrum', 'Rifle', 48670, 48670), ('P250 | Visions', 'Pistol', 56000, 56000), ('M4A1-S | Party Animal', 'Rifle', 62900, 62900), ('Nova | Умная пушка', 'Shotgun', 70000, 70000), ('MP7 | Заклятый враг', 'SMG', 76569, 76569), ('Glock-18 | Реактор', 'Pistol', 77600, 77600), ('M4A1-S | Северный лес', 'Rifle', 91000, 91000), ('AWP | Горячечные грёзы', 'Sniper', 103573, 103573), ('Dual Berettas | Возмездие', 'Pistol', 116752, 116752), ('AUG | Ляпис-лазурь', 'Rifle', 130000, 130000)]},
-    {'id': 'elite', 'case_image_url': '', 'name': 'ЭЛИТНЫЙ ЛУТ', 'emoji': '👑', 'case_market_name': 'Glove Case', 'price': 129500, 'lo': 23000, 'hi': 190000, 'color': '#e58bff', 'items': [('Автомат «Галиль» | Горн войны', 'Rifle', 23000, 23000), ('AWP | Экзоскелет', 'Sniper', 31500, 31500), ('Сувенирный M4A1-S | Северный лес', 'Rifle', 40000, 40000), ('USP-S | Нержавейка', 'Pistol', 48500, 48500), ('AWP | ЛАПКИ', 'Sniper', 56600, 56600), ('AUG | Смертоносные пёсики', 'Rifle', 65560, 65560), ('AK-47 | Steel Delta', 'Rifle', 74194, 74194), ('Desert Eagle | Кровавая паутина', 'Pistol', 83996, 83996), ('SSG 08 | Призрачный фанатик', 'Sniper', 90983, 90983), ('P90 | Спешный скараБей', 'SMG', 99575, 99575), ('Desert Eagle | Ночная буря', 'Pistol', 99999, 99999), ('Tec-9 | Опустошитель', 'Pistol', 121899, 121899), ('USP-S | Чудовищная смесь', 'Pistol', 144990, 144990), ('M4A1-S | Фатальный сбой', 'Rifle', 167134, 167134), ('Desert Eagle | Дракон-предводитель', 'Pistol', 190000, 190000)]},
-    {'id': 'jackpot', 'case_image_url': '', 'name': 'ДЖЕКПОТ 777', 'emoji': '🔥', 'case_market_name': 'CS:GO Weapon Case', 'price': 388800, 'lo': 45000, 'hi': 560000, 'color': '#ff6b7d', 'items': [('AUG | Динамика', 'Rifle', 45000, 45000), ('M4A1-S | Хрусталь', 'Rifle', 72704, 72704), ('AK-47 | Колымага', 'Rifle', 101570, 101570), ('Сувенирный Glock-18 | Ядерный сад', 'Pistol', 129331, 129331), ('USP-S | Спиральный сбой', 'Pistol', 157838, 157838), ('AWP | Чёрный ящик', 'Sniper', 184419, 184419), ('M4A4 | Темукау', 'Rifle', 214944, 214944), ('Glock-18 | Золотой зубок', 'Pistol', 239655, 239655), ('AWP | LongDog', 'Sniper', 271333, 271333), ('★ Обмотки рук | Жираф', 'Gloves', 299900, 299900), ('Сувенирный AK-47 | Плавный переход', 'Rifle', 300100, 300100), ('★ Наваха | Ночная полоса', 'Knife', 364999, 364999), ('★ Медвежий нож | Пиксельный камуфляж «Лес»', 'Knife', 429165, 429165), ('★ Нож Боуи | Чистая вода', 'Knife', 492311, 492311), ('Desert Eagle | Ржавый кобальт', 'Pistol', 560000, 560000)]},
+    {'id': 'starter', 'case_image_url': '/static/cases/case1.png', 'name': 'ПЕРВЫЙ ДРОП', 'emoji': '🟣', 'case_market_name': 'Kilowatt Case', 'price': 4200, 'lo': 300, 'hi': 5600, 'color': '#8065ff', 'items': [('P90 | Straight Dimes', 'SMG', 326, 326), ('Nova | Сердечник', 'Shotgun', 325, 325), ('Наклейка | Cxzi | Остин-2025', 'Sticker', 300, 300), ('Наклейка | SunPayus (блёстки) | Париж 2023', 'Sticker', 300, 300), ('SSG 08 | Мейнфрейм 001', 'Sniper', 1000, 1000), ('USP-S | PC-GRN', 'Pistol', 2000, 2000), ('M4A1-S | Помой меня пж', 'Rifle', 2000, 2000), ('Сувенирный MP5-SD | Подопытные крысы', 'SMG', 2000, 2000), ('UMP-45 | Арктический волк', 'SMG', 3051, 3051), ('MAG-7 | Зов монстра', 'Shotgun', 3100, 3100), ('MAC-10 | ensnared', 'SMG', 3800, 3800), ('USP-S | Неисправность', 'Pistol', 4700, 4700), ('Nova | Солдатик', 'Shotgun', 5100, 5100), ('Five-SeveN | Dark Polymer', 'Pistol', 5600, 5600)]},
+    {'id': 'bronze', 'case_image_url': '/static/cases/case2.png', 'name': 'БРОНЗОВЫЙ РЕЙД', 'emoji': '🥉', 'case_market_name': 'Recoil Case', 'price': 8700, 'lo': 700, 'hi': 13000, 'color': '#b9784b', 'items': [('Five-SeveN | Полуночное перекрытие', 'Pistol', 700, 700), ('Наклейка | fame | Рио 2022', 'Sticker', 1500, 1500), ('Сувенирный UMP-45 | Поздняя поездка', 'SMG', 2000, 2000), ('ПП-19 «Бизон» | Латунь', 'SMG', 2600, 2600), ('Glock-18 | Block-18', 'Pistol', 3300, 3300), ('SG 553 | Dragon Tech', 'Rifle', 4000, 4000), ('USP-S | Взгляд в прошлое', 'Pistol', 4700, 4700), ('Desert Eagle | Стрелковая дисциплина', 'Pistol', 5600, 5600), ('Автомат «Галиль» | Galigator', 'Rifle', 6000, 6000), ('Glock-18 | Захоронение', 'Pistol', 6566, 6566), ('CZ75-Auto | Эко', 'Pistol', 6800, 6800), ('P250 | Лучшее вино', 'Pistol', 8300, 8300), ('MAC-10 | Derailment', 'SMG', 11295, 11295), ('Наклейка | HEROIC (золотая) | Остин-2025', 'Sticker', 13000, 13000)]},
+    {'id': 'gold', 'case_image_url': '/static/cases/case4.png', 'name': 'ЗОЛОТОЙ СЕЙФ', 'emoji': '🥇', 'case_market_name': 'Dreams & Nightmares Case', 'price': 24500, 'lo': 3500, 'hi': 34000, 'color': '#e7b85c', 'items': [('AUG | Кот-истребитель', 'Rifle', 3500, 3500), ('Наклейка | Lost In Smoke (Foil)', 'Sticker', 5200, 5200), ('Автомат «Галиль» | Вандал', 'Rifle', 6876, 6876), ('Zeus x27 | Charged Up', 'Other', 8600, 8600), ('UMP-45 | Каркас', 'SMG', 10300, 10300), ('M4A1-S | Уединение', 'Rifle', 12000, 12000), ('M4A4 | Sheet Lightning', 'Rifle', 13500, 13500), ('UMP-45 | Арктический волк', 'SMG', 15400, 15400), ('Tec-9 | Снежная мгла', 'Pistol', 17000, 17000), ('MAC-10 | Сайба о́ни', 'SMG', 18800, 18800), ('AK-47 | Midnight Laminate', 'Rifle', 19000, 19000), ('MAC-10 | Малахит', 'SMG', 22700, 22700), ('M4A1-S | Stratosphere', 'Rifle', 26500, 26500), ('M4A1-S | Чёрный лотос', 'Rifle', 30000, 30000), ('AK-47 | Ледяной уголь', 'Rifle', 34000, 34000)]},
+    {'id': 'platinum', 'case_image_url': '/static/cases/case5.png', 'name': 'ПЛАТИНОВЫЙ КОНТРАКТ', 'emoji': '💠', 'case_market_name': 'Spectrum 2 Case', 'price': 43200, 'lo': 6900, 'hi': 62000, 'color': '#6ed8e7', 'items': [('P90 | Модуль', 'SMG', 6900, 6900), ('MAC-10 | Последнее погружение', 'SMG', 9800, 9800), ('Наклейка | Hard Cluck Life (Foil)', 'Sticker', 12700, 12700), ('P250 | Отпечаток лотоса', 'Pistol', 15600, 15600), ('AK-47 | Breakthrough', 'Rifle', 18525, 18525), ('Glock-18 | Лунная ночь', 'Pistol', 21400, 21400), ('M4A4 | Злобный даймё', 'Rifle', 24200, 24200), ('USP-S | Извилины', 'Pistol', 27211, 27211), ('M4A1-S | Чёрный лотос', 'Rifle', 30000, 30000), ('AUG | Арктический волк', 'Rifle', 33000, 33000), ('USP-S | Пиксельный камуфляж «Фиолетовый»', 'Pistol', 33366, 33366), ('MP9 | Арктический триколор', 'SMG', 40049, 40049), ('StatTrak™ AWP | Двойственность', 'Sniper', 47599, 47599), ('M4A1-S | Ночной кошмар', 'Rifle', 54786, 54786), ('P90 | Резной приклад', 'SMG', 62000, 62000)]},
+    {'id': 'diamond', 'case_image_url': '/static/cases/case6.png', 'name': 'АЛМАЗНЫЙ УРОВЕНЬ', 'emoji': '💎', 'case_market_name': 'Gamma Case', 'price': 100700, 'lo': 13000, 'hi': 130000, 'color': '#67c9ff', 'items': [('P90 | Элитное снаряжение', 'SMG', 13000, 13000), ('FAMAS | Сержант', 'Rifle', 20100, 20100), ('USP-S | Извилины', 'Pistol', 27358, 27358), ('MP7 | Дух бездны', 'SMG', 34444, 34444), ('AK-47 | Фантомный вредитель', 'Rifle', 41500, 41500), ('M4A1-S | Electrum', 'Rifle', 48670, 48670), ('P250 | Visions', 'Pistol', 56000, 56000), ('M4A1-S | Party Animal', 'Rifle', 62900, 62900), ('Nova | Умная пушка', 'Shotgun', 70000, 70000), ('MP7 | Заклятый враг', 'SMG', 76569, 76569), ('Glock-18 | Реактор', 'Pistol', 77600, 77600), ('M4A1-S | Северный лес', 'Rifle', 91000, 91000), ('AWP | Горячечные грёзы', 'Sniper', 103573, 103573), ('Dual Berettas | Возмездие', 'Pistol', 116752, 116752), ('AUG | Ляпис-лазурь', 'Rifle', 130000, 130000)]},
+    {'id': 'elite', 'case_image_url': '/static/cases/case7.png', 'name': 'ЭЛИТНЫЙ ЛУТ', 'emoji': '👑', 'case_market_name': 'Glove Case', 'price': 129500, 'lo': 23000, 'hi': 190000, 'color': '#e58bff', 'items': [('Автомат «Галиль» | Горн войны', 'Rifle', 23000, 23000), ('AWP | Экзоскелет', 'Sniper', 31500, 31500), ('Сувенирный M4A1-S | Северный лес', 'Rifle', 40000, 40000), ('USP-S | Нержавейка', 'Pistol', 48500, 48500), ('AWP | ЛАПКИ', 'Sniper', 56600, 56600), ('AUG | Смертоносные пёсики', 'Rifle', 65560, 65560), ('AK-47 | Steel Delta', 'Rifle', 74194, 74194), ('Desert Eagle | Кровавая паутина', 'Pistol', 83996, 83996), ('SSG 08 | Призрачный фанатик', 'Sniper', 90983, 90983), ('P90 | Спешный скараБей', 'SMG', 99575, 99575), ('Desert Eagle | Ночная буря', 'Pistol', 99999, 99999), ('Tec-9 | Опустошитель', 'Pistol', 121899, 121899), ('USP-S | Чудовищная смесь', 'Pistol', 144990, 144990), ('M4A1-S | Фатальный сбой', 'Rifle', 167134, 167134), ('Desert Eagle | Дракон-предводитель', 'Pistol', 190000, 190000)]},
+    {'id': 'jackpot', 'case_image_url': '/static/cases/case8.png', 'name': 'ДЖЕКПОТ 777', 'emoji': '🔥', 'case_market_name': 'CS:GO Weapon Case', 'price': 388800, 'lo': 45000, 'hi': 560000, 'color': '#ff6b7d', 'items': [('AUG | Динамика', 'Rifle', 45000, 45000), ('M4A1-S | Хрусталь', 'Rifle', 72704, 72704), ('AK-47 | Колымага', 'Rifle', 101570, 101570), ('Сувенирный Glock-18 | Ядерный сад', 'Pistol', 129331, 129331), ('USP-S | Спиральный сбой', 'Pistol', 157838, 157838), ('AWP | Чёрный ящик', 'Sniper', 184419, 184419), ('M4A4 | Темукау', 'Rifle', 214944, 214944), ('Glock-18 | Золотой зубок', 'Pistol', 239655, 239655), ('AWP | LongDog', 'Sniper', 271333, 271333), ('★ Обмотки рук | Жираф', 'Gloves', 299900, 299900), ('Сувенирный AK-47 | Плавный переход', 'Rifle', 300100, 300100), ('★ Наваха | Ночная полоса', 'Knife', 364999, 364999), ('★ Медвежий нож | Пиксельный камуфляж «Лес»', 'Knife', 429165, 429165), ('★ Нож Боуи | Чистая вода', 'Knife', 492311, 492311), ('Desert Eagle | Ржавый кобальт', 'Pistol', 560000, 560000)]},
     {'id': 'farm', 'case_image_url': '', 'name': 'ФАРМ-КЕЙС', 'emoji': '🌱', 'case_market_name': 'Fracture Case', 'price': 1500, 'lo': 44, 'hi': 25000, 'color': '#35d6a2', 'items': [('MP9 | Pine', 'SMG', 44, 44), ('MP7 | Short Ochre', 'SMG', 44, 44), ('Zeus x27 | Swamp DDPAT', 'Other', 44, 44), ('Обрез | Crimson Batik', 'Shotgun', 44, 44), ('Запечатанный граффити | Удар в спину (Лягушачий зелёный)', 'Graffiti', 44, 44), ('SSG 08 | Grey Smoke', 'Sniper', 44, 44), ('P250 | Sleet', 'Pistol', 50, 50), ('Револьвер R8 | Cobalt Grip', 'Pistol', 44, 44), ('AK-47 | Slate', 'Rifle', 25000, 25000)]}
 ]
 
@@ -235,13 +235,10 @@ def _skin_image_filename(name, url):
 
 
 async def cache_skin_image(url, name='skin'):
-    """Return a usable image URL without downloading 170 files during an API request.
+    """Download remote CS2 artwork once and serve it from this Mini App.
 
-    Remote CS2 CDN URLs are intentionally returned as-is: the Telegram WebView can
-    request them concurrently and use its HTTP cache. The old implementation opened
-    a new aiohttp session and downloaded each image serially from upgrade_targets,
-    which made the catalog appear slowly and often timed out halfway through.
-    Local images remain supported for bundled case artwork.
+    This avoids Telegram WebView/CDN hotlink failures. A failed download keeps the
+    original HTTPS URL as a fallback; successful images are cached under /static/skins.
     """
     url = str(url or '').strip()
     if not url:
@@ -249,9 +246,38 @@ async def cache_skin_image(url, name='skin'):
     if url.startswith('/static/'):
         local_path = WEB_DIR / url.removeprefix('/static/')
         return url if local_path.is_file() else ''
-    if url.startswith(('https://', 'http://')):
-        return url
-    return ''
+    if not url.startswith(('https://', 'http://')):
+        return ''
+    key = hashlib.sha256(url.encode('utf-8')).hexdigest()
+    suffix = '.webp'
+    target = next((SKIN_IMAGE_DIR / (key + ext) for ext in ('.webp','.png','.jpg') if (SKIN_IMAGE_DIR / (key + ext)).is_file() and (SKIN_IMAGE_DIR / (key + ext)).stat().st_size > 256), None)
+    if target:
+        return f'/static/skins/{target.name}'
+    lock = _skin_image_locks.setdefault(key, asyncio.Lock())
+    async with lock:
+        target = next((SKIN_IMAGE_DIR / (key + ext) for ext in ('.webp','.png','.jpg') if (SKIN_IMAGE_DIR / (key + ext)).is_file() and (SKIN_IMAGE_DIR / (key + ext)).stat().st_size > 256), None)
+        if target:
+            return f'/static/skins/{target.name}'
+        timeout = aiohttp.ClientTimeout(total=18, connect=6, sock_read=12)
+        try:
+            async with aiohttp.ClientSession(timeout=timeout, headers={'User-Agent':'Mozilla/5.0 JAKONI-UP/4.0','Accept':'image/avif,image/webp,image/png,image/*,*/*;q=0.8'}) as session:
+                async with session.get(url, allow_redirects=True) as resp:
+                    if resp.status != 200:
+                        return url
+                    content_type = (resp.headers.get('Content-Type') or '').lower()
+                    if not content_type.startswith('image/'):
+                        return url
+                    body = await resp.read()
+                    if not body or len(body) > 5 * 1024 * 1024:
+                        return url
+                    # Preserve a safe extension based on response MIME.
+                    ext = '.png' if 'png' in content_type else ('.jpg' if 'jpeg' in content_type or 'jpg' in content_type else '.webp')
+                    target = SKIN_IMAGE_DIR / (key + ext)
+                    target.write_bytes(body)
+                    return f'/static/skins/{target.name}'
+        except Exception as exc:
+            print(f'[JAKONI] image cache failed for {name}: {type(exc).__name__}')
+            return url
 
 
 def market_hash_name(name, kind):
@@ -2030,133 +2056,98 @@ async def presence(user=Depends(authorized_user)):
 # price_cents stores hundredths: 30.00 -> 3000, 600.00 -> 60000.
 # =========================================================
 async def populate_upgrade_catalog():
-    """Keep exactly 170 CS2 skins in the upgrade catalog; no Dota 2 entries."""
+    '''Build up to 400 real, currently listed CS2 skins from Steam Market.
+
+    The item catalogue and images come from the key-free ByMykel dataset. Actual
+    RUB prices come from Steam Community Market search results (currency=5).
+    No synthetic/random prices are ever assigned. If Steam throttles requests,
+    the last valid catalogue is kept and this routine retries later.
+    '''
     try:
-        # Keep an already-correct catalog stable. Rebuild old mixed catalogs and
-        # catalogs whose prices were created with the previous wider range.
-        async with aiosqlite.connect(DB_PATH) as con:
-            cur = await con.execute('''
-                SELECT COUNT(*),
-                       SUM(CASE WHEN market_hash_name LIKE 'DOTA2::%' THEN 1 ELSE 0 END),
-                       MIN(price_cents), MAX(price_cents)
-                FROM upgrade_catalog
-            ''')
-            row = await cur.fetchone()
-            count = int(row[0] or 0)
-            dota_count = int(row[1] or 0)
-            min_price = int(row[2] or 0)
-            max_price = int(row[3] or 0)
-
-            catalog_is_current = (
-                count == 170 and dota_count == 0
-                and 3000 <= min_price <= 60000
-                and 3000 <= max_price <= 60000
-            )
-            if catalog_is_current:
-                cur = await con.execute(
-                    "SELECT market_hash_name FROM upgrade_catalog "
-                    "WHERE image_url='' OR image_url IS NULL"
-                )
-                missing = [r[0] for r in await cur.fetchall()]
-                if not missing:
-                    return
-                image_map = await load_image_catalog()
-                updates = []
-                for name in missing:
-                    image = image_map.get(normalize_item_name(name), '')
-                    if not image:
-                        base = re.sub(
-                            r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$',
-                            '', str(name), flags=re.IGNORECASE
-                        )
-                        image = image_map.get(normalize_item_name(base), '')
-                    if image:
-                        updates.append((image, name))
-                if updates:
-                    await con.executemany(
-                        "UPDATE upgrade_catalog SET image_url=? "
-                        "WHERE market_hash_name=? AND (image_url IS NULL OR image_url='')",
-                        updates
-                    )
-                    await con.commit()
-                    print(f'[JAKONI] Upgrade CS2 images repaired: {len(updates)}/{len(missing)}')
-                return
-
-        timeout = aiohttp.ClientTimeout(total=150, connect=12, sock_read=25)
-        connector = aiohttp.TCPConnector(limit=8, ttl_dns_cache=300)
-        headers = {'User-Agent': 'Mozilla/5.0 JAKONI-UP/3.0'}
-        async with aiohttp.ClientSession(timeout=timeout, connector=connector, headers=headers) as session:
-            candidates = []
-            seen = set()
-            # The ungrouped feed is preferred. Supplement it with grouped/full
-            # feeds only when the first source is temporarily incomplete.
-            for catalog_url in (STEAM_CATALOG_URL, STEAM_CATALOG_GROUPED_URL, STEAM_CATALOG_FALLBACK_URL):
+        image_map = await load_image_catalog()
+        timeout = aiohttp.ClientTimeout(total=35, connect=8, sock_read=20)
+        headers = {'User-Agent':'Mozilla/5.0 (compatible; JAKONI-UP/4.0)','Accept':'application/json,text/plain,*/*'}
+        candidates = {}
+        async with aiohttp.ClientSession(timeout=timeout, headers=headers) as session:
+            # Search the live CS2 Market in pages. Prices are integer minor units
+            # in requested RUB currency (100 kopeks = 1 RUB).
+            for page_no in range(0, 40):
+                params = {
+                    'appid': str(STEAM_APP_ID), 'query':'', 'start':str(page_no*100),
+                    'count':'100', 'search_descriptions':'0', 'norender':'1',
+                    'currency':str(STEAM_CURRENCY), 'country':STEAM_COUNTRY
+                }
                 try:
-                    async with session.get(catalog_url) as resp:
+                    async with session.get('https://steamcommunity.com/market/search/render/', params=params) as resp:
+                        if resp.status == 429:
+                            raise RuntimeError('Steam Market ограничил частоту запросов (429)')
                         if resp.status != 200:
-                            print(f'[JAKONI] Upgrade CS2 catalog HTTP {resp.status}: {catalog_url}')
-                            continue
-                        data = await resp.json(content_type=None)
+                            raise RuntimeError(f'Steam Market HTTP {resp.status}')
+                        payload = await resp.json(content_type=None)
                 except Exception as exc:
-                    print(f'[JAKONI] Upgrade CS2 catalog request failed: {type(exc).__name__}: {exc}')
-                    continue
-
-                if isinstance(data, dict):
-                    rows = [v for v in data.values() if isinstance(v, dict)]
-                elif isinstance(data, list):
-                    rows = data
-                else:
-                    continue
-
-                for item in rows:
-                    if not isinstance(item, dict):
-                        continue
-                    name = str(item.get('market_hash_name') or item.get('name') or '').strip()
-                    image = str(item.get('image') or item.get('image_url') or item.get('thumbnail') or '').strip()
-                    if not name or not image.startswith(('https://', 'http://')):
-                        continue
-                    if '(Souvenir' in name or '(StatTrak™' in name or '(StatTrak' in name:
-                        continue
-                    key = normalize_item_name(name)
-                    if key in seen:
-                        continue
-                    seen.add(key)
-                    display = re.sub(
-                        r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$',
-                        '', name, flags=re.IGNORECASE
-                    )
-                    candidates.append((name, display, image))
-
-                if len(candidates) >= 170:
+                    print(f'[JAKONI] Market catalog page {page_no}: {type(exc).__name__}: {exc}')
                     break
-
-        if len(candidates) < 170:
-            raise RuntimeError(f'Only {len(candidates)} CS2 skins with images found; 170 required')
-
-        rng = random.SystemRandom()
-        rng.shuffle(candidates)
-        now = time.time()
-        entries = []
-        for name, display, image in candidates[:170]:
-            fixed_price = rng.randint(3000, 60000)
-            entries.append((name, display, image, fixed_price,
-                            f'{fixed_price / 100:.2f} 🌑 · CS2', now))
-
+                results = payload.get('results') if isinstance(payload,dict) else None
+                if not isinstance(results,list) or not results:
+                    break
+                for row in results:
+                    if not isinstance(row,dict):
+                        continue
+                    market_name = str(row.get('hash_name') or row.get('asset_description',{}).get('market_hash_name') or '').strip()
+                    price = int(row.get('sell_price') or 0)
+                    # Only weapon finishes, not cases, stickers, agents or charms.
+                    if ' | ' not in market_name or not 1000 <= price <= 200000:
+                        continue
+                    weapon = market_name.split(' | ',1)[0].strip()
+                    desc = row.get('asset_description') or {}
+                    icon = str(desc.get('icon_url') or '').strip()
+                    image = image_map.get(normalize_item_name(market_name), '')
+                    if not image:
+                        base_name = re.sub(r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$','',market_name,flags=re.I)
+                        image = image_map.get(normalize_item_name(base_name), '')
+                    if not image and icon:
+                        image = 'https://community.akamai.steamstatic.com/economy/image/' + icon
+                    if not image:
+                        continue
+                    display = re.sub(r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$','',market_name,flags=re.I)
+                    candidates[market_name] = (market_name,display,image,price,weapon)
+                total = int(payload.get('total_count') or 0)
+                if page_no*100 + len(results) >= total:
+                    break
+                if len(candidates) >= 900:
+                    break
+                await asyncio.sleep(0.35)
+        # Prefer a broad weapon mix instead of 400 near-identical wear variants.
+        rows = list(candidates.values())
+        if len(rows) < 400:
+            raise RuntimeError(f'В Steam Market найдено только {len(rows)} подходящих предметов с изображениями; нужно 400. Старый каталог сохранён.')
+        by_weapon = {}
+        for row in rows:
+            by_weapon.setdefault(row[4], []).append(row)
+        selected=[]
+        weapon_names=sorted(by_weapon)
+        while len(selected)<400:
+            added=False
+            for weapon in weapon_names:
+                bucket=by_weapon[weapon]
+                if bucket:
+                    selected.append(bucket.pop(0)); added=True
+                    if len(selected)>=400: break
+            if not added: break
+        now=time.time()
+        entries=[(n,d,img,price,f'{price/100:.2f} ₽ · Steam Market',now) for n,d,img,price,_ in selected]
         async with aiosqlite.connect(DB_PATH) as con:
             await con.execute('BEGIN IMMEDIATE')
             await con.execute('DELETE FROM upgrade_catalog')
-            await con.executemany('''
-                INSERT INTO upgrade_catalog
+            await con.executemany('''INSERT INTO upgrade_catalog
                 (market_hash_name,display_name,image_url,price_cents,price_text,fetched_at)
-                VALUES(?,?,?,?,?,?)
-            ''', entries)
+                VALUES(?,?,?,?,?,?)''',entries)
             await con.commit()
-
-        print('[JAKONI] Upgrade catalog loaded: 170 CS2 skins; prices 30.00–600.00 🌑; Dota 2 removed.')
+        print(f'[JAKONI] Upgrade catalog refreshed: {len(entries)} real Steam Market items, RUB 10–2000.')
     except asyncio.CancelledError:
         raise
     except Exception as exc:
-        print(f'[JAKONI] upgrade catalogue initialization failed: {type(exc).__name__}: {exc}')
+        print(f'[JAKONI] Upgrade catalog refresh failed; preserving existing data: {type(exc).__name__}: {exc}')
 
 
 # =========================================================
@@ -2175,7 +2166,7 @@ async def upgrade_targets(user=Depends(authorized_user)):
         cur = await con.execute('''
             SELECT COUNT(*),
                    SUM(CASE WHEN market_hash_name LIKE 'DOTA2::%' THEN 1 ELSE 0 END),
-                   MIN(price_cents), MAX(price_cents)
+                   MIN(price_cents), MAX(price_cents), MAX(fetched_at)
             FROM upgrade_catalog
         ''')
         stats = await cur.fetchone()
@@ -2183,15 +2174,20 @@ async def upgrade_targets(user=Depends(authorized_user)):
         dota_count = int(stats[1] or 0)
         min_price = int(stats[2] or 0)
         max_price = int(stats[3] or 0)
+        last_catalog_refresh = float(stats[4] or 0)
     global _upgrade_population_task, _upgrade_image_retry_at
     has_missing_images = any(not (r[4] or '').strip() for r in rows)
-    invalid_catalog = (count != 170 or dota_count > 0 or min_price < 3000 or max_price > 60000)
-    retry_allowed = invalid_catalog or (has_missing_images and time.time() >= _upgrade_image_retry_at)
+    invalid_catalog = (count != 400 or dota_count > 0 or min_price < 1000 or max_price > 200000)
+    catalog_stale = bool(last_catalog_refresh and time.time() - last_catalog_refresh >= 6 * 60 * 60)
+    retry_allowed = (invalid_catalog or catalog_stale or has_missing_images) and time.time() >= _upgrade_image_retry_at
     if retry_allowed and (_upgrade_population_task is None or _upgrade_population_task.done()):
         # Retry missing images at most once per 15 minutes; do not hammer Steam on every screen refresh.
         _upgrade_image_retry_at = time.time() + 900
         _upgrade_population_task = asyncio.create_task(populate_upgrade_catalog())
-    # Hide legacy Dota rows immediately while the new CS2-only catalog is built.
+    # Never expose the previous synthetic 170-item catalogue while the new
+    # verified 400-item Steam Market snapshot is being prepared.
+    if invalid_catalog:
+        rows = []
     rows = [r for r in rows if not str(r[0]).startswith('DOTA2::')]
     target_rows = []
     # Image URLs are resolved from in-memory catalog and returned directly.
@@ -2201,6 +2197,8 @@ async def upgrade_targets(user=Depends(authorized_user)):
         image = (r[4] or '').strip()
         if not image:
             image = image_map.get(normalize_item_name(r[0]), '')
+        if image and image.startswith(('https://','http://')):
+            image = await cache_skin_image(image, r[0])
         if not image:
             display_key = normalize_item_name(r[1] or r[0])
             image = image_map.get(display_key, '')
@@ -2212,13 +2210,13 @@ async def upgrade_targets(user=Depends(authorized_user)):
                 image = image_map.get(normalize_item_name(base_key), '')
         target_rows.append({
             'name': r[0], 'display_name': r[1], 'value_cents': r[2],
-            'price_text': r[3], 'image_url': image, 'price_source': 'fixed_catalog'
+            'price_text': r[3], 'image_url': image, 'price_source': 'steam_market_live'
         })
     return {
         'targets': target_rows,
         'catalog_count': len(rows),
-        'catalog_goal': 170,
-        'catalog_loading': invalid_catalog
+        'catalog_goal': 400,
+        'catalog_loading': invalid_catalog or (_upgrade_population_task is not None and not _upgrade_population_task.done())
     }
 
 
@@ -3002,6 +3000,18 @@ async def claim_task(task_id:int,user=Depends(authorized_user)):
                 await review_con.commit()
             return {'ok':True,'pending':True,'message':'Заявка отправлена администратору на проверку голоса'}
 
+        if task[4] == 'giveaway':
+            # This is JAKONI's own giveaway entry, not Telegram's native giveaway.
+            # Registration is idempotent and does not pay the displayed task reward.
+            await con.execute('BEGIN IMMEDIATE')
+            try:
+                await con.execute('INSERT OR IGNORE INTO task_claims(user_id,task_id,claimed_at) VALUES(?,?,?)',(uid,task_id,time.strftime('%Y-%m-%d %H:%M:%S',time.gmtime())))
+                await con.commit()
+            except Exception:
+                await con.rollback()
+                raise
+            return {'ok':True,'completed':True,'participating':True,'message':'Ты зарегистрирован в розыгрыше! Повторная регистрация невозможна.'}
+
         if task[4] == 'telegram_boost':
             channel = '@' + str(task[5] or '').lstrip('@')
             if not BOT_TOKEN:
@@ -3510,9 +3520,22 @@ async def admin_tasks(user=Depends(authorized_user)):
     require_admin(user)
     async with aiosqlite.connect(DB_PATH) as con:
         await ensure_task_schema(con)
-        cur=await con.execute("SELECT id,title,description,reward_cents,active,task_type,channel_username,COALESCE(task_link,''),COALESCE(channel_photo_url,'') FROM app_tasks ORDER BY id DESC")
+        cur=await con.execute("""SELECT t.id,t.title,t.description,t.reward_cents,t.active,COALESCE(t.task_type,'manual'),t.channel_username,COALESCE(t.task_link,''),COALESCE(t.channel_photo_url,''), (SELECT COUNT(*) FROM task_claims c WHERE c.task_id=t.id) FROM app_tasks t ORDER BY t.id DESC""")
         rows=await cur.fetchall()
-    return {'tasks':[{'id':r[0],'title':r[1],'description':r[2],'reward_cents':r[3],'active':bool(r[4]),'task_type':r[5],'channel_username':r[6],'task_link':r[7],'channel_photo_url':r[8]} for r in rows]}
+    return {'tasks':[{'id':r[0],'title':r[1],'description':r[2],'reward_cents':r[3],'active':bool(r[4]),'task_type':r[5],'channel_username':r[6],'task_link':r[7],'channel_photo_url':r[8],'participants':int(r[9] or 0)} for r in rows]}
+
+
+@app.get('/api/admin/tasks/{task_id}/participants')
+async def admin_giveaway_participants(task_id:int,user=Depends(authorized_user)):
+    require_admin(user)
+    async with aiosqlite.connect(DB_PATH) as con:
+        cur=await con.execute("SELECT task_type FROM app_tasks WHERE id=?",(task_id,))
+        row=await cur.fetchone()
+        if not row or row[0] != 'giveaway':
+            raise HTTPException(404,'Розыгрыш не найден')
+        cur=await con.execute('SELECT user_id,claimed_at FROM task_claims WHERE task_id=? ORDER BY claimed_at',(task_id,))
+        rows=await cur.fetchall()
+    return {'participants':[{'user_id':int(r[0]),'joined_at':r[1]} for r in rows]}
 
 
 @app.post('/api/admin/tasks')
@@ -3524,11 +3547,11 @@ async def admin_create_task(payload:dict,user=Depends(authorized_user)):
     task_type=str(payload.get('task_type','manual'))
     channel=str(payload.get('channel_username','')).strip().lstrip('@')
     task_link=str(payload.get('task_link','')).strip()[:500]
-    if task_type not in ('manual','telegram_subscription','telegram_vote','telegram_boost'):
+    if task_type not in ('manual','telegram_subscription','telegram_vote','telegram_boost','giveaway'):
         raise HTTPException(400,'Неизвестный тип задания')
     if task_type in ('telegram_subscription','telegram_vote','telegram_boost') and not channel:
         raise HTTPException(400,'Для задания укажи @username канала')
-    if not title or reward<1 or reward>100000000:
+    if not title or reward < (0 if task_type == 'giveaway' else 1) or reward>100000000:
         raise HTTPException(400,'Укажи название и корректную награду')
     channel_photo=''
     if task_type in ('telegram_subscription','telegram_vote','telegram_boost') and BOT_TOKEN:
