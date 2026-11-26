@@ -1272,6 +1272,34 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
 #page-home .bp-card:after{content:'ОТКРЫТЬ BATTLE PASS  →';display:block;margin-top:14px;padding:12px 14px;text-align:center;border:1px solid #48b9ef;border-radius:13px;background:linear-gradient(110deg,#126fa5,#254d9b 55%,#613a9d);color:#fff;font-size:11px;font-weight:950;letter-spacing:.5px;box-shadow:0 6px 16px #071a39}
 .case-art img{background:transparent!important;mix-blend-mode:normal;filter:drop-shadow(0 8px 18px rgba(20,150,255,.24))}
 
+
+/* BATTLE PASS v4 — cards fit inside the modal on narrow Telegram screens */
+.bp-modal-window{width:min(100%,720px);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px);padding:42px 10px 12px;overflow-x:hidden}
+.bp-modal-content,.bp-modal-content .bp-card{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.bp-card,.bp-modal-content .bp-card{padding:16px 12px}
+.bp-ticket{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;padding:10px 0}
+.bp-days{width:100%;box-sizing:border-box;gap:10px;padding:2px 10px 12px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+.bp-day,.bp-day{flex:0 0 calc(100% - 2px)!important;width:calc(100% - 2px);max-width:100%;min-width:0;height:auto!important;min-height:0!important;box-sizing:border-box;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto auto auto auto auto!important;align-content:start;gap:8px;padding:13px!important;overflow:hidden}
+.bp-level-head{min-width:0;min-height:32px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bp-level-head b{font-size:13px!important;white-space:nowrap}
+.bp-level-state{font-size:9px;flex-shrink:0}
+.bp-level-task{width:100%;height:auto!important;min-height:74px!important;max-height:none!important;box-sizing:border-box;display:block!important;overflow-wrap:anywhere;white-space:normal;font-size:12px!important;line-height:1.4!important;padding:10px 11px}
+.bp-level-task strong{font-size:10px!important;margin-bottom:5px}
+.bp-reward-row{display:grid!important;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0}
+.bp-reward-caption{font-size:10px;line-height:1.3;white-space:normal}
+.bp-reward-strip{width:100%;height:auto!important;min-height:52px!important;max-height:none!important;box-sizing:border-box;overflow-wrap:anywhere;white-space:normal;padding:10px!important;font-size:12px!important}
+.bp-reward-strip strong{font-size:12px!important;overflow-wrap:anywhere}
+.bp-actions button{min-height:56px;font-size:14px}
+@media(min-width:600px){.bp-day{flex-basis:calc(100% - 2px)!important;width:calc(100% - 2px)}}
+.contract-mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.contract-mode{min-width:0;padding:12px 8px;border:1px solid #3b536b;border-radius:15px;background:linear-gradient(150deg,#17283e,#111725);color:#d9eafa;text-align:left;display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 16px #0004}
+.contract-mode b{font-size:10px;line-height:1.2}.contract-mode strong{font-size:12px;color:#72d8ff}.contract-mode small{font-size:9px;line-height:1.35;color:#a8bbcf}
+.contract-mode[data-mode="x5"] strong,.contract-mode[data-mode="x10"] strong{color:#ffd38a}
+.contract-mode.active{border-color:#52caff;box-shadow:0 0 0 1px #52caff66,0 0 18px #2eaaff33;background:linear-gradient(145deg,#123b59,#17203a)}
+.contract-result{background:radial-gradient(circle at 50% 0,#2a5b7b66,transparent 55%),linear-gradient(145deg,#13253d,#171329);border-color:#48b9ef;box-shadow:0 12px 28px #0006}
+.contract-result-title{font-size:16px;letter-spacing:.6px;color:#9be4ff}
+@media(max-width:390px){.contract-mode-grid{gap:6px}.contract-mode{padding:10px 6px}.contract-mode b{font-size:9px}.contract-mode strong{font-size:11px}.contract-mode small{font-size:8px}}
+
 </style>
 </head>
 
@@ -1308,7 +1336,7 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
       <div class="bp-ticket">
         <div class="bp-days" id="bpDays"><div class="empty">Загружаем награды...</div></div>
       </div>
-      <div class="bp-actions"><button class="secondary-btn" id="bpPremiumButton" onclick="event.stopPropagation();buyBattlePassPremium()">КУПИТЬ PREMIUM · 699 🌑</button></div>
+      <div class="bp-actions"><button class="secondary-btn" id="bpPremiumButton" onclick="event.stopPropagation();buyBattlePassPremium()">КУПИТЬ PREMIUM · 4 999 🌑</button></div>
       <div class="bp-note" id="bpNote">Выполняй игровые активности, набирай очки и забирай награды. FREE доступен всем, PREMIUM открывает вторую линию призов.</div>
     </div>
 
@@ -1418,7 +1446,7 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
             <div class="upgrade-list" id="upgradeSources"><div class="empty">Загрузка...</div></div>
         </div>
         <div class="upgrade-panel">
-            <div class="upgrade-panel-title">🎯 CS2 · <span id="upgradeCatalogCount">0/400</span></div>
+            <div class="upgrade-panel-title">🎯 CS2 · <span id="upgradeCatalogCount">0/500</span></div>
             <select class="trade-input" style="margin:0 0 8px;padding:8px" id="targetSort" onchange="sortUpgradeLists()"><option value="asc">Дешевле → дороже</option><option value="desc">Дороже → дешевле</option></select>
             <select class="trade-input" style="margin:0 0 8px;padding:8px" id="targetCategory" onchange="renderTargets()"><option value="all">Все виды оружия</option></select>
             <div class="upgrade-list" id="upgradeTargets"><div class="empty">Загружаем каталог Steam...</div></div>
@@ -1431,8 +1459,13 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
 <!-- CONTRACTS -->
 <section class="page" id="page-contracts">
   <div class="upgrade-banner"><h2>📜 КОНТРАКТЫ</h2><p>ОБЪЕДИНИ ОТ 3 ДО 10 СКИНОВ И ПОЛУЧИ ОДИН НОВЫЙ ПРЕДМЕТ.</p></div>
+  <div class="contract-mode-grid" id="contractModeGrid">
+    <button type="button" class="contract-mode active" data-mode="standard" onclick="selectContractMode('standard')"><b>⚖️ СТАНДАРТ</b><strong>0.60x – 1.20x</strong><small>Плавный случайный результат · сумма до 1 666 🌑</small></button>
+    <button type="button" class="contract-mode" data-mode="x5" onclick="selectContractMode('x5')"><b>🔥 РИСК x5</b><strong>0.5% — x5</strong><small>99.5% — возврат 0.5x · сумма до 400 🌑</small></button>
+    <button type="button" class="contract-mode" data-mode="x10" onclick="selectContractMode('x10')"><b>💎 РИСК x10</b><strong>0.5% — x10</strong><small>99.5% — возврат 0.5x · сумма до 200 🌑</small></button>
+  </div>
   <div class="contract-summary panel"><div><small>ВЫБРАНО</small><b id="contractCount">0 / 10</b></div><div><small>СУММА КОНТРАКТА</small><b id="contractTotal">0.00 🌑</b></div></div>
-  <div class="contract-hint">Выбери минимум 3 и максимум 10 доступных предметов из инвентаря. Итог определяется сервером.</div>
+  <div class="contract-hint">Выбери от 3 до 10 доступных предметов. В режимах x5 и x10 сервер использует ровно два исхода: 99.5% — x0.5 или 0.5% — максимальный множитель.</div>
   <div id="contractInventory" class="contract-grid"><div class="empty">Загружаем твои скины...</div></div>
   <button class="primary-btn contract-create" id="createContractBtn" onclick="createContract()" disabled>СОБРАТЬ КОНТРАКТ · 3–10 СКИНОВ</button>
   <div id="contractResult" class="contract-result" style="display:none"></div>
@@ -1858,19 +1891,19 @@ async function loadBattlePass(){
     const pct=needed>0?Math.max(0,Math.min(100,within/needed*100)):100;
     document.getElementById('bpProgressBar').style.width=pct+'%';
     document.getElementById('bpBadge').textContent=d.premium?'PREMIUM АКТИВЕН':'FREE ДОСТУПЕН';
-    document.getElementById('bpPremiumButton').textContent=d.premium?'✓ PREMIUM АКТИВЕН':`ОТКРЫТЬ PREMIUM · ${Math.round(Number(d.price_cents||69900)/100)} 🌑`;
+    document.getElementById('bpPremiumButton').textContent=d.premium?'✓ PREMIUM АКТИВЕН':`ОТКРЫТЬ PREMIUM · ${Math.round(Number(d.price_cents||499900)/100)} 🌑`;
     document.getElementById('bpPremiumButton').disabled=!!d.premium;
     document.getElementById('bpTimer').textContent=progress>=100?'СЕЗОН ПРОЙДЕН · 100 / 100':`До уровня ${next}: ${Math.max(0,Number(d.next_level_points||0)-Number(d.current_level_points||0)).toLocaleString('ru-RU')} очков`;
     const claimed=new Set((d.claims||[]).map(x=>`${x.level||x.day}:${x.track}`));
     const levels=d.levels||[];
     box.innerHTML=levels.map(l=>{
       const level=Number(l.level),done=level<=progress,cur=level===progress+1;
-      const freeClaim=done&&!claimed.has(level+':free');
-      const premiumClaim=done&&d.premium&&!claimed.has(level+':premium');
+      const freeClaim=done&&!!l.free_task_done&&!claimed.has(level+':free');
+      const premiumClaim=done&&d.premium&&!!l.premium_task_done&&!claimed.has(level+':premium');
       const state=done?'ПОЛУЧЕН':cur?'ТЕКУЩИЙ':'ЗАКРЫТ';
       const freeReward=freeClaim?`<button class="bp-reward-strip bp-free-reward bp-claim-reward" onclick="event.stopPropagation();claimBattlePass('free',${level})"><small>ЗАБРАТЬ НАГРАДУ</small><strong>${escapeHtml(l.free_reward)}</strong></button>`:`<div class="bp-reward-strip bp-free-reward"><strong>${escapeHtml(l.free_reward)}</strong></div>`;
       const premiumReward=premiumClaim?`<button class="bp-reward-strip bp-premium-reward bp-claim-reward" onclick="event.stopPropagation();claimBattlePass('premium',${level})"><small>ЗАБРАТЬ НАГРАДУ</small><strong>${escapeHtml(l.premium_reward)}</strong></button>`:`<div class="bp-reward-strip bp-premium-reward"><strong>${escapeHtml(l.premium_reward)}</strong></div>`;
-      return `<article class="bp-day ${done?'done':cur?'current':'locked'}"><div class="bp-level-head"><b>УРОВЕНЬ ${level}</b><span class="bp-level-state">${done?'✓ ':''}${state}</span></div><div class="bp-level-task"><strong>FREE · ЗАДАНИЕ</strong>${escapeHtml(l.free_task)}</div><div class="bp-reward-row"><span class="bp-reward-caption">БЕСПЛАТНАЯ НАГРАДА</span>${freeReward}</div><div class="bp-level-task premium-task"><strong>PREMIUM · ЗАДАНИЕ</strong>${escapeHtml(l.premium_task)}</div><div class="bp-reward-row"><span class="bp-reward-caption bp-premium-caption">PREMIUM НАГРАДА</span>${premiumReward}</div></article>`;
+      return `<article class="bp-day ${done?'done':cur?'current':'locked'}"><div class="bp-level-head"><b>УРОВЕНЬ ${level}</b><span class="bp-level-state">${done?'✓ ':''}${state}</span></div><div class="bp-level-task"><strong>FREE · ЗАДАНИЕ ${l.free_task_done?'✓ ВЫПОЛНЕНО':'· В ПРОЦЕССЕ'}</strong>${escapeHtml(l.free_task)}</div><div class="bp-reward-row"><span class="bp-reward-caption">БЕСПЛАТНАЯ НАГРАДА</span>${freeReward}</div><div class="bp-level-task premium-task"><strong>PREMIUM · ЗАДАНИЕ ${l.premium_task_done?'✓ ВЫПОЛНЕНО':'· В ПРОЦЕССЕ'}</strong>${escapeHtml(l.premium_task)}</div><div class="bp-reward-row"><span class="bp-reward-caption bp-premium-caption">PREMIUM НАГРАДА</span>${premiumReward}</div></article>`;
     }).join('');
     document.getElementById('bpNote').textContent='Каждое открытие кейса, апгрейд, контракт и продажа начисляют очки прогресса. Листай уровни горизонтально. Награды доступны после достижения соответствующего уровня; PREMIUM открывает вторую линию.';
   }catch(e){box.innerHTML=`<div class="empty">${escapeHtml(e.message||'Не удалось загрузить BATTLE PASS')}</div>`}
@@ -1881,7 +1914,7 @@ async function claimBattlePass(track,level){
   catch(e){notify(e.message)}
 }
 async function buyBattlePassPremium(){
-  if(!confirm(`Купить BATTLE PASS PREMIUM за ${Math.round(Number(battlePassData?.price_cents||69900)/100)} 🌑? Вторая линия наград откроется на всех достигнутых уровнях.`))return;
+  if(!confirm(`Купить BATTLE PASS PREMIUM за ${Math.round(Number(battlePassData?.price_cents||499900)/100)} 🌑? Вторая линия наград откроется на всех достигнутых уровнях.`))return;
   try{const r=await api('/api/battle-pass/premium','POST',{});notify(r.message||'PREMIUM активирован');await Promise.all([loadBattlePass(),loadMe(),loadInventory()]);}
   catch(e){notify(e.message)}
 }
@@ -2471,7 +2504,7 @@ async function loadTargets() {
 
         targets = data.targets || [];
         const countEl = document.getElementById('upgradeCatalogCount');
-        if (countEl) countEl.textContent = `${Number(data.catalog_count ?? targets.length)}/${Number(data.catalog_goal || 400)}`;
+        if (countEl) countEl.textContent = `${Number(data.catalog_count ?? targets.length)}/${Number(data.catalog_goal || 500)}`;
         renderTargets();
         if (data.catalog_loading) setTimeout(() => loadTargets(), 60000);
 
@@ -2706,6 +2739,14 @@ async function doUpgrade() {
 ===================================================== */
 let contractItems=[];
 let selectedContractIds=new Set();
+let selectedContractMode='standard';
+function selectContractMode(mode){
+  if(!['standard','x5','x10'].includes(mode))return;
+  selectedContractMode=mode;
+  document.querySelectorAll('.contract-mode').forEach(el=>el.classList.toggle('active',el.dataset.mode===mode));
+  const btn=document.getElementById('createContractBtn');
+  if(btn)btn.textContent=mode==='standard'?'СОБРАТЬ СТАНДАРТНЫЙ КОНТРАКТ':(mode==='x5'?'ИСПЫТАТЬ УДАЧУ · x5':'ИСПЫТАТЬ УДАЧУ · x10');
+}
 async function loadContracts(){
   const el=document.getElementById('contractInventory'); if(!el)return;
   try{
@@ -2735,9 +2776,9 @@ async function createContract(){
   if(busy||selectedContractIds.size<3||selectedContractIds.size>10)return;
   const b=document.getElementById('createContractBtn');busy=true;if(b)b.disabled=true;
   try{
-    const d=await api('/api/contracts/create','POST',{item_ids:[...selectedContractIds]});
+    const d=await api('/api/contracts/create','POST',{item_ids:[...selectedContractIds],contract_type:selectedContractMode});
     const r=document.getElementById('contractResult');
-    r.style.display='block';r.innerHTML=`<div class="contract-result-title">КОНТРАКТ СОБРАН</div><img src="${escapeHtml(d.item.image||'')}" onerror="this.style.opacity='.15'"><b>${escapeHtml(d.item.name)}</b><div>${money(d.input_value_cents)} 🌑 → <strong>${money(d.item.value_cents)} 🌑</strong></div><small>${d.item.value_cents>=d.input_value_cents?'Контракт окупился!':'Результат контракта'}</small>`;
+    r.style.display='block';r.innerHTML=`<div class="contract-result-title">КОНТРАКТ СОБРАН</div><img src="${escapeHtml(d.item.image||'')}" onerror="this.style.opacity='.15'"><b>${escapeHtml(d.item.name)}</b><div>${money(d.input_value_cents)} 🌑 → <strong>${money(d.item.value_cents)} 🌑</strong></div><small>${escapeHtml(d.chance||'')}. Целевой множитель: ${Number(d.target_multiplier||0).toFixed(2)}x · Фактический по цене предмета: ${Number(d.actual_multiplier||0).toFixed(2)}x</small>`;
     selectedContractIds.clear();await Promise.all([loadContracts(),loadInventory(),loadMe(),loadBattlePass()]);
   }catch(e){notify(e.message)}finally{busy=false;updateContractSummary();}
 }
