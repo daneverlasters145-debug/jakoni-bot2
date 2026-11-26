@@ -1541,9 +1541,10 @@ BP_PRICE_CENTS = 69900  # 699 🌑 — цена рассчитана с учёт
 BP_MAX_LEVEL = 100
 
 def bp_level_requirement(level):
-    """Нелинейная стоимость уровня: каждый следующий уровень сложнее."""
+    """Очки на уровень: первый уровень открывается после одного обычного дропа (10 XP)."""
     level = max(1, min(BP_MAX_LEVEL, int(level)))
-    return 45 + level * 9 + level * level * 2
+    n = level - 1
+    return 10 + n * 6 + n * n
 
 def bp_total_requirement(level):
     return sum(bp_level_requirement(x) for x in range(1, max(1, int(level)) + 1))
@@ -1579,17 +1580,18 @@ def bp_level_task(level, premium=False):
 
 async def bp_pick_skin(con, kind='skin'):
     """Choose a distinct real CS2 skin from the fixed Market.CSGO snapshot."""
-    if kind == 'skin_rare': lo, hi = 5000, 12000
-    elif kind == 'skin_epic': lo, hi = 12001, 25000
-    elif kind == 'skin_legendary': lo, hi = 25001, 50000
-    else: lo, hi = 5000, 15000
+    if kind == 'skin_rare': lo, hi = 10000, 25000
+    elif kind == 'skin_epic': lo, hi = 25001, 60000
+    elif kind == 'skin_legendary': lo, hi = 60001, 200000
+    elif kind == 'skin_premium': lo, hi = 20000, 50000
+    else: lo, hi = 10000, 25000
     cur = await con.execute("""SELECT market_hash_name,display_name,image_url,price_cents
         FROM upgrade_catalog WHERE price_cents BETWEEN ? AND ?
         AND market_hash_name NOT LIKE 'DOTA2::%' ORDER BY RANDOM() LIMIT 1""", (lo, hi))
     row = await cur.fetchone()
     if not row:
         cur = await con.execute("""SELECT market_hash_name,display_name,image_url,price_cents
-            FROM upgrade_catalog WHERE price_cents BETWEEN 1000 AND 50000
+            FROM upgrade_catalog WHERE price_cents BETWEEN 1000 AND 200000
             AND market_hash_name NOT LIKE 'DOTA2::%' ORDER BY RANDOM() LIMIT 1""")
         row = await cur.fetchone()
     if not row:
@@ -1604,15 +1606,15 @@ async def bp_grant_reward(con, uid, level, track, now):
             await con.execute("INSERT INTO user_inventory(user_id,item_name,item_image,value_cents,status,source) VALUES(?,?,?,?,'available','battle_pass_free')", (uid, skin['name'], skin['image'], skin['value_cents']))
             await con.execute("INSERT INTO battle_pass_claims(user_id,day,track,reward_type,reward_name,claimed_at) VALUES(?,?,?,?,?,?)", (uid,level,track,'skin',skin['name'],now))
             return {'type':'skin','name':skin['name'],'items':[skin]}
-        amount = 2 + level // 25
+        amount = 8 + level * 2
     else:
         if level % 5 == 0:
-            kind = 'skin_legendary' if level >= 90 else ('skin_epic' if level >= 50 else 'skin_rare')
+            kind = 'skin_legendary' if level >= 90 else ('skin_epic' if level >= 50 else 'skin_premium')
             skin = await bp_pick_skin(con, kind)
             await con.execute("INSERT INTO user_inventory(user_id,item_name,item_image,value_cents,status,source) VALUES(?,?,?,?,'available','battle_pass_premium')", (uid, skin['name'], skin['image'], skin['value_cents']))
             await con.execute("INSERT INTO battle_pass_claims(user_id,day,track,reward_type,reward_name,claimed_at) VALUES(?,?,?,?,?,?)", (uid,level,track,'skin',skin['name'],now))
             return {'type':'skin','name':skin['name'],'items':[skin]}
-        amount = 4 + level // 20
+        amount = 20 + level * 5
     value = int(amount) * 100
     await con.execute('UPDATE users SET balance_cents=balance_cents+?, total_earned_cents=total_earned_cents+? WHERE user_id=?', (value,value,uid))
     await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)', (uid,value,f'BATTLE PASS {track.upper()} · Уровень {level}'))
@@ -1644,7 +1646,12 @@ async def battle_pass_state(user=Depends(authorized_user)):
         await con.commit()
     levels=[]
     for level in range(1,BP_MAX_LEVEL+1):
-        levels.append({'level':level,'required_points':bp_level_requirement(level),'total_points':bp_total_requirement(level),'free_task':bp_level_task(level,False),'premium_task':bp_level_task(level,True),'free_reward':(f'{2+level//25} 🌑' if level%10 else 'Скин 50–120 🌑'),'premium_reward':(f'{4+level//20} 🌑' if level%5 else ('Легендарный скин 250–500 🌑' if level>=90 else ('Эпический скин 120–250 🌑' if level>=50 else 'Редкий скин 50–120 🌑')))})
+        free_reward = (f'Скин 100–250 🌑' if level % 10 == 0 else f'{8 + level * 2} 🌑')
+        if level % 5 == 0:
+            premium_reward = ('Легендарный скин 600–2000 🌑' if level >= 90 else ('Эпический скин 250–600 🌑' if level >= 50 else 'Редкий скин 200–500 🌑'))
+        else:
+            premium_reward = f'{20 + level * 5} 🌑'
+        levels.append({'level':level,'required_points':bp_level_requirement(level),'total_points':bp_total_requirement(level),'free_task':bp_level_task(level,False),'premium_task':bp_level_task(level,True),'free_reward':free_reward,'premium_reward':premium_reward})
     return {'price_cents':BP_PRICE_CENTS,'progress_day':progress['level'],'progress_level':progress['level'],'points':progress['points'],'current_level_points':progress['current_level_points'],'next_level_points':progress['next_level_points'],'next_level_total':progress['next_level_total'],'activity':progress['counts'],'premium':bool(premium),'ready':progress['level']>0,'seconds_to_next':0,'claims':claims,'max_days':BP_MAX_LEVEL,'max_levels':BP_MAX_LEVEL,'levels':levels}
 
 @app.post('/api/battle-pass/claim')
