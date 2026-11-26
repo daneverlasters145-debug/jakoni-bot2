@@ -1108,7 +1108,7 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
 .primary-btn{filter:saturate(1.12)}
 .primary-btn:not(:disabled):hover{filter:brightness(1.16);box-shadow:0 0 24px rgba(239,55,151,.38),inset 0 1px rgba(255,255,255,.3)}
 .upgrade-launch-btn{display:block;width:min(100%,430px);margin:0 auto 5px;padding:16px 18px;font-size:15px;letter-spacing:.04em;box-shadow:0 0 24px rgba(239,55,151,.28),0 9px 25px rgba(0,0,0,.3)}
-.upgrade-launch-note{text-align:center;font-size:9px;color:var(--muted);margin:0 0 14px}
+.upgrade-launch-note{display:none!important}
 .upgrade-wheel{box-shadow:0 0 0 2px rgba(177,44,255,.45),0 0 28px rgba(221,51,163,.24),0 0 65px rgba(128,55,255,.16)}
 .race-board{padding:16px 13px 18px;background:radial-gradient(ellipse at 50% 0%,rgba(255,79,165,.12),transparent 52%),linear-gradient(155deg,#241a28,#1b1520 70%);border:1px solid rgba(224,132,190,.38);box-shadow:0 14px 38px #0007,0 0 24px rgba(224,65,155,.09)}
 .race-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:18px 0 17px;align-items:end}
@@ -1294,13 +1294,13 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
 .bp-actions button{min-height:56px;font-size:14px}
 @media(min-width:600px){.bp-day{flex-basis:calc(100% - 2px)!important;width:calc(100% - 2px)}}
 .contract-mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
-.contract-mode{min-width:0;padding:12px 8px;border:1px solid #3b536b;border-radius:15px;background:linear-gradient(150deg,#17283e,#111725);color:#d9eafa;text-align:left;display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 16px #0004}
-.contract-mode b{font-size:10px;line-height:1.2}.contract-mode strong{font-size:12px;color:#72d8ff}.contract-mode small{font-size:9px;line-height:1.35;color:#a8bbcf}
+.contract-mode{min-width:0;min-height:74px;padding:12px 8px;border:1px solid #3b536b;border-radius:15px;background:linear-gradient(150deg,#17283e,#111725);color:#d9eafa;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 6px 16px #0004}
+.contract-mode b{font-size:12px;line-height:1.25}.contract-mode strong,.contract-mode small{display:none}
 .contract-mode[data-mode="x5"] strong,.contract-mode[data-mode="x10"] strong{color:#ffd38a}
 .contract-mode.active{border-color:#52caff;box-shadow:0 0 0 1px #52caff66,0 0 18px #2eaaff33;background:linear-gradient(145deg,#123b59,#17203a)}
 .contract-result{background:radial-gradient(circle at 50% 0,#2a5b7b66,transparent 55%),linear-gradient(145deg,#13253d,#171329);border-color:#48b9ef;box-shadow:0 12px 28px #0006}
 .contract-result-title{font-size:16px;letter-spacing:.6px;color:#9be4ff}
-@media(max-width:390px){.contract-mode-grid{gap:6px}.contract-mode{padding:10px 6px}.contract-mode b{font-size:9px}.contract-mode strong{font-size:11px}.contract-mode small{font-size:8px}}
+@media(max-width:390px){.contract-mode-grid{gap:6px}.contract-mode{padding:10px 6px}.contract-mode b{font-size:10px}}
 
 
 .deposit-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:7px 0 14px;padding:12px 14px;border:1px solid rgba(255,207,91,.24);border-radius:14px;background:linear-gradient(110deg,#2a2118,#17151d)}.deposit-banner b{display:block;font-size:11px}.deposit-banner small{display:block;color:#aaa1af;font-size:9px;margin-top:4px}.deposit-banner button{flex-shrink:0;border:1px solid rgba(255,207,91,.35);background:linear-gradient(135deg,#59411b,#302315);color:#ffe0a0;border-radius:9px;padding:10px 12px;font-size:10px;font-weight:900}
@@ -1492,7 +1492,7 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
 <section class="page" id="page-upgrade">
     <div class="upgrade-banner">
         <h2>⚡ UPGRADE</h2>
-        <p>ТОЛЬКО CS2 · КАТАЛОГ ИЗ 170 ПРЕДМЕТОВ · ФИКСИРОВАННЫЕ ЦЕНЫ 🌑</p>
+        <p>ТОЛЬКО CS2 · КАТАЛОГ ИЗ 500 ПРЕДМЕТОВ · ФИКСИРОВАННЫЕ ЦЕНЫ 🌑</p>
     </div>
 
     <div class="upgrade-wheel-wrap">
@@ -1532,9 +1532,9 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
 <section class="page" id="page-contracts">
   <div class="upgrade-banner"><h2>📜 КОНТРАКТЫ</h2><p>ОБЪЕДИНИ ОТ 3 ДО 10 СКИНОВ И ПОЛУЧИ ОДИН НОВЫЙ ПРЕДМЕТ.</p></div>
   <div class="contract-mode-grid" id="contractModeGrid">
-    <button type="button" class="contract-mode active" data-mode="standard" onclick="selectContractMode('standard')"><b>⚖️ СТАНДАРТ</b><strong>80% · 0.5–0.8x</strong><small>19% · 1.1–1.5x · 1% · 0.9–1.0x</small></button>
-    <button type="button" class="contract-mode" data-mode="x5" onclick="selectContractMode('x5')"><b>🔥 РИСК x5</b><strong>80% · 0.5–0.8x</strong><small>19% · 1.1–1.5x · 1% · 0.9–1.0x</small></button>
-    <button type="button" class="contract-mode" data-mode="x10" onclick="selectContractMode('x10')"><b>💎 РИСК x10</b><strong>80% · 0.5–0.8x</strong><small>19% · 1.1–1.5x · 1% · 0.9–1.0x</small></button>
+    <button type="button" class="contract-mode active" data-mode="standard" onclick="selectContractMode('standard')"><b>⚖️ СТАНДАРТ</b></button>
+    <button type="button" class="contract-mode" data-mode="x5" onclick="selectContractMode('x5')"><b>🔥 РИСК x5</b></button>
+    <button type="button" class="contract-mode" data-mode="x10" onclick="selectContractMode('x10')"><b>💎 РИСК x10</b></button>
   </div>
   <div class="contract-summary panel"><div><small>ВЫБРАНО</small><b id="contractCount">0 / 10</b></div><div><small>СУММА КОНТРАКТА</small><b id="contractTotal">0.00 🌑</b></div></div>
   <div id="contractInventory" class="contract-grid"><div class="empty">Загружаем твои скины...</div></div>
