@@ -1251,6 +1251,21 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
 .bp-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:14px}.bp-actions button{width:100%;min-height:54px;margin:0;padding:14px 12px;border:1px solid #48b9ef;border-radius:15px;background:linear-gradient(110deg,#126fa5,#254d9b 55%,#613a9d);box-shadow:0 7px 18px #071a39;font-size:13px;font-weight:950;letter-spacing:.3px;color:#fff}.bp-actions button:disabled{opacity:.75;filter:saturate(.6)}
 .bp-note{margin-top:12px;padding:10px 11px;border:1px solid #ffffff12;border-radius:12px;background:#ffffff07;color:#a9c2d6;font-size:10px;line-height:1.5}
 @media(max-width:390px){.bp-card,.bp-modal-content .bp-card{padding:14px 11px}.bp-day{flex-basis:min(78vw,205px);min-height:300px}.bp-title{font-size:21px}.bp-progress-label{font-size:10px}}
+
+/* BATTLE PASS — aligned level cards and readable task/reward rows */
+.bp-day{display:grid!important;grid-template-rows:32px 1fr 14px 54px 1fr 14px 54px;align-content:stretch;gap:8px;min-height:660px!important;height:660px;box-sizing:border-box;padding:12px!important}
+.bp-level-head{min-height:32px;align-self:stretch}
+.bp-level-head b{white-space:nowrap;font-size:11px!important}
+.bp-level-state{flex:0 0 auto}
+.bp-level-task{height:100%;min-height:92px!important;max-height:120px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden;font-size:10px!important;line-height:1.35!important;overflow-wrap:break-word;word-break:normal}
+.bp-level-task strong{flex:0 0 auto}
+.bp-reward-row{display:contents}
+.bp-reward-caption{align-self:end;line-height:14px;white-space:nowrap}
+.bp-reward-strip{height:54px!important;min-height:54px!important;max-height:54px;box-sizing:border-box;display:flex!important;align-items:center;justify-content:center;overflow:hidden}
+.bp-reward-strip strong{display:block;max-width:100%;overflow-wrap:anywhere}
+.bp-day{flex:0 0 clamp(230px,72vw,260px)!important}
+@media(max-width:390px){.bp-day{flex-basis:min(82vw,250px)!important;min-height:660px!important;height:660px}.bp-level-task{min-height:96px!important}.bp-day{grid-template-rows:32px 1fr 14px 54px 1fr 14px 54px}}
+
 /* Compact home teaser; the full reward track lives in the modal */
 #page-home .bp-ticket,#page-home .bp-actions,#page-home .bp-note{display:none}
 #page-home .bp-card{position:relative;padding-bottom:18px;cursor:pointer}
@@ -1839,12 +1854,13 @@ async function loadBattlePass(){
     battlePassData=await api('/api/battle-pass');
     const d=battlePassData, progress=Number(d.progress_level||0), points=Number(d.points||0), next=progress+1;
     document.getElementById('bpProgressText').textContent=`${points.toLocaleString('ru-RU')} очков · ${progress} / 100 уровней`;
-    const pct=d.next_level_total?Math.min(100,points/Number(d.next_level_total)*100):100;
+    const within=Number(d.current_level_points||0), needed=Number(d.next_level_points||0);
+    const pct=needed>0?Math.max(0,Math.min(100,within/needed*100)):100;
     document.getElementById('bpProgressBar').style.width=pct+'%';
     document.getElementById('bpBadge').textContent=d.premium?'PREMIUM АКТИВЕН':'FREE ДОСТУПЕН';
     document.getElementById('bpPremiumButton').textContent=d.premium?'✓ PREMIUM АКТИВЕН':`ОТКРЫТЬ PREMIUM · ${Math.round(Number(d.price_cents||69900)/100)} 🌑`;
     document.getElementById('bpPremiumButton').disabled=!!d.premium;
-    document.getElementById('bpTimer').textContent=progress>=100?'СЕЗОН ПРОЙДЕН · 100 / 100':`До уровня ${next}: ${Math.max(0,Number(d.next_level_total||0)-points).toLocaleString('ru-RU')} очков`;
+    document.getElementById('bpTimer').textContent=progress>=100?'СЕЗОН ПРОЙДЕН · 100 / 100':`До уровня ${next}: ${Math.max(0,Number(d.next_level_points||0)-Number(d.current_level_points||0)).toLocaleString('ru-RU')} очков`;
     const claimed=new Set((d.claims||[]).map(x=>`${x.level||x.day}:${x.track}`));
     const levels=d.levels||[];
     box.innerHTML=levels.map(l=>{
@@ -2151,7 +2167,7 @@ async function openCase() {
             const result = await api('/api/promocode/redeem', 'POST', {code});
             await createRoulette(caseItems, {name:result.item.name,display_name:result.item.name,image_url:result.item.image_url,price_cents:result.item.value_cents},2600);
             showBatchResults([result.item], '🎁 БЕСПЛАТНЫЙ ДРОП!');
-            await loadInventory(); await loadFeed(); await loadMe();
+            await loadInventory(); await loadFeed(); await loadMe(); await loadBattlePass();
         } catch(e) { notify(e.message); }
         finally { busy=false; btn.disabled=false; btn.textContent='🎟️ АКТИВИРОВАТЬ ПРОМОКОД'; }
         return;
@@ -2163,7 +2179,7 @@ async function openCase() {
         const results=result.items || [result.item];
         for (const item of results) await createRoulette(caseItems,{name:item.name,display_name:item.name,image_url:item.image_url,price_cents:item.value_cents},count===1?3200:1500);
         showBatchResults(results,count===1?'🔥 ТВОЙ ДРОП!':`🔥 ${count} ДРОПА!`);
-        await loadMe(); await loadInventory(); await loadFeed();
+        await loadMe(); await loadInventory(); await loadFeed(); await loadBattlePass();
     } catch(e) { notify(e.message); }
     finally { busy=false; const cooling=currentCase?.id==='daily_free'&&Number(window.dailyCaseRemaining||0)>0;btn.disabled=!!cooling;btn.textContent=cooling?'⏳ ДОСТУПЕН ЧЕРЕЗ '+formatDailyTime(window.dailyCaseRemaining):(currentCase?.id==='daily_free'?'🎁 ОТКРЫТЬ БЕСПЛАТНО':'🔥 ОТКРЫТЬ КЕЙС'); }
 }
@@ -2388,7 +2404,7 @@ async function sellAllItems() {
     try {
         const result = await api('/api/inventory/sell-all', 'POST', {});
         notify(result.message || 'Все предметы проданы');
-        await loadInventory(); await loadMe();
+        await loadInventory(); await loadMe(); await loadBattlePass();
     } catch(e) { notify(e.message); }
 }
 
@@ -2398,7 +2414,7 @@ async function sellItem(id) {
         const result = await api('/api/inventory/sell', 'POST', {item_id:id});
         notify(result.message || 'Предмет продан');
         await loadInventory();
-        await loadMe();
+        await loadMe(); await loadBattlePass();
     } catch(e) { notify(e.message); }
 }
 
@@ -2722,7 +2738,7 @@ async function createContract(){
     const d=await api('/api/contracts/create','POST',{item_ids:[...selectedContractIds]});
     const r=document.getElementById('contractResult');
     r.style.display='block';r.innerHTML=`<div class="contract-result-title">КОНТРАКТ СОБРАН</div><img src="${escapeHtml(d.item.image||'')}" onerror="this.style.opacity='.15'"><b>${escapeHtml(d.item.name)}</b><div>${money(d.input_value_cents)} 🌑 → <strong>${money(d.item.value_cents)} 🌑</strong></div><small>${d.item.value_cents>=d.input_value_cents?'Контракт окупился!':'Результат контракта'}</small>`;
-    selectedContractIds.clear();await Promise.all([loadContracts(),loadInventory(),loadMe()]);
+    selectedContractIds.clear();await Promise.all([loadContracts(),loadInventory(),loadMe(),loadBattlePass()]);
   }catch(e){notify(e.message)}finally{busy=false;updateContractSummary();}
 }
 
