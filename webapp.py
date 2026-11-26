@@ -17,7 +17,7 @@ from decimal import Decimal
 
 import aiosqlite
 from fastapi import FastAPI, Header, HTTPException, Depends
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, Response, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -28,6 +28,10 @@ BOT_USERNAME = os.getenv(
     'BOT_USERNAME',
     'jakonigifts_bot'
 ).strip().lstrip('@')
+TELEGRAM_WEBHOOK_SECRET = os.getenv('TELEGRAM_WEBHOOK_SECRET', '').strip()
+TELEGRAM_STAR_RATE_NUM = 12  # 1 Telegram Star = 1.2 internal 🌑
+TELEGRAM_STAR_RATE_DEN = 10
+TELEGRAM_STAR_PACKAGES = (50, 100, 250, 500, 1000)
 
 BASE_DIR = Path(__file__).parent
 WEB_DIR = BASE_DIR / 'webapp'
@@ -310,25 +314,36 @@ async def cache_skin_image(url, name='skin'):
         if target:
             return f'/static/skins/{target.name}'
         timeout = aiohttp.ClientTimeout(total=18, connect=6, sock_read=12)
-        try:
-            async with aiohttp.ClientSession(timeout=timeout, headers={'User-Agent':'Mozilla/5.0 JAKONI-UP/4.0','Accept':'image/avif,image/webp,image/png,image/*,*/*;q=0.8'}) as session:
-                async with session.get(url, allow_redirects=True) as resp:
-                    if resp.status != 200:
-                        return url
-                    content_type = (resp.headers.get('Content-Type') or '').lower()
-                    if not content_type.startswith('image/'):
-                        return url
-                    body = await resp.read()
-                    if not body or len(body) > 5 * 1024 * 1024:
-                        return url
-                    # Preserve a safe extension based on response MIME.
-                    ext = '.png' if 'png' in content_type else ('.jpg' if 'jpeg' in content_type or 'jpg' in content_type else '.webp')
-                    target = SKIN_IMAGE_DIR / (key + ext)
-                    target.write_bytes(body)
-                    return f'/static/skins/{target.name}'
-        except Exception as exc:
-            print(f'[JAKONI] image cache failed for {name}: {type(exc).__name__}')
-            return url
+        last_error = ''
+        for attempt in range(3):
+            try:
+                async with aiohttp.ClientSession(timeout=timeout, headers={
+                    'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36 JAKONI-UP/5.0',
+                    'Accept':'image/avif,image/webp,image/apng,image/png,image/jpeg,image/*,*/*;q=0.8',
+                    'Referer':'https://steamcommunity.com/'
+                }) as session:
+                    async with session.get(url, allow_redirects=True) as resp:
+                        if resp.status != 200:
+                            last_error = f'HTTP {resp.status}'
+                        else:
+                            content_type = (resp.headers.get('Content-Type') or '').lower()
+                            body = await resp.read()
+                            # Reject HTML challenge pages and truncated/empty payloads.
+                            if not content_type.startswith('image/') or len(body) < 256 or len(body) > 5 * 1024 * 1024:
+                                last_error = 'invalid image response'
+                            else:
+                                ext = '.png' if 'png' in content_type else ('.jpg' if 'jpeg' in content_type or 'jpg' in content_type else '.webp')
+                                target = SKIN_IMAGE_DIR / (key + ext)
+                                tmp = target.with_suffix(target.suffix + '.tmp')
+                                tmp.write_bytes(body)
+                                tmp.replace(target)
+                                return f'/static/skins/{target.name}'
+            except Exception as exc:
+                last_error = type(exc).__name__
+            if attempt < 2:
+                await asyncio.sleep(0.25 * (attempt + 1))
+        print(f'[JAKONI] image cache failed for {name}: {last_error}')
+        return url
 
 
 def market_hash_name(name, kind):
@@ -580,15 +595,27 @@ async def get_catalog_image(hash_name):
                 image = catalog_image
                 break
 
-    # Last-resort alias match handles minor catalog punctuation/StatTrak/Souvenir differences.
-    if not image:
-        wanted_tokens = [t for t in re.split(r'[^a-z0-9]+', normalize_item_name(candidates[1])) if len(t) > 2]
-        if wanted_tokens:
-            for catalog_name, catalog_image in images.items():
-                if all(token in catalog_name for token in wanted_tokens[-3:]):
-                    image = catalog_image
-                    break
-    return await cache_skin_image(image, raw_name) if image else ''
+    # Avoid the old loose token-substring match: it could silently attach
+    # artwork belonging to a different skin. Use Steam's market page as the
+    # final source when the exact/base catalog lookup has no match.
+    if image:
+        cached = await cache_skin_image(image, raw_name)
+        if cached.startswith('/static/'):
+            return cached
+        # The catalog URL may be stale or blocked even though the skin exists.
+        # In that case try Steam's own market artwork before falling back to CDN.
+    try:
+        timeout = aiohttp.ClientTimeout(total=14, connect=5, sock_read=9)
+        async with aiohttp.ClientSession(timeout=timeout, headers={'User-Agent':'Mozilla/5.0 JAKONI-UP/5.0'}) as session:
+            steam_image = await fetch_steam_image(session, raw_name)
+        if not steam_image and base != raw_name:
+            async with aiohttp.ClientSession(timeout=timeout, headers={'User-Agent':'Mozilla/5.0 JAKONI-UP/5.0'}) as session:
+                steam_image = await fetch_steam_image(session, base)
+        if steam_image:
+            return await cache_skin_image(steam_image, raw_name)
+    except Exception as exc:
+        print(f'[JAKONI] Steam image fallback failed for {raw_name}: {type(exc).__name__}')
+    return cached if image else ''
 
 
 def parse_steam_price(value):
@@ -1372,6 +1399,19 @@ async def startup():
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             )
         ''')
+        # Telegram Stars top-ups: pending invoices and immutable payment ids.
+        await con.execute('''CREATE TABLE IF NOT EXISTS star_payments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, payload TEXT NOT NULL UNIQUE, user_id INTEGER NOT NULL,
+            stars INTEGER NOT NULL, credit_cents INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'pending',
+            telegram_charge_id TEXT NOT NULL DEFAULT '', provider_charge_id TEXT NOT NULL DEFAULT '',
+            created_at REAL NOT NULL, paid_at REAL NOT NULL DEFAULT 0, refunded_at REAL NOT NULL DEFAULT 0
+        )''')
+        await con.execute('''CREATE UNIQUE INDEX IF NOT EXISTS idx_star_payments_charge ON star_payments(telegram_charge_id) WHERE telegram_charge_id<>'' ''')
+        await con.execute('''CREATE TABLE IF NOT EXISTS star_payment_events (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, event_type TEXT NOT NULL,
+            stars INTEGER NOT NULL DEFAULT 0, amount_cents INTEGER NOT NULL DEFAULT 0,
+            telegram_charge_id TEXT NOT NULL DEFAULT '', details_json TEXT NOT NULL DEFAULT '{}', created_at REAL NOT NULL
+        )''')
 
         await con.commit()
 
@@ -1534,11 +1574,155 @@ async def me(user=Depends(authorized_user)):
 # =========================================================
 
 # =========================================================
-# BATTLE PASS — 100 уровней, очки за игровые действия
-# Все суммы хранятся в cents (100 = 1.00 🌑).
+# TELEGRAM STARS PAYMENTS
 # =========================================================
 
-BP_PRICE_CENTS = 499900  # 4 999 🌑; около трети ожидаемой суммарной ценности PREMIUM-наград
+async def telegram_bot_api(method, payload):
+    if not BOT_TOKEN:
+        raise HTTPException(503, 'BOT_TOKEN не настроен на сервере')
+    timeout = aiohttp.ClientTimeout(total=20, connect=7)
+    async with aiohttp.ClientSession(timeout=timeout) as session:
+        async with session.post(f'https://api.telegram.org/bot{BOT_TOKEN}/{method}', json=payload) as resp:
+            data = await resp.json(content_type=None)
+            if resp.status != 200 or not data.get('ok'):
+                raise HTTPException(502, f'Telegram API: {data.get("description", "ошибка запроса") }')
+            return data.get('result')
+
+
+@app.get('/api/payments/packages')
+async def star_payment_packages(user=Depends(authorized_user)):
+    return {'rate': '1 Telegram Star = 1.2 🌑', 'packages': [
+        {'stars': n, 'credit_cents': n * TELEGRAM_STAR_RATE_NUM * 10,
+         'credit': f'{n * TELEGRAM_STAR_RATE_NUM / TELEGRAM_STAR_RATE_DEN:.0f}'}
+        for n in TELEGRAM_STAR_PACKAGES
+    ]}
+
+
+@app.post('/api/payments/create-invoice')
+async def create_star_invoice(payload: dict, user=Depends(authorized_user)):
+    uid = int(user['id'])
+    try:
+        stars = int(payload.get('stars', 0))
+    except (TypeError, ValueError):
+        raise HTTPException(400, 'Некорректный пакет пополнения')
+    if stars not in TELEGRAM_STAR_PACKAGES:
+        raise HTTPException(400, 'Выбери один из доступных пакетов Telegram Stars')
+    credit_cents = stars * TELEGRAM_STAR_RATE_NUM * 10
+    invoice_payload = f'jakoni-stars:{uid}:{stars}:{secrets.token_urlsafe(18)}'
+    async with aiosqlite.connect(DB_PATH) as con:
+        await con.execute('''INSERT INTO star_payments(payload,user_id,stars,credit_cents,status,created_at)
+            VALUES(?,?,?,?, 'pending', ?)''', (invoice_payload, uid, stars, credit_cents, time.time()))
+        await con.commit()
+    try:
+        link = await telegram_bot_api('createInvoiceLink', {
+            'title': f'Пополнение JAKONI UP · {stars} ⭐',
+            'description': f'Зачисление {stars * TELEGRAM_STAR_RATE_NUM / TELEGRAM_STAR_RATE_DEN:.0f} 🌑 на игровой баланс. Курс: 1 ⭐ = 1.2 🌑.',
+            'payload': invoice_payload,
+            'provider_token': '',
+            'currency': 'XTR',
+            'prices': [{'label': f'{stars} Telegram Stars', 'amount': stars}],
+        })
+    except Exception:
+        async with aiosqlite.connect(DB_PATH) as con:
+            await con.execute("UPDATE star_payments SET status='invoice_error' WHERE payload=? AND status='pending'", (invoice_payload,))
+            await con.commit()
+        raise
+    return {'ok': True, 'invoice_url': link, 'stars': stars, 'credit_cents': credit_cents,
+            'credit': f'{credit_cents / 100:.2f}'}
+
+
+async def process_star_successful_payment(message):
+    user_obj = message.get('from') or {}
+    payment = message.get('successful_payment') or {}
+    try:
+        uid = int(user_obj.get('id', 0))
+        stars = int(payment.get('total_amount', 0))
+        payload = str(payment.get('invoice_payload') or '')
+        charge_id = str(payment.get('telegram_payment_charge_id') or '')
+        provider_id = str(payment.get('provider_payment_charge_id') or '')
+    except (TypeError, ValueError):
+        return
+    if not uid or not charge_id or payment.get('currency') != 'XTR':
+        return
+    async with aiosqlite.connect(DB_PATH) as con:
+        await con.execute('BEGIN IMMEDIATE')
+        cur = await con.execute('SELECT user_id,stars,credit_cents,status FROM star_payments WHERE payload=?', (payload,))
+        row = await cur.fetchone()
+        if not row or int(row[0]) != uid or int(row[1]) != stars or row[3] != 'pending':
+            await con.rollback()
+            print('[JAKONI] rejected Telegram Stars payment: payload/user/amount/status mismatch')
+            return
+        cur = await con.execute('SELECT 1 FROM star_payments WHERE telegram_charge_id=?', (charge_id,))
+        if await cur.fetchone():
+            await con.rollback()
+            return
+        credit = int(row[2])
+        cur = await con.execute('UPDATE users SET balance_cents=balance_cents+? WHERE user_id=? AND is_active=1', (credit, uid))
+        if cur.rowcount != 1:
+            await con.rollback()
+            print(f'[JAKONI] payment user {uid} missing/inactive; payment requires review')
+            return
+        now = time.time()
+        await con.execute("UPDATE star_payments SET status='paid',telegram_charge_id=?,provider_charge_id=?,paid_at=? WHERE payload=?", (charge_id, provider_id, now, payload))
+        await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)', (uid, credit, f'TELEGRAM STARS · {stars} ⭐'))
+        await con.execute("INSERT INTO economy_events(user_id,event_type,amount_cents,details_json,created_at) VALUES(?,?,?,?,?)", (uid, 'telegram_stars_deposit', credit, json.dumps({'stars':stars,'rate':'1.2','charge_id':charge_id}, ensure_ascii=False), now))
+        await con.execute("INSERT INTO star_payment_events(user_id,event_type,stars,amount_cents,telegram_charge_id,details_json,created_at) VALUES(?,?,?,?,?,?,?)", (uid, 'successful_payment', stars, credit, charge_id, json.dumps({'payload':payload,'provider_charge_id':provider_id}, ensure_ascii=False), now))
+        await con.commit()
+    try:
+        await telegram_bot_api('sendMessage', {'chat_id': uid, 'text': f'✅ Оплата получена! На баланс JAKONI UP зачислено {credit / 100:.2f} 🌑 за {stars} ⭐.'})
+    except Exception as exc:
+        print(f'[JAKONI] could not notify user about Stars payment: {type(exc).__name__}')
+
+
+async def process_star_pre_checkout(query):
+    qid = str(query.get('id') or '')
+    sender = query.get('from') or {}
+    payload = str(query.get('invoice_payload') or '')
+    try:
+        uid = int(sender.get('id', 0)); stars = int(query.get('total_amount', 0))
+    except (TypeError, ValueError):
+        return
+    valid = query.get('currency') == 'XTR'
+    async with aiosqlite.connect(DB_PATH) as con:
+        cur = await con.execute("SELECT 1 FROM star_payments WHERE payload=? AND user_id=? AND stars=? AND status='pending'", (payload, uid, stars))
+        valid = valid and bool(await cur.fetchone())
+    answer = {'pre_checkout_query_id': qid, 'ok': bool(valid)}
+    if not valid:
+        answer['error_message'] = 'Счёт недействителен. Создай новый запрос на пополнение.'
+    await telegram_bot_api('answerPreCheckoutQuery', answer)
+
+
+@app.post('/telegram/webhook')
+async def telegram_payment_webhook(update: dict, x_telegram_bot_api_secret_token: str = Header(default='')):
+    # Configure Telegram setWebhook with secret_token=TELEGRAM_WEBHOOK_SECRET.
+    if not TELEGRAM_WEBHOOK_SECRET or not hmac.compare_digest(x_telegram_bot_api_secret_token, TELEGRAM_WEBHOOK_SECRET):
+        raise HTTPException(403, 'Forbidden')
+    if update.get('pre_checkout_query'):
+        await process_star_pre_checkout(update['pre_checkout_query'])
+    message = update.get('message') or update.get('edited_message') or {}
+    if message.get('successful_payment'):
+        await process_star_successful_payment(message)
+    refunded = message.get('refunded_payment')
+    if refunded and refunded.get('currency') == 'XTR':
+        charge_id = str(refunded.get('telegram_payment_charge_id') or '')
+        refund_stars = int(refunded.get('total_amount') or 0)
+        async with aiosqlite.connect(DB_PATH) as con:
+            await con.execute('BEGIN IMMEDIATE')
+            cur = await con.execute("SELECT user_id,stars,credit_cents,status FROM star_payments WHERE telegram_charge_id=?", (charge_id,))
+            row = await cur.fetchone()
+            if row and row[3] == 'paid' and int(row[1]) == refund_stars:
+                uid, stars, credit, _ = row
+                # Keep the ledger balanced and reflect refunds as a debit; negative balances
+                # are allowed to make the refunded amount unavailable if it was already spent.
+                await con.execute('UPDATE users SET balance_cents=balance_cents-? WHERE user_id=?', (credit, uid))
+                await con.execute("UPDATE star_payments SET status='refunded',refunded_at=? WHERE telegram_charge_id=?", (time.time(), charge_id))
+                await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)', (uid, -credit, f'ВОЗВРАТ TELEGRAM STARS · {stars} ⭐'))
+                await con.execute("INSERT INTO economy_events(user_id,event_type,amount_cents,details_json,created_at) VALUES(?,?,?,?,?)", (uid, 'telegram_stars_refund', -credit, json.dumps({'stars':stars,'charge_id':charge_id}), time.time()))
+            await con.commit()
+    return {'ok': True}
+
+
+BP_PRICE_CENTS = 99900  # 999 🌑
 BP_MAX_LEVEL = 100
 
 def bp_level_requirement(level):
@@ -1592,40 +1776,42 @@ def bp_task_status(counts, level, premium=False):
     return cases >= 20 and upgrades >= 8 and contracts >= 2
 
 def bp_free_coin_reward(level):
-    return 10 + (int(level) - 1) // 4
+    # 90 coin-rewards over the season; skin levels are every 10 levels.
+    return 4 + (int(level) - 1) // 10
 
 def bp_premium_coin_reward(level):
-    return 20 + (int(level) - 1) // 3
+    # PREMIUM cash rewards are tuned so that cash + 10 real catalog skins
+    # have a conservative expected value around 2.5k–3.5k 🌑.
+    return 11 + (int(level) - 1) // 9
 
 def bp_skin_band(level, track):
     level = int(level)
     if track == 'free':
-        if level < 60: return ('skin_rare', 'Скин 100–250 🌑')
-        return ('skin_epic', 'Скин 250–600 🌑')
-    if level < 30: return ('skin_premium', 'Скин 200–500 🌑')
-    if level < 80: return ('skin_epic', 'Скин 250–600 🌑')
-    return ('skin_legendary', 'Скин 600–2000 🌑')
+        if level < 60: return ('skin_rare', 'Скин 30–60 🌑')
+        return ('skin_epic', 'Скин 60–100 🌑')
+    if level <= 30: return ('skin_premium', 'Скин 80–110 🌑')
+    if level <= 70: return ('skin_premium_mid', 'Скин 110–150 🌑')
+    return ('skin_legendary', 'Скин 150–180 🌑')
 
 async def bp_pick_skin(con, kind='skin'):
     """Выбирает реальный уникальный предмет из зафиксированного каталога Market.CSGO."""
-    bands = {'skin_rare': (10000,25000), 'skin_epic': (25001,60000), 'skin_legendary': (60001,200000), 'skin_premium': (20000,50000)}
+    bands = {'skin_rare': (3000,6000), 'skin_epic': (6001,10000), 'skin_legendary': (15000,18000), 'skin_premium': (8000,11000), 'skin_premium_mid': (11000,15000)}
     lo, hi = bands.get(kind, (10000,25000))
     cur = await con.execute("""SELECT market_hash_name,display_name,image_url,price_cents
         FROM upgrade_catalog WHERE price_cents BETWEEN ? AND ?
         AND market_hash_name NOT LIKE 'DOTA2::%' ORDER BY RANDOM() LIMIT 1""", (lo,hi))
     row = await cur.fetchone()
     if not row:
-        cur = await con.execute("""SELECT market_hash_name,display_name,image_url,price_cents
-            FROM upgrade_catalog WHERE price_cents BETWEEN 1000 AND 200000
-            AND market_hash_name NOT LIKE 'DOTA2::%' ORDER BY ABS(price_cents-?) LIMIT 1""", ((lo+hi)//2,))
-        row = await cur.fetchone()
+        # Never silently issue a skin outside the reward band: that would
+        # break the published Battle Pass economy. Wait for catalog refresh.
+        raise HTTPException(503, f'В каталоге пока нет скина в диапазоне {lo/100:.0f}–{hi/100:.0f} 🌑. Попробуй позже.')
     if not row: raise HTTPException(503, 'Каталог скинов пока загружается. Попробуй немного позже.')
     return {'name':row[1] or row[0], 'image':row[2] or '', 'value_cents':int(row[3] or 0)}
 
 async def bp_grant_reward(con, uid, level, track, now):
     """Выдаёт награды по прозрачной таблице: FREE от 10 🌑, PREMIUM заметно ценнее."""
     level = int(level)
-    skin_level = (level % 10 == 0) if track == 'free' else (level % 5 == 0)
+    skin_level = (level % 10 == 0)
     if skin_level:
         kind, label = bp_skin_band(level, track)
         skin = await bp_pick_skin(con, kind)
@@ -1664,9 +1850,9 @@ async def battle_pass_state(user=Depends(authorized_user)):
     levels=[]
     for level in range(1,BP_MAX_LEVEL+1):
         free_reward = (bp_skin_band(level,'free')[1] if level % 10 == 0 else f'{bp_free_coin_reward(level)} 🌑')
-        premium_reward = (bp_skin_band(level,'premium')[1] if level % 5 == 0 else f'{bp_premium_coin_reward(level)} 🌑')
+        premium_reward = (bp_skin_band(level,'premium')[1] if level % 10 == 0 else f'{bp_premium_coin_reward(level)} 🌑')
         levels.append({'level':level,'required_points':bp_level_requirement(level),'total_points':bp_total_requirement(level),'free_task':bp_level_task(level,False),'premium_task':bp_level_task(level,True),'free_task_done':bp_task_status(progress['counts'],level,False),'premium_task_done':bp_task_status(progress['counts'],level,True),'free_reward':free_reward,'premium_reward':premium_reward})
-    return {'price_cents':BP_PRICE_CENTS,'progress_day':progress['level'],'progress_level':progress['level'],'points':progress['points'],'current_level_points':progress['current_level_points'],'next_level_points':progress['next_level_points'],'next_level_total':progress['next_level_total'],'activity':progress['counts'],'premium':bool(premium),'ready':progress['level']>0,'seconds_to_next':0,'claims':claims,'points_to_next':max(0,progress['next_level_points']-progress['current_level_points']),'max_days':BP_MAX_LEVEL,'max_levels':BP_MAX_LEVEL,'levels':levels}
+    return {'price_cents':BP_PRICE_CENTS,'free_value_min_cents':121500,'free_value_max_cents':156500,'premium_value_min_cents':257000,'premium_value_max_cents':291000,'progress_day':progress['level'],'progress_level':progress['level'],'points':progress['points'],'current_level_points':progress['current_level_points'],'next_level_points':progress['next_level_points'],'next_level_total':progress['next_level_total'],'activity':progress['counts'],'premium':bool(premium),'ready':progress['level']>0,'seconds_to_next':0,'claims':claims,'points_to_next':max(0,progress['next_level_points']-progress['current_level_points']),'max_days':BP_MAX_LEVEL,'max_levels':BP_MAX_LEVEL,'levels':levels}
 
 @app.post('/api/battle-pass/claim')
 async def battle_pass_claim(payload: dict, user=Depends(authorized_user)):
@@ -1715,6 +1901,16 @@ async def battle_pass_buy_premium(user=Depends(authorized_user)):
         await con.execute('UPDATE battle_pass_state SET premium=1,premium_bought_at=? WHERE user_id=?',(now,uid))
         await con.commit()
     return {'ok':True,'price_cents':BP_PRICE_CENTS,'message':'PREMIUM активирован! Теперь доступны дополнительные награды.'}
+
+@app.get('/api/skin-image')
+async def skin_image_proxy(name: str):
+    image = await get_catalog_image(name)
+    if not image:
+        raise HTTPException(404, 'Изображение не найдено')
+    if image.startswith('/static/'):
+        return RedirectResponse(url=image)
+    return RedirectResponse(url=image, status_code=307)
+
 
 @app.get('/api/cases')
 async def cases(user=Depends(authorized_user)):
