@@ -175,7 +175,7 @@ WITHDRAW_COOLDOWN_SECONDS = 24 * 60 * 60
 # Stable free-case snapshots: populated once from the real CS2 upgrade catalogue.
 _FREE_CASE_SNAPSHOT = None
 _FREE_CASE_SNAPSHOT_LOCK = asyncio.Lock()
-_farm_last_drop_by_user = {}
+# Farm-case rare drop schedule is persisted per user in SQLite (not process memory).
 
 async def ensure_free_case_catalog():
     global _FREE_CASE_SNAPSHOT
@@ -389,8 +389,21 @@ def fallback_value(item):
     return max(1, int(lo + (hi - lo) * 0.35))
 
 
-def pick_item(case, previous_name=None):
+def pick_item(case, previous_name=None, exclude_names=None, force_name=None):
     weights = case_item_weights(case)
+    exclude_names = set(exclude_names or [])
+    if force_name:
+        forced = next((x for x in case.get('items', []) if x[0] == force_name), None)
+        if forced is not None:
+            item = forced
+        else:
+            item = None
+    else:
+        item = None
+    if item is None and exclude_names:
+        weights = [0.0 if x[0] in exclude_names else w for x, w in zip(case['items'], weights)]
+        total = sum(weights) or 1.0
+        weights = [w / total for w in weights]
     # Для фарм-кейса не повторяем обычный скин подряд: суммарный шанс
     # дорогого дропа (4%) и обычного пула (96%) остаётся неизменным.
     if case.get('id') == 'farm' and previous_name:
@@ -401,7 +414,8 @@ def pick_item(case, previous_name=None):
                 weights[previous_index] = 0.0
                 total_weight = sum(weights) or 1.0
                 weights = [w/total_weight for w in weights]
-    item = random.choices(case['items'], weights=weights, k=1)[0]
+    if item is None:
+        item = random.choices(case['items'], weights=weights, k=1)[0]
 
     name, kind, lo, hi = item
 
@@ -2271,12 +2285,30 @@ async def open_case(
                 raise HTTPException(429, f'Бесплатный кейс уже открыт. Попробуй через {left // 3600} ч.')
             # Claim is written together with the awarded inventory item below.
             await con.rollback()
+    # Для каждого пользователя AK-47 | Slate выпадает по персональному
+    # циклу: случайно через 27–34 открытия фарм-кейса. Прогресс хранится в БД.
+    farm_progress = 0
+    farm_target = 0
+    if cid == 'farm':
+        async with aiosqlite.connect(DB_PATH) as con:
+            await con.execute("""CREATE TABLE IF NOT EXISTS farm_slate_pity (
+                user_id INTEGER PRIMARY KEY, opens_since INTEGER NOT NULL DEFAULT 0,
+                target_opens INTEGER NOT NULL DEFAULT 27)""")
+            await con.execute('INSERT OR IGNORE INTO farm_slate_pity(user_id,opens_since,target_opens) VALUES(?,0,?)', (uid, random.randint(27,34)))
+            cur = await con.execute('SELECT opens_since,target_opens FROM farm_slate_pity WHERE user_id=?', (uid,))
+            farm_progress, farm_target = await cur.fetchone()
     drops = []
-    previous_farm_drop = _farm_last_drop_by_user.get(uid) if cid == 'farm' else None
+    farm_slate_name = 'AK-47 | Slate'
     for _ in range(count):
-        drop = pick_item(case, previous_farm_drop if cid == 'farm' else None)
         if cid == 'farm':
-            previous_farm_drop = drop['name']
+            farm_progress += 1
+            force_slate = farm_progress >= farm_target
+            drop = pick_item(case, exclude_names=[] if force_slate else [farm_slate_name], force_name=farm_slate_name if force_slate else None)
+            if force_slate:
+                farm_progress = 0
+                farm_target = random.randint(27,34)
+        else:
+            drop = pick_item(case)
         hash_name = market_hash_name(drop['name'], drop['kind'])
         market = await get_steam_market_data(hash_name)
         value = int(drop['value'])
@@ -2291,8 +2323,6 @@ async def open_case(
             'price_source': price_source, 'price_text': price_text
         })
 
-    if cid == 'farm' and previous_farm_drop:
-        _farm_last_drop_by_user[uid] = previous_farm_drop
     total_price = 0 if is_daily_free else int(case['price']) * count
     async with aiosqlite.connect(DB_PATH) as con:
         await con.execute('BEGIN IMMEDIATE')
@@ -2319,6 +2349,8 @@ async def open_case(
             )
         if is_daily_free:
             await con.execute('INSERT INTO daily_case_claims(user_id,claimed_at) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET claimed_at=excluded.claimed_at', (uid, time.time()))
+        if cid == 'farm':
+            await con.execute('UPDATE farm_slate_pity SET opens_since=?, target_opens=? WHERE user_id=?', (farm_progress, farm_target, uid))
         item_ids = []
         for drop in drops:
             cur = await con.execute("""INSERT INTO user_inventory
