@@ -25,7 +25,7 @@ TOKEN = os.getenv("BOT_TOKEN", "").strip()
 WEBAPP_URL = os.getenv("WEBAPP_URL", "").strip()
 DB_PATH = Path(os.getenv("DB_PATH", "jakoni.sqlite3")).expanduser()
 DEPOSIT_MIN_STARS = 10
-DEPOSIT_MAX_STARS = 50000
+DEPOSIT_MAX_STARS = 5000
 WAITING_DEPOSIT_AMOUNT = set()
 WAITING_PROMO_CODE = set()
 
@@ -69,7 +69,7 @@ def db():
 
 def money(cents):
     cents = int(cents or 0)
-    return f"{cents // 100}.{cents % 100:02d} ⭐"
+    return f"{cents // 100}.{cents % 100:02d} 🌑"
 
 
 def is_admin(user_id):
@@ -188,6 +188,18 @@ async def init_db():
             telegram_charge_id TEXT UNIQUE,
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
             paid_at TEXT
+        )""")
+        await con.execute("""CREATE TABLE IF NOT EXISTS star_payments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, payload TEXT NOT NULL UNIQUE, user_id INTEGER NOT NULL,
+            stars INTEGER NOT NULL, credit_cents INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'pending',
+            telegram_charge_id TEXT NOT NULL DEFAULT '', provider_charge_id TEXT NOT NULL DEFAULT '',
+            created_at REAL NOT NULL, paid_at REAL NOT NULL DEFAULT 0, refunded_at REAL NOT NULL DEFAULT 0
+        )""")
+        await con.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_star_payments_charge ON star_payments(telegram_charge_id) WHERE telegram_charge_id<>''")
+        await con.execute("""CREATE TABLE IF NOT EXISTS star_payment_events (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, event_type TEXT NOT NULL,
+            stars INTEGER NOT NULL DEFAULT 0, amount_cents INTEGER NOT NULL DEFAULT 0,
+            telegram_charge_id TEXT NOT NULL DEFAULT '', details_json TEXT NOT NULL DEFAULT '{}', created_at REAL NOT NULL
         )""")
         await con.execute("""
         CREATE TABLE IF NOT EXISTS promo_codes (
@@ -535,16 +547,18 @@ async def send_catalog(target, category):
 
 # -------------------------
 # Пополнение баланса через Telegram Stars
-# Курс пополнения: 1 Telegram Star = 1 JAKONI STAR
+# Курс пополнения: 1 Telegram Star = 1.2 🌑
 # -------------------------
 
 
 def stars_deposit_keyboard():
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="⭐ 100 Stars · 100 JAKONI ⭐", callback_data="stars:100"),
-         InlineKeyboardButton(text="⭐ 300 Stars · 300 JAKONI ⭐", callback_data="stars:300")],
-        [InlineKeyboardButton(text="⭐ 500 Stars · 500 JAKONI ⭐", callback_data="stars:500"),
-         InlineKeyboardButton(text="⭐ 1 000 Stars · 1 000 JAKONI ⭐", callback_data="stars:1000")],
+        [InlineKeyboardButton(text="⭐ 100 Stars · 120 🌑", callback_data="stars:100"),
+         InlineKeyboardButton(text="⭐ 300 Stars · 360 🌑", callback_data="stars:300")],
+        [InlineKeyboardButton(text="⭐ 500 Stars · 600 🌑", callback_data="stars:500"),
+         InlineKeyboardButton(text="⭐ 1 000 Stars · 1 200 🌑", callback_data="stars:1000")],
+        [InlineKeyboardButton(text="⭐ 2 500 Stars · 3 000 🌑", callback_data="stars:2500"),
+         InlineKeyboardButton(text="⭐ 5 000 Stars · 6 000 🌑", callback_data="stars:5000")],
         [InlineKeyboardButton(text="✍️ Своя сумма в Stars", callback_data="stars:custom")],
         [InlineKeyboardButton(text="🔙 Назад", callback_data="nav:home")]
     ])
@@ -557,7 +571,7 @@ async def deposit_section(message: Message):
         message, message.from_user.id,
         "⭐ <b>ПОПОЛНЕНИЕ JAKONI</b>\n━━━━━━━━━━━━━━━━━━\n\n"
         "Оплата проходит прямо внутри Telegram.\n\n"
-        "💱 Курс пополнения: <b>1 Telegram Star = 1 JAKONI STAR</b>\n"
+        "💱 Курс пополнения: <b>1 Telegram Star = 1.2 🌑</b>\n"
         "Выбери пакет или укажи своё количество Stars.\n"
         f"Минимум: {DEPOSIT_MIN_STARS} ⭐ · максимум: {DEPOSIT_MAX_STARS} ⭐\n\n"
         "Баланс зачисляется только после подтверждённого платежа Telegram.",
@@ -593,17 +607,17 @@ async def create_stars_invoice(bot: Bot, user_id: int, stars: int, chat_id: int)
         await bot.send_message(chat_id, f"Сумма должна быть от {DEPOSIT_MIN_STARS} до {DEPOSIT_MAX_STARS} ⭐.")
         return
     payload = uuid.uuid4().hex
-    rub_cents = stars * 100  # 1 Telegram Star = 1 JAKONI STAR (хранится в сотых долях)
+    credit_cents = stars * 120  # 1 Telegram Star = 1.2 внутренней 🌑; баланс хранится в сотых долях.
     async with db() as con:
         await con.execute(
-            "INSERT INTO stars_payments(payload,user_id,stars,rub_cents) VALUES(?,?,?,?)",
-            (payload, user_id, stars, rub_cents)
+            "INSERT INTO star_payments(payload,user_id,stars,credit_cents,status,created_at) VALUES(?,?,?,?,'pending',strftime('%s','now'))",
+            (payload, user_id, stars, credit_cents)
         )
         await con.commit()
     await bot.send_invoice(
         chat_id=chat_id,
         title="Пополнение баланса JAKONI",
-        description=f"Зачисление {stars} JAKONI STARS на внутренний баланс",
+        description=f"Зачисление {stars * 1.2:.0f} 🌑 на внутренний баланс JAKONI UP",
         payload=payload,
         provider_token="",
         currency="XTR",
@@ -630,7 +644,7 @@ async def receive_stars_amount(message: Message):
 async def stars_pre_checkout(query):
     async with db() as con:
         cur = await con.execute(
-            "SELECT user_id,stars,status FROM stars_payments WHERE payload=?", (query.invoice_payload,)
+            "SELECT user_id,stars,status FROM star_payments WHERE payload=?", (query.invoice_payload,)
         )
         row = await cur.fetchone()
     if (not row or row[0] != query.from_user.id or row[1] != query.total_amount
@@ -644,43 +658,97 @@ async def stars_pre_checkout(query):
 async def stars_successful_payment(message: Message):
     payment = message.successful_payment
     payload = payment.invoice_payload
+    charge_id = payment.telegram_payment_charge_id
+    provider_id = payment.provider_payment_charge_id or ""
+    if payment.currency != "XTR" or not charge_id:
+        logging.warning("Rejected Stars payment with invalid currency/charge id")
+        return
     async with db() as con:
         await con.execute("BEGIN IMMEDIATE")
         cur = await con.execute(
-            "SELECT user_id,stars,rub_cents,status FROM stars_payments WHERE payload=?", (payload,)
+            "SELECT user_id,stars,credit_cents,status FROM star_payments WHERE payload=?", (payload,)
         )
         row = await cur.fetchone()
         if (not row or row[0] != message.from_user.id or row[1] != payment.total_amount
-                or payment.currency != "XTR" or row[3] != "pending"):
+                or row[3] != "pending" or not DEPOSIT_MIN_STARS <= int(row[1]) <= DEPOSIT_MAX_STARS):
             await con.rollback()
             logging.warning("Ignored duplicate/invalid Stars payment payload=%s user=%s", payload, message.from_user.id)
             return
-        user_id, stars, rub_cents, _ = row
+        cur = await con.execute("SELECT 1 FROM star_payments WHERE telegram_charge_id=?", (charge_id,))
+        if await cur.fetchone():
+            await con.rollback()
+            return
+        user_id, stars, credit_cents, _ = row
         await con.execute(
-            "UPDATE stars_payments SET status='paid',telegram_charge_id=?,paid_at=CURRENT_TIMESTAMP WHERE payload=?",
-            (payment.telegram_payment_charge_id, payload)
+            "INSERT OR IGNORE INTO users(user_id,is_active,balance_cents,total_earned_cents) VALUES(?,1,0,0)",
+            (user_id,)
         )
         await con.execute(
-            "INSERT INTO ledger(user_id,amount_cents,reason,unique_key) VALUES(?,?,?,?)",
-            (user_id, rub_cents, f"Пополнение Telegram Stars: {stars} ⭐", f"stars:{payload}")
+            "UPDATE users SET balance_cents=balance_cents+? WHERE user_id=?",
+            (credit_cents, user_id)
+        )
+        ledger_cur = await con.execute(
+            "INSERT OR IGNORE INTO ledger(user_id,amount_cents,reason,unique_key) VALUES(?,?,?,?)",
+            (user_id, credit_cents, f"Пополнение Telegram Stars: {stars} ⭐", f"stars:{payload}")
+        )
+        if ledger_cur.rowcount != 1:
+            await con.rollback()
+            logging.warning("Duplicate ledger key for Stars payment payload=%s", payload)
+            return
+        await con.execute(
+            "UPDATE star_payments SET status='paid',telegram_charge_id=?,provider_charge_id=?,paid_at=strftime('%s','now') WHERE payload=?",
+            (charge_id, provider_id, payload)
         )
         await con.execute(
-            "UPDATE users SET balance_cents=balance_cents+?,total_earned_cents=total_earned_cents+? WHERE user_id=?",
-            (rub_cents, rub_cents, user_id)
+            "INSERT INTO star_payment_events(user_id,event_type,stars,amount_cents,telegram_charge_id,details_json,created_at) VALUES(?,?,?,?,?,?,strftime('%s','now'))",
+            (user_id, "successful_payment", stars, credit_cents, charge_id,
+             __import__('json').dumps({"payload": payload, "provider_charge_id": provider_id}, ensure_ascii=False))
         )
         await con.commit()
     await message.answer(
         "✅ <b>ПОПОЛНЕНИЕ УСПЕШНО</b>\n\n"
         f"⭐ Оплачено: <b>{stars} Stars</b>\n"
-        f"💰 Зачислено: <b>{money(rub_cents)}</b>\n\n"
+        f"💰 Зачислено: <b>{credit_cents / 100:.2f} 🌑</b>\n\n"
         "Спасибо, что выбираешь JAKONI! 💜", parse_mode="HTML", reply_markup=main_keyboard()
     )
     for admin_id in ADMIN_IDS:
         if admin_id != user_id:
             try:
-                await message.bot.send_message(admin_id, f"⭐ Новое пополнение JAKONI\nПользователь: <code>{user_id}</code>\nСумма: {stars} ⭐ → {money(rub_cents)}", parse_mode="HTML")
+                await message.bot.send_message(admin_id, f"⭐ Новое пополнение JAKONI\nПользователь: <code>{user_id}</code>\nСумма: {stars} ⭐ → {credit_cents / 100:.2f} 🌑", parse_mode="HTML")
             except Exception:
                 pass
+
+
+@dp.message(F.refunded_payment)
+async def stars_refunded_payment(message: Message):
+    refund = message.refunded_payment
+    if not refund or refund.currency != "XTR":
+        return
+    charge_id = refund.telegram_payment_charge_id
+    async with db() as con:
+        await con.execute("BEGIN IMMEDIATE")
+        cur = await con.execute(
+            "SELECT user_id,stars,credit_cents,status FROM star_payments WHERE telegram_charge_id=?", (charge_id,)
+        )
+        row = await cur.fetchone()
+        if not row or row[3] != "paid" or row[1] != refund.total_amount:
+            await con.rollback()
+            return
+        uid, stars, credit_cents, _ = row
+        await con.execute("UPDATE users SET balance_cents=balance_cents-? WHERE user_id=?", (credit_cents, uid))
+        await con.execute(
+            "UPDATE star_payments SET status='refunded',refunded_at=strftime('%s','now') WHERE telegram_charge_id=?", (charge_id,)
+        )
+        await con.execute(
+            "INSERT OR IGNORE INTO ledger(user_id,amount_cents,reason,unique_key) VALUES(?,?,?,?)",
+            (uid, -credit_cents, f"Возврат Telegram Stars: {stars} ⭐", f"stars-refund:{charge_id}")
+        )
+        await con.execute(
+            "INSERT INTO star_payment_events(user_id,event_type,stars,amount_cents,telegram_charge_id,details_json,created_at) VALUES(?,?,?,?,?,?,strftime('%s','now'))",
+            (uid, "refunded_payment", stars, -credit_cents, charge_id, "{}")
+        )
+        await con.commit()
+    await message.answer("↩️ Telegram подтвердил возврат платежа. Сумма пополнения вычтена из баланса.")
 
 
 @dp.message(Command("paysupport"))
