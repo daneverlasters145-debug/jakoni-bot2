@@ -56,10 +56,10 @@ app.mount(
 CASES = [
     {'id': 'starter', 'case_image_url': '/static/cases/case1.png', 'name': 'ПЕРВЫЙ ДРОП', 'emoji': '🟣', 'case_market_name': 'Kilowatt Case', 'price': 4200, 'lo': 300, 'hi': 5600, 'color': '#8065ff', 'items': [('P90 | Straight Dimes', 'SMG', 326, 326), ('Nova | Core', 'Shotgun', 325, 325), ('Sticker | Cxzi | Austin 2025', 'Sticker', 300, 300), ('Sticker | SunPayus (Glitter) | Paris 2023', 'Sticker', 300, 300), ('SSG 08 | Mainframe 001', 'Sniper', 1000, 1000), ('USP-S | PC-GRN', 'Pistol', 2000, 2000), ('M4A1-S | Wash Me Please', 'Rifle', 2000, 2000), ('Souvenir MP5-SD | Lab Rats', 'SMG', 2000, 2000), ('UMP-45 | Arctic Wolf', 'SMG', 3051, 3051), ('MAG-7 | Monster Call', 'Shotgun', 3100, 3100), ('MAC-10 | ensnared', 'SMG', 3800, 3800), ('USP-S | Faulty Wiring', 'Pistol', 4700, 4700), ('Nova | Toy Soldier', 'Shotgun', 5100, 5100), ('Five-SeveN | Dark Polymer', 'Pistol', 5600, 5600)]},
     {'id': 'bronze', 'case_image_url': '/static/cases/case2.png', 'name': 'БРОНЗОВЫЙ РЕЙД', 'emoji': '🥉', 'case_market_name': 'Recoil Case', 'price': 8700, 'lo': 700, 'hi': 13000, 'color': '#b9784b', 'items': [('Five-SeveN | Midnight Overlay', 'Pistol', 700, 700), ('Sticker | fame | Rio 2022', 'Sticker', 1500, 1500), ('Souvenir UMP-45 | Late Night Drive', 'SMG', 2000, 2000), ('PP-Bizon | Brass', 'SMG', 2600, 2600), ('Glock-18 | Block-18', 'Pistol', 3300, 3300), ('SG 553 | Dragon Tech', 'Rifle', 4000, 4000), ('USP-S | Flashback', 'Pistol', 4700, 4700), ('Desert Eagle | Trigger Discipline', 'Pistol', 5600, 5600), ('Galil AR | Galigator', 'Rifle', 6000, 6000), ('Glock-18 | Burial', 'Pistol', 6566, 6566), ('CZ75-Auto | Eco', 'Pistol', 6800, 6800), ('P250 | Best Wine', 'Pistol', 8300, 8300), ('MAC-10 | Derailment', 'SMG', 11295, 11295), ('Sticker | HEROIC (Gold) | Austin 2025', 'Sticker', 13000, 13000)]},
-    {'id': 'gold', 'case_image_url': '/static/cases/case4.png', 'name': 'ЗОЛОТОЙ СЕЙФ', 'emoji': '🥇', 'case_market_name': 'Dreams & Nightmares Case', 'price': 24500, 'lo': 3500, 'hi': 34000, 'color': '#e7b85c', 'items': [('AUG | Death by Puppy', 'Rifle', 3500, 3500), ('Наклейка | Lost In Smoke (Foil)', 'Sticker', 5200, 5200), ('Galil AR | Vandal', 'Rifle', 6876, 6876), ('Zeus x27 | Charged Up', 'Other', 8600, 8600), ('UMP-45 | Scaffold', 'SMG', 10300, 10300), ('M4A1-S | Solitude', 'Rifle', 12000, 12000), ('M4A4 | Sheet Lightning', 'Rifle', 13500, 13500), ('UMP-45 | Arctic Wolf', 'SMG', 15400, 15400), ('Tec-9 | Snowfall', 'Pistol', 17000, 17000), ('MAC-10 | Saibā Oni', 'SMG', 18800, 18800), ('AK-47 | Midnight Laminate', 'Rifle', 19000, 19000), ('MAC-10 | Malachite', 'SMG', 22700, 22700), ('M4A1-S | Stratosphere', 'Rifle', 26500, 26500), ('M4A1-S | Black Lotus', 'Rifle', 30000, 30000), ('AK-47 | Ice Coaled', 'Rifle', 34000, 34000)]},
+    {'id': 'gold', 'case_image_url': '/static/cases/case4.png', 'name': 'ЗОЛОТОЙ СЕЙФ', 'emoji': '🥇', 'case_market_name': 'Dreams & Nightmares Case', 'price': 24500, 'lo': 3500, 'hi': 34000, 'color': '#e7b85c', 'items': [('AUG | Death by Puppy', 'Rifle', 3500, 3500), ('Sticker | Lost In Smoke (Foil)', 'Sticker', 5200, 5200), ('Galil AR | Vandal', 'Rifle', 6876, 6876), ('Zeus x27 | Charged Up', 'Other', 8600, 8600), ('UMP-45 | Scaffold', 'SMG', 10300, 10300), ('M4A1-S | Solitude', 'Rifle', 12000, 12000), ('M4A4 | Sheet Lightning', 'Rifle', 13500, 13500), ('UMP-45 | Arctic Wolf', 'SMG', 15400, 15400), ('Tec-9 | Snowfall', 'Pistol', 17000, 17000), ('MAC-10 | Saibā Oni', 'SMG', 18800, 18800), ('AK-47 | Midnight Laminate', 'Rifle', 19000, 19000), ('MAC-10 | Malachite', 'SMG', 22700, 22700), ('M4A1-S | Stratosphere', 'Rifle', 26500, 26500), ('M4A1-S | Black Lotus', 'Rifle', 30000, 30000), ('AK-47 | Ice Coaled', 'Rifle', 34000, 34000)]},
     {'id': 'platinum', 'case_image_url': '/static/cases/case5.png', 'name': 'ПЛАТИНОВЫЙ КОНТРАКТ', 'emoji': '💠', 'case_market_name': 'Spectrum 2 Case', 'price': 43200, 'lo': 6900, 'hi': 62000, 'color': '#6ed8e7', 'items': [('P90 | Module', 'SMG', 6900, 6900), ('MAC-10 | Last Dive', 'SMG', 9800, 9800), ('Sticker | Hard Cluck Life (Foil)', 'Sticker', 12700, 12700), ('P250 | Lotus Print', 'Pistol', 15600, 15600), ('AK-47 | Breakthrough', 'Rifle', 18525, 18525), ('Glock-18 | Moonrise', 'Pistol', 21400, 21400), ('M4A4 | Evil Daimyo', 'Rifle', 24200, 24200), ('USP-S | Cortex', 'Pistol', 27211, 27211), ('M4A1-S | Black Lotus', 'Rifle', 30000, 30000), ('AUG | Arctic Wolf', 'Rifle', 33000, 33000), ('USP-S | Purple DDPAT', 'Pistol', 33366, 33366), ('MP9 | Arctic Tri-Tone', 'SMG', 40049, 40049), ('StatTrak™ AWP | Duality', 'Sniper', 47599, 47599), ('M4A1-S | Nightmare', 'Rifle', 54786, 54786), ('P90 | Carved Stock', 'SMG', 62000, 62000)]},
-    {'id': 'diamond', 'case_image_url': '/static/cases/case6.png', 'name': 'АЛМАЗНЫЙ УРОВЕНЬ', 'emoji': '💎', 'case_market_name': 'Gamma Case', 'price': 100700, 'lo': 13000, 'hi': 130000, 'color': '#67c9ff', 'items': [('P90 | Elite Build', 'SMG', 13000, 13000), ('FAMAS | Sergeant', 'Rifle', 20100, 20100), ('USP-S | Cortex', 'Pistol', 27358, 27358), ('MP7 | Abyssal Apparition', 'SMG', 34444, 34444), ('AK-47 | Phantom Disruptor', 'Rifle', 41500, 41500), ('M4A1-S | Electrum', 'Rifle', 48670, 48670), ('P250 | Visions', 'Pistol', 56000, 56000), ('M4A1-S | Party Animal', 'Rifle', 62900, 62900), ('Nova | Smart Gun', 'Shotgun', 70000, 70000), ('MP7 | Nemesis', 'SMG', 76569, 76569), ('Glock-18 | Reactor', 'Pistol', 77600, 77600), ('M4A1-S | Boreal Forest', 'Rifle', 91000, 91000), ('AWP | Fever Dream', 'Sniper', 103573, 103573), ('Dual Berettas | Retribution', 'Pistol', 116752, 116752), ('AUG | Lapis G这', 'Rifle', 130000, 130000)]},
-    {'id': 'elite', 'case_image_url': '/static/cases/case7.png', 'name': 'ЭЛИТНЫЙ ЛУТ', 'emoji': '👑', 'case_market_name': 'Glove Case', 'price': 129500, 'lo': 23000, 'hi': 190000, 'color': '#e58bff', 'items': [('Galil AR | War Horn', 'Rifle', 23000, 23000), ('AWP | Экзоскелет', 'Sniper', 31500, 31500), ('Сувенирный M4A1-S | Boreal Forest', 'Rifle', 40000, 40000), ('USP-S | Stainless', 'Pistol', 48500, 48500), ('AWP | Paw', 'Sniper', 56600, 56600), ('AUG | Death by Puppy', 'Rifle', 65560, 65560), ('AK-47 | Steel Delta', 'Rifle', 74194, 74194), ('Desert Eagle | Crimson Web', 'Pistol', 83996, 83996), ('SSG 08 | Ghost Crusader', 'Sniper', 90983, 90983), ('P90 | Rush Scarab', 'SMG', 99575, 99575), ('Desert Eagle | Night Storm', 'Pistol', 99999, 99999), ('Tec-9 | Devastator', 'Pistol', 121899, 121899), ('USP-S | Monster Mashup', 'Pistol', 144990, 144990), ('M4A1-S | Fatal Error', 'Rifle', 167134, 167134), ('Desert Eagle | Dragon Leader', 'Pistol', 190000, 190000)]},
+    {'id': 'diamond', 'case_image_url': '/static/cases/case6.png', 'name': 'АЛМАЗНЫЙ УРОВЕНЬ', 'emoji': '💎', 'case_market_name': 'Gamma Case', 'price': 100700, 'lo': 13000, 'hi': 130000, 'color': '#67c9ff', 'items': [('P90 | Elite Build', 'SMG', 13000, 13000), ('FAMAS | Sergeant', 'Rifle', 20100, 20100), ('USP-S | Cortex', 'Pistol', 27358, 27358), ('MP7 | Abyssal Apparition', 'SMG', 34444, 34444), ('AK-47 | Phantom Disruptor', 'Rifle', 41500, 41500), ('M4A1-S | Electrum', 'Rifle', 48670, 48670), ('P250 | Visions', 'Pistol', 56000, 56000), ('M4A1-S | Party Animal', 'Rifle', 62900, 62900), ('Nova | Smart Gun', 'Shotgun', 70000, 70000), ('MP7 | Nemesis', 'SMG', 76569, 76569), ('Glock-18 | Reactor', 'Pistol', 77600, 77600), ('M4A1-S | Boreal Forest', 'Rifle', 91000, 91000), ('AWP | Fever Dream', 'Sniper', 103573, 103573), ('Dual Berettas | Retribution', 'Pistol', 116752, 116752), ('AUG | Lapis Gator', 'Rifle', 130000, 130000)]},
+    {'id': 'elite', 'case_image_url': '/static/cases/case7.png', 'name': 'ЭЛИТНЫЙ ЛУТ', 'emoji': '👑', 'case_market_name': 'Glove Case', 'price': 129500, 'lo': 23000, 'hi': 190000, 'color': '#e58bff', 'items': [('Galil AR | War Horn', 'Rifle', 23000, 23000), ('AWP | Exoskeleton', 'Sniper', 31500, 31500), ('Souvenir M4A1-S | Boreal Forest', 'Rifle', 40000, 40000), ('USP-S | Stainless', 'Pistol', 48500, 48500), ('AWP | Paw', 'Sniper', 56600, 56600), ('AUG | Death by Puppy', 'Rifle', 65560, 65560), ('AK-47 | Steel Delta', 'Rifle', 74194, 74194), ('Desert Eagle | Crimson Web', 'Pistol', 83996, 83996), ('SSG 08 | Ghost Crusader', 'Sniper', 90983, 90983), ('P90 | Rush Scarab', 'SMG', 99575, 99575), ('Desert Eagle | Night Storm', 'Pistol', 99999, 99999), ('Tec-9 | Devastator', 'Pistol', 121899, 121899), ('USP-S | Monster Mashup', 'Pistol', 144990, 144990), ('M4A1-S | Fatal Error', 'Rifle', 167134, 167134), ('Desert Eagle | Dragon Leader', 'Pistol', 190000, 190000)]},
     {'id': 'jackpot', 'case_image_url': '/static/cases/case8.png', 'name': 'ДЖЕКПОТ 777', 'emoji': '🔥', 'case_market_name': 'CS:GO Weapon Case', 'price': 388800, 'lo': 45000, 'hi': 560000, 'color': '#ff6b7d', 'items': [('AUG | Momentum', 'Rifle', 45000, 45000), ('M4A1-S | Crystal', 'Rifle', 72704, 72704), ('AK-47 | Wasteland Rebel', 'Rifle', 101570, 101570), ('Souvenir Glock-18 | Nuclear Garden', 'Pistol', 129331, 129331), ('USP-S | Spiral', 'Pistol', 157838, 157838), ('AWP | Black Box', 'Sniper', 184419, 184419), ('M4A4 | Temukau', 'Rifle', 214944, 214944), ('Glock-18 | Gold Tooth', 'Pistol', 239655, 239655), ('AWP | LongDog', 'Sniper', 271333, 271333), ('★ Hand Wraps | Giraffe', 'Gloves', 299900, 299900), ('Souvenir AK-47 | Smooth Transition', 'Rifle', 300100, 300100), ('★ Navaja Knife | Night Stripe', 'Knife', 364999, 364999), ('★ Ursus Knife | Forest DDPAT', 'Knife', 429165, 429165), ('★ Bowie Knife | Bright Water', 'Knife', 492311, 492311), ('Desert Eagle | Cobalt Rust', 'Pistol', 560000, 560000)]},
     {'id': 'farm', 'case_image_url': '/static/cases/case3.png', 'name': 'ФАРМ-КЕЙС', 'emoji': '🌱', 'case_market_name': 'Fracture Case', 'price': 1500, 'lo': 44, 'hi': 25000, 'color': '#35d6a2', 'items': [('MP9 | Pine', 'SMG', 44, 44), ('MP7 | Short Ochre', 'SMG', 44, 44), ('Zeus x27 | Swamp DDPAT', 'Other', 44, 44), ('Sawed-Off | Crimson Batik', 'Shotgun', 44, 44), ('Sealed Graffiti | Backstab (Frog Green)', 'Graffiti', 44, 44), ('SSG 08 | Grey Smoke', 'Sniper', 44, 44), ('P250 | Sleet', 'Pistol', 50, 50), ('R8 Revolver | Cobalt Grip', 'Pistol', 44, 44), ('AK-47 | Slate', 'Rifle', 25000, 25000)]}
 ]
@@ -472,11 +472,8 @@ async def load_image_catalog(force=False):
                                     variant = wear_name if '(' in wear_name else f'{short_name} ({wear_name})'
                                     images.setdefault(normalize_item_name(variant), wear_image)
 
-                    # The ungrouped catalog contains the complete wear-specific list.
-                    # Stop here once it supplied a substantial catalog instead of
-                    # downloading the much larger grouped/all.json files on every cold start.
-                    if catalog_url == STEAM_CATALOG_URL and len(images) >= 1000:
-                        break
+                    # Merge ungrouped, grouped and all-items catalogs: some stickers,
+                    # souvenir and special variants only exist in the secondary feeds.
 
             if images:
                 _catalog_images = images
@@ -565,14 +562,10 @@ async def get_catalog_image(hash_name):
     image = images.get(key, '')
 
     # Remove wear and StatTrak/Souvenir prefixes/suffixes for catalog matching.
-    candidates = [
-        re.sub(
-            r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$',
-            '', raw_name, flags=re.IGNORECASE
-        ),
-        re.sub(r'^StatTrak™?\s+', '', raw_name, flags=re.IGNORECASE),
-        re.sub(r'^Souvenir\s+', '', raw_name, flags=re.IGNORECASE),
-    ]
+    base = re.sub(r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$', '', raw_name, flags=re.IGNORECASE)
+    candidates = [base, re.sub(r'^(?:StatTrak™?\s+|Souvenir\s+)', '', base, flags=re.IGNORECASE),
+                  re.sub(r'^StatTrak™?\s+', '', raw_name, flags=re.IGNORECASE),
+                  re.sub(r'^Souvenir\s+', '', raw_name, flags=re.IGNORECASE)]
     for candidate in candidates:
         if image:
             break
@@ -587,6 +580,14 @@ async def get_catalog_image(hash_name):
                 image = catalog_image
                 break
 
+    # Last-resort alias match handles minor catalog punctuation/StatTrak/Souvenir differences.
+    if not image:
+        wanted_tokens = [t for t in re.split(r'[^a-z0-9]+', normalize_item_name(candidates[1])) if len(t) > 2]
+        if wanted_tokens:
+            for catalog_name, catalog_image in images.items():
+                if all(token in catalog_name for token in wanted_tokens[-3:]):
+                    image = catalog_image
+                    break
     return await cache_skin_image(image, raw_name) if image else ''
 
 
@@ -1537,101 +1538,117 @@ async def me(user=Depends(authorized_user)):
 # Все суммы хранятся в cents (100 = 1.00 🌑).
 # =========================================================
 
-BP_PRICE_CENTS = 69900  # 699 🌑 — цена рассчитана с учётом обновлённой премиум-линии наград
+BP_PRICE_CENTS = 499900  # 4 999 🌑; около трети ожидаемой суммарной ценности PREMIUM-наград
 BP_MAX_LEVEL = 100
 
 def bp_level_requirement(level):
-    """Очки на уровень: первый уровень открывается после одного обычного дропа (10 XP)."""
+    """XP на уровень: плавный рост от 10 до 990 очков, без резкого экспоненциального барьера."""
     level = max(1, min(BP_MAX_LEVEL, int(level)))
     n = level - 1
-    return 10 + n * 6 + n * n
+    return 10 + 2 * n + int((n * n) * 0.08)
 
 def bp_total_requirement(level):
-    return sum(bp_level_requirement(x) for x in range(1, max(1, int(level)) + 1))
+    level = max(0, min(BP_MAX_LEVEL, int(level)))
+    return sum(bp_level_requirement(x) for x in range(1, level + 1))
 
 def bp_level_task(level, premium=False):
-    """Нарастающие игровые испытания Battle Pass по диапазонам уровней."""
+    """Тематические задания, сложность растёт по мере продвижения."""
     level = max(1, min(BP_MAX_LEVEL, int(level)))
     if premium:
-        if level <= 10:
-            return f'ПЕРВЫЙ РАЗГОН: открой {2 + level // 4} кейса и сделай 1 апгрейд'
-        if level <= 25:
-            return f'ОХОТА ЗА ДРОПОМ: открой {5 + level // 3} кейсов и выполни 2 апгрейда'
-        if level <= 50:
-            return f'МАСТЕР АПГРЕЙДА: выполни {3 + level // 10} апгрейда и 1 контракт'
-        if level <= 75:
-            return f'СЕРИЯ ПОБЕД: открой {10 + level // 4} кейсов и выполни {4 + level // 15} апгрейда'
-        if level < 100:
-            return f'ЭЛИТНЫЙ ОХОТНИК: открой {18 + level // 3} кейсов, сделай 6 апгрейдов и 2 контракта'
+        if level <= 10: return f'ПЕРВЫЙ РАЗГОН: открой {2 + level // 5} кейса и выполни 1 апгрейд'
+        if level <= 25: return f'ОХОТА ЗА ДРОПОМ: открой {5 + level // 4} кейсов и выполни 2 апгрейда'
+        if level <= 50: return f'МАСТЕР АПГРЕЙДА: выполни {3 + level // 8} апгрейда и 1 контракт'
+        if level <= 75: return f'СЕРИЯ ПОБЕД: открой {10 + level // 5} кейсов и выполни {4 + level // 15} апгрейда'
+        if level < 100: return f'ЭЛИТНЫЙ ОХОТНИК: открой {18 + level // 4} кейсов, сделай 6 апгрейдов и 2 контракта'
         return 'ФИНАЛЬНЫЙ РЫВОК: открой 30 кейсов, выполни 10 апгрейдов и 3 контракта'
     if level <= 10:
-        n = 1 + level // 4
-        word = 'кейс' if n % 10 == 1 and n % 100 != 11 else ('кейса' if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14 else 'кейсов')
+        n = 1 + (level - 1) // 4
+        word = 'кейс' if n == 1 else ('кейса' if 2 <= n <= 4 else 'кейсов')
         return f'ПЕРВЫЙ ДРОП: открой {n} {word}'
-    if level <= 25:
-        return f'РАЗМИНКА: открой {3 + level // 5} кейсов или выполни 2 апгрейда'
-    if level <= 50:
-        return f'ОХОТНИК ЗА СКИНАМИ: открой {6 + level // 5} кейсов и выполни 1 контракт'
-    if level <= 75:
-        return f'СЕРИЙНЫЙ ИГРОК: выполни {3 + level // 20} апгрейда и открой 8 кейсов'
-    if level < 100:
-        return f'ПРО-УРОВЕНЬ: открой {12 + level // 8} кейсов и выполни 5 апгрейдов'
+    if level <= 25: return f'РАЗМИНКА: открой {3 + level // 5} кейсов или выполни 2 апгрейда'
+    if level <= 50: return f'ОХОТНИК ЗА СКИНАМИ: открой {6 + level // 5} кейсов и выполни 1 контракт'
+    if level <= 75: return f'СЕРИЙНЫЙ ИГРОК: выполни {3 + level // 20} апгрейда и открой 8 кейсов'
+    if level < 100: return f'ПРО-УРОВЕНЬ: открой {12 + level // 8} кейсов и выполни 5 апгрейдов'
     return 'ФИНАЛЬНОЕ ИСПЫТАНИЕ: открой 20 кейсов, выполни 8 апгрейдов и 2 контракта'
 
+def bp_task_status(counts, level, premium=False):
+    """Проверяет реальные накопленные действия для конкретного задания линии."""
+    level = max(1, min(BP_MAX_LEVEL, int(level)))
+    cases = int(counts.get('case', 0)) + int(counts.get('promo_case', 0))
+    upgrades = int(counts.get('upgrade', 0))
+    contracts = int(counts.get('contract', 0))
+    if premium:
+        if level <= 10: return cases >= 2 + level // 5 and upgrades >= 1
+        if level <= 25: return cases >= 5 + level // 4 and upgrades >= 2
+        if level <= 50: return upgrades >= 3 + level // 8 and contracts >= 1
+        if level <= 75: return cases >= 10 + level // 5 and upgrades >= 4 + level // 15
+        if level < 100: return cases >= 18 + level // 4 and upgrades >= 6 and contracts >= 2
+        return cases >= 30 and upgrades >= 10 and contracts >= 3
+    if level <= 10: return cases >= 1 + (level - 1) // 4
+    if level <= 25: return cases >= 3 + level // 5 or upgrades >= 2
+    if level <= 50: return cases >= 6 + level // 5 and contracts >= 1
+    if level <= 75: return upgrades >= 3 + level // 20 and cases >= 8
+    if level < 100: return cases >= 12 + level // 8 and upgrades >= 5
+    return cases >= 20 and upgrades >= 8 and contracts >= 2
+
+def bp_free_coin_reward(level):
+    return 10 + (int(level) - 1) // 4
+
+def bp_premium_coin_reward(level):
+    return 20 + (int(level) - 1) // 3
+
+def bp_skin_band(level, track):
+    level = int(level)
+    if track == 'free':
+        if level < 60: return ('skin_rare', 'Скин 100–250 🌑')
+        return ('skin_epic', 'Скин 250–600 🌑')
+    if level < 30: return ('skin_premium', 'Скин 200–500 🌑')
+    if level < 80: return ('skin_epic', 'Скин 250–600 🌑')
+    return ('skin_legendary', 'Скин 600–2000 🌑')
+
 async def bp_pick_skin(con, kind='skin'):
-    """Choose a distinct real CS2 skin from the fixed Market.CSGO snapshot."""
-    if kind == 'skin_rare': lo, hi = 10000, 25000
-    elif kind == 'skin_epic': lo, hi = 25001, 60000
-    elif kind == 'skin_legendary': lo, hi = 60001, 200000
-    elif kind == 'skin_premium': lo, hi = 20000, 50000
-    else: lo, hi = 10000, 25000
+    """Выбирает реальный уникальный предмет из зафиксированного каталога Market.CSGO."""
+    bands = {'skin_rare': (10000,25000), 'skin_epic': (25001,60000), 'skin_legendary': (60001,200000), 'skin_premium': (20000,50000)}
+    lo, hi = bands.get(kind, (10000,25000))
     cur = await con.execute("""SELECT market_hash_name,display_name,image_url,price_cents
         FROM upgrade_catalog WHERE price_cents BETWEEN ? AND ?
-        AND market_hash_name NOT LIKE 'DOTA2::%' ORDER BY RANDOM() LIMIT 1""", (lo, hi))
+        AND market_hash_name NOT LIKE 'DOTA2::%' ORDER BY RANDOM() LIMIT 1""", (lo,hi))
     row = await cur.fetchone()
     if not row:
         cur = await con.execute("""SELECT market_hash_name,display_name,image_url,price_cents
             FROM upgrade_catalog WHERE price_cents BETWEEN 1000 AND 200000
-            AND market_hash_name NOT LIKE 'DOTA2::%' ORDER BY RANDOM() LIMIT 1""")
+            AND market_hash_name NOT LIKE 'DOTA2::%' ORDER BY ABS(price_cents-?) LIMIT 1""", ((lo+hi)//2,))
         row = await cur.fetchone()
-    if not row:
-        raise HTTPException(503, 'Каталог скинов пока загружается. Попробуй немного позже.')
-    return {'name': row[1] or row[0], 'image': row[2] or '', 'value_cents': int(row[3] or 0)}
+    if not row: raise HTTPException(503, 'Каталог скинов пока загружается. Попробуй немного позже.')
+    return {'name':row[1] or row[0], 'image':row[2] or '', 'value_cents':int(row[3] or 0)}
 
 async def bp_grant_reward(con, uid, level, track, now):
-    """Выдаёт награды с ростом ценности по мере прохождения 100 уровней."""
-    if track == 'free':
-        if level % 10 == 0:
-            skin = await bp_pick_skin(con, 'skin_rare')
-            await con.execute("INSERT INTO user_inventory(user_id,item_name,item_image,value_cents,status,source) VALUES(?,?,?,?,'available','battle_pass_free')", (uid, skin['name'], skin['image'], skin['value_cents']))
-            await con.execute("INSERT INTO battle_pass_claims(user_id,day,track,reward_type,reward_name,claimed_at) VALUES(?,?,?,?,?,?)", (uid,level,track,'skin',skin['name'],now))
-            return {'type':'skin','name':skin['name'],'items':[skin]}
-        amount = 8 + level * 2
-    else:
-        if level % 5 == 0:
-            kind = 'skin_legendary' if level >= 90 else ('skin_epic' if level >= 50 else 'skin_premium')
-            skin = await bp_pick_skin(con, kind)
-            await con.execute("INSERT INTO user_inventory(user_id,item_name,item_image,value_cents,status,source) VALUES(?,?,?,?,'available','battle_pass_premium')", (uid, skin['name'], skin['image'], skin['value_cents']))
-            await con.execute("INSERT INTO battle_pass_claims(user_id,day,track,reward_type,reward_name,claimed_at) VALUES(?,?,?,?,?,?)", (uid,level,track,'skin',skin['name'],now))
-            return {'type':'skin','name':skin['name'],'items':[skin]}
-        amount = 20 + level * 5
-    value = int(amount) * 100
-    await con.execute('UPDATE users SET balance_cents=balance_cents+?, total_earned_cents=total_earned_cents+? WHERE user_id=?', (value,value,uid))
-    await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)', (uid,value,f'BATTLE PASS {track.upper()} · Уровень {level}'))
-    await con.execute('INSERT INTO battle_pass_claims(user_id,day,track,reward_type,reward_amount,claimed_at) VALUES(?,?,?,?,?,?)', (uid,level,track,'coins',value,now))
+    """Выдаёт награды по прозрачной таблице: FREE от 10 🌑, PREMIUM заметно ценнее."""
+    level = int(level)
+    skin_level = (level % 10 == 0) if track == 'free' else (level % 5 == 0)
+    if skin_level:
+        kind, label = bp_skin_band(level, track)
+        skin = await bp_pick_skin(con, kind)
+        source = 'battle_pass_free' if track == 'free' else 'battle_pass_premium'
+        await con.execute("INSERT INTO user_inventory(user_id,item_name,item_image,value_cents,status,source) VALUES(?,?,?,?,'available',?)", (uid,skin['name'],skin['image'],skin['value_cents'],source))
+        await con.execute("INSERT INTO battle_pass_claims(user_id,day,track,reward_type,reward_name,claimed_at) VALUES(?,?,?,?,?,?)", (uid,level,track,'skin',skin['name'],now))
+        return {'type':'skin','name':skin['name'],'items':[skin]}
+    amount = bp_free_coin_reward(level) if track == 'free' else bp_premium_coin_reward(level)
+    value = amount * 100
+    await con.execute('UPDATE users SET balance_cents=balance_cents+?, total_earned_cents=total_earned_cents+? WHERE user_id=?',(value,value,uid))
+    await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)',(uid,value,f'BATTLE PASS {track.upper()} · Уровень {level}'))
+    await con.execute('INSERT INTO battle_pass_claims(user_id,day,track,reward_type,reward_amount,claimed_at) VALUES(?,?,?,?,?,?)',(uid,level,track,'coins',value,now))
     return {'type':'coins','amount_cents':value,'name':f'{amount} 🌑'}
 
 async def bp_get_progress(con, uid):
     cur = await con.execute("SELECT game, COUNT(*) FROM game_actions WHERE user_id=? GROUP BY game", (uid,))
-    counts = {str(r[0]): int(r[1]) for r in await cur.fetchall()}
-    # Actions that can be earned in the normal app flow; no passive or time-based XP.
-    points = counts.get('case', 0) * 10 + counts.get('promo_case', 0) * 10 + counts.get('upgrade', 0) * 20 + counts.get('contract', 0) * 15 + counts.get('sell', 0) * 5
+    counts = {str(r[0]):int(r[1]) for r in await cur.fetchall()}
+    points = counts.get('case',0)*10 + counts.get('promo_case',0)*10 + counts.get('upgrade',0)*20 + counts.get('contract',0)*15 + counts.get('sell',0)*5 + counts.get('sell_all',0)*5
     level = 0
-    while level < BP_MAX_LEVEL and points >= bp_total_requirement(level + 1):
-        level += 1
-    current_floor = bp_total_requirement(level) if level else 0
-    next_total = bp_total_requirement(level + 1) if level < BP_MAX_LEVEL else current_floor
-    return {'points': points, 'level': level, 'current_level_points': points-current_floor, 'next_level_points': max(0,next_total-current_floor), 'next_level_total': next_total, 'counts': counts}
+    while level < BP_MAX_LEVEL and points >= bp_total_requirement(level+1): level += 1
+    current_floor = bp_total_requirement(level)
+    next_total = bp_total_requirement(level+1) if level < BP_MAX_LEVEL else current_floor
+    return {'points':points,'level':level,'current_level_points':points-current_floor,'next_level_points':max(0,next_total-current_floor),'next_level_total':next_total,'counts':counts}
 
 @app.get('/api/battle-pass')
 async def battle_pass_state(user=Depends(authorized_user)):
@@ -1646,13 +1663,10 @@ async def battle_pass_state(user=Depends(authorized_user)):
         await con.commit()
     levels=[]
     for level in range(1,BP_MAX_LEVEL+1):
-        free_reward = (f'Скин 100–250 🌑' if level % 10 == 0 else f'{8 + level * 2} 🌑')
-        if level % 5 == 0:
-            premium_reward = ('Легендарный скин 600–2000 🌑' if level >= 90 else ('Эпический скин 250–600 🌑' if level >= 50 else 'Редкий скин 200–500 🌑'))
-        else:
-            premium_reward = f'{20 + level * 5} 🌑'
-        levels.append({'level':level,'required_points':bp_level_requirement(level),'total_points':bp_total_requirement(level),'free_task':bp_level_task(level,False),'premium_task':bp_level_task(level,True),'free_reward':free_reward,'premium_reward':premium_reward})
-    return {'price_cents':BP_PRICE_CENTS,'progress_day':progress['level'],'progress_level':progress['level'],'points':progress['points'],'current_level_points':progress['current_level_points'],'next_level_points':progress['next_level_points'],'next_level_total':progress['next_level_total'],'activity':progress['counts'],'premium':bool(premium),'ready':progress['level']>0,'seconds_to_next':0,'claims':claims,'max_days':BP_MAX_LEVEL,'max_levels':BP_MAX_LEVEL,'levels':levels}
+        free_reward = (bp_skin_band(level,'free')[1] if level % 10 == 0 else f'{bp_free_coin_reward(level)} 🌑')
+        premium_reward = (bp_skin_band(level,'premium')[1] if level % 5 == 0 else f'{bp_premium_coin_reward(level)} 🌑')
+        levels.append({'level':level,'required_points':bp_level_requirement(level),'total_points':bp_total_requirement(level),'free_task':bp_level_task(level,False),'premium_task':bp_level_task(level,True),'free_task_done':bp_task_status(progress['counts'],level,False),'premium_task_done':bp_task_status(progress['counts'],level,True),'free_reward':free_reward,'premium_reward':premium_reward})
+    return {'price_cents':BP_PRICE_CENTS,'progress_day':progress['level'],'progress_level':progress['level'],'points':progress['points'],'current_level_points':progress['current_level_points'],'next_level_points':progress['next_level_points'],'next_level_total':progress['next_level_total'],'activity':progress['counts'],'premium':bool(premium),'ready':progress['level']>0,'seconds_to_next':0,'claims':claims,'points_to_next':max(0,progress['next_level_points']-progress['current_level_points']),'max_days':BP_MAX_LEVEL,'max_levels':BP_MAX_LEVEL,'levels':levels}
 
 @app.post('/api/battle-pass/claim')
 async def battle_pass_claim(payload: dict, user=Depends(authorized_user)):
@@ -1670,6 +1684,8 @@ async def battle_pass_claim(payload: dict, user=Depends(authorized_user)):
         level=int(payload.get('level', max_level) or max_level)
         if level<1 or level>max_level or level>BP_MAX_LEVEL:
             await con.rollback(); raise HTTPException(400,'Этот уровень Battle Pass ещё не открыт')
+        if not bp_task_status(progress['counts'],level,track=='premium'):
+            await con.rollback(); raise HTTPException(400,'Сначала выполни задание этого уровня Battle Pass')
         cur=await con.execute('SELECT 1 FROM battle_pass_claims WHERE user_id=? AND day=? AND track=?',(uid,level,track))
         if await cur.fetchone():
             await con.rollback(); raise HTTPException(400,'Награда этого уровня уже получена')
@@ -2596,63 +2612,58 @@ async def contracts_catalog(user=Depends(authorized_user)):
 async def create_contract(payload: dict, user=Depends(authorized_user)):
     uid = int(user['id'])
     raw = payload.get('item_ids') or []
-    if not isinstance(raw, list) or not 3 <= len(raw) <= 10:
+    contract_type = str(payload.get('contract_type') or 'standard').lower()
+    if contract_type not in ('standard','x5','x10'):
+        raise HTTPException(400, 'Выбери один из трёх видов контракта')
+    if not isinstance(raw,list) or not 3 <= len(raw) <= 10:
         raise HTTPException(400, 'Для контракта выбери от 3 до 10 скинов')
-    try:
-        ids = list(dict.fromkeys(int(x) for x in raw))
-    except Exception:
-        raise HTTPException(400, 'Некорректный список предметов')
+    try: ids = list(dict.fromkeys(int(x) for x in raw))
+    except Exception: raise HTTPException(400, 'Некорректный список предметов')
     if len(ids) != len(raw) or not 3 <= len(ids) <= 10:
         raise HTTPException(400, 'Нельзя добавлять один предмет дважды')
     async with aiosqlite.connect(DB_PATH) as con:
         await con.execute('BEGIN IMMEDIATE')
-        marks = ','.join('?' for _ in ids)
-        cur = await con.execute(f"""SELECT id,item_name,item_image,value_cents FROM user_inventory
-            WHERE user_id=? AND status='available' AND id IN ({marks})""", [uid,*ids])
-        items = await cur.fetchall()
-        if len(items) != len(ids):
-            await con.rollback()
-            raise HTTPException(409, 'Один из скинов уже недоступен')
-        total = sum(int(x[3]) for x in items)
-        if total <= 0:
-            await con.rollback()
-            raise HTTPException(400, 'Сумма контракта должна быть больше нуля')
-        # Основная масса результатов возвращает 30–60% суммы; 15% — 60–99%;
-        # только 5% результатов могут окупить или превысить контракт.
-        roll = random.random()
-        if roll < 0.80:
-            multiplier = random.uniform(0.30, 0.60)
-        elif roll < 0.95:
-            multiplier = random.uniform(0.60, 0.99)
+        marks=','.join('?' for _ in ids)
+        cur=await con.execute(f"SELECT id,item_name,item_image,value_cents FROM user_inventory WHERE user_id=? AND status='available' AND id IN ({marks})",[uid,*ids])
+        items=await cur.fetchall()
+        if len(items)!=len(ids):
+            await con.rollback(); raise HTTPException(409,'Один из скинов уже недоступен')
+        total=sum(int(x[3]) for x in items)
+        if total<=0:
+            await con.rollback(); raise HTTPException(400,'Сумма контракта должна быть больше нуля')
+        roll=secrets.randbelow(10000)
+        if contract_type=='standard':
+            if total > 166666:
+                await con.rollback(); raise HTTPException(400,'Для стандартного контракта сумма предметов должна быть не выше 1 666.66 🌑, чтобы результат 1.2x был доступен в каталоге.')
+            multiplier=random.uniform(0.60,1.20)
+            chance_text='Случайный результат от 0.60x до 1.20x'
+        elif contract_type=='x5':
+            if total > 40000:
+                await con.rollback(); raise HTTPException(400,'Для контракта x5 сумма предметов должна быть не выше 400 🌑, чтобы максимальный приз x5 был доступен.')
+            multiplier=5.0 if roll < 50 else 0.5
+            chance_text='0.5% — x5 · 99.5% — x0.5'
         else:
-            multiplier = random.uniform(1.00, 2.00)
-        target = max(1, int(total * multiplier))
-        low, high = int(total * 0.30), int(total * 2.00)
-        cur = await con.execute("""SELECT market_hash_name,display_name,image_url,price_cents
-            FROM upgrade_catalog WHERE price_cents BETWEEN ? AND ?
-            AND market_hash_name NOT LIKE 'DOTA2::%' ORDER BY ABS(price_cents-?) LIMIT 40""", (low,high,target))
-        catalog = await cur.fetchall()
-        if not catalog:
-            cur = await con.execute("""SELECT market_hash_name,display_name,image_url,price_cents
-                FROM upgrade_catalog WHERE market_hash_name NOT LIKE 'DOTA2::%' ORDER BY ABS(price_cents-?) LIMIT 40""", (target,))
-            catalog = await cur.fetchall()
-        if not catalog:
-            await con.rollback()
-            raise HTTPException(503, 'Каталог скинов пока загружается. Попробуй чуть позже.')
-        # При выборе кандидата сохраняем заданную экономику: в проигрышных диапазонах
-        # выбираем предмет в пределах рассчитанного множителя, в редких прибыльных — выше суммы.
-        chosen = random.choice(catalog[:min(len(catalog), 20)])
-        out_name, out_image, out_value = chosen[1], chosen[2] or '', int(chosen[3])
-        # Удаляем все вложенные предметы из доступного инвентаря и выдаём один результат.
-        await con.execute(f"UPDATE user_inventory SET status='contract_used' WHERE user_id=? AND id IN ({marks})", [uid,*ids])
-        cur = await con.execute("""INSERT INTO user_inventory(user_id,item_name,item_image,value_cents,status,source)
-            VALUES(?,?,?,?, 'available','contract')""", (uid, chosen[0], out_image, out_value))
-        await con.execute("""INSERT INTO contract_history(user_id,input_value_cents,output_name,output_image,output_value_cents,created_at)
-            VALUES(?,?,?,?,?,?)""", (uid,total,out_name,out_image,out_value,time.time()))
-        await con.execute("""INSERT INTO game_actions(user_id,game,amount,detail) VALUES(?,?,?,?)""",
-            (uid,'contract',-total,json.dumps({'items':ids,'output':out_name,'output_value_cents':out_value},ensure_ascii=False)))
+            if total > 20000:
+                await con.rollback(); raise HTTPException(400,'Для контракта x10 сумма предметов должна быть не выше 200 🌑, чтобы максимальный приз x10 был доступен.')
+            multiplier=10.0 if roll < 50 else 0.5
+            chance_text='0.5% — x10 · 99.5% — x0.5'
+        target=max(1,int(round(total*multiplier)))
+        # Берём ближайший реальный предмет по цене. Фактический множитель возвращаем клиенту,
+        # чтобы не выдавать рыночную оценку за гарантированно точную сумму.
+        cur=await con.execute("""SELECT market_hash_name,display_name,image_url,price_cents
+            FROM upgrade_catalog WHERE price_cents BETWEEN 1000 AND 200000
+            AND market_hash_name NOT LIKE 'DOTA2::%' ORDER BY ABS(price_cents-?) LIMIT 1""",(target,))
+        chosen=await cur.fetchone()
+        if not chosen:
+            await con.rollback(); raise HTTPException(503,'Каталог скинов пока загружается. Попробуй чуть позже.')
+        out_name,out_image,out_value=chosen[1] or chosen[0],chosen[2] or '',int(chosen[3])
+        await con.execute(f"UPDATE user_inventory SET status='contract_used' WHERE user_id=? AND id IN ({marks})",[uid,*ids])
+        cur=await con.execute("INSERT INTO user_inventory(user_id,item_name,item_image,value_cents,status,source) VALUES(?,?,?,?, 'available','contract')",(uid,chosen[0],out_image,out_value))
+        await con.execute("INSERT INTO contract_history(user_id,input_value_cents,output_name,output_image,output_value_cents,created_at) VALUES(?,?,?,?,?,?)",(uid,total,out_name,out_image,out_value,time.time()))
+        detail={'items':ids,'output':out_name,'output_value_cents':out_value,'contract_type':contract_type,'target_multiplier':multiplier,'chance':chance_text}
+        await con.execute("INSERT INTO game_actions(user_id,game,amount,detail) VALUES(?,?,?,?)",(uid,'contract',-total,json.dumps(detail,ensure_ascii=False)))
         await con.commit()
-    return {'ok':True,'input_value_cents':total,'item':{'id':cur.lastrowid,'name':out_name,'image':out_image,'value_cents':out_value}}
+    return {'ok':True,'contract_type':contract_type,'chance':chance_text,'target_multiplier':multiplier,'actual_multiplier':round(out_value/total,4),'input_value_cents':total,'item':{'id':cur.lastrowid,'name':out_name,'image':out_image,'value_cents':out_value}}
 
 
 # =========================================================
