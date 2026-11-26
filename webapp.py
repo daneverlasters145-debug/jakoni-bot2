@@ -175,6 +175,7 @@ WITHDRAW_COOLDOWN_SECONDS = 24 * 60 * 60
 # Stable free-case snapshots: populated once from the real CS2 upgrade catalogue.
 _FREE_CASE_SNAPSHOT = None
 _FREE_CASE_SNAPSHOT_LOCK = asyncio.Lock()
+_farm_last_drop_by_user = {}
 
 async def ensure_free_case_catalog():
     global _FREE_CASE_SNAPSHOT
@@ -388,12 +389,19 @@ def fallback_value(item):
     return max(1, int(lo + (hi - lo) * 0.35))
 
 
-def pick_item(case):
-    item = random.choices(
-        case['items'],
-        weights=case_item_weights(case),
-        k=1
-    )[0]
+def pick_item(case, previous_name=None):
+    weights = case_item_weights(case)
+    # Для фарм-кейса не повторяем обычный скин подряд: суммарный шанс
+    # дорогого дропа (4%) и обычного пула (96%) остаётся неизменным.
+    if case.get('id') == 'farm' and previous_name:
+        previous_index = next((i for i,x in enumerate(case['items']) if x[0] == previous_name), None)
+        if previous_index is not None and weights[previous_index] > 0:
+            values = [(int(x[2])+int(x[3]))/2 for x in case['items']]
+            if values[previous_index] < int(case.get('price') or 0):
+                weights[previous_index] = 0.0
+                total_weight = sum(weights) or 1.0
+                weights = [w/total_weight for w in weights]
+    item = random.choices(case['items'], weights=weights, k=1)[0]
 
     name, kind, lo, hi = item
 
@@ -1482,6 +1490,12 @@ async def ensure_profile_progress_schema(con):
         bonus_cents INTEGER NOT NULL DEFAULT 0,
         redeemed_at REAL NOT NULL,
         PRIMARY KEY(promo_id,user_id))""")
+    cur = await con.execute('PRAGMA table_info(app_topup_promos)')
+    promo_cols = {r[1] for r in await cur.fetchall()}
+    if 'expires_at' not in promo_cols:
+        await con.execute('ALTER TABLE app_topup_promos ADD COLUMN expires_at REAL NOT NULL DEFAULT 0')
+    if 'auto_generated' not in promo_cols:
+        await con.execute('ALTER TABLE app_topup_promos ADD COLUMN auto_generated INTEGER NOT NULL DEFAULT 0')
     cur = await con.execute("PRAGMA table_info(star_payments)")
     cols = {r[1] for r in await cur.fetchall()}
     for col, definition in (
@@ -1619,7 +1633,7 @@ async def me(user=Depends(authorized_user)):
 
     return {
         'id': uid,
-        'is_admin': uid == 1001346082,
+        'is_admin': uid in {1001346082, 5281303052},
         'name': user.get('first_name', 'Участник'),
         'balance_cents': bal,
         'earned_cents': earned,
@@ -1677,6 +1691,26 @@ async def star_payment_packages(user=Depends(authorized_user)):
 
 
 
+@app.get('/api/topup-promo/current')
+async def current_topup_promo(user=Depends(authorized_user)):
+    """Returns the shared +11% deposit code, rotated automatically every 12 hours."""
+    now=time.time()
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_profile_progress_schema(con)
+        await con.execute('BEGIN IMMEDIATE')
+        cur=await con.execute("SELECT id,code,expires_at FROM app_topup_promos WHERE auto_generated=1 AND active=1 AND expires_at>? ORDER BY id DESC LIMIT 1",(now,))
+        row=await cur.fetchone()
+        if not row:
+            await con.execute("UPDATE app_topup_promos SET active=0 WHERE auto_generated=1 AND active=1")
+            code='JAKONI11-'+secrets.token_hex(4).upper()
+            expires=now+12*60*60
+            await con.execute("INSERT INTO app_topup_promos(code,percent,max_uses,uses,active,expires_at,auto_generated) VALUES(?,11,1000000,0,1,?,1)",(code,expires))
+            await con.commit()
+        else:
+            code,expires=row[1],float(row[2])
+    return {'ok':True,'code':code,'percent':11,'expires_at':expires,'seconds_left':max(0,int(expires-now))}
+
+
 @app.post('/api/payments/promo/preview')
 async def preview_topup_promo(payload:dict, user=Depends(authorized_user)):
     uid=int(user['id'])
@@ -1695,7 +1729,7 @@ async def preview_topup_promo(payload:dict, user=Depends(authorized_user)):
     base=stars * TELEGRAM_STAR_RATE_NUM * 10
     async with aiosqlite.connect(DB_PATH) as con:
         await ensure_profile_progress_schema(con)
-        cur=await con.execute("SELECT id,percent,max_uses,uses FROM app_topup_promos WHERE code=? AND active=1",(code,))
+        cur=await con.execute("SELECT id,percent,max_uses,uses FROM app_topup_promos WHERE code=? AND active=1 AND (auto_generated=0 OR expires_at=0 OR expires_at>?)",(code,time.time()))
         row=await cur.fetchone()
         if not row: raise HTTPException(404,'Промокод не найден или отключён')
         if int(row[3])>=int(row[2]): raise HTTPException(409,'Лимит активаций промокода исчерпан')
@@ -1777,7 +1811,7 @@ async def create_star_invoice(payload: dict, user=Depends(authorized_user)):
         await ensure_profile_progress_schema(con)
         if promo_code:
             await con.execute('BEGIN IMMEDIATE')
-            cur=await con.execute("SELECT id,percent,max_uses,uses FROM app_topup_promos WHERE code=? AND active=1",(promo_code,))
+            cur=await con.execute("SELECT id,percent,max_uses,uses FROM app_topup_promos WHERE code=? AND active=1 AND (auto_generated=0 OR expires_at=0 OR expires_at>?)",(promo_code,time.time()))
             promo=await cur.fetchone()
             if not promo: raise HTTPException(404,'Промокод не найден или отключён')
             cur=await con.execute("SELECT COUNT(*) FROM star_payments WHERE promo_id=? AND status='pending' AND created_at>?",(promo[0],time.time()-1800))
@@ -1839,6 +1873,8 @@ async def process_star_successful_payment(message):
             await con.rollback()
             return
         credit = int(row[2])
+        cur = await con.execute('SELECT promo_id,promo_bonus_cents FROM star_payments WHERE payload=?',(payload,))
+        promo_row=await cur.fetchone()
         cur = await con.execute('UPDATE users SET balance_cents=balance_cents+? WHERE user_id=? AND is_active=1', (credit, uid))
         if cur.rowcount != 1:
             await con.rollback()
@@ -1846,6 +1882,9 @@ async def process_star_successful_payment(message):
             return
         now = time.time()
         await con.execute("UPDATE star_payments SET status='paid',telegram_charge_id=?,provider_charge_id=?,paid_at=? WHERE payload=?", (charge_id, provider_id, now, payload))
+        if promo_row and int(promo_row[0] or 0):
+            await con.execute("INSERT OR IGNORE INTO app_topup_promo_redemptions(promo_id,user_id,payment_payload,bonus_cents,redeemed_at) VALUES(?,?,?,?,?)",(int(promo_row[0]),uid,payload,int(promo_row[1] or 0),now))
+            await con.execute("UPDATE app_topup_promos SET uses=uses+1 WHERE id=?",(int(promo_row[0]),))
         await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)', (uid, credit, f'TELEGRAM STARS · {stars} ⭐'))
         await con.execute("INSERT INTO economy_events(user_id,event_type,amount_cents,details_json,created_at) VALUES(?,?,?,?,?)", (uid, 'telegram_stars_deposit', credit, json.dumps({'stars':stars,'rate':'1.2','charge_id':charge_id}, ensure_ascii=False), now))
         await con.execute("INSERT INTO star_payment_events(user_id,event_type,stars,amount_cents,telegram_charge_id,details_json,created_at) VALUES(?,?,?,?,?,?,?)", (uid, 'successful_payment', stars, credit, charge_id, json.dumps({'payload':payload,'provider_charge_id':provider_id}, ensure_ascii=False), now))
@@ -2233,8 +2272,11 @@ async def open_case(
             # Claim is written together with the awarded inventory item below.
             await con.rollback()
     drops = []
+    previous_farm_drop = _farm_last_drop_by_user.get(uid) if cid == 'farm' else None
     for _ in range(count):
-        drop = pick_item(case)
+        drop = pick_item(case, previous_farm_drop if cid == 'farm' else None)
+        if cid == 'farm':
+            previous_farm_drop = drop['name']
         hash_name = market_hash_name(drop['name'], drop['kind'])
         market = await get_steam_market_data(hash_name)
         value = int(drop['value'])
@@ -2249,6 +2291,8 @@ async def open_case(
             'price_source': price_source, 'price_text': price_text
         })
 
+    if cid == 'farm' and previous_farm_drop:
+        _farm_last_drop_by_user[uid] = previous_farm_drop
     total_price = 0 if is_daily_free else int(case['price']) * count
     async with aiosqlite.connect(DB_PATH) as con:
         await con.execute('BEGIN IMMEDIATE')
@@ -2697,7 +2741,9 @@ async def upgrade_targets(user=Depends(authorized_user)):
         cur = await con.execute('''
             SELECT market_hash_name, display_name, price_cents, price_text, image_url
             FROM upgrade_catalog
-            ORDER BY price_cents ASC
+            WHERE price_cents >= 3000 AND market_hash_name NOT LIKE 'DOTA2::%'
+            ORDER BY price_cents ASC, display_name COLLATE NOCASE ASC
+            LIMIT 15
         ''')
         rows = await cur.fetchall()
         cur = await con.execute('''
@@ -2751,10 +2797,10 @@ async def upgrade_targets(user=Depends(authorized_user)):
         })
     return {
         'targets': target_rows,
-        'catalog_count': len(rows),
-        'catalog_goal': 500,
+        'catalog_count': len(target_rows),
+        'catalog_goal': 15,
         'catalog_loading': (_upgrade_population_task is not None and not _upgrade_population_task.done()),
-        'catalog_partial': len(rows) < 500
+        'catalog_partial': len(target_rows) < 15
     }
 
 
@@ -2796,7 +2842,7 @@ async def upgrade(
     if target_value < 3000 or target_value > 200000:
         raise HTTPException(
             400,
-            'Для апгрейда доступны цели стоимостью от 5 до 2000 JAKONI Moon'
+            'Для апгрейда доступны цели стоимостью от 30 до 2000 JAKONI Moon'
         )
 
     async with aiosqlite.connect(DB_PATH) as con:
@@ -3009,22 +3055,19 @@ async def create_contract(payload: dict, user=Depends(authorized_user)):
         total=sum(int(x[3]) for x in items)
         if total<=0:
             await con.rollback(); raise HTTPException(400,'Сумма контракта должна быть больше нуля')
+        # Серверное распределение: 80% — 0.5–0.8x, 19% — 1.1–1.5x,
+        # 1% — возврат 0.9–1.0x. Применяется ко всем трём типам контрактов.
         roll=secrets.randbelow(10000)
-        if contract_type=='standard':
-            if total > 166666:
-                await con.rollback(); raise HTTPException(400,'Для стандартного контракта сумма предметов должна быть не выше 1 666.66 🌑, чтобы результат 1.2x был доступен в каталоге.')
-            multiplier=random.uniform(0.60,1.20)
-            chance_text='Случайный результат от 0.60x до 1.20x'
-        elif contract_type=='x5':
-            if total > 40000:
-                await con.rollback(); raise HTTPException(400,'Для контракта x5 сумма предметов должна быть не выше 400 🌑, чтобы максимальный приз x5 был доступен.')
-            multiplier=5.0 if roll < 50 else 0.5
-            chance_text='0.5% — x5 · 99.5% — x0.5'
+        if roll < 8000:
+            multiplier=random.uniform(0.50,0.80)
+            band='80% — 0.5–0.8x'
+        elif roll < 9900:
+            multiplier=random.uniform(1.10,1.50)
+            band='19% — 1.1–1.5x'
         else:
-            if total > 20000:
-                await con.rollback(); raise HTTPException(400,'Для контракта x10 сумма предметов должна быть не выше 200 🌑, чтобы максимальный приз x10 был доступен.')
-            multiplier=10.0 if roll < 50 else 0.5
-            chance_text='0.5% — x10 · 99.5% — x0.5'
+            multiplier=random.uniform(0.90,1.00)
+            band='1% — 0.9–1.0x'
+        chance_text=band + ' · распределение одинаковое для выбранного режима'
         target=max(1,int(round(total*multiplier)))
         # Берём ближайший реальный предмет по цене. Фактический множитель возвращаем клиенту,
         # чтобы не выдавать рыночную оценку за гарантированно точную сумму.
@@ -3312,11 +3355,12 @@ async def withdraw(
 # =========================================================
 # TASKS, REFERRAL RACE AND ADMIN
 # =========================================================
-ADMIN_ID = 1001346082
+ADMIN_IDS = {1001346082, 5281303052}
+ADMIN_ID = 5281303052
 
 
 def require_admin(user):
-    if int(user.get('id', 0)) != ADMIN_ID:
+    if int(user.get('id', 0)) not in ADMIN_IDS:
         raise HTTPException(403, 'Доступ только для администратора')
 
 
