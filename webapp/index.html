@@ -1073,6 +1073,8 @@ button {
     50% {opacity:.4}
 }
 
+@media(max-width:350px) {.online-pill{display:none}.header-deposit-btn{font-size:8px;padding:7px 6px}.logo{font-size:18px}}
+
 @media(max-width:370px) {
     .case-grid {gap:8px}
     .case-card {padding:10px}
@@ -1156,7 +1158,7 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
 .bp-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.bp-title{font-size:19px;font-weight:950;letter-spacing:.5px}.bp-sub{font-size:11px;color:var(--muted);margin-top:4px}.bp-badge{font-size:10px;font-weight:900;color:#e8c8ff;background:#7737a833;border:1px solid #a75ce966;padding:7px 9px;border-radius:20px}
 .bp-progress{height:7px;background:#ffffff15;border-radius:9px;overflow:hidden;margin:13px 0 7px}.bp-progress>i{display:block;height:100%;background:linear-gradient(90deg,#8b3dff,#ff59bb);border-radius:9px;width:0}
 .bp-progress-label{display:flex;justify-content:space-between;color:#aaa;font-size:10px}.bp-tracks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}.bp-track{border:1px solid #ffffff16;border-radius:13px;padding:10px;background:#ffffff08}.bp-track b{display:block;font-size:12px;margin-bottom:4px}.bp-track small{font-size:10px;color:#aaa;line-height:1.4}.bp-actions{display:flex;gap:8px;margin-top:12px}.bp-actions button{flex:1;min-width:0;padding:11px 8px;border-radius:12px;font-size:11px}.bp-days{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;padding:0 10px 7px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#9b54c7 #ffffff12}.bp-day{flex:0 0 76px;scroll-snap-align:start;border:1px solid #ffffff20;background:#ffffff08;border-radius:8px;padding:7px 4px;text-align:center;min-height:110px;display:flex;flex-direction:column;gap:6px}.bp-day b{display:block;font-size:9px;white-space:nowrap}.bp-day small{display:block;font-size:9px;color:#b9a9c6;margin-top:5px;line-height:1.2}.bp-reward-strip{min-height:28px;display:flex;align-items:center;justify-content:center;border-radius:5px;font-size:10px;font-weight:900;line-height:1.1;padding:3px 2px}.bp-free-reward{background:#ffffff12;color:#f0eff8}.bp-premium-reward{background:#7137a633;color:#edcaff;border:1px solid #a75ce933}.bp-mystery-skin{position:relative;display:inline-flex;align-items:center;justify-content:center;width:36px;height:25px;filter:grayscale(1) brightness(.55);opacity:.85}.bp-mystery-skin svg{width:38px;height:20px;color:#b8b8c2}.bp-mystery-skin i{position:absolute;font-style:normal;font-size:13px;font-weight:1000;color:#fff;text-shadow:0 1px 4px #000;filter:none}.bp-day .bp-free-reward{color:#d9d9e5}.bp-day .bp-premium-reward{color:#e8b9ff}.bp-day.done{border-color:#39d99a88;background:#1b6c4b22}.bp-day.current{border-color:#c05aff;box-shadow:0 0 12px #a83cff33}.bp-day.locked{opacity:.6}.bp-note{font-size:10px;color:#aaa;line-height:1.45;margin-top:10px}
-.avatar{cursor:pointer;border:0}.avatar-menu{display:none;position:absolute;right:0;top:48px;z-index:1000;min-width:155px;padding:7px;background:#19151f;border:1px solid #ffffff20;border-radius:13px;box-shadow:0 12px 30px #000b}.avatar-menu.open{display:block}.avatar-menu button{display:block;width:100%;text-align:left;background:transparent;border:0;color:#fff;padding:11px;border-radius:9px;font-weight:800}.avatar-menu button:active{background:#ffffff12}.header-right{position:relative}
+.avatar{cursor:pointer;border:0}.avatar-menu{display:none;position:absolute;right:0;top:48px;z-index:1000;min-width:155px;padding:7px;background:#19151f;border:1px solid #ffffff20;border-radius:13px;box-shadow:0 12px 30px #000b}.avatar-menu.open{display:block}.avatar-menu button{display:block;width:100%;text-align:left;background:transparent;border:0;color:#fff;padding:11px;border-radius:9px;font-weight:800}.avatar-menu button:active{background:#ffffff12}.header-right{position:relative;gap:7px}
 
 
 /* BATTLE PASS clean ticket + referral race preview */
@@ -1250,7 +1252,7 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
 .bp-reward-strip strong{font-size:11px;line-height:1.2}.bp-reward-strip small{font-size:9px;font-weight:950;letter-spacing:.6px;color:#fff}.bp-claim-reward{cursor:pointer;box-shadow:0 4px 13px #0005;transition:transform .15s,filter .15s}.bp-claim-reward:active{transform:scale(.97);filter:brightness(1.2)}
 .bp-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:14px}.bp-actions button{width:100%;min-height:54px;margin:0;padding:14px 12px;border:1px solid #48b9ef;border-radius:15px;background:linear-gradient(110deg,#126fa5,#254d9b 55%,#613a9d);box-shadow:0 7px 18px #071a39;font-size:13px;font-weight:950;letter-spacing:.3px;color:#fff}.bp-actions button:disabled{opacity:.75;filter:saturate(.6)}
 .bp-note{margin-top:12px;padding:10px 11px;border:1px solid #ffffff12;border-radius:12px;background:#ffffff07;color:#a9c2d6;font-size:10px;line-height:1.5}
-@media(max-width:390px){.bp-card,.bp-modal-content .bp-card{padding:14px 11px}.bp-day{flex-basis:min(78vw,205px);min-height:300px}.bp-title{font-size:21px}.bp-progress-label{font-size:10px}}
+@media(max-width:390px){.header{padding:14px 10px 10px}.logo{font-size:19px}.header-right{gap:4px}.online-pill{padding:6px 7px;font-size:8px}.header-balance{padding:7px 6px;font-size:10px}.header-deposit-btn{padding:7px 7px;font-size:9px}.avatar{width:32px;height:32px}.bp-card,.bp-modal-content .bp-card{padding:14px 11px}.bp-day{flex-basis:min(78vw,205px);min-height:300px}.bp-title{font-size:21px}.bp-progress-label{font-size:10px}}
 
 /* BATTLE PASS — aligned level cards and readable task/reward rows */
 .bp-day{display:grid!important;grid-template-rows:32px 1fr 14px 54px 1fr 14px 54px;align-content:stretch;gap:8px;min-height:660px!important;height:660px;box-sizing:border-box;padding:12px!important}
@@ -1303,6 +1305,7 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
 
 .deposit-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:7px 0 14px;padding:12px 14px;border:1px solid rgba(255,207,91,.24);border-radius:14px;background:linear-gradient(110deg,#2a2118,#17151d)}.deposit-banner b{display:block;font-size:11px}.deposit-banner small{display:block;color:#aaa1af;font-size:9px;margin-top:4px}.deposit-banner button{flex-shrink:0;border:1px solid rgba(255,207,91,.35);background:linear-gradient(135deg,#59411b,#302315);color:#ffe0a0;border-radius:9px;padding:10px 12px;font-size:10px;font-weight:900}
 .deposit-modal-backdrop{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:18px}.deposit-modal-backdrop.show{display:flex}.deposit-modal{position:relative;width:min(440px,100%);max-height:85vh;overflow:auto;padding:23px 17px 18px;border:1px solid rgba(255,196,92,.28);border-radius:20px;background:linear-gradient(145deg,#201b25,#111018);box-shadow:0 22px 70px #000b}.deposit-modal-title{font-size:18px;font-weight:1000;letter-spacing:.4px}.deposit-modal-sub{font-size:11px;color:#bcb4c5;line-height:1.5;margin:8px 0 16px}.deposit-packages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.deposit-package{padding:14px 10px;border:1px solid rgba(255,255,255,.1);border-radius:13px;background:linear-gradient(145deg,#24202d,#15131c);color:#fff;text-align:left}.deposit-package strong{display:block;font-size:16px;color:#ffe09b}.deposit-package span{display:block;margin-top:5px;font-size:11px;color:#bdb4c7}.deposit-package small{display:block;margin-top:8px;color:#6fe2a5;font-size:10px;font-weight:900}.deposit-modal-foot{font-size:9px;line-height:1.45;color:#8e8797;margin-top:14px}
+.header-deposit-btn{border:1px solid rgba(255,205,112,.48);border-radius:10px;padding:8px 10px;background:linear-gradient(135deg,#f2c76d,#c88b35);color:#21150b;font-size:10px;font-weight:1000;white-space:nowrap;box-shadow:0 4px 14px #d99a3b33;cursor:pointer}.header-deposit-btn:active{transform:scale(.97)}.deposit-custom{margin-top:15px;padding:13px;border:1px solid rgba(255,205,112,.22);border-radius:14px;background:#ffffff06}.deposit-custom-title{font-size:11px;font-weight:1000;letter-spacing:.5px;margin-bottom:9px;color:#ffe09b}.deposit-custom-row{display:flex;gap:8px}.deposit-custom-row input{min-width:0;flex:1;border:1px solid #ffffff20;border-radius:10px;background:#100e16;color:#fff;padding:12px;font-size:14px;font-weight:800;outline:none}.deposit-custom-row input:focus{border-color:#e5b95f}.deposit-custom-row button{border:0;border-radius:10px;padding:0 13px;background:linear-gradient(135deg,#f2c76d,#c88b35);color:#21150b;font-size:10px;font-weight:1000;white-space:nowrap}.deposit-custom small{display:block;color:#9d94a8;font-size:9px;line-height:1.4;margin-top:8px}
 
 </style>
 </head>
@@ -1320,6 +1323,7 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
             <span id="onlineCount">0</span> ONLINE
         </div>
         <div class="header-balance"><span id="headerBalance">0.00</span> 🌑</div>
+        <button class="header-deposit-btn" type="button" onclick="openDepositModal()">＋ Пополнить</button>
 
         <button class="avatar" id="headerAvatar" type="button" aria-label="Меню пользователя" onclick="toggleAvatarMenu()">J</button>
         <div class="avatar-menu" id="avatarMenu"><button onclick="showPage('inventory');toggleAvatarMenu(true)">🎒 Инвентарь</button><button id="avatarAdminButton" style="display:none" onclick="showPage('admin');toggleAvatarMenu(true)">🛠 Админ-панель</button></div>
@@ -1328,7 +1332,7 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
 
 
 
-<div class="deposit-modal-backdrop" id="depositModal" onclick="if(event.target===this)closeDepositModal()"><div class="deposit-modal"><button class="bp-modal-close" onclick="closeDepositModal()">✕</button><div class="deposit-modal-title">ПОПОЛНЕНИЕ БАЛАНСА</div><p class="deposit-modal-sub">Оплата официально через Telegram Stars · 1 ⭐ = 1.2 🌑</p><div class="deposit-packages" id="depositPackages"><div class="empty">Загружаем пакеты...</div></div><div class="deposit-modal-foot">Зачисление происходит автоматически после подтверждения оплаты Telegram.</div></div></div>
+<div class="deposit-modal-backdrop" id="depositModal" onclick="if(event.target===this)closeDepositModal()"><div class="deposit-modal"><button class="bp-modal-close" onclick="closeDepositModal()">✕</button><div class="deposit-modal-title">ПОПОЛНЕНИЕ БАЛАНСА</div><p class="deposit-modal-sub">Оплата официально через Telegram Stars · 1 ⭐ = 1.2 🌑</p><div class="deposit-packages" id="depositPackages"><div class="empty">Загружаем пакеты...</div></div><div class="deposit-custom"><div class="deposit-custom-title">СВОЯ СУММА</div><div class="deposit-custom-row"><input id="customDepositStars" type="number" inputmode="numeric" min="10" max="5000" step="1" placeholder="Например, 750 ⭐"><button type="button" onclick="buyCustomStarsAmount()">ПОПОЛНИТЬ</button></div><small>От 10 до 5000 ⭐ за один платёж · 5000 ⭐ = 6000 🌑</small></div><div class="deposit-modal-foot">Зачисление происходит автоматически только после подтверждения оплаты Telegram.</div></div></div>
 <div class="bp-modal-backdrop" id="bpModal" onclick="if(event.target===this)closeBattlePassModal()"><div class="bp-modal-window"><button class="bp-modal-close" onclick="closeBattlePassModal()">✕</button><div class="bp-modal-content" id="bpModalContent"></div></div></div>
 
 <!-- HOME -->
@@ -1945,10 +1949,21 @@ async function openDepositModal(){
   box.innerHTML='<div class="empty">Загружаем пакеты...</div>';
   try{
     const data=await api('/api/payments/packages');
-    box.innerHTML=(data.packages||[]).map(p=>`<button class="deposit-package" onclick="buyStarsPackage(${Number(p.stars)})"><strong>${Number(p.stars)} ⭐</strong><span>Оплата Telegram</span><small>+${escapeHtml(p.credit)} 🌑 на баланс</small></button>`).join('');
+    const min=Number(data.min_stars||10),max=Number(data.max_stars||5000);
+    const input=document.getElementById('customDepositStars');
+    if(input){input.min=min;input.max=max;input.placeholder=`От ${min} до ${max} ⭐`;}
+    box.innerHTML=(data.packages||[]).map(p=>`<button class="deposit-package" onclick="buyStarsPackage(${Number(p.stars)})"><strong>${Number(p.stars).toLocaleString('ru-RU')} ⭐</strong><span>Оплата Telegram</span><small>+${escapeHtml(p.credit)} 🌑 на баланс</small></button>`).join('');
   }catch(e){box.innerHTML=`<div class="empty">${escapeHtml(e.message||'Не удалось загрузить пакеты')}</div>`;}
 }
 function closeDepositModal(){const modal=document.getElementById('depositModal');if(modal)modal.classList.remove('show');document.body.style.overflow='';}
+async function buyCustomStarsAmount(){
+  const input=document.getElementById('customDepositStars');
+  const raw=String(input?.value||'').trim();
+  if(!/^\d+$/.test(raw)){notify('Введи целое количество Stars');return;}
+  const stars=Number(raw);
+  if(!Number.isSafeInteger(stars)||stars<10||stars>5000){notify('Можно пополнить от 10 до 5000 ⭐ за один раз');return;}
+  await buyStarsPackage(stars);
+}
 async function buyStarsPackage(stars){
   try{
     const data=await api('/api/payments/create-invoice','POST',{stars});
@@ -1956,8 +1971,9 @@ async function buyStarsPackage(stars){
     const tg=window.Telegram?.WebApp;
     if(tg?.openInvoice){
       tg.openInvoice(data.invoice_url, status=>{
-        if(status==='paid'){notify(`Оплата подтверждена Telegram. Начисление ${data.credit} 🌑 выполняется автоматически.`);setTimeout(()=>loadMe(),1200);}
+        if(status==='paid'){notify(`Telegram подтвердил оплату ${stars} ⭐. Обновляем баланс…`);setTimeout(()=>loadMe(),1500);setTimeout(()=>loadMe(),4000);}
         else if(status==='failed')notify('Оплата не прошла. Средства не зачислены.');
+        else if(status==='cancelled')notify('Оплата отменена. Баланс не изменён.');
       });
     }else{window.open(data.invoice_url,'_blank');}
     closeDepositModal();
