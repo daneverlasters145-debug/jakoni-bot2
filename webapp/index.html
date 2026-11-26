@@ -1226,6 +1226,37 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
 .profile-setting{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;margin:12px 0;border:1px solid var(--border);border-radius:14px;background:rgba(70,160,220,.07)}
 .profile-setting input{width:22px;height:22px;accent-color:#42bfff}
 
+
+/* BATTLE PASS — premium winter redesign */
+.bp-modal-backdrop{padding: max(14px,env(safe-area-inset-top)) 10px max(14px,env(safe-area-inset-bottom));background:rgba(1,8,19,.88);backdrop-filter:blur(13px)}
+.bp-modal-window{width:min(100%,760px);max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;padding:42px 12px 14px;border:1px solid rgba(89,204,255,.72);border-radius:26px;background:radial-gradient(ellipse at 50% -10%,rgba(29,155,255,.24),transparent 55%),linear-gradient(155deg,#071d35 0%,#091426 55%,#11162b 100%);box-shadow:0 24px 80px #000e,0 0 34px #168ed044}
+.bp-modal-close{position:absolute;right:12px;top:10px;float:none;width:38px;height:38px;border:1px solid #8bdcff88;background:linear-gradient(145deg,#17466a,#0b2038);box-shadow:0 4px 15px #0008;font-size:19px}
+.bp-card,.bp-modal-content .bp-card{width:100%;margin:0;padding:17px 14px 15px;border:1px solid #3c9bce;border-radius:23px;background:radial-gradient(ellipse at 90% 0%,#276db744,transparent 42%),radial-gradient(ellipse at 0% 100%,#5a3b8b2b,transparent 45%),linear-gradient(145deg,#101f35,#101321 62%,#17162a);box-shadow:0 15px 40px #0008,inset 0 1px #ffffff12;cursor:pointer}
+.bp-modal-content .bp-card{cursor:default}
+.bp-head{align-items:center;margin-bottom:3px}.bp-title{font-size:clamp(21px,5vw,29px);letter-spacing:.7px;text-shadow:0 2px 14px #51caff55}.bp-sub{font-size:12px;color:#a8c9e2;line-height:1.35}.bp-badge{padding:8px 13px;border:1px solid #49b9f4;background:linear-gradient(135deg,#164a70,#17365a);color:#d9f4ff;font-size:10px;letter-spacing:.5px;white-space:nowrap}
+.bp-progress{height:10px;margin:17px 0 8px;background:#ffffff16;border:1px solid #ffffff12;border-radius:20px}.bp-progress>i{background:linear-gradient(90deg,#35c7ff,#6d8dff 55%,#b86cff);box-shadow:0 0 14px #45caff88}
+.bp-progress-label{font-size:11px;color:#c1d3e2;gap:8px;line-height:1.4}.bp-progress-label span:last-child{text-align:right}
+.bp-ticket{margin-top:15px;padding:12px 0 11px;border:1px solid #397ba5;border-radius:18px;background:linear-gradient(145deg,#071322,#0b1425);box-shadow:inset 0 1px #ffffff0b}
+.bp-days{display:flex;align-items:stretch;gap:11px;padding:2px 11px 12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding:11px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#43b9f2 #ffffff12}
+.bp-day{position:relative;flex:0 0 clamp(190px,68vw,218px);min-height:294px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:stretch;gap:9px;padding:12px;border:1px solid #ffffff20;border-radius:17px;background:linear-gradient(160deg,#17263b,#111725 70%,#1b1830);text-align:left;opacity:1;box-shadow:0 7px 18px #0005}
+.bp-day:before{content:"";position:absolute;inset:0 0 auto;height:3px;border-radius:17px 17px 0 0;background:linear-gradient(90deg,#36c7ff,#8878ff,#d56cff);opacity:.7}
+.bp-day.done{border-color:#43d7a577;background:linear-gradient(155deg,#123b37,#111d2a)}.bp-day.current{border-color:#54c9ff;box-shadow:0 0 0 1px #54c9ff55,0 0 22px #36baff2b}.bp-day.locked{opacity:.82}
+.bp-level-head{display:flex;justify-content:space-between;align-items:center;gap:7px}.bp-level-head b{font-size:12px;letter-spacing:.5px;color:#eff8ff}.bp-level-state{font-size:9px;font-weight:900;color:#9be7ff;border:1px solid #58bde755;border-radius:20px;padding:4px 7px;background:#1a507044;white-space:nowrap}
+.bp-level-task{display:block;min-height:48px;padding:9px 10px;border:1px solid #ffffff12;border-radius:11px;background:#ffffff08;color:#c5d9e8;font-size:10px;line-height:1.4;overflow-wrap:anywhere}
+.bp-level-task strong{display:block;margin-bottom:4px;color:#77d8ff;font-size:9px;letter-spacing:.7px}.premium-task{border-color:#b68a4b33;background:#4b351b33;color:#f0d7b1}.premium-task strong{color:#ffd58b}
+.bp-reward-row{display:grid;grid-template-columns:1fr;gap:5px}.bp-reward-caption{font-size:9px;font-weight:900;letter-spacing:.6px;color:#a9d8e9}.bp-premium-caption{color:#f5d28f}
+.bp-reward-strip{width:100%;min-height:43px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;padding:9px 10px;border-radius:11px;font-size:11px;line-height:1.2;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.bp-free-reward{background:linear-gradient(110deg,#17465a,#18384b);border:1px solid #49bce1;color:#e5faff}.bp-premium-reward{background:linear-gradient(110deg,#5b421f,#392b27);border:1px solid #c69a55;color:#fff0ca}
+.bp-reward-strip strong{font-size:11px;line-height:1.2}.bp-reward-strip small{font-size:9px;font-weight:950;letter-spacing:.6px;color:#fff}.bp-claim-reward{cursor:pointer;box-shadow:0 4px 13px #0005;transition:transform .15s,filter .15s}.bp-claim-reward:active{transform:scale(.97);filter:brightness(1.2)}
+.bp-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:14px}.bp-actions button{width:100%;min-height:54px;margin:0;padding:14px 12px;border:1px solid #48b9ef;border-radius:15px;background:linear-gradient(110deg,#126fa5,#254d9b 55%,#613a9d);box-shadow:0 7px 18px #071a39;font-size:13px;font-weight:950;letter-spacing:.3px;color:#fff}.bp-actions button:disabled{opacity:.75;filter:saturate(.6)}
+.bp-note{margin-top:12px;padding:10px 11px;border:1px solid #ffffff12;border-radius:12px;background:#ffffff07;color:#a9c2d6;font-size:10px;line-height:1.5}
+@media(max-width:390px){.bp-card,.bp-modal-content .bp-card{padding:14px 11px}.bp-day{flex-basis:min(78vw,205px);min-height:300px}.bp-title{font-size:21px}.bp-progress-label{font-size:10px}}
+/* Compact home teaser; the full reward track lives in the modal */
+#page-home .bp-ticket,#page-home .bp-actions,#page-home .bp-note{display:none}
+#page-home .bp-card{position:relative;padding-bottom:18px;cursor:pointer}
+#page-home .bp-card:after{content:'ОТКРЫТЬ BATTLE PASS  →';display:block;margin-top:14px;padding:12px 14px;text-align:center;border:1px solid #48b9ef;border-radius:13px;background:linear-gradient(110deg,#126fa5,#254d9b 55%,#613a9d);color:#fff;font-size:11px;font-weight:950;letter-spacing:.5px;box-shadow:0 6px 16px #071a39}
+.case-art img{background:transparent!important;mix-blend-mode:normal;filter:drop-shadow(0 8px 18px rgba(20,150,255,.24))}
+
 </style>
 </head>
 
@@ -1257,13 +1288,13 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
 <section class="page active" id="page-home">
 
     <div class="bp-card" id="battlePassCard" onclick="openBattlePassModal()">
-      <div class="bp-head"><div><div class="bp-title">⚔️ BATTLE PASS</div><div class="bp-sub">100 уровней · FREE + PREMIUM · очки и награды</div></div><span class="bp-badge" id="bpBadge">FREE</span></div>
-      <div class="bp-progress"><i id="bpProgressBar"></i></div><div class="bp-progress-label"><span id="bpProgressText">0 / 30 дней</span><span id="bpTimer">День 1 доступен</span></div>
+      <div class="bp-head"><div><div class="bp-title">⚔️ BATTLE PASS</div><div class="bp-sub">100 УРОВНЕЙ · ДВЕ ЛИНИИ НАГРАД · ЗИМНИЙ СЕЗОН</div></div><span class="bp-badge" id="bpBadge">FREE</span></div>
+      <div class="bp-progress"><i id="bpProgressBar"></i></div><div class="bp-progress-label"><span id="bpProgressText">0 очков · 0 / 100 уровней</span><span id="bpTimer">День 1 доступен</span></div>
       <div class="bp-ticket">
         <div class="bp-days" id="bpDays"><div class="empty">Загружаем награды...</div></div>
       </div>
-      <div class="bp-actions"><button class="secondary-btn" id="bpPremiumButton" onclick="event.stopPropagation();buyBattlePassPremium()">КУПИТЬ PREMIUM · 899 🌑</button></div>
-      <div class="bp-note" id="bpNote">Следующий день открывается через 24 часа после предыдущего получения. Пропуски не сжигают награды.</div>
+      <div class="bp-actions"><button class="secondary-btn" id="bpPremiumButton" onclick="event.stopPropagation();buyBattlePassPremium()">КУПИТЬ PREMIUM · 699 🌑</button></div>
+      <div class="bp-note" id="bpNote">Выполняй игровые активности, набирай очки и забирай награды. FREE доступен всем, PREMIUM открывает вторую линию призов.</div>
     </div>
 
 
@@ -1810,21 +1841,22 @@ async function loadBattlePass(){
     document.getElementById('bpProgressText').textContent=`${points.toLocaleString('ru-RU')} очков · ${progress} / 100 уровней`;
     const pct=d.next_level_total?Math.min(100,points/Number(d.next_level_total)*100):100;
     document.getElementById('bpProgressBar').style.width=pct+'%';
-    document.getElementById('bpBadge').textContent=d.premium?'PREMIUM АКТИВЕН':'FREE';
-    document.getElementById('bpPremiumButton').textContent=d.premium?'PREMIUM АКТИВЕН':'КУПИТЬ PREMIUM · 899 🌑';
+    document.getElementById('bpBadge').textContent=d.premium?'PREMIUM АКТИВЕН':'FREE ДОСТУПЕН';
+    document.getElementById('bpPremiumButton').textContent=d.premium?'✓ PREMIUM АКТИВЕН':`ОТКРЫТЬ PREMIUM · ${Math.round(Number(d.price_cents||69900)/100)} 🌑`;
     document.getElementById('bpPremiumButton').disabled=!!d.premium;
-    document.getElementById('bpTimer').textContent=progress>=100?'Все 100 уровней пройдены':`До уровня ${next}: ${Math.max(0,Number(d.next_level_total||0)-points)} очков`;
+    document.getElementById('bpTimer').textContent=progress>=100?'СЕЗОН ПРОЙДЕН · 100 / 100':`До уровня ${next}: ${Math.max(0,Number(d.next_level_total||0)-points).toLocaleString('ru-RU')} очков`;
     const claimed=new Set((d.claims||[]).map(x=>`${x.level||x.day}:${x.track}`));
     const levels=d.levels||[];
     box.innerHTML=levels.map(l=>{
-      const level=Number(l.level),done=level<=progress,cur=level===progress;
+      const level=Number(l.level),done=level<=progress,cur=level===progress+1;
       const freeClaim=done&&!claimed.has(level+':free');
       const premiumClaim=done&&d.premium&&!claimed.has(level+':premium');
-      const freeReward=freeClaim?`<button class="bp-reward-strip bp-free-reward bp-claim-reward" onclick="event.stopPropagation();claimBattlePass('free',${level})"><small>ЗАБРАТЬ</small><strong>${escapeHtml(l.free_reward)}</strong></button>`:`<div class="bp-reward-strip bp-free-reward"><strong>${escapeHtml(l.free_reward)}</strong></div>`;
-      const premiumReward=premiumClaim?`<button class="bp-reward-strip bp-premium-reward bp-claim-reward" onclick="event.stopPropagation();claimBattlePass('premium',${level})"><small>ЗАБРАТЬ</small><strong>${escapeHtml(l.premium_reward)}</strong></button>`:`<div class="bp-reward-strip bp-premium-reward"><strong>${escapeHtml(l.premium_reward)}</strong></div>`;
-      return `<div class="bp-day ${done?'done':cur?'current':'locked'}"><b>${done?'✓':'🔒'} УРОВЕНЬ ${level}</b><small class="bp-level-task">FREE: ${escapeHtml(l.free_task)}</small>${freeReward}<small class="bp-level-task premium-task">PREMIUM: ${escapeHtml(l.premium_task)}</small>${premiumReward}</div>`;
+      const state=done?'ПОЛУЧЕН':cur?'ТЕКУЩИЙ':'ЗАКРЫТ';
+      const freeReward=freeClaim?`<button class="bp-reward-strip bp-free-reward bp-claim-reward" onclick="event.stopPropagation();claimBattlePass('free',${level})"><small>ЗАБРАТЬ НАГРАДУ</small><strong>${escapeHtml(l.free_reward)}</strong></button>`:`<div class="bp-reward-strip bp-free-reward"><strong>${escapeHtml(l.free_reward)}</strong></div>`;
+      const premiumReward=premiumClaim?`<button class="bp-reward-strip bp-premium-reward bp-claim-reward" onclick="event.stopPropagation();claimBattlePass('premium',${level})"><small>ЗАБРАТЬ НАГРАДУ</small><strong>${escapeHtml(l.premium_reward)}</strong></button>`:`<div class="bp-reward-strip bp-premium-reward"><strong>${escapeHtml(l.premium_reward)}</strong></div>`;
+      return `<article class="bp-day ${done?'done':cur?'current':'locked'}"><div class="bp-level-head"><b>УРОВЕНЬ ${level}</b><span class="bp-level-state">${done?'✓ ':''}${state}</span></div><div class="bp-level-task"><strong>FREE · ЗАДАНИЕ</strong>${escapeHtml(l.free_task)}</div><div class="bp-reward-row"><span class="bp-reward-caption">БЕСПЛАТНАЯ НАГРАДА</span>${freeReward}</div><div class="bp-level-task premium-task"><strong>PREMIUM · ЗАДАНИЕ</strong>${escapeHtml(l.premium_task)}</div><div class="bp-reward-row"><span class="bp-reward-caption bp-premium-caption">PREMIUM НАГРАДА</span>${premiumReward}</div></article>`;
     }).join('');
-    document.getElementById('bpNote').textContent='Очки начисляются автоматически за игровые действия: открытие кейсов, апгрейды, контракты и продажи. PREMIUM открывает вторую линию наград.';
+    document.getElementById('bpNote').textContent='Каждое открытие кейса, апгрейд, контракт и продажа начисляют очки прогресса. Листай уровни горизонтально. Награды доступны после достижения соответствующего уровня; PREMIUM открывает вторую линию.';
   }catch(e){box.innerHTML=`<div class="empty">${escapeHtml(e.message||'Не удалось загрузить BATTLE PASS')}</div>`}
 }
 function formatBpTime(sec){sec=Math.max(0,Number(sec)||0);const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;return `${h}ч ${m}м ${s}с`}
@@ -1833,7 +1865,7 @@ async function claimBattlePass(track,level){
   catch(e){notify(e.message)}
 }
 async function buyBattlePassPremium(){
-  if(!confirm('Купить BATTLE PASS PREMIUM за 899 🌑? Награды за уже открытые дни будут выданы сразу.'))return;
+  if(!confirm(`Купить BATTLE PASS PREMIUM за ${Math.round(Number(battlePassData?.price_cents||69900)/100)} 🌑? Вторая линия наград откроется на всех достигнутых уровнях.`))return;
   try{const r=await api('/api/battle-pass/premium','POST',{});notify(r.message||'PREMIUM активирован');await Promise.all([loadBattlePass(),loadMe(),loadInventory()]);}
   catch(e){notify(e.message)}
 }
