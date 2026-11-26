@@ -2703,7 +2703,7 @@ async def populate_upgrade_catalog():
                 continue
             rub_price = usd_price * usd_rub
             price_cents = int(round(rub_price * 100))
-            if ' | ' not in market_name or not 1000 <= price_cents <= 200000:
+            if ' | ' not in market_name or not 3000 <= price_cents <= 1000000:
                 continue
             weapon = market_name.split(' | ', 1)[0].strip()
             base_name = re.sub(wear_re, '', market_name, flags=re.I)
@@ -2717,7 +2717,7 @@ async def populate_upgrade_catalog():
             candidates[market_name] = (market_name, base_name, image, price_cents, weapon)
 
         if len(candidates) < 500:
-            raise RuntimeError(f'В Market.CSGO найдено только {len(candidates)} предметов с реальной ценой и изображением в диапазоне 10–2000 ₽; требуется 400. Существующий каталог сохранён.')
+            raise RuntimeError(f'В Market.CSGO найдено только {len(candidates)} предметов с реальной ценой и изображением в диапазоне 30–10000 ₽; требуется 500. Существующий каталог сохранён.')
 
         # Deduplicate wear variants by base skin name, then balance weapon families.
         # Keep the cheapest real market listing for each distinct skin.
@@ -2756,7 +2756,7 @@ async def populate_upgrade_catalog():
                 (market_hash_name,display_name,image_url,price_cents,price_text,fetched_at)
                 VALUES(?,?,?,?,?,?)""", entries)
             await con.commit()
-        print(f'[JAKONI] Upgrade catalog refreshed: {len(entries)} real Market.CSGO items, RUB 10–2000; FX USD/RUB={usd_rub:.4f}.')
+        print(f'[JAKONI] Upgrade catalog refreshed: {len(entries)} real Market.CSGO items, RUB 30–10000; FX USD/RUB={usd_rub:.4f}.')
     except asyncio.CancelledError:
         raise
     except Exception as exc:
@@ -2773,14 +2773,16 @@ async def upgrade_targets(user=Depends(authorized_user)):
         cur = await con.execute('''
             SELECT market_hash_name, display_name, price_cents, price_text, image_url
             FROM upgrade_catalog
-            WHERE price_cents >= 3000 AND market_hash_name NOT LIKE 'DOTA2::%'
+            WHERE price_cents >= 3000 AND price_cents <= 1000000 AND market_hash_name NOT LIKE 'DOTA2::%'
             ORDER BY price_cents ASC, display_name COLLATE NOCASE ASC
         ''')
         rows = await cur.fetchall()
         cur = await con.execute('''
-            SELECT COUNT(*),
+            SELECT COUNT(CASE WHEN price_cents BETWEEN 3000 AND 1000000 AND market_hash_name NOT LIKE 'DOTA2::%' THEN 1 END),
                    SUM(CASE WHEN market_hash_name LIKE 'DOTA2::%' THEN 1 ELSE 0 END),
-                   MIN(price_cents), MAX(price_cents), MAX(fetched_at)
+                   MIN(CASE WHEN price_cents BETWEEN 3000 AND 1000000 AND market_hash_name NOT LIKE 'DOTA2::%' THEN price_cents END),
+                   MAX(CASE WHEN price_cents BETWEEN 3000 AND 1000000 AND market_hash_name NOT LIKE 'DOTA2::%' THEN price_cents END),
+                   MAX(fetched_at)
             FROM upgrade_catalog
         ''')
         stats = await cur.fetchone()
@@ -2791,7 +2793,7 @@ async def upgrade_targets(user=Depends(authorized_user)):
         last_catalog_refresh = float(stats[4] or 0)
     global _upgrade_population_task, _upgrade_image_retry_at
     has_missing_images = any(not (r[4] or '').strip() for r in rows)
-    invalid_catalog = (dota_count > 0 or (count > 0 and (min_price < 1000 or max_price > 200000)))
+    invalid_catalog = (dota_count > 0 or (count > 0 and (min_price < 3000 or max_price > 1000000)))
     catalog_stale = bool(last_catalog_refresh and time.time() - last_catalog_refresh >= 6 * 60 * 60)
     # Empty/partial catalogues are visible immediately. Refresh at most every
     # 30 minutes when incomplete, every 6 hours when complete and stale.
