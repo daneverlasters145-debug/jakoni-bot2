@@ -2775,7 +2775,6 @@ async def upgrade_targets(user=Depends(authorized_user)):
             FROM upgrade_catalog
             WHERE price_cents >= 3000 AND market_hash_name NOT LIKE 'DOTA2::%'
             ORDER BY price_cents ASC, display_name COLLATE NOCASE ASC
-            LIMIT 15
         ''')
         rows = await cur.fetchall()
         cur = await con.execute('''
@@ -2830,9 +2829,9 @@ async def upgrade_targets(user=Depends(authorized_user)):
     return {
         'targets': target_rows,
         'catalog_count': len(target_rows),
-        'catalog_goal': 15,
+        'catalog_goal': 500,
         'catalog_loading': (_upgrade_population_task is not None and not _upgrade_population_task.done()),
-        'catalog_partial': len(target_rows) < 15
+        'catalog_partial': len(target_rows) < 500
     }
 
 
