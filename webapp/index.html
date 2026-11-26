@@ -1505,7 +1505,6 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
 
     <button class="primary-btn upgrade-launch-btn" id="upgradeBtn" onclick="doUpgrade()">⚡ ЗАПУСТИТЬ АПГРЕЙД</button>
     <div class="panel" style="padding:10px;margin:8px auto;max-width:430px"><label class="small-label" for="upgradeAddBalance">ДОБАВИТЬ К СТАВКЕ, 🌑</label><input class="trade-input" id="upgradeAddBalance" type="number" min="0" step="0.01" value="0" placeholder="0" oninput="updateChance()"></div>
-    <div class="upgrade-launch-note">RTP 70% · ДОПОЛНИТЕЛЬНАЯ СТАВКА УВЕЛИЧИВАЕТ ШАНС · РЕЗУЛЬТАТ НА СЕРВЕРЕ</div>
 
     <div class="upgrade-layout">
         <div class="upgrade-panel">
@@ -1538,7 +1537,6 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
     <button type="button" class="contract-mode" data-mode="x10" onclick="selectContractMode('x10')"><b>💎 РИСК x10</b><strong>80% · 0.5–0.8x</strong><small>19% · 1.1–1.5x · 1% · 0.9–1.0x</small></button>
   </div>
   <div class="contract-summary panel"><div><small>ВЫБРАНО</small><b id="contractCount">0 / 10</b></div><div><small>СУММА КОНТРАКТА</small><b id="contractTotal">0.00 🌑</b></div></div>
-  <div class="contract-hint">Выбери от 3 до 10 доступных предметов. Шансы для всех режимов: 80% — 0.5–0.8x, 19% — 1.1–1.5x, 1% — 0.9–1.0x. Итоговый предмет выбирается из каталога по ближайшей рыночной цене.</div>
   <div id="contractInventory" class="contract-grid"><div class="empty">Загружаем твои скины...</div></div>
   <button class="primary-btn contract-create" id="createContractBtn" onclick="createContract()" disabled>СОБРАТЬ КОНТРАКТ · 3–10 СКИНОВ</button>
   <div id="contractResult" class="contract-result" style="display:none"></div>
