@@ -79,7 +79,7 @@ def is_admin(user_id):
 def main_keyboard():
     rows = []
     if WEBAPP_URL:
-        rows.append([KeyboardButton(text="🚀 Открыть JAKONI APP", web_app=WebAppInfo(url=WEBAPP_URL))])
+        rows.append([KeyboardButton(text="🚀 Открыть JAKONI UP", web_app=WebAppInfo(url=WEBAPP_URL))])
     rows.extend([
         [KeyboardButton(text="⭐ Мой баланс"), KeyboardButton(text="🎟 Промокод / чек")],
         [KeyboardButton(text="👤 Мой профиль")]
@@ -196,6 +196,25 @@ async def init_db():
             created_at REAL NOT NULL, paid_at REAL NOT NULL DEFAULT 0, refunded_at REAL NOT NULL DEFAULT 0
         )""")
         await con.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_star_payments_charge ON star_payments(telegram_charge_id) WHERE telegram_charge_id<>''")
+        cur = await con.execute('PRAGMA table_info(star_payments)')
+        payment_columns = {row[1] for row in await cur.fetchall()}
+        for col, definition in (
+            ('base_credit_cents', 'INTEGER NOT NULL DEFAULT 0'),
+            ('promo_id', 'INTEGER NOT NULL DEFAULT 0'),
+            ('promo_code', "TEXT NOT NULL DEFAULT ''"),
+            ('promo_bonus_cents', 'INTEGER NOT NULL DEFAULT 0'),
+        ):
+            if col not in payment_columns:
+                await con.execute(f'ALTER TABLE star_payments ADD COLUMN {col} {definition}')
+        await con.execute('''CREATE TABLE IF NOT EXISTS app_topup_promos (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT NOT NULL UNIQUE,
+            percent INTEGER NOT NULL, max_uses INTEGER NOT NULL,
+            uses INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)''')
+        await con.execute('''CREATE TABLE IF NOT EXISTS app_topup_promo_redemptions (
+            promo_id INTEGER NOT NULL, user_id INTEGER NOT NULL,
+            payment_payload TEXT NOT NULL UNIQUE, bonus_cents INTEGER NOT NULL DEFAULT 0,
+            redeemed_at REAL NOT NULL, PRIMARY KEY(promo_id,user_id))''')
         await con.execute("""CREATE TABLE IF NOT EXISTS star_payment_events (
             id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, event_type TEXT NOT NULL,
             stars INTEGER NOT NULL DEFAULT 0, amount_cents INTEGER NOT NULL DEFAULT 0,
@@ -666,7 +685,7 @@ async def stars_successful_payment(message: Message):
     async with db() as con:
         await con.execute("BEGIN IMMEDIATE")
         cur = await con.execute(
-            "SELECT user_id,stars,credit_cents,status FROM star_payments WHERE payload=?", (payload,)
+            "SELECT user_id,stars,credit_cents,status,promo_id,promo_code,promo_bonus_cents FROM star_payments WHERE payload=?", (payload,)
         )
         row = await cur.fetchone()
         if (not row or row[0] != message.from_user.id or row[1] != payment.total_amount
@@ -678,7 +697,7 @@ async def stars_successful_payment(message: Message):
         if await cur.fetchone():
             await con.rollback()
             return
-        user_id, stars, credit_cents, _ = row
+        user_id, stars, credit_cents, _ = row[:4]
         await con.execute(
             "INSERT OR IGNORE INTO users(user_id,is_active,balance_cents,total_earned_cents) VALUES(?,1,0,0)",
             (user_id,)
@@ -695,6 +714,19 @@ async def stars_successful_payment(message: Message):
             await con.rollback()
             logging.warning("Duplicate ledger key for Stars payment payload=%s", payload)
             return
+        promo_id = int(row[4] or 0)
+        promo_code = str(row[5] or '')
+        promo_bonus_cents = int(row[6] or 0)
+        if promo_id and promo_code:
+            cur = await con.execute(
+                "UPDATE app_topup_promos SET uses=uses+1 WHERE id=? AND active=1 AND uses<max_uses",
+                (promo_id,)
+            )
+            if cur.rowcount == 1:
+                await con.execute(
+                    "INSERT OR IGNORE INTO app_topup_promo_redemptions(promo_id,user_id,payment_payload,bonus_cents,redeemed_at) VALUES(?,?,?,?,strftime('%s','now'))",
+                    (promo_id,user_id,payload,promo_bonus_cents)
+                )
         await con.execute(
             "UPDATE star_payments SET status='paid',telegram_charge_id=?,provider_charge_id=?,paid_at=strftime('%s','now') WHERE payload=?",
             (charge_id, provider_id, payload)
@@ -708,8 +740,9 @@ async def stars_successful_payment(message: Message):
     await message.answer(
         "✅ <b>ПОПОЛНЕНИЕ УСПЕШНО</b>\n\n"
         f"⭐ Оплачено: <b>{stars} Stars</b>\n"
-        f"💰 Зачислено: <b>{credit_cents / 100:.2f} 🌑</b>\n\n"
-        "Спасибо, что выбираешь JAKONI! 💜", parse_mode="HTML", reply_markup=main_keyboard()
+        f"💰 Зачислено: <b>{credit_cents / 100:.2f} 🌑</b>\n"
+        + (f"🎟 Бонус промокода {promo_code}: <b>+{promo_bonus_cents / 100:.2f} 🌑</b>\n" if promo_bonus_cents else "")
+        + "\nСпасибо, что выбираешь JAKONI! 💙", parse_mode="HTML", reply_markup=main_keyboard()
     )
     for admin_id in ADMIN_IDS:
         if admin_id != user_id:
