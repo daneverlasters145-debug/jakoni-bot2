@@ -1307,11 +1307,55 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
 .deposit-modal-backdrop{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:18px}.deposit-modal-backdrop.show{display:flex}.deposit-modal{position:relative;width:min(440px,100%);max-height:85vh;overflow:auto;padding:23px 17px 18px;border:1px solid rgba(255,196,92,.28);border-radius:20px;background:linear-gradient(145deg,#201b25,#111018);box-shadow:0 22px 70px #000b}.deposit-modal-title{font-size:18px;font-weight:1000;letter-spacing:.4px}.deposit-modal-sub{font-size:11px;color:#bcb4c5;line-height:1.5;margin:8px 0 16px}.deposit-packages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.deposit-package{padding:14px 10px;border:1px solid rgba(255,255,255,.1);border-radius:13px;background:linear-gradient(145deg,#24202d,#15131c);color:#fff;text-align:left}.deposit-package strong{display:block;font-size:16px;color:#ffe09b}.deposit-package span{display:block;margin-top:5px;font-size:11px;color:#bdb4c7}.deposit-package small{display:block;margin-top:8px;color:#6fe2a5;font-size:10px;font-weight:900}.deposit-modal-foot{font-size:9px;line-height:1.45;color:#8e8797;margin-top:14px}
 .header-deposit-btn{border:1px solid rgba(255,205,112,.48);border-radius:10px;padding:8px 10px;background:linear-gradient(135deg,#f2c76d,#c88b35);color:#21150b;font-size:10px;font-weight:1000;white-space:nowrap;box-shadow:0 4px 14px #d99a3b33;cursor:pointer}.header-deposit-btn:active{transform:scale(.97)}.deposit-custom{margin-top:15px;padding:13px;border:1px solid rgba(255,205,112,.22);border-radius:14px;background:#ffffff06}.deposit-custom-title{font-size:11px;font-weight:1000;letter-spacing:.5px;margin-bottom:9px;color:#ffe09b}.deposit-custom-row{display:flex;gap:8px}.deposit-custom-row input{min-width:0;flex:1;border:1px solid #ffffff20;border-radius:10px;background:#100e16;color:#fff;padding:12px;font-size:14px;font-weight:800;outline:none}.deposit-custom-row input:focus{border-color:#e5b95f}.deposit-custom-row button{border:0;border-radius:10px;padding:0 13px;background:linear-gradient(135deg,#f2c76d,#c88b35);color:#21150b;font-size:10px;font-weight:1000;white-space:nowrap}.deposit-custom small{display:block;color:#9d94a8;font-size:9px;line-height:1.4;margin-top:8px}
 
+
+/* JAKONI UP launch splash */
+#jakoniSplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 48%,#192a46 0%,#090d18 58%,#05060a 100%);transition:opacity .55s ease,visibility .55s ease}
+#jakoniSplash.hide{opacity:0;visibility:hidden;pointer-events:none}
+.splash-lines{position:absolute;inset:-30%;background:repeating-linear-gradient(125deg,transparent 0 58px,rgba(68,139,255,.055) 59px 61px,transparent 62px 120px);animation:splashDrift 12s linear infinite}
+.splash-content{position:relative;width:min(82%,420px);text-align:center}
+.splash-mark{width:118px;height:118px;margin:0 auto 26px;border-radius:30px;display:grid;place-items:center;background:linear-gradient(145deg,#162e53,#0d1729);border:1px solid #4779c8;box-shadow:0 0 0 12px #3778df16,0 0 60px #2877ed35;font-size:54px;font-weight:1000;color:#fff}
+.splash-wordmark{font-size:clamp(34px,9vw,52px);font-weight:1000;letter-spacing:-2px;color:#fff}
+.splash-wordmark span{color:#3987ff}
+.splash-track{height:8px;border-radius:20px;background:#ffffff20;margin:38px auto 16px;overflow:hidden;width:82%}
+.splash-progress{height:100%;width:0;background:linear-gradient(90deg,#2877ee,#64a5ff);border-radius:20px;animation:splashLoad 2.2s cubic-bezier(.3,.7,.2,1) forwards}
+.splash-caption{font-size:13px;color:#a9b9d2;letter-spacing:.3px}
+@keyframes splashLoad{0%{width:0}45%{width:57%}100%{width:100%}}
+@keyframes splashDrift{to{transform:translate3d(50px,50px,0)}}
+.profile-hero{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;padding:16px;background:linear-gradient(135deg,#25213a,#171724)}
+.profile-avatar{margin:0;width:62px;height:62px;border-radius:17px}
+.profile-hero-info{min-width:0}.profile-hero-info h2{font-size:19px}.profile-balance{padding:10px;border:1px solid var(--border);border-radius:12px;text-align:right;font-size:11px;white-space:nowrap}
+.profile-balance b{display:block;font-size:16px;margin-top:3px;color:var(--gold)}
+.profile-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.profile-metric{padding:11px 7px;border:1px solid var(--border);border-radius:12px;text-align:center;background:#ffffff05}
+.profile-metric b{display:block;font-size:18px}.profile-metric small{font-size:9px;color:var(--muted)}
+.profile-section-card{padding:14px;margin:12px 0}
+.medal-progress{height:7px;background:#ffffff12;border-radius:20px;overflow:hidden;margin:12px 0}
+.medal-progress span{display:block;height:100%;background:linear-gradient(90deg,#347fff,#8bc1ff);border-radius:20px}
+.medal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.medal-group{border:1px solid var(--border);border-radius:13px;padding:10px;min-width:0}
+.medal-group-head{display:flex;justify-content:space-between;gap:5px;font-size:11px;font-weight:900}
+.medal-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:12px}
+.medal-item{text-align:center;min-width:0;opacity:.42;filter:grayscale(1)}
+.medal-item.unlocked{opacity:1;filter:none}
+.medal-icon{width:38px;height:42px;margin:0 auto 6px;display:grid;place-items:center;clip-path:polygon(50% 0,92% 22%,92% 78%,50% 100%,8% 78%,8% 22%);background:linear-gradient(145deg,#b9c7da,#45546b);color:#101725;font-size:18px}
+.medal-item.unlocked .medal-icon{background:linear-gradient(145deg,#ffe49b,#b98028);box-shadow:0 0 16px #f0c45a40}
+.medal-item small{display:block;font-size:8px;line-height:1.25;overflow-wrap:anywhere;min-height:22px}
+.profile-action-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--border)}
+.profile-action-row:last-child{border-bottom:0}
+.profile-action-row b{display:block;font-size:12px}.profile-action-row small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.profile-action-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#ffffff0c;font-size:18px;flex-shrink:0}
+.profile-action-left{display:flex;align-items:center;gap:10px;min-width:0}
+.profile-switch{width:44px;height:25px;appearance:none;border-radius:20px;background:#554b5b;position:relative;flex-shrink:0;cursor:pointer}
+.profile-switch:before{content:"";position:absolute;width:19px;height:19px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.profile-switch:checked{background:#347fff}.profile-switch:checked:before{left:22px}
+@media(max-width:390px){.profile-hero{grid-template-columns:54px minmax(0,1fr)}.profile-avatar{width:54px;height:54px}.profile-balance{grid-column:1/-1;text-align:left}.medal-grid{gap:6px}.medal-group{padding:8px}}
+
 </style>
 </head>
 
 <body>
 
+<div id="jakoniSplash" aria-label="Загрузка JAKONI UP"><div class="splash-lines"></div><div class="splash-content"><div class="splash-mark">⚡</div><div class="splash-wordmark">JAKONI <span>UP</span></div><div class="splash-track"><div class="splash-progress"></div></div><div class="splash-caption" id="splashCaption">Загружаем профиль...</div></div></div>
 <div id="app">
 
 <header class="header">
@@ -1332,7 +1376,7 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
 
 
 
-<div class="deposit-modal-backdrop" id="depositModal" onclick="if(event.target===this)closeDepositModal()"><div class="deposit-modal"><button class="bp-modal-close" onclick="closeDepositModal()">✕</button><div class="deposit-modal-title">ПОПОЛНЕНИЕ БАЛАНСА</div><p class="deposit-modal-sub">Оплата официально через Telegram Stars · 1 ⭐ = 1.2 🌑</p><div class="deposit-packages" id="depositPackages"><div class="empty">Загружаем пакеты...</div></div><div class="deposit-custom"><div class="deposit-custom-title">СВОЯ СУММА</div><div class="deposit-custom-row"><input id="customDepositStars" type="number" inputmode="numeric" min="10" max="5000" step="1" placeholder="Например, 750 ⭐"><button type="button" onclick="buyCustomStarsAmount()">ПОПОЛНИТЬ</button></div><small>От 10 до 5000 ⭐ за один платёж · 5000 ⭐ = 6000 🌑</small></div><div class="deposit-modal-foot">Зачисление происходит автоматически только после подтверждения оплаты Telegram.</div></div></div>
+<div class="deposit-modal-backdrop" id="depositModal" onclick="if(event.target===this)closeDepositModal()"><div class="deposit-modal"><button class="bp-modal-close" onclick="closeDepositModal()">✕</button><div class="deposit-modal-title">ПОПОЛНЕНИЕ БАЛАНСА</div><p class="deposit-modal-sub">Оплата официально через Telegram Stars · 1 ⭐ = 1.2 🌑</p><div class="deposit-packages" id="depositPackages"><div class="empty">Загружаем пакеты...</div></div><div class="deposit-custom"><div class="deposit-custom-title">СВОЯ СУММА</div><div class="deposit-custom-row"><input id="customDepositStars" type="number" inputmode="numeric" min="10" max="5000" step="1" placeholder="Например, 750 ⭐"><button type="button" onclick="buyCustomStarsAmount()">ПОПОЛНИТЬ</button></div><small>От 10 до 5000 ⭐ за один платёж · 5000 ⭐ = 6000 🌑</small></div><div class="deposit-custom" style="margin-top:10px"><div class="deposit-custom-title">ВВОД ПРОМОКОДА</div><div class="deposit-custom-row"><input id="topupPromoInput" type="text" maxlength="64" placeholder="Введи промокод" autocomplete="off"><button type="button" onclick="applyTopupPromo()">ПРИМЕНИТЬ</button></div><div id="topupPromoResult" class="deposit-modal-foot">Промокод увеличит сумму зачисления после оплаты.</div></div><div class="deposit-modal-foot">Зачисление происходит автоматически только после подтверждения оплаты Telegram.</div></div></div>
 <div class="bp-modal-backdrop" id="bpModal" onclick="if(event.target===this)closeBattlePassModal()"><div class="bp-modal-window"><button class="bp-modal-close" onclick="closeBattlePassModal()">✕</button><div class="bp-modal-content" id="bpModalContent"></div></div></div>
 
 <!-- HOME -->
@@ -1527,6 +1571,14 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
     <button class="primary-btn" onclick="adminCreateStarPromo()">СОЗДАТЬ STAR-ПРОМОКОД</button>
     <div id="adminStarPromoList" class="admin-task-list"></div>
     <hr style="border:0;border-top:1px solid var(--border);margin:16px 0">
+    <h3>⭐ ПРОМОКОДЫ НА ПОПОЛНЕНИЕ TELEGRAM STARS</h3>
+    <p class="muted" style="font-size:10px">Процентный бонус начисляется сверх базовой суммы после подтверждения успешной оплаты Telegram.</p>
+    <input class="trade-input" id="adminTopupPromoCode" maxlength="64" placeholder="Код, например JAKONI5">
+    <input class="trade-input" id="adminTopupPromoPercent" type="number" min="1" max="100" step="1" placeholder="Бонус, % (например 5)">
+    <input class="trade-input" id="adminTopupPromoUses" type="number" min="1" placeholder="Количество активаций">
+    <button class="primary-btn" onclick="adminCreateTopupPromo()">СОЗДАТЬ ПРОМОКОД ПОПОЛНЕНИЯ</button>
+    <div id="adminTopupPromoList" class="admin-task-list"></div>
+    <hr style="border:0;border-top:1px solid var(--border);margin:16px 0">
     <h3>📦 ЗАЯВКИ НА ВЫВОД</h3><div id="adminWithdrawList" class="admin-task-list">Загрузка...</div>
     <hr style="border:0;border-top:1px solid var(--border);margin:18px 0">
     <h3 style="margin:0 0 8px">📢 ЦЕНТР РАССЫЛОК</h3>
@@ -1623,48 +1675,33 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
 
 
 <!-- PROFILE -->
-
 <section class="page" id="page-profile">
-
-    <div class="profile-card panel">
-        <div class="profile-avatar" id="profileAvatar">J</div>
-        <h2 id="profileName">Игрок JAKONI</h2>
-        <p id="profileId">ID: —</p>
+  <div class="profile-card profile-hero panel">
+    <div class="profile-avatar" id="profileAvatar">J</div>
+    <div class="profile-hero-info"><h2 id="profileName">Игрок JAKONI</h2><p id="profileId">ID: —</p></div>
+    <div class="profile-balance">Баланс<b><span id="profileBalance">0.00</span> 🌑</b></div>
+    <div class="profile-metrics" style="grid-column:1/-1">
+      <div class="profile-metric"><b id="profileSkinCount">0</b><small>Скинов</small></div>
+      <div class="profile-metric"><b id="profileCaseCount">0</b><small>Кейсов открыто</small></div>
+      <div class="profile-metric"><b id="profileUpgradeCount">0</b><small>Апгрейдов</small></div>
     </div>
-
-    <div class="profile-setting"><div><b>❄️ Снегопад</b><div class="muted" style="font-size:11px;margin-top:4px">Лёгкая зимняя анимация на экране</div></div><input id="snowToggle" type="checkbox" checked onchange="saveSnowSetting(this.checked)"></div>
-
-    <div class="section-title">👥 РЕФЕРАЛЬНАЯ СИСТЕМА</div>
-
-    <div class="panel" style="padding:15px">
-        <div class="small-label">ТВОЯ РЕФЕРАЛЬНАЯ ССЫЛКА</div>
-        <div class="ref-box" id="refLink">Загрузка...</div>
-
-        <button class="primary-btn" onclick="copyRef()">
-            📋 СКОПИРОВАТЬ ССЫЛКУ
-        </button>
-    </div>
-
-    <div class="section-title">📊 СТАТИСТИКА</div>
-
-    <div class="stats-grid">
-        <div class="stats-card">
-            <div class="small-label">РЕФЕРАЛЫ</div>
-            <b id="profileRefs">0</b>
-        </div>
-
-        <div class="stats-card">
-            <div class="small-label">ЗАКАЗЫ</div>
-            <b id="profileOrders">0</b>
-        </div>
-    </div>
-
-    <div class="section-title">📜 ИСТОРИЯ ОПЕРАЦИЙ</div>
-
-    <div class="panel" style="padding:13px" id="historyList">
-        <div class="empty">Пока нет операций</div>
-    </div>
-
+  </div>
+  <div class="panel profile-section-card">
+    <div class="profile-action-row"><div class="profile-action-left"><span class="profile-action-icon">🎧</span><div><b>Техподдержка</b><small>Написать в Telegram @jakonisupport</small></div></div><button class="secondary-btn" style="padding:9px 12px" onclick="openSupport()">ОТКРЫТЬ ›</button></div>
+    <div class="profile-action-row"><div class="profile-action-left"><span class="profile-action-icon">🔔</span><div><b>Оповещения в Telegram</b><small>Получать сообщения о новых заданиях JAKONI</small></div></div><input class="profile-switch" id="telegramNotifyToggle" type="checkbox" onchange="saveTelegramNotifications(this.checked)"></div>
+    <div class="profile-action-row"><div class="profile-action-left"><span class="profile-action-icon">❄️</span><div><b>Снегопад</b><small>Лёгкая зимняя анимация на экране</small></div></div><input class="profile-switch" id="snowToggle" type="checkbox" checked onchange="saveSnowSetting(this.checked)"></div>
+  </div>
+  <div class="panel profile-section-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><h3 style="margin:0">Медали и ранги</h3><small id="profileRank" class="muted">Ранг: Новичок</small></div><b id="medalCount">0 из 18</b></div>
+    <div class="medal-progress"><span id="medalProgressBar" style="width:0%"></span></div>
+    <div class="medal-grid" id="medalGrid"><div class="empty">Загружаем достижения...</div></div>
+  </div>
+  <div class="section-title">👥 РЕФЕРАЛЬНАЯ СИСТЕМА</div>
+  <div class="panel" style="padding:15px"><div class="small-label">ТВОЯ РЕФЕРАЛЬНАЯ ССЫЛКА</div><div class="ref-box" id="refLink">Загрузка...</div><button class="primary-btn" onclick="copyRef()">📋 СКОПИРОВАТЬ ССЫЛКУ</button></div>
+  <div class="section-title">📊 СТАТИСТИКА</div>
+  <div class="stats-grid"><div class="stats-card"><div class="small-label">РЕФЕРАЛЫ</div><b id="profileRefs">0</b></div><div class="stats-card"><div class="small-label">ЗАКАЗЫ</div><b id="profileOrders">0</b></div></div>
+  <div class="section-title">📜 ИСТОРИЯ ОПЕРАЦИЙ</div>
+  <div class="panel" style="padding:13px" id="historyList"><div class="empty">Пока нет операций</div></div>
 </section>
 
 </div>
@@ -1737,6 +1774,8 @@ if (tg) {
 }
 
 const INIT_DATA = tg?.initData || '';
+const JAKONI_SPLASH_STARTED = Date.now();
+setTimeout(()=>document.getElementById('jakoniSplash')?.classList.add('hide'),9000);
 
 const API_BASE = '';
 
@@ -1943,39 +1982,34 @@ document.addEventListener('click',e=>{const menu=document.getElementById('avatar
 /* =====================================================
    TELEGRAM STARS DEPOSIT
 ===================================================== */
+let appliedTopupPromo=null;
 async function openDepositModal(){
   const modal=document.getElementById('depositModal'),box=document.getElementById('depositPackages');
-  if(!modal||!box)return; modal.classList.add('show'); document.body.style.overflow='hidden';
-  box.innerHTML='<div class="empty">Загружаем пакеты...</div>';
-  try{
-    const data=await api('/api/payments/packages');
-    const min=Number(data.min_stars||10),max=Number(data.max_stars||5000);
-    const input=document.getElementById('customDepositStars');
-    if(input){input.min=min;input.max=max;input.placeholder=`От ${min} до ${max} ⭐`;}
-    box.innerHTML=(data.packages||[]).map(p=>`<button class="deposit-package" onclick="buyStarsPackage(${Number(p.stars)})"><strong>${Number(p.stars).toLocaleString('ru-RU')} ⭐</strong><span>Оплата Telegram</span><small>+${escapeHtml(p.credit)} 🌑 на баланс</small></button>`).join('');
+  if(!modal||!box)return;modal.classList.add('show');document.body.style.overflow='hidden';
+  box.innerHTML='<div class="empty">Загружаем пакеты...</div>';appliedTopupPromo=null;
+  const pi=document.getElementById('topupPromoInput');if(pi)pi.value='';
+  const pr=document.getElementById('topupPromoResult');if(pr)pr.textContent='Промокод увеличит сумму зачисления после оплаты.';
+  try{const data=await api('/api/payments/packages');const min=Number(data.min_stars||10),max=Number(data.max_stars||5000);const input=document.getElementById('customDepositStars');if(input){input.min=min;input.max=max;input.placeholder=`От ${min} до ${max} ⭐`;input.oninput=refreshTopupPromoPreview;}
+  box.innerHTML=(data.packages||[]).map(p=>`<button class="deposit-package" onclick="selectDepositPackage(${Number(p.stars)})"><strong>${Number(p.stars).toLocaleString('ru-RU')} ⭐</strong><span>Оплата Telegram</span><small>+${escapeHtml(p.credit)} 🌑 на баланс</small></button>`).join('');
   }catch(e){box.innerHTML=`<div class="empty">${escapeHtml(e.message||'Не удалось загрузить пакеты')}</div>`;}
 }
 function closeDepositModal(){const modal=document.getElementById('depositModal');if(modal)modal.classList.remove('show');document.body.style.overflow='';}
-async function buyCustomStarsAmount(){
-  const input=document.getElementById('customDepositStars');
-  const raw=String(input?.value||'').trim();
-  if(!/^\d+$/.test(raw)){notify('Введи целое количество Stars');return;}
-  const stars=Number(raw);
-  if(!Number.isSafeInteger(stars)||stars<10||stars>5000){notify('Можно пополнить от 10 до 5000 ⭐ за один раз');return;}
-  await buyStarsPackage(stars);
+async function buyCustomStarsAmount(){const raw=String(document.getElementById('customDepositStars')?.value||'').trim();if(!/^\d+$/.test(raw)){notify('Введи целое количество Stars');return;}const stars=Number(raw);if(!Number.isSafeInteger(stars)||stars<10||stars>5000){notify('Можно пополнить от 10 до 5000 ⭐ за один раз');return;}await buyStarsPackage(stars);}
+function selectDepositPackage(stars){const input=document.getElementById('customDepositStars');if(input)input.value=String(stars);refreshTopupPromoPreview();}
+async function applyTopupPromo(){
+  const code=String(document.getElementById('topupPromoInput')?.value||'').trim().toUpperCase(),stars=Number(document.getElementById('customDepositStars')?.value||0);
+  if(!code){notify('Введи промокод');return;}if(!Number.isInteger(stars)||stars<10||stars>5000){notify('Выбери пакет или введи сумму от 10 до 5000 ⭐');return;}
+  try{const r=await api('/api/payments/promo/preview','POST',{code,stars});appliedTopupPromo={code:r.code,percent:r.percent,stars};
+    document.getElementById('topupPromoInput').value=code;
+    document.getElementById('topupPromoResult').innerHTML=`<b style="color:#7ee59b">Промокод применён: +${Number(r.percent)}%</b><br>Базовое начисление: ${money(r.base_credit_cents)} 🌑<br>Бонус: +${money(r.bonus_cents)} 🌑<br><b>Итого после оплаты: ${money(r.total_credit_cents)} 🌑</b>`;
+    notify('Промокод применён');
+  }catch(e){appliedTopupPromo=null;document.getElementById('topupPromoResult').textContent=e.message;}
 }
+function refreshTopupPromoPreview(){if(appliedTopupPromo){appliedTopupPromo=null;const el=document.getElementById('topupPromoResult');if(el)el.textContent='Сумма изменилась — нажми «Применить» ещё раз.';}}
 async function buyStarsPackage(stars){
-  try{
-    const data=await api('/api/payments/create-invoice','POST',{stars});
-    if(!data.invoice_url)throw new Error('Telegram не вернул ссылку на оплату');
-    const tg=window.Telegram?.WebApp;
-    if(tg?.openInvoice){
-      tg.openInvoice(data.invoice_url, status=>{
-        if(status==='paid'){notify(`Telegram подтвердил оплату ${stars} ⭐. Обновляем баланс…`);setTimeout(()=>loadMe(),1500);setTimeout(()=>loadMe(),4000);}
-        else if(status==='failed')notify('Оплата не прошла. Средства не зачислены.');
-        else if(status==='cancelled')notify('Оплата отменена. Баланс не изменён.');
-      });
-    }else{window.open(data.invoice_url,'_blank');}
+  try{const body={stars};if(appliedTopupPromo&&Number(appliedTopupPromo.stars)===Number(stars))body.promo_code=appliedTopupPromo.code;
+    const data=await api('/api/payments/create-invoice','POST',body);if(!data.invoice_url)throw new Error('Telegram не вернул ссылку на оплату');
+    const tg=window.Telegram?.WebApp;if(tg?.openInvoice){tg.openInvoice(data.invoice_url,status=>{if(status==='paid'){notify(`Telegram подтвердил оплату ${stars} ⭐. Обновляем баланс…`);setTimeout(()=>loadMe(),1500);setTimeout(()=>loadMe(),4000);}else if(status==='failed')notify('Оплата не прошла. Средства не зачислены.');else if(status==='cancelled')notify('Оплата отменена. Баланс не изменён.');});}else{window.open(data.invoice_url,'_blank');}
     closeDepositModal();
   }catch(e){notify(e.message||'Не удалось создать счёт');}
 }
@@ -2055,6 +2089,20 @@ function applySnow(enabled){
     const count=18;
     for(let i=0;i<count;i++){const flake=document.createElement('span');flake.className='snowflake';flake.textContent=Math.random()>.5?'❄':'✧';flake.style.left=(Math.random()*100)+'%';flake.style.fontSize=(8+Math.random()*9)+'px';flake.style.opacity=(.16+Math.random()*.28).toFixed(2);flake.style.animationDuration=(13+Math.random()*17)+'s';flake.style.animationDelay=(-Math.random()*25)+'s';flake.style.setProperty('--drift',(Math.random()*70-35)+'px');layer.appendChild(flake);}
 }
+
+function renderProfileMedals(data){
+  const el=document.getElementById('medalGrid');if(!el)return;
+  el.innerHTML=(data.groups||[]).map(g=>`<div class="medal-group"><div class="medal-group-head"><span>${escapeHtml(g.icon)} ${escapeHtml(g.title)}</span><span>${(g.items||[]).filter(x=>x.unlocked).length} из 3</span></div><div class="medal-items">${(g.items||[]).map(x=>`<div class="medal-item ${x.unlocked?'unlocked':''}"><div class="medal-icon">${escapeHtml(g.icon)}</div><small>${escapeHtml(x.title)}</small><small>${x.unlocked?'ПОЛУЧЕНО':`от ${Number(x.threshold).toLocaleString('ru-RU')}`}</small></div>`).join('')}</div></div>`).join('')||'<div class="empty">Достижения пока не рассчитаны</div>';
+  const rank=document.getElementById('profileRank');if(rank)rank.textContent='Ранг: '+(data.rank||'Новичок');
+  const count=document.getElementById('medalCount');if(count)count.textContent=`${data.unlocked||0} из ${data.total||18}`;
+  const bar=document.getElementById('medalProgressBar');if(bar)bar.style.width=`${Math.min(100,100*(data.unlocked||0)/(data.total||18))}%`;
+}
+function openSupport(){const url='https://t.me/jakonisupport';if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,'_blank');}
+async function saveTelegramNotifications(enabled){
+  try{const r=await api('/api/settings/telegram-notifications','POST',{enabled});notify(r.message|| (enabled?'Оповещения включены':'Оповещения выключены'));}
+  catch(e){const el=document.getElementById('telegramNotifyToggle');if(el)el.checked=!enabled;notify(e.message||'Не удалось сохранить настройку');}
+}
+
 async function saveSnowSetting(enabled){
     applySnow(enabled);
     try{await api('/api/settings/snow','POST',{enabled});if(profile)profile.snow_enabled=enabled;}catch(e){notify(e.message);}
@@ -2065,14 +2113,14 @@ async function loadMe() {
     try {
 
         profile = await api('/api/me');
-        const snowToggle=document.getElementById('snowToggle');if(snowToggle)snowToggle.checked=profile.snow_enabled!==false;applySnow(profile.snow_enabled!==false);
+        const snowToggle=document.getElementById('snowToggle');if(snowToggle)snowToggle.checked=profile.snow_enabled!==false;applySnow(profile.snow_enabled!==false);const notifyToggle=document.getElementById('telegramNotifyToggle');if(notifyToggle)notifyToggle.checked=!!profile.telegram_notifications;const pbal=document.getElementById('profileBalance');if(pbal)pbal.textContent=money(profile.balance_cents);renderProfileMedals(profile.medals||{groups:[],unlocked:0,total:18});
         const avatarAdmin=document.getElementById('avatarAdminButton');
         if(avatarAdmin) avatarAdmin.style.display=profile.is_admin?'block':'none';
         const adminTasks=document.getElementById('adminTasksPanel');
         const adminRace=document.getElementById('adminRacePanel');
         if(adminTasks) adminTasks.style.display=profile.is_admin?'block':'none';
         if(adminRace) adminRace.style.display=profile.is_admin?'block':'none';
-        if(profile.is_admin) loadBroadcastHistory();
+        if(profile.is_admin) { loadBroadcastHistory(); loadAdminTopupPromos(); }
 
         const headerBalance=document.getElementById('headerBalance');
         if(headerBalance) headerBalance.textContent=money(profile.balance_cents);
@@ -2094,6 +2142,9 @@ async function loadMe() {
 
         document.getElementById('profileId').textContent =
             'ID: ' + profile.id;
+        const skinCount=document.getElementById('profileSkinCount');if(skinCount)skinCount.textContent=profile.skin_count||0;
+        const caseCount=document.getElementById('profileCaseCount');if(caseCount)caseCount.textContent=profile.opened_cases||0;
+        const upgradeCount=document.getElementById('profileUpgradeCount');if(upgradeCount)upgradeCount.textContent=profile.upgrade_count||0;
 
         const initial = (
             profile.name || 'J'
@@ -3036,6 +3087,18 @@ async function adminCreateStarPromo(){
   await api('/api/admin/star-promocodes','POST',{code,amount,max_uses});notify('Star-промокод создан');document.getElementById('adminStarPromoCode').value='';await loadAdminStarPromos();}
   catch(e){notify(e.message);}
 }
+
+async function adminCreateTopupPromo(){
+  try{const code=document.getElementById('adminTopupPromoCode').value.trim().toUpperCase(),percent=Number(document.getElementById('adminTopupPromoPercent').value),max_uses=Number(document.getElementById('adminTopupPromoUses').value);
+  await api('/api/admin/topup-promocodes','POST',{code,percent,max_uses});
+  document.getElementById('adminTopupPromoCode').value='';document.getElementById('adminTopupPromoPercent').value='';document.getElementById('adminTopupPromoUses').value='';
+  await loadAdminTopupPromos();notify('Промокод на пополнение создан');}catch(e){notify(e.message);}
+}
+async function loadAdminTopupPromos(){
+  const el=document.getElementById('adminTopupPromoList');if(!el||!profile?.is_admin)return;
+  try{const d=await api('/api/admin/topup-promocodes');el.innerHTML=(d.promocodes||[]).map(p=>`<div class="admin-task-row"><div><b>${escapeHtml(p.code)} · +${p.percent}%</b><small>${p.uses}/${p.max_uses} активаций · ${p.active?'Активен':'Отключён'}</small></div><div class="admin-task-actions"><button onclick="toggleTopupPromo(${p.id},${p.active})">${p.active?'ВЫКЛ':'ВКЛ'}</button></div></div>`).join('')||'<div class="muted">Промокодов на пополнение пока нет.</div>';}catch(e){el.textContent=e.message;}
+}
+async function toggleTopupPromo(id,active){try{await api('/api/admin/topup-promocodes/'+id,'PATCH',{active:!active});await loadAdminTopupPromos();notify('Статус промокода изменён');}catch(e){notify(e.message);}}
 async function loadAdminStarPromos(){const el=document.getElementById('adminStarPromoList');if(!el||!profile?.is_admin)return;try{const d=await api('/api/admin/star-promocodes');el.innerHTML=d.promocodes.map(p=>`<div class="admin-task-row"><b>${escapeHtml(p.code)}</b><small>${money(p.reward_cents)} 🌑 · ${p.uses}/${p.max_uses}</small></div>`).join('')||'Промокодов пока нет';}catch(e){el.textContent=e.message;}}
 async function loadAdminWithdrawals(){const el=document.getElementById('adminWithdrawList');if(!el||!profile?.is_admin)return;try{const d=await api('/api/admin/withdrawals');el.innerHTML=d.items.map(x=>`<div class="admin-task-row"><div><b>${escapeHtml(x.name)}</b><small>${escapeHtml(x.user_name)} · ID ${x.user_id} · ${money(x.value_cents)} 🌑<br><a href="${escapeHtml(x.trade_url)}" target="_blank">Steam Trade URL</a></small></div><div class="admin-task-actions"><button onclick="reviewWithdrawal(${x.id},'approve')">ОДОБРИТЬ</button><button onclick="reviewWithdrawal(${x.id},'reject')">ОТКЛОНИТЬ</button></div></div>`).join('')||'Новых заявок нет';}catch(e){el.textContent=e.message;}}
 async function reviewWithdrawal(id,action){if(!confirm(action==='approve'?'Подтвердить заявку? Предмет нужно будет отправить вручную в Steam.':'Отклонить заявку и вернуть предмет в инвентарь?'))return;try{await api('/api/admin/withdrawals/'+id,'POST',{action});notify('Заявка обработана');await loadAdminWithdrawals();await loadInventory();}catch(e){notify(e.message);}}
@@ -3215,6 +3278,7 @@ async function init() {
     await loadFeed();
 
     await presence();
+    const splash=document.getElementById('jakoniSplash');const splashCaption=document.getElementById('splashCaption');if(splashCaption)splashCaption.textContent='JAKONI UP готов!';if(splash)setTimeout(()=>splash.classList.add('hide'),Math.max(350,2200-(Date.now()-JAKONI_SPLASH_STARTED)));
 
     setInterval(loadFeed, 10000);
 
