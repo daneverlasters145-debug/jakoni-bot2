@@ -1350,6 +1350,14 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
 .profile-switch:checked{background:#347fff}.profile-switch:checked:before{left:22px}
 @media(max-width:390px){.profile-hero{grid-template-columns:54px minmax(0,1fr)}.profile-avatar{width:54px;height:54px}.profile-balance{grid-column:1/-1;text-align:left}.medal-grid{gap:6px}.medal-group{padding:8px}}
 
+
+/* Унифицированное центрирование крестиков во всех модальных окнах */
+.bp-modal-close,.exchange-close,.race-skin-close,.modal-close,.close-btn{
+  display:grid !important; place-items:center !important; text-align:center !important;
+  padding:0 !important; line-height:1 !important; flex:0 0 auto;
+  font-family:Arial,sans-serif; transform:none !important;
+}
+
 </style>
 </head>
 
@@ -1420,6 +1428,12 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
     <div style="margin:8px 0 18px">
         <div class="live-head"><div class="live-title">🔴 LIVE DROP</div><div class="live-badge">В РЕАЛЬНОМ ВРЕМЕНИ</div></div>
         <div class="live-feed" id="liveFeed"><div class="empty">Загружаем последние дропы...</div></div>
+        <div id="topupPromoBanner" class="panel" style="margin-top:12px;padding:13px;border:1px solid #48b9ef;border-radius:16px;background:linear-gradient(120deg,#102b45,#25183a)">
+          <div style="font-weight:900;color:#9be4ff">🎁 ПРОМОКОД НА ПОПОЛНЕНИЕ · +11%</div>
+          <div style="font-size:11px;color:var(--muted);margin:5px 0 9px">Активируй при пополнении Telegram Stars. Каждый пользователь может применить код один раз.</div>
+          <div style="display:flex;align-items:center;gap:8px"><b id="topupPromoCurrentCode" style="font-size:16px;letter-spacing:1px">ЗАГРУЗКА...</b><button class="secondary-btn" style="padding:8px 12px" onclick="copyCurrentTopupPromo()">КОПИРОВАТЬ</button></div>
+          <small id="topupPromoCountdown" class="muted">Код автоматически обновляется каждые 12 часов</small>
+        </div>
     </div>
 
     <div class="hero">
@@ -1503,6 +1517,11 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
             <div class="upgrade-panel-title">🎯 CS2 · <span id="upgradeCatalogCount">0/500</span></div>
             <select class="trade-input" style="margin:0 0 8px;padding:8px" id="targetSort" onchange="sortUpgradeLists()"><option value="asc">Дешевле → дороже</option><option value="desc">Дороже → дешевле</option></select>
             <select class="trade-input" style="margin:0 0 8px;padding:8px" id="targetCategory" onchange="renderTargets()"><option value="all">Все виды оружия</option></select>
+            <div class="upgrade-chance-presets" style="display:flex;gap:6px;margin:2px 0 9px">
+              <button type="button" class="secondary-btn" onclick="chooseUpgradeChance(10)">10%</button>
+              <button type="button" class="secondary-btn" onclick="chooseUpgradeChance(25)">25%</button>
+              <button type="button" class="secondary-btn" onclick="chooseUpgradeChance(50)">50%</button>
+            </div>
             <div class="upgrade-list" id="upgradeTargets"><div class="empty">Загружаем каталог Steam...</div></div>
         </div>
     </div>
@@ -1514,12 +1533,12 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
 <section class="page" id="page-contracts">
   <div class="upgrade-banner"><h2>📜 КОНТРАКТЫ</h2><p>ОБЪЕДИНИ ОТ 3 ДО 10 СКИНОВ И ПОЛУЧИ ОДИН НОВЫЙ ПРЕДМЕТ.</p></div>
   <div class="contract-mode-grid" id="contractModeGrid">
-    <button type="button" class="contract-mode active" data-mode="standard" onclick="selectContractMode('standard')"><b>⚖️ СТАНДАРТ</b><strong>0.60x – 1.20x</strong><small>Плавный случайный результат · сумма до 1 666 🌑</small></button>
-    <button type="button" class="contract-mode" data-mode="x5" onclick="selectContractMode('x5')"><b>🔥 РИСК x5</b><strong>0.5% — x5</strong><small>99.5% — возврат 0.5x · сумма до 400 🌑</small></button>
-    <button type="button" class="contract-mode" data-mode="x10" onclick="selectContractMode('x10')"><b>💎 РИСК x10</b><strong>0.5% — x10</strong><small>99.5% — возврат 0.5x · сумма до 200 🌑</small></button>
+    <button type="button" class="contract-mode active" data-mode="standard" onclick="selectContractMode('standard')"><b>⚖️ СТАНДАРТ</b><strong>80% · 0.5–0.8x</strong><small>19% · 1.1–1.5x · 1% · 0.9–1.0x</small></button>
+    <button type="button" class="contract-mode" data-mode="x5" onclick="selectContractMode('x5')"><b>🔥 РИСК x5</b><strong>80% · 0.5–0.8x</strong><small>19% · 1.1–1.5x · 1% · 0.9–1.0x</small></button>
+    <button type="button" class="contract-mode" data-mode="x10" onclick="selectContractMode('x10')"><b>💎 РИСК x10</b><strong>80% · 0.5–0.8x</strong><small>19% · 1.1–1.5x · 1% · 0.9–1.0x</small></button>
   </div>
   <div class="contract-summary panel"><div><small>ВЫБРАНО</small><b id="contractCount">0 / 10</b></div><div><small>СУММА КОНТРАКТА</small><b id="contractTotal">0.00 🌑</b></div></div>
-  <div class="contract-hint">Выбери от 3 до 10 доступных предметов. В режимах x5 и x10 сервер использует ровно два исхода: 99.5% — x0.5 или 0.5% — максимальный множитель.</div>
+  <div class="contract-hint">Выбери от 3 до 10 доступных предметов. Шансы для всех режимов: 80% — 0.5–0.8x, 19% — 1.1–1.5x, 1% — 0.9–1.0x. Итоговый предмет выбирается из каталога по ближайшей рыночной цене.</div>
   <div id="contractInventory" class="contract-grid"><div class="empty">Загружаем твои скины...</div></div>
   <button class="primary-btn contract-create" id="createContractBtn" onclick="createContract()" disabled>СОБРАТЬ КОНТРАКТ · 3–10 СКИНОВ</button>
   <div id="contractResult" class="contract-result" style="display:none"></div>
@@ -2363,6 +2382,7 @@ function closeResult() {
 
 async function loadFeed() {
 
+    loadCurrentTopupPromo();
     try {
 
         const data = await api('/api/live');
@@ -2389,6 +2409,19 @@ async function loadFeed() {
     } catch(e) {}
 }
 
+
+
+let currentTopupPromoCode='';
+let topupPromoExpiresAt=0;
+async function loadCurrentTopupPromo(){
+  const codeEl=document.getElementById('topupPromoCurrentCode');if(!codeEl)return;
+  try{const d=await api('/api/topup-promo/current');currentTopupPromoCode=String(d.code||'');topupPromoExpiresAt=Number(d.expires_at||0);codeEl.textContent=currentTopupPromoCode||'НЕДОСТУПЕН';updateTopupPromoCountdown();}
+  catch(e){codeEl.textContent='ВРЕМЕННО НЕДОСТУПЕН';}
+}
+function updateTopupPromoCountdown(){const el=document.getElementById('topupPromoCountdown');if(!el||!topupPromoExpiresAt)return;const sec=Math.max(0,Math.floor(topupPromoExpiresAt-Date.now()/1000));el.textContent=`Обновление через ${Math.floor(sec/3600)} ч ${Math.floor((sec%3600)/60)} мин`;
+  if(sec===0)loadCurrentTopupPromo();}
+async function copyCurrentTopupPromo(){if(!currentTopupPromoCode)return;try{await navigator.clipboard.writeText(currentTopupPromoCode);notify('Промокод скопирован');}catch(e){const input=document.createElement('textarea');input.value=currentTopupPromoCode;document.body.appendChild(input);input.select();document.execCommand('copy');input.remove();notify('Промокод скопирован');}}
+if(!window._topupPromoTicker)window._topupPromoTicker=setInterval(updateTopupPromoCountdown,60000);
 
 async function presence() {
 
@@ -2700,6 +2733,21 @@ function selectSource(id) {
     updateChance();
 }
 
+
+function chooseUpgradeChance(percent){
+  if(!selectedSource){notify('Сначала выбери свой скин');return;}
+  const sourceValue=Number(selectedSource.value_cents||0);
+  const desired=Number(percent);
+  const candidates=targets.filter(x=>Number(x.value_cents)>sourceValue);
+  if(!candidates.length){notify('Нет подходящих целей дороже выбранного предмета');return;}
+  const ranked=candidates.map(x=>({...x,_chance:sourceValue*0.70/Number(x.value_cents)*100}))
+    .sort((a,b)=>Math.abs(a._chance-desired)-Math.abs(b._chance-desired));
+  const chosen=ranked[0];
+  if(Math.abs(chosen._chance-desired)>2)notify(`Ближайший доступный шанс: ${chosen._chance.toFixed(1)}% (допуск каталога больше 2%)`);
+  selectedTarget=targets.find(x=>x.name===chosen.name)||chosen;
+  renderTargets();updateChance();
+  document.getElementById('upgradeTargets')?.scrollTo({top:0,behavior:'smooth'});
+}
 
 function selectTargetFromElement(el) {
     const name = el?.dataset?.target || '';
