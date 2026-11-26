@@ -31,7 +31,9 @@ BOT_USERNAME = os.getenv(
 TELEGRAM_WEBHOOK_SECRET = os.getenv('TELEGRAM_WEBHOOK_SECRET', '').strip()
 TELEGRAM_STAR_RATE_NUM = 12  # 1 Telegram Star = 1.2 internal 🌑
 TELEGRAM_STAR_RATE_DEN = 10
-TELEGRAM_STAR_PACKAGES = (50, 100, 250, 500, 1000)
+TELEGRAM_STAR_PACKAGES = (50, 100, 250, 500, 1000, 2500, 5000)
+TELEGRAM_STAR_MIN_DEPOSIT = 10
+TELEGRAM_STAR_MAX_DEPOSIT = 5000
 
 BASE_DIR = Path(__file__).parent
 WEB_DIR = BASE_DIR / 'webapp'
@@ -1591,7 +1593,7 @@ async def telegram_bot_api(method, payload):
 
 @app.get('/api/payments/packages')
 async def star_payment_packages(user=Depends(authorized_user)):
-    return {'rate': '1 Telegram Star = 1.2 🌑', 'packages': [
+    return {'rate': '1 Telegram Star = 1.2 🌑', 'min_stars': TELEGRAM_STAR_MIN_DEPOSIT, 'max_stars': TELEGRAM_STAR_MAX_DEPOSIT, 'packages': [
         {'stars': n, 'credit_cents': n * TELEGRAM_STAR_RATE_NUM * 10,
          'credit': f'{n * TELEGRAM_STAR_RATE_NUM / TELEGRAM_STAR_RATE_DEN:.0f}'}
         for n in TELEGRAM_STAR_PACKAGES
@@ -1601,12 +1603,17 @@ async def star_payment_packages(user=Depends(authorized_user)):
 @app.post('/api/payments/create-invoice')
 async def create_star_invoice(payload: dict, user=Depends(authorized_user)):
     uid = int(user['id'])
+    raw_stars = payload.get('stars', 0)
     try:
-        stars = int(payload.get('stars', 0))
+        if isinstance(raw_stars, bool) or str(raw_stars).strip() == '':
+            raise ValueError
+        stars = int(raw_stars)
+        if str(raw_stars).strip() not in (str(stars), f'+{stars}'):
+            raise ValueError
     except (TypeError, ValueError):
-        raise HTTPException(400, 'Некорректный пакет пополнения')
-    if stars not in TELEGRAM_STAR_PACKAGES:
-        raise HTTPException(400, 'Выбери один из доступных пакетов Telegram Stars')
+        raise HTTPException(400, 'Введи целое количество Telegram Stars')
+    if stars < TELEGRAM_STAR_MIN_DEPOSIT or stars > TELEGRAM_STAR_MAX_DEPOSIT:
+        raise HTTPException(400, f'Сумма должна быть от {TELEGRAM_STAR_MIN_DEPOSIT} до {TELEGRAM_STAR_MAX_DEPOSIT} ⭐')
     credit_cents = stars * TELEGRAM_STAR_RATE_NUM * 10
     invoice_payload = f'jakoni-stars:{uid}:{stars}:{secrets.token_urlsafe(18)}'
     async with aiosqlite.connect(DB_PATH) as con:
@@ -1682,7 +1689,7 @@ async def process_star_pre_checkout(query):
         uid = int(sender.get('id', 0)); stars = int(query.get('total_amount', 0))
     except (TypeError, ValueError):
         return
-    valid = query.get('currency') == 'XTR'
+    valid = (query.get('currency') == 'XTR' and TELEGRAM_STAR_MIN_DEPOSIT <= stars <= TELEGRAM_STAR_MAX_DEPOSIT)
     async with aiosqlite.connect(DB_PATH) as con:
         cur = await con.execute("SELECT 1 FROM star_payments WHERE payload=? AND user_id=? AND stars=? AND status='pending'", (payload, uid, stars))
         valid = valid and bool(await cur.fetchone())
