@@ -1226,6 +1226,8 @@ async def startup():
         settings_columns = {row[1] for row in await cur.fetchall()}
         if 'snow_enabled' not in settings_columns:
             await con.execute('ALTER TABLE user_settings ADD COLUMN snow_enabled INTEGER NOT NULL DEFAULT 1')
+        if 'telegram_notifications' not in settings_columns:
+            await con.execute('ALTER TABLE user_settings ADD COLUMN telegram_notifications INTEGER NOT NULL DEFAULT 0')
 
         await con.execute('CREATE TABLE IF NOT EXISTS withdraw_limits (user_id INTEGER PRIMARY KEY, last_requested_at REAL NOT NULL)')
         await con.execute("CREATE TABLE IF NOT EXISTS economy_events (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, event_type TEXT NOT NULL, amount_cents INTEGER NOT NULL DEFAULT 0, details_json TEXT NOT NULL DEFAULT '{}', created_at REAL NOT NULL)")
@@ -1461,12 +1463,82 @@ async def index():
 # USER PROFILE
 # =========================================================
 
+
+async def ensure_profile_progress_schema(con):
+    await con.execute("""CREATE TABLE IF NOT EXISTS app_profile_daily_visits (
+        user_id INTEGER NOT NULL, visit_date TEXT NOT NULL,
+        PRIMARY KEY(user_id, visit_date))""")
+    await con.execute("""CREATE TABLE IF NOT EXISTS app_topup_promos (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        code TEXT NOT NULL UNIQUE,
+        percent INTEGER NOT NULL,
+        max_uses INTEGER NOT NULL,
+        uses INTEGER NOT NULL DEFAULT 0,
+        active INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
+    await con.execute("""CREATE TABLE IF NOT EXISTS app_topup_promo_redemptions (
+        promo_id INTEGER NOT NULL, user_id INTEGER NOT NULL,
+        payment_payload TEXT NOT NULL UNIQUE,
+        bonus_cents INTEGER NOT NULL DEFAULT 0,
+        redeemed_at REAL NOT NULL,
+        PRIMARY KEY(promo_id,user_id))""")
+    cur = await con.execute("PRAGMA table_info(star_payments)")
+    cols = {r[1] for r in await cur.fetchall()}
+    for col, definition in (
+        ('base_credit_cents', "INTEGER NOT NULL DEFAULT 0"),
+        ('promo_id', "INTEGER NOT NULL DEFAULT 0"),
+        ('promo_code', "TEXT NOT NULL DEFAULT ''"),
+        ('promo_bonus_cents', "INTEGER NOT NULL DEFAULT 0"),
+    ):
+        if col not in cols:
+            await con.execute(f"ALTER TABLE star_payments ADD COLUMN {col} {definition}")
+
+
+async def get_profile_medals(con, uid):
+    await ensure_task_schema(con)
+    # Counters are based on actual persisted activity, not client-side clicks.
+    async def count(sql, args=(uid,)):
+        cur = await con.execute(sql, args)
+        row = await cur.fetchone()
+        return int(row[0] or 0)
+
+    cases = await count("SELECT COUNT(*) FROM game_actions WHERE user_id=? AND game IN ('case','promo_case')")
+    upgrades = await count("SELECT COUNT(*) FROM game_actions WHERE user_id=? AND game='upgrade'")
+    contracts = await count("SELECT COUNT(*) FROM game_actions WHERE user_id=? AND game='contract'")
+    tasks = await count("SELECT COUNT(*) FROM task_claims WHERE user_id=?")
+    referrals = await count("SELECT COUNT(*) FROM users WHERE referrer_id=?", (uid,))
+    today = time.strftime('%Y-%m-%d', time.gmtime())
+    await con.execute("INSERT OR IGNORE INTO app_profile_daily_visits(user_id,visit_date) VALUES(?,?)", (uid,today))
+    visits = await count("SELECT COUNT(*) FROM app_profile_daily_visits WHERE user_id=?")
+    groups = [
+        ('Кейсы', '🎁', cases, [(1,'Первый дроп'),(25,'Ловец дропа'),(100,'Мастер кейсов')]),
+        ('Апгрейды', '⚡', upgrades, [(1,'Первый апгрейд'),(25,'На подъёме'),(100,'На высоте')]),
+        ('Контракты', '📜', contracts, [(1,'Первый контракт'),(25,'Мастер сборки'),(100,'Мастер цеха')]),
+        ('Календарь', '📅', visits, [(1,'Первый визит'),(7,'Частый гость'),(30,'Свой игрок')]),
+        ('Задания', '☑️', tasks, [(1,'Отличник'),(25,'Успешный старт'),(100,'Мастер заданий')]),
+        ('Друзья', '👥', referrals, [(1,'Первый друг'),(5,'Своя команда'),(20,'Круг друзей')]),
+    ]
+    result=[]
+    unlocked=0
+    for title, icon, value, levels in groups:
+        items=[]
+        for threshold,label in levels:
+            done=value>=threshold
+            unlocked += int(done)
+            items.append({'title':label,'threshold':threshold,'unlocked':done})
+        result.append({'title':title,'icon':icon,'count':value,'items':items})
+    rank = ('Новичок' if unlocked < 3 else 'Боец' if unlocked < 7 else 'Ветеран' if unlocked < 12 else 'Элита' if unlocked < 16 else 'Легенда')
+    return {'groups':result,'unlocked':unlocked,'total':18,'rank':rank}
+
+
 @app.get('/api/me')
 async def me(user=Depends(authorized_user)):
     uid = int(user['id'])
 
     async with aiosqlite.connect(DB_PATH) as con:
         await touch_app_user_profile(con, user)
+        await ensure_profile_progress_schema(con)
+        medals = await get_profile_medals(con, uid)
         await con.commit()
 
         cur = await con.execute(
@@ -1542,6 +1614,8 @@ async def me(user=Depends(authorized_user)):
         )
 
         st = await cur.fetchone()
+        cur = await con.execute('SELECT telegram_notifications FROM user_settings WHERE user_id=?', (uid,))
+        notify_row = await cur.fetchone()
 
     return {
         'id': uid,
@@ -1556,6 +1630,8 @@ async def me(user=Depends(authorized_user)):
         'orders': orders,
         'steam_trade_url': st[0] if st else '',
         'snow_enabled': bool(st[1]) if st and len(st)>1 else True,
+        'telegram_notifications': bool(notify_row[0]) if notify_row else False,
+        'medals': medals,
         'referral_link': (
             f'https://t.me/{BOT_USERNAME}?start={uid}'
             if BOT_USERNAME else ''
@@ -1600,6 +1676,83 @@ async def star_payment_packages(user=Depends(authorized_user)):
     ]}
 
 
+
+@app.post('/api/payments/promo/preview')
+async def preview_topup_promo(payload:dict, user=Depends(authorized_user)):
+    uid=int(user['id'])
+    code=str(payload.get('code','')).strip().upper()
+    raw_stars=payload.get('stars',0)
+    try:
+        stars=int(raw_stars)
+        if isinstance(raw_stars,bool) or str(raw_stars).strip() not in (str(stars),f'+{stars}'):
+            raise ValueError
+    except (TypeError,ValueError):
+        raise HTTPException(400,'Сначала укажи целое количество Stars')
+    if not TELEGRAM_STAR_MIN_DEPOSIT <= stars <= TELEGRAM_STAR_MAX_DEPOSIT:
+        raise HTTPException(400,f'Сумма должна быть от {TELEGRAM_STAR_MIN_DEPOSIT} до {TELEGRAM_STAR_MAX_DEPOSIT} ⭐')
+    if not re.fullmatch(r'[A-Z0-9_-]{3,64}',code):
+        raise HTTPException(400,'Проверь промокод')
+    base=stars * TELEGRAM_STAR_RATE_NUM * 10
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_profile_progress_schema(con)
+        cur=await con.execute("SELECT id,percent,max_uses,uses FROM app_topup_promos WHERE code=? AND active=1",(code,))
+        row=await cur.fetchone()
+        if not row: raise HTTPException(404,'Промокод не найден или отключён')
+        if int(row[3])>=int(row[2]): raise HTTPException(409,'Лимит активаций промокода исчерпан')
+        cur=await con.execute("SELECT 1 FROM app_topup_promo_redemptions WHERE promo_id=? AND user_id=?",(row[0],uid))
+        if await cur.fetchone(): raise HTTPException(409,'Ты уже использовал этот промокод')
+        percent=int(row[1])
+    bonus=(base*percent)//100
+    return {'ok':True,'code':code,'percent':percent,'base_credit_cents':base,
+            'bonus_cents':bonus,'total_credit_cents':base+bonus,
+            'total_credit':f'{(base+bonus)/100:.2f}'}
+
+
+@app.get('/api/admin/topup-promocodes')
+async def admin_topup_promocodes(user=Depends(authorized_user)):
+    require_admin(user)
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_profile_progress_schema(con)
+        cur=await con.execute("SELECT id,code,percent,max_uses,uses,active FROM app_topup_promos ORDER BY id DESC")
+        rows=await cur.fetchall()
+    return {'promocodes':[{'id':r[0],'code':r[1],'percent':r[2],'max_uses':r[3],'uses':r[4],'active':bool(r[5])} for r in rows]}
+
+
+@app.post('/api/admin/topup-promocodes')
+async def admin_create_topup_promocode(payload:dict,user=Depends(authorized_user)):
+    require_admin(user)
+    code=str(payload.get('code','')).strip().upper()
+    try:
+        percent=int(payload.get('percent',0)); uses=int(payload.get('max_uses',0))
+    except (TypeError,ValueError):
+        raise HTTPException(400,'Проверь процент и лимит активаций')
+    if not re.fullmatch(r'[A-Z0-9_-]{3,64}',code):
+        raise HTTPException(400,'Код: A-Z, 0-9, _ или -, от 3 до 64 символов')
+    if not 1 <= percent <= 100 or not 1 <= uses <= 1000000:
+        raise HTTPException(400,'Процент должен быть 1–100%, лимит — 1–1 000 000')
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_profile_progress_schema(con)
+        try:
+            await con.execute("INSERT INTO app_topup_promos(code,percent,max_uses) VALUES(?,?,?)",(code,percent,uses))
+            await con.commit()
+        except aiosqlite.IntegrityError:
+            await con.rollback()
+            raise HTTPException(409,'Такой промокод уже существует')
+    return {'ok':True,'code':code,'percent':percent}
+
+
+@app.patch('/api/admin/topup-promocodes/{promo_id}')
+async def admin_toggle_topup_promocode(promo_id:int,payload:dict,user=Depends(authorized_user)):
+    require_admin(user)
+    active=1 if payload.get('active',False) else 0
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_profile_progress_schema(con)
+        cur=await con.execute("UPDATE app_topup_promos SET active=? WHERE id=?",(active,promo_id))
+        await con.commit()
+    if cur.rowcount != 1: raise HTTPException(404,'Промокод не найден')
+    return {'ok':True}
+
+
 @app.post('/api/payments/create-invoice')
 async def create_star_invoice(payload: dict, user=Depends(authorized_user)):
     uid = int(user['id'])
@@ -1614,16 +1767,38 @@ async def create_star_invoice(payload: dict, user=Depends(authorized_user)):
         raise HTTPException(400, 'Введи целое количество Telegram Stars')
     if stars < TELEGRAM_STAR_MIN_DEPOSIT or stars > TELEGRAM_STAR_MAX_DEPOSIT:
         raise HTTPException(400, f'Сумма должна быть от {TELEGRAM_STAR_MIN_DEPOSIT} до {TELEGRAM_STAR_MAX_DEPOSIT} ⭐')
-    credit_cents = stars * TELEGRAM_STAR_RATE_NUM * 10
+    base_credit_cents = stars * TELEGRAM_STAR_RATE_NUM * 10
+    promo_code = str(payload.get('promo_code','') or '').strip().upper()
+    promo_id = 0
+    promo_bonus_cents = 0
+    credit_cents = base_credit_cents
     invoice_payload = f'jakoni-stars:{uid}:{stars}:{secrets.token_urlsafe(18)}'
     async with aiosqlite.connect(DB_PATH) as con:
-        await con.execute('''INSERT INTO star_payments(payload,user_id,stars,credit_cents,status,created_at)
-            VALUES(?,?,?,?, 'pending', ?)''', (invoice_payload, uid, stars, credit_cents, time.time()))
+        await ensure_profile_progress_schema(con)
+        if promo_code:
+            await con.execute('BEGIN IMMEDIATE')
+            cur=await con.execute("SELECT id,percent,max_uses,uses FROM app_topup_promos WHERE code=? AND active=1",(promo_code,))
+            promo=await cur.fetchone()
+            if not promo: raise HTTPException(404,'Промокод не найден или отключён')
+            cur=await con.execute("SELECT COUNT(*) FROM star_payments WHERE promo_id=? AND status='pending' AND created_at>?",(promo[0],time.time()-1800))
+            pending_count=int((await cur.fetchone())[0] or 0)
+            if int(promo[3])+pending_count>=int(promo[2]): raise HTTPException(409,'Лимит активаций промокода исчерпан или все активации заняты')
+            cur=await con.execute("SELECT 1 FROM star_payments WHERE promo_id=? AND user_id=? AND status='pending' AND created_at>?",(promo[0],uid,time.time()-1800))
+            if await cur.fetchone(): raise HTTPException(409,'У тебя уже есть неоплаченный счёт с этим промокодом')
+            cur=await con.execute("SELECT 1 FROM app_topup_promo_redemptions WHERE promo_id=? AND user_id=?",(promo[0],uid))
+            if await cur.fetchone(): raise HTTPException(409,'Ты уже использовал этот промокод')
+            promo_id=int(promo[0])
+            promo_bonus_cents=(base_credit_cents*int(promo[1]))//100
+            credit_cents += promo_bonus_cents
+        await con.execute('''INSERT INTO star_payments(payload,user_id,stars,credit_cents,status,created_at,
+            base_credit_cents,promo_id,promo_code,promo_bonus_cents)
+            VALUES(?,?,?,?, 'pending', ?,?,?,?,?)''',
+            (invoice_payload, uid, stars, credit_cents, time.time(), base_credit_cents, promo_id, promo_code, promo_bonus_cents))
         await con.commit()
     try:
         link = await telegram_bot_api('createInvoiceLink', {
             'title': f'Пополнение JAKONI UP · {stars} ⭐',
-            'description': f'Зачисление {stars * TELEGRAM_STAR_RATE_NUM / TELEGRAM_STAR_RATE_DEN:.0f} 🌑 на игровой баланс. Курс: 1 ⭐ = 1.2 🌑.',
+            'description': f'Зачисление {credit_cents / 100:.2f} 🌑 на игровой баланс (включая бонус промокода).',
             'payload': invoice_payload,
             'provider_token': '',
             'currency': 'XTR',
@@ -2877,6 +3052,19 @@ class TradeLink(BaseModel):
     url: str
 
 
+
+@app.post('/api/settings/telegram-notifications')
+async def set_telegram_notifications(payload:dict, user=Depends(authorized_user)):
+    uid=int(user['id'])
+    enabled=bool(payload.get('enabled', False))
+    async with aiosqlite.connect(DB_PATH) as con:
+        await con.execute("""INSERT OR IGNORE INTO user_settings(user_id,steam_trade_url)
+            VALUES(?, '')""",(uid,))
+        await con.execute("UPDATE user_settings SET telegram_notifications=? WHERE user_id=?",(1 if enabled else 0,uid))
+        await con.commit()
+    return {'ok':True,'enabled':enabled,'message':'Оповещения включены' if enabled else 'Оповещения выключены'}
+
+
 @app.post('/api/settings/snow')
 async def save_snow_setting(payload: dict, user=Depends(authorized_user)):
     enabled = 1 if bool(payload.get('enabled', True)) else 0
@@ -3906,6 +4094,30 @@ async def admin_giveaway_participants(task_id:int,user=Depends(authorized_user))
     return {'participants':[{'user_id':int(r[0]),'joined_at':r[1]} for r in rows]}
 
 
+
+async def notify_opted_in_users_about_task(title, description, reward_cents):
+    if not BOT_TOKEN:
+        return
+    async with aiosqlite.connect(DB_PATH) as con:
+        cur=await con.execute("""SELECT user_id FROM user_settings
+            WHERE telegram_notifications=1""")
+        recipients=[int(r[0]) for r in await cur.fetchall()]
+    safe_title=html.escape(str(title)[:120])
+    safe_desc=html.escape(str(description or '')[:350])
+    body=f"🔔 <b>НОВОЕ ЗАДАНИЕ JAKONI</b>\n\n<b>{safe_title}</b>"
+    if safe_desc: body += f"\n{safe_desc}"
+    if reward_cents: body += f"\n\n🎁 Награда: <b>{reward_cents/100:.2f} 🌑</b>"
+    body += "\n\nОткрой JAKONI UP и забери награду!"
+    sent=0
+    for uid in recipients[:3000]:
+        try:
+            await telegram_bot_api('sendMessage',{'chat_id':uid,'text':body,'parse_mode':'HTML'})
+            sent+=1
+        except Exception as exc:
+            print(f'[JAKONI] task notification failed for {uid}: {type(exc).__name__}')
+    print(f'[JAKONI] task notifications sent: {sent}/{len(recipients)}')
+
+
 @app.post('/api/admin/tasks')
 async def admin_create_task(payload:dict,user=Depends(authorized_user)):
     require_admin(user)
@@ -3940,8 +4152,10 @@ async def admin_create_task(payload:dict,user=Depends(authorized_user)):
     async with aiosqlite.connect(DB_PATH) as con:
         await ensure_task_schema(con)
         cur=await con.execute('INSERT INTO app_tasks(title,description,reward_cents,active,task_type,channel_username,task_link,channel_photo_url) VALUES(?,?,?,1,?,?,?,?)',(title,description,reward,task_type,channel,task_link,channel_photo))
+        task_id=cur.lastrowid
         await con.commit()
-        return {'ok':True,'id':cur.lastrowid}
+    asyncio.create_task(notify_opted_in_users_about_task(title,description,reward))
+    return {'ok':True,'id':task_id}
 
 
 @app.patch('/api/admin/tasks/{task_id}')
