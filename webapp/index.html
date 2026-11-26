@@ -793,13 +793,20 @@ button {
 }
 
 .upgrade-wheel-wrap {display:flex;justify-content:center;align-items:center;margin:12px auto 18px;padding:5px}
-.upgrade-wheel {--chance-angle:0deg;position:relative;width:min(76vw,270px);height:min(76vw,270px);border-radius:50%;background:conic-gradient(from 0deg,#2b2637 0deg 360deg);border:8px solid #292333;box-shadow:0 0 0 2px rgba(177,44,255,.45),0 0 30px rgba(135,87,255,.28),inset 0 0 22px #050509}
-.wheel-success-zone {position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(53,230,154,.9) 0deg var(--chance-angle),rgba(255,255,255,.035) var(--chance-angle) 360deg);mask:radial-gradient(circle,transparent 0 57%,#000 58% 100%)}
+.upgrade-wheel {--chance-angle:0deg;position:relative;width:min(76vw,270px);height:min(76vw,270px);border-radius:50%;background:conic-gradient(from 0deg,#082d50 0deg 90deg,#0b4770 90deg 180deg,#092541 180deg 270deg,#12618a 270deg 360deg);border:8px solid #9deaff;box-shadow:0 0 0 3px rgba(87,208,255,.45),0 0 32px rgba(45,180,255,.42),inset 0 0 24px #031426}
+.wheel-success-zone {position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(88,230,255,.92) 0deg var(--chance-angle),rgba(255,255,255,.045) var(--chance-angle) 360deg);mask:radial-gradient(circle,transparent 0 57%,#000 58% 100%)}
 .wheel-pointer {position:absolute;z-index:4;left:50%;top:4px;width:4px;height:calc(50% - 7px);transform-origin:50% calc(100% - 1px);transform:translateX(-50%) rotate(0deg)}
-.wheel-pointer i {position:absolute;top:-3px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:22px solid #fff;filter:drop-shadow(0 0 8px #ff3158)}
-.wheel-center {position:absolute;inset:31%;border-radius:50%;background:radial-gradient(circle,#282238,#100f17 75%);border:1px solid rgba(255,255,255,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2;box-shadow:0 0 18px rgba(0,0,0,.6)}
-.wheel-center strong {font-size:clamp(24px,8vw,37px);font-weight:900;color:var(--green)}
+.wheel-pointer i {position:absolute;top:-3px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:22px solid #bdf6ff;filter:drop-shadow(0 0 9px #35cfff)}
+.wheel-center {position:absolute;inset:31%;border-radius:50%;background:radial-gradient(circle,#17618b,#061a2d 75%);border:2px solid rgba(166,240,255,.65);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2;box-shadow:0 0 18px rgba(0,0,0,.6)}
+.wheel-center strong {font-size:clamp(24px,8vw,37px);font-weight:900;color:#a9f3ff}
 .wheel-center small {font-size:7px;letter-spacing:.8px;color:#aaa;margin-top:3px}
+
+
+/* JAKONI winter roof over LIVE DROP: decorative only, never blocks feed items. */
+.live-feed{position:relative;margin-top:16px;padding-top:22px;overflow-x:auto;overflow-y:hidden;border-top:9px solid #dff7ff;background:linear-gradient(180deg,#dff7ff14 0,#ffffff00 26px)}
+.live-feed:before{content:"";position:absolute;z-index:5;pointer-events:none;left:0;right:0;top:-18px;height:28px;background:linear-gradient(180deg,#f8fdff 0%,#b7eaff 42%,#e9faff 68%,#75bfe8 100%);clip-path:polygon(0 0,100% 0,100% 58%,96% 72%,92% 55%,88% 78%,83% 56%,78% 76%,72% 54%,66% 80%,60% 56%,54% 76%,48% 55%,42% 78%,36% 54%,30% 76%,24% 55%,18% 78%,12% 54%,6% 76%,0 58%)}
+.live-feed:after{content:"";position:absolute;z-index:6;pointer-events:none;left:4%;right:3%;top:7px;height:28px;background:linear-gradient(180deg,#e9fbff 0%,#83d8ff 48%,#e9fbff 70%,#62b9e8 100%);clip-path:polygon(3% 0,7% 0,8% 100%,6% 78%,5% 100%,4% 28%,18% 0,21% 0,22% 100%,20% 75%,19% 100%,18% 22%,36% 0,39% 0,40% 100%,38% 78%,37% 100%,36% 25%,55% 0,58% 0,59% 100%,57% 76%,56% 100%,55% 20%,74% 0,77% 0,78% 100%,76% 75%,75% 100%,74% 24%,91% 0,94% 0,95% 100%,93% 78%,92% 100%,91% 25%);filter:drop-shadow(0 2px 3px #4ba8d988)}
+.live-item{position:relative;z-index:1}
 
 /* INVENTORY */
 
@@ -1138,6 +1145,9 @@ body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),tran
 .exchange-modal-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-top:1px solid #ffffff12}.exchange-modal-foot small{font-size:10px;color:var(--muted)}.exchange-modal-foot button{margin:0;padding:9px 12px;font-size:11px}.exchange-empty{padding:22px 10px;text-align:center;color:var(--muted);font-size:12px}
 
 
+
+.bp-modal-backdrop{display:none;position:fixed;inset:0;z-index:3000;background:#020812df;backdrop-filter:blur(8px);padding:5vh 10px 3vh;align-items:center;justify-content:center}.bp-modal-backdrop.show{display:flex}.bp-modal-window{position:relative;width:min(100%,720px);max-height:92vh;overflow:auto;border:1px solid #64cfff88;border-radius:22px;background:linear-gradient(145deg,#071d32,#101322 70%,#102b42);box-shadow:0 20px 70px #000d;padding:18px 12px 14px}.bp-modal-close{position:sticky;float:right;top:0;z-index:4;border:1px solid #9beaff66;background:#0b2942;color:#fff;border-radius:50%;width:34px;height:34px;font-size:16px}.bp-modal-content .bp-card{width:100%;margin:0;cursor:default}.bp-modal-content .bp-days{max-height:62vh}.bp-modal-content .bp-day{flex-basis:150px;min-height:230px}.bp-level-task{font-size:9px;line-height:1.25;color:#b9d8e8;white-space:normal;overflow-wrap:anywhere}.premium-task{color:#f3d7a3}
+
 /* BATTLE PASS */
 .bp-card{padding:14px;margin:14px 0 18px;border:1px solid rgba(177,44,255,.42);background:linear-gradient(135deg,#21122f,#11111b 68%,#24152b);border-radius:18px;box-shadow:0 12px 34px #0008;overflow:hidden}
 .header-balance{font-size:11px;font-weight:900;color:#f4d7ff;background:#ffffff0d;border:1px solid #ffffff20;border-radius:10px;padding:8px 9px;white-space:nowrap}
@@ -1239,17 +1249,20 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
 </header>
 
 
+
+<div class="bp-modal-backdrop" id="bpModal" onclick="if(event.target===this)closeBattlePassModal()"><div class="bp-modal-window"><button class="bp-modal-close" onclick="closeBattlePassModal()">✕</button><div class="bp-modal-content" id="bpModalContent"></div></div></div>
+
 <!-- HOME -->
 
 <section class="page active" id="page-home">
 
-    <div class="bp-card" id="battlePassCard">
-      <div class="bp-head"><div><div class="bp-title">⚔️ BATTLE PASS</div><div class="bp-sub">30 дней наград · личный прогресс</div></div><span class="bp-badge" id="bpBadge">FREE</span></div>
+    <div class="bp-card" id="battlePassCard" onclick="openBattlePassModal()">
+      <div class="bp-head"><div><div class="bp-title">⚔️ BATTLE PASS</div><div class="bp-sub">100 уровней · FREE + PREMIUM · очки и награды</div></div><span class="bp-badge" id="bpBadge">FREE</span></div>
       <div class="bp-progress"><i id="bpProgressBar"></i></div><div class="bp-progress-label"><span id="bpProgressText">0 / 30 дней</span><span id="bpTimer">День 1 доступен</span></div>
       <div class="bp-ticket">
         <div class="bp-days" id="bpDays"><div class="empty">Загружаем награды...</div></div>
       </div>
-      <div class="bp-actions"><button class="secondary-btn" id="bpPremiumButton" onclick="buyBattlePassPremium()">КУПИТЬ PREMIUM · 899 🌑</button></div>
+      <div class="bp-actions"><button class="secondary-btn" id="bpPremiumButton" onclick="event.stopPropagation();buyBattlePassPremium()">КУПИТЬ PREMIUM · 899 🌑</button></div>
       <div class="bp-note" id="bpNote">Следующий день открывается через 24 часа после предыдущего получения. Пропуски не сжигают награды.</div>
     </div>
 
@@ -1773,6 +1786,10 @@ async function api(path, method='GET', body=null) {
 /* =====================================================
    BATTLE PASS
 ===================================================== */
+
+function openBattlePassModal(){const modal=document.getElementById('bpModal'),card=document.getElementById('battlePassCard'),slot=document.getElementById('bpModalContent');if(!modal||!card||!slot)return;if(card.parentElement!==slot){slot.appendChild(card);card.onclick=null;}modal.classList.add('show');document.body.style.overflow='hidden';loadBattlePass();}
+function closeBattlePassModal(){const modal=document.getElementById('bpModal'),card=document.getElementById('battlePassCard'),home=document.getElementById('page-home');if(!modal||!card||!home)return;home.insertBefore(card,home.firstChild);card.onclick=openBattlePassModal;modal.classList.remove('show');document.body.style.overflow='';}
+
 let battlePassData = null;
 let bpRefreshTimer = null;
 const bpRewardPreview = [
@@ -1789,32 +1806,30 @@ async function loadBattlePass(){
   const box=document.getElementById('bpDays'); if(!box)return;
   try{
     battlePassData=await api('/api/battle-pass');
-    const d=battlePassData, progress=Number(d.progress_day||0), next=progress+1;
-    document.getElementById('bpProgressText').textContent=`${progress} / 30 дней`;
-    document.getElementById('bpProgressBar').style.width=(progress/30*100)+'%';
+    const d=battlePassData, progress=Number(d.progress_level||0), points=Number(d.points||0), next=progress+1;
+    document.getElementById('bpProgressText').textContent=`${points.toLocaleString('ru-RU')} очков · ${progress} / 100 уровней`;
+    const pct=d.next_level_total?Math.min(100,points/Number(d.next_level_total)*100):100;
+    document.getElementById('bpProgressBar').style.width=pct+'%';
     document.getElementById('bpBadge').textContent=d.premium?'PREMIUM АКТИВЕН':'FREE';
     document.getElementById('bpPremiumButton').textContent=d.premium?'PREMIUM АКТИВЕН':'КУПИТЬ PREMIUM · 899 🌑';
     document.getElementById('bpPremiumButton').disabled=!!d.premium;
-    document.getElementById('bpTimer').textContent=progress>=30?'Все дни пройдены':(d.ready?`День ${next} доступен`:`Следующий через ${formatBpTime(d.seconds_to_next)}`);
-    const claimed=new Set((d.claims||[]).map(x=>`${x.day}:${x.track}`));
-    box.innerHTML=Array.from({length:30},(_,i)=>{
-      const day=i+1,done=day<=progress,cur=day===next&&d.ready;
-      const icon=done?'✓':cur?'●':'🔒';
-      const freeSkin=/скин|эпик/i.test(bpRewardPreview[i]);
-      const freeReward=freeSkin?'<span class="bp-mystery-skin"><svg viewBox="0 0 48 20" aria-hidden="true"><path d="M2 7h8l3-4h8l3 4h7l3 3h11v4H32l-4-2h-7l-2 5h-5l1-6H7L5 9H2z" fill="currentColor"/></svg><i>?</i></span>':`<span>${bpRewardPreview[i]}</span>`;
-      const canFree=cur&&!claimed.has(day+':free');
-      const canPremium=cur&&d.premium&&!claimed.has(day+':premium');
-      const freeHtml=canFree?`<button class="bp-reward-strip bp-free-reward bp-claim-reward" onclick="claimBattlePass('free')"><small>Забрать</small><strong>${freeReward}</strong></button>`:`<div class="bp-reward-strip bp-free-reward"><strong>${freeReward}</strong></div>`;
-      const premText=bpPremiumPreview[i].replace(/💎/g,'🌑');
-      const premHtml=canPremium?`<button class="bp-reward-strip bp-premium-reward bp-claim-reward" onclick="claimBattlePass('free')"><small>Забрать</small><strong>${premText}</strong></button>`:`<div class="bp-reward-strip bp-premium-reward"><strong>${premText}</strong></div>`;
-      return `<div class="bp-day ${done?'done':cur?'current':'locked'}"><b>${icon} ДЕНЬ ${day}</b>${freeHtml}${premHtml}</div>`;
+    document.getElementById('bpTimer').textContent=progress>=100?'Все 100 уровней пройдены':`До уровня ${next}: ${Math.max(0,Number(d.next_level_total||0)-points)} очков`;
+    const claimed=new Set((d.claims||[]).map(x=>`${x.level||x.day}:${x.track}`));
+    const levels=d.levels||[];
+    box.innerHTML=levels.map(l=>{
+      const level=Number(l.level),done=level<=progress,cur=level===progress;
+      const freeClaim=done&&!claimed.has(level+':free');
+      const premiumClaim=done&&d.premium&&!claimed.has(level+':premium');
+      const freeReward=freeClaim?`<button class="bp-reward-strip bp-free-reward bp-claim-reward" onclick="event.stopPropagation();claimBattlePass('free',${level})"><small>ЗАБРАТЬ</small><strong>${escapeHtml(l.free_reward)}</strong></button>`:`<div class="bp-reward-strip bp-free-reward"><strong>${escapeHtml(l.free_reward)}</strong></div>`;
+      const premiumReward=premiumClaim?`<button class="bp-reward-strip bp-premium-reward bp-claim-reward" onclick="event.stopPropagation();claimBattlePass('premium',${level})"><small>ЗАБРАТЬ</small><strong>${escapeHtml(l.premium_reward)}</strong></button>`:`<div class="bp-reward-strip bp-premium-reward"><strong>${escapeHtml(l.premium_reward)}</strong></div>`;
+      return `<div class="bp-day ${done?'done':cur?'current':'locked'}"><b>${done?'✓':'🔒'} УРОВЕНЬ ${level}</b><small class="bp-level-task">FREE: ${escapeHtml(l.free_task)}</small>${freeReward}<small class="bp-level-task premium-task">PREMIUM: ${escapeHtml(l.premium_task)}</small>${premiumReward}</div>`;
     }).join('');
-    if(d.premium)document.getElementById('bpNote').textContent='PREMIUM активен: при получении доступного дня начисляются обе награды.';
+    document.getElementById('bpNote').textContent='Очки начисляются автоматически за игровые действия: открытие кейсов, апгрейды, контракты и продажи. PREMIUM открывает вторую линию наград.';
   }catch(e){box.innerHTML=`<div class="empty">${escapeHtml(e.message||'Не удалось загрузить BATTLE PASS')}</div>`}
 }
 function formatBpTime(sec){sec=Math.max(0,Number(sec)||0);const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;return `${h}ч ${m}м ${s}с`}
-async function claimBattlePass(track){
-  try{const r=await api('/api/battle-pass/claim','POST',{track});notify(r.message||'Награда получена');await Promise.all([loadBattlePass(),loadMe(),loadInventory()]);}
+async function claimBattlePass(track,level){
+  try{const r=await api('/api/battle-pass/claim','POST',{track,level});notify(r.message||'Награда получена');await Promise.all([loadBattlePass(),loadMe(),loadInventory()]);}
   catch(e){notify(e.message)}
 }
 async function buyBattlePassPremium(){
