@@ -1394,7 +1394,7 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
 
     <div class="bp-card" id="battlePassCard" onclick="openBattlePassModal()">
       <div class="bp-head"><div><div class="bp-title">⚔️ BATTLE PASS</div><div class="bp-sub">100 УРОВНЕЙ · ДВЕ ЛИНИИ НАГРАД · ЗИМНИЙ СЕЗОН</div></div><span class="bp-badge" id="bpBadge">FREE</span></div>
-      <div class="bp-progress"><i id="bpProgressBar"></i></div><div class="bp-progress-label"><span id="bpProgressText">0 очков · 0 / 100 уровней</span><span id="bpTimer">День 1 доступен</span></div>
+      <div class="bp-progress"><i id="bpProgressBar"></i></div><div class="bp-progress-label"><span id="bpProgressText">0 очков · 0 / 50 уровней</span><span id="bpTimer">День 1 доступен</span></div>
       <div class="bp-ticket">
         <div class="bp-days" id="bpDays"><div class="empty">Загружаем награды...</div></div>
       </div>
@@ -1530,15 +1530,15 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
 
 <!-- CONTRACTS -->
 <section class="page" id="page-contracts">
-  <div class="upgrade-banner"><h2>📜 КОНТРАКТЫ</h2><p>ОБЪЕДИНИ ОТ 3 ДО 10 СКИНОВ И ПОЛУЧИ ОДИН НОВЫЙ ПРЕДМЕТ.</p></div>
+  <div class="upgrade-banner"><h2>📜 КОНТРАКТЫ</h2><p>ОБЪЕДИНИ РОВНО 5 СКИНОВ И ПОЛУЧИ ОДИН НОВЫЙ ПРЕДМЕТ.</p></div>
   <div class="contract-mode-grid" id="contractModeGrid">
     <button type="button" class="contract-mode active" data-mode="standard" onclick="selectContractMode('standard')"><b>⚖️ СТАНДАРТ</b></button>
     <button type="button" class="contract-mode" data-mode="x5" onclick="selectContractMode('x5')"><b>🔥 РИСК x5</b></button>
     <button type="button" class="contract-mode" data-mode="x10" onclick="selectContractMode('x10')"><b>💎 РИСК x10</b></button>
   </div>
-  <div class="contract-summary panel"><div><small>ВЫБРАНО</small><b id="contractCount">0 / 10</b></div><div><small>СУММА КОНТРАКТА</small><b id="contractTotal">0.00 🌑</b></div></div>
+  <div class="contract-summary panel"><div><small>ВЫБРАНО</small><b id="contractCount">0 / 5</b></div><div><small>СУММА КОНТРАКТА</small><b id="contractTotal">0.00 🌑</b></div></div>
   <div id="contractInventory" class="contract-grid"><div class="empty">Загружаем твои скины...</div></div>
-  <button class="primary-btn contract-create" id="createContractBtn" onclick="createContract()" disabled>СОБРАТЬ КОНТРАКТ · 3–10 СКИНОВ</button>
+  <button class="primary-btn contract-create" id="createContractBtn" onclick="createContract()" disabled>СОБРАТЬ КОНТРАКТ · 5 СКИНОВ</button>
   <div id="contractResult" class="contract-result" style="display:none"></div>
 </section>
 
@@ -1968,7 +1968,7 @@ async function loadBattlePass(){
     document.getElementById('bpBadge').textContent=d.premium?'PREMIUM АКТИВЕН':'FREE ДОСТУПЕН';
     document.getElementById('bpPremiumButton').textContent=d.premium?'✓ PREMIUM АКТИВЕН':`ОТКРЫТЬ PREMIUM · ${Math.round(Number(d.price_cents||99900)/100)} 🌑`;
     document.getElementById('bpPremiumButton').disabled=!!d.premium;
-    document.getElementById('bpTimer').textContent=progress>=100?'СЕЗОН ПРОЙДЕН · 100 / 100':`До уровня ${next}: ${Math.max(0,Number(d.next_level_points||0)-Number(d.current_level_points||0)).toLocaleString('ru-RU')} очков`;
+    document.getElementById('bpTimer').textContent=progress>=100?'СЕЗОН ПРОЙДЕН · 100 / 50':`До уровня ${next}: ${Math.max(0,Number(d.next_level_points||0)-Number(d.current_level_points||0)).toLocaleString('ru-RU')} очков`;
     const claimed=new Set((d.claims||[]).map(x=>`${x.level||x.day}:${x.track}`));
     const levels=d.levels||[];
     box.innerHTML=levels.map(l=>{
@@ -2901,7 +2901,7 @@ function selectContractMode(mode){
   selectedContractMode=mode;
   document.querySelectorAll('.contract-mode').forEach(el=>el.classList.toggle('active',el.dataset.mode===mode));
   const btn=document.getElementById('createContractBtn');
-  if(btn)btn.textContent=mode==='standard'?'СОБРАТЬ СТАНДАРТНЫЙ КОНТРАКТ':(mode==='x5'?'ИСПЫТАТЬ УДАЧУ · x5':'ИСПЫТАТЬ УДАЧУ · x10');
+  if(btn)btn.textContent=mode==='standard'?'СОБРАТЬ КОНТРАКТ · 5 СКИНОВ':(mode==='x5'?'РИСК x5 · 5 СКИНОВ':'РИСК x10 · 5 СКИНОВ');
 }
 async function loadContracts(){
   const el=document.getElementById('contractInventory'); if(!el)return;
@@ -2918,7 +2918,7 @@ function renderContractItems(){
 }
 function toggleContractItem(id){
   if(selectedContractIds.has(id))selectedContractIds.delete(id);
-  else if(selectedContractIds.size>=10)return notify('В контракт можно добавить максимум 10 скинов');
+  else if(selectedContractIds.size>=5)return notify('В контракт можно добавить ровно 5 скинов');
   else selectedContractIds.add(id);
   renderContractItems();
 }
@@ -2926,10 +2926,10 @@ function updateContractSummary(){
   const chosen=contractItems.filter(x=>selectedContractIds.has(Number(x.id)));
   const total=chosen.reduce((a,x)=>a+Number(x.value_cents||0),0);
   const c=document.getElementById('contractCount'),t=document.getElementById('contractTotal'),b=document.getElementById('createContractBtn');
-  if(c)c.textContent=`${chosen.length} / 10`;if(t)t.textContent=money(total)+' 🌑';if(b)b.disabled=chosen.length<3||chosen.length>10||busy;
+  if(c)c.textContent=`${chosen.length} / 5`;if(t)t.textContent=money(total)+' 🌑';if(b)b.disabled=chosen.length!==5||busy;
 }
 async function createContract(){
-  if(busy||selectedContractIds.size<3||selectedContractIds.size>10)return;
+  if(busy||selectedContractIds.size!==5)return;
   const b=document.getElementById('createContractBtn');busy=true;if(b)b.disabled=true;
   try{
     const d=await api('/api/contracts/create','POST',{item_ids:[...selectedContractIds],contract_type:selectedContractMode});
