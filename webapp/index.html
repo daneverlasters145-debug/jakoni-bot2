@@ -1417,6 +1417,52 @@ input:focus,select:focus,textarea:focus{border-color:#ed4778!important;outline:n
 .splash-wordmark span{color:#ff4779!important}.splash-progress{background:linear-gradient(90deg,#bd103f,#ff6c92)!important}
 @media(max-width:390px){.rush-nav .nav-btn{font-size:6.5px!important}.rush-nav .nav-btn .icon{font-size:16px!important}.header{padding-left:9px!important;padding-right:9px!important}.header-deposit-btn{padding:7px 8px!important;font-size:9px!important}.rush-page-hero{padding:15px}}
 
+
+/* JAKONI WINTER / RUSHSITE-INSPIRED CONTROLS */
+:root{--winter-blue:#78cfff;--winter-ice:#c9f1ff;--winter-red:#ff456f}
+body{background:radial-gradient(ellipse at 50% -10%,rgba(55,111,170,.22),transparent 42%),#090911!important}
+button,.primary-btn,.secondary-btn,.nav-btn,.inventory-filter,.race-tab,.arena-tab,.contract-mode{border-radius:14px!important;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease!important}
+button:active{transform:scale(.97)}
+.primary-btn{background:linear-gradient(110deg,#ff315f,#b51e58 55%,#7d2a9f)!important;color:#fff!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:0 7px 22px rgba(218,35,102,.24)!important;font-weight:900!important}
+.secondary-btn{background:linear-gradient(135deg,#25243b,#171727)!important;border:1px solid rgba(129,201,255,.28)!important;color:#e8f6ff!important}
+.case-battle-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:7px;background:#171421;border:1px solid #44304e;border-radius:17px;margin:10px 0 16px}
+.case-battle-tab{padding:13px 8px;background:transparent;color:#a9a2bb;border:0;font-weight:900}
+.case-battle-tab.active{background:linear-gradient(110deg,#ff386a,#a52b8e);color:white;box-shadow:0 5px 18px #d12a6840}
+#caseBattlesMount{padding-bottom:18px}
+.upgrade-stage-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 9px;padding:12px;border-radius:16px;background:linear-gradient(120deg,#241a36,#171725);border:1px solid #49345e}
+.upgrade-stage-head b{display:block;font-size:13px;color:#f4eaff}.upgrade-stage-head small{display:block;color:#a9a0b7;font-size:10px;margin-top:3px}
+.upgrade-source-stage,.upgrade-panel{padding:12px!important;border-radius:18px!important;background:linear-gradient(145deg,#191625,#10101b)!important;border:1px solid #49364f!important}
+.upgrade-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px!important;max-height:420px;overflow:auto}
+.upgrade-item{min-width:0;border-radius:14px!important;background:linear-gradient(145deg,#292139,#151521)!important;border:1px solid #42344f!important;padding:9px!important}
+.upgrade-item.selected{border-color:#ff5b91!important;box-shadow:0 0 0 1px #ff5b91,0 0 20px #ff3b8033!important}
+.upgrade-stage-actions{margin:12px 0 16px}.upgrade-stage-actions .primary-btn{width:100%;padding:15px}
+.upgrade-catalog-badge{background:#33233d;color:#ffb8d4;border-radius:20px;padding:7px 11px;font-size:11px;font-weight:900}
+.upgrade-balance-slider{padding:14px!important;margin:14px 0!important;border-radius:17px!important;background:linear-gradient(130deg,#1d1b2e,#12121d)!important;border:1px solid #49364f!important}
+.upgrade-slider-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900}
+.upgrade-slider-head b{color:#8edbff;font-size:15px}
+#upgradeAddBalance{width:100%;accent-color:#ff4d8c;margin:15px 0 4px;touch-action:pan-y}
+.upgrade-slider-scale{display:flex;justify-content:space-between;color:#8f8aa1;font-size:10px}
+#page-friends .invite-card{margin:10px 0!important;padding:15px!important;border-radius:20px!important;background:radial-gradient(circle at 90% 5%,#8d35bd55,transparent 45%),linear-gradient(135deg,#271b43,#151522)!important;border:1px solid #70468b!important}
+#page-friends .invite-card h2{font-size:20px}
+#page-friends .invite-stats>div{background:#141321;border:1px solid #514064;border-radius:13px;padding:10px}
+.friends-how{padding:14px;margin:12px 0;background:#171522;border:1px solid #41314c}
+.friends-how h3{margin:0 0 12px;font-size:13px}
+.friends-step{display:flex;align-items:center;gap:10px;margin:10px 0;color:#d9d4e4;font-size:12px}
+.friends-step b{width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:#7c3ca2;color:white;flex:none}
+#page-inventory .inventory-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:6px;background:#171421;border-radius:15px}
+#page-inventory .inventory-filter{padding:10px 4px;font-size:10px}
+#page-inventory .inventory-filter.active{background:linear-gradient(110deg,#ff4b83,#a53a9b)!important;color:#fff}
+#page-inventory #inventoryList{margin-top:12px}
+#page-inventory .inventory-card{background:linear-gradient(145deg,#211b2e,#12121d)!important;border:1px solid #42334e!important;border-radius:15px!important}
+.race-podium-card,.race-row{border:1px solid rgba(131,193,255,.22)!important;background:linear-gradient(145deg,#211c32,#13131e)!important;border-radius:16px!important}
+.race-podium-card b,.race-row b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important;overflow-wrap:anywhere}
+.race-podium-card em,.race-row strong{display:flex;align-items:center;gap:5px;flex-wrap:wrap;white-space:normal!important;overflow-wrap:anywhere}
+.race-podium-card em img,.race-row strong img{width:48px!important;height:38px!important;object-fit:contain;display:inline-block}
+.task-card,.task-channel-avatar,.task-card-action button{border-radius:14px!important}
+input,select,textarea{border-radius:12px!important}
+@media(max-width:520px){.nav-inner{gap:2px!important}.nav-btn{min-width:0!important;padding:7px 2px!important;font-size:8px!important}.nav-btn .icon{font-size:16px!important}.upgrade-list{grid-template-columns:repeat(2,minmax(0,1fr))}.upgrade-stage-head .secondary-btn{font-size:9px;padding:9px 7px}}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.22;background-image:radial-gradient(circle,#d8f5ff 1px,transparent 1.8px),radial-gradient(circle,#b8eaff 1px,transparent 1.8px);background-size:97px 113px,157px 173px;background-position:12px 8px,55px 60px;animation:winterDrift 18s linear infinite}
+@keyframes winterDrift{from{background-position:12px -180px,55px -130px}to{background-position:12px 500px,55px 610px}}
 </style>
 </head>
 
@@ -1490,6 +1536,9 @@ input:focus,select:focus,textarea:focus{border-color:#ed4778!important;outline:n
 
 <!-- CASES TAB -->
 <section class="page" id="page-cases">
+    <div class="case-battle-switch"><button class="case-battle-tab active" data-case-mode="cases" onclick="switchCaseBattle('cases')">▤ КЕЙСЫ</button><button class="case-battle-tab" data-case-mode="battles" onclick="switchCaseBattle('battles')">⚔️ БАТЛЫ</button></div>
+    <div id="caseMainContent">
+
 
     <div style="margin:8px 0 18px">
         <div class="live-head"><div class="live-title">🔴 LIVE DROP</div><div class="live-badge">В РЕАЛЬНОМ ВРЕМЕНИ</div></div>
@@ -1551,46 +1600,30 @@ input:focus,select:focus,textarea:focus{border-color:#ed4778!important;outline:n
     <div class="section-title">ВОЗМОЖНЫЙ ДРОП</div>
     <div class="item-grid" id="caseItems"></div>
 
+</div><div id="caseBattlesMount"></div>
 </section>
 
 
 <!-- UPGRADE -->
 <section class="page" id="page-upgrade">
-    <div class="upgrade-banner">
-        <h2>⚡ UPGRADE</h2>
-        <p>ТОЛЬКО CS2 · КАТАЛОГ ИЗ 500 ПРЕДМЕТОВ · ФИКСИРОВАННЫЕ ЦЕНЫ 🌑</p>
+  <div class="upgrade-banner"><h2>⚡ АПГРЕЙД</h2><p>ВЫБЕРИ СВОЙ СКИН, ЗАТЕМ ЦЕЛЬ И ЗАПУСКАЙ АПГРЕЙД</p></div>
+  <div class="upgrade-stage-head"><div><b>1. МОИ СКИНЫ</b><small>Выбери предмет из инвентаря</small></div><button class="secondary-btn" onclick="showPage('inventory')">МОЙ ИНВЕНТАРЬ ↗</button></div>
+  <div class="upgrade-panel upgrade-source-stage"><div class="upgrade-panel-title">📥 ТВОЙ ИНВЕНТАРЬ <span id="upgradeSourceCount"></span></div>
+    <select class="trade-input" id="sourceSort" onchange="sortUpgradeLists()"><option value="asc">Дешевле → дороже</option><option value="desc">Дороже → дешевле</option></select>
+    <div class="upgrade-list" id="upgradeSources"><div class="empty">Загрузка...</div></div>
+  </div>
+  <div class="upgrade-stage-actions"><button class="primary-btn" id="upgradeTargetToggle" onclick="showUpgradeTargets()">🎯 ЦЕЛЬ</button></div>
+  <div id="upgradeTargetStage" style="display:none">
+    <div class="upgrade-stage-head"><div><b>2. ВЫБЕРИ ЦЕЛЬ</b><small>Каталог скинов для апгрейда</small></div><span class="upgrade-catalog-badge" id="upgradeCatalogCount">0/500</span></div>
+    <div class="upgrade-panel"><div class="upgrade-panel-title">🎯 КАТАЛОГ CS2</div>
+      <select class="trade-input" id="targetSort" onchange="sortUpgradeLists()"><option value="asc">Дешевле → дороже</option><option value="desc">Дороже → дешевле</option></select>
+      <select class="trade-input" id="targetCategory" onchange="renderTargets()"><option value="all">Все виды оружия</option></select>
+      <div class="upgrade-list" id="upgradeTargets"><div class="empty">Загружаем каталог Steam...</div></div>
     </div>
-
-    <div class="upgrade-wheel-wrap">
-        <div class="upgrade-wheel" id="upgradeAnimation" style="--chance-angle:0deg">
-            <div class="wheel-success-zone" id="wheelSuccessZone"></div>
-            <div class="wheel-pointer" id="wheelPointer"><i></i></div>
-            <div class="wheel-center"><strong id="wheelChance">0%</strong><small>ШАНС ПОБЕДЫ</small></div>
-        </div>
-    </div>
-
-    <button class="primary-btn upgrade-launch-btn" id="upgradeBtn" onclick="doUpgrade()">⚡ ЗАПУСТИТЬ АПГРЕЙД</button>
-    <div class="panel" style="padding:10px;margin:8px auto;max-width:430px"><label class="small-label" for="upgradeAddBalance">ДОБАВИТЬ К СТАВКЕ, 🌑</label><input class="trade-input" id="upgradeAddBalance" type="number" min="0" step="0.01" value="0" placeholder="0" oninput="updateChance()"></div>
-
-    <div class="upgrade-layout">
-        <div class="upgrade-panel">
-            <div class="upgrade-panel-title">📥 ТВОИ ПРЕДМЕТЫ</div>
-            <select class="trade-input" style="margin:0 0 8px;padding:8px" id="sourceSort" onchange="sortUpgradeLists()"><option value="asc">Дешевле → дороже</option><option value="desc">Дороже → дешевле</option></select>
-            <div class="upgrade-list" id="upgradeSources"><div class="empty">Загрузка...</div></div>
-        </div>
-        <div class="upgrade-panel">
-            <div class="upgrade-panel-title">🎯 CS2 · <span id="upgradeCatalogCount">0/500</span></div>
-            <select class="trade-input" style="margin:0 0 8px;padding:8px" id="targetSort" onchange="sortUpgradeLists()"><option value="asc">Дешевле → дороже</option><option value="desc">Дороже → дешевле</option></select>
-            <select class="trade-input" style="margin:0 0 8px;padding:8px" id="targetCategory" onchange="renderTargets()"><option value="all">Все виды оружия</option></select>
-            <div class="upgrade-chance-presets" style="display:flex;gap:6px;margin:2px 0 9px">
-              <button type="button" class="secondary-btn" onclick="chooseUpgradeChance(10)">10%</button>
-              <button type="button" class="secondary-btn" onclick="chooseUpgradeChance(25)">25%</button>
-              <button type="button" class="secondary-btn" onclick="chooseUpgradeChance(50)">50%</button>
-            </div>
-            <div class="upgrade-list" id="upgradeTargets"><div class="empty">Загружаем каталог Steam...</div></div>
-        </div>
-    </div>
-
+  </div>
+  <div class="upgrade-wheel-wrap"><div class="upgrade-wheel" id="upgradeAnimation" style="--chance-angle:0deg"><div class="wheel-success-zone" id="wheelSuccessZone"></div><div class="wheel-pointer" id="wheelPointer"><i></i></div><div class="wheel-center"><strong id="wheelChance">0%</strong><small>ШАНС ПОБЕДЫ</small></div></div></div>
+  <div class="upgrade-balance-slider panel"><div class="upgrade-slider-head"><label for="upgradeAddBalance">ДОБАВИТЬ К СТАВКЕ</label><b><span id="upgradeAddBalanceLabel">0</span> 🌑</b></div><input id="upgradeAddBalance" type="range" min="0" max="50000" step="100" value="0" oninput="updateChance()"><div class="upgrade-slider-scale"><span>0 🌑</span><span id="upgradeSliderMax">500 🌑</span></div></div>
+  <button class="primary-btn upgrade-launch-btn" id="upgradeBtn" onclick="doUpgrade()">⚡ ЗАПУСТИТЬ АПГРЕЙД</button>
 </section>
 
 
@@ -1694,6 +1727,14 @@ input:focus,select:focus,textarea:focus{border-color:#ed4778!important;outline:n
     <div id="racePrizeInputs"></div>
     <button class="primary-btn" onclick="adminSavePrizes()">СОХРАНИТЬ ПРИЗЫ</button>
   </div>
+</section>
+
+<!-- FRIENDS -->
+<section class="page" id="page-friends">
+  <div class="section-title">👥 ДРУЗЬЯ</div><div class="section-subtitle">ПРИГЛАШАЙ ДРУЗЕЙ И ПОЛУЧАЙ НАГРАДЫ</div>
+  <div id="friendsInviteMount"></div>
+  <div class="friends-how panel"><h3>КАК ЭТО РАБОТАЕТ</h3><div class="friends-step"><b>1</b><span>Отправь другу свою пригласительную ссылку.</span></div><div class="friends-step"><b>2</b><span>Друг запускает JAKONI UP по твоей ссылке.</span></div><div class="friends-step"><b>3</b><span>Получай награды за приглашённых друзей и поднимайся в гонке.</span></div></div>
+  <button class="primary-btn" onclick="showPage('race')">🏆 ОТКРЫТЬ РЕФЕРАЛЬНУЮ ГОНКУ</button>
 </section>
 
 <!-- REFERRAL RACE -->
@@ -1831,6 +1872,7 @@ input:focus,select:focus,textarea:focus{border-color:#ed4778!important;outline:n
     <button class="nav-btn active" data-page="tasks" onclick="showPage('tasks')"><span class="icon">▣</span><span>ЗАДАНИЯ</span></button>
     <button class="nav-btn" data-page="cases" onclick="showPage('cases')"><span class="icon">▤</span><span>КЕЙСЫ</span></button>
     <button class="nav-btn" data-page="race" onclick="showPage('race')"><span class="icon">♜</span><span>ГОНКА</span></button>
+    <button class="nav-btn" data-page="friends" onclick='showPage("friends")'><span class="icon">♧</span><span>ДРУЗЬЯ</span></button>
     <button class="nav-btn" data-page="upgrade" onclick="showPage('upgrade')"><span class="icon">ϟ</span><span>АПГРЕЙД</span></button>
     <button class="nav-btn" data-page="contracts" onclick="showPage('contracts')"><span class="icon">▧</span><span>КОНТРАКТ</span></button>
     <button class="nav-btn" data-page="inventory" onclick="showPage('inventory')"><span class="icon">▣</span><span>ИНВЕНТАРЬ</span></button>
@@ -2148,6 +2190,29 @@ async function createArenaEvent(){try{await api('/api/admin/events','POST',{titl
    NAVIGATION
 ===================================================== */
 
+
+function switchCaseBattle(mode){
+  const battles=mode==='battles';
+  document.querySelectorAll('.case-battle-tab').forEach(b=>b.classList.toggle('active',b.dataset.caseMode===(battles?'battles':'cases')));
+  const main=document.getElementById('caseMainContent'), mount=document.getElementById('caseBattlesMount'), arena=document.getElementById('arenaBattles');
+  if(main)main.style.display=battles?'none':'block';
+  if(mount&&arena&&arena.parentElement!==mount)mount.appendChild(arena);
+  if(mount)mount.style.display=battles?'block':'none';
+  if(battles&&typeof loadBattles==='function'){loadBattleCases();loadBattles();}
+}
+function showUpgradeTargets(){
+  if(!selectedSource){notify('Сначала выбери свой скин из инвентаря');return;}
+  const stage=document.getElementById('upgradeTargetStage');if(stage)stage.style.display='block';
+  document.getElementById('upgradeTargetToggle')?.classList.add('active');
+  stage?.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function initJAKONIReferenceLayout(){
+  const invite=document.getElementById('inventoryInviteCard'), mount=document.getElementById('friendsInviteMount');
+  if(invite&&mount&&invite.parentElement!==mount)mount.appendChild(invite);
+  const arena=document.getElementById('arenaBattles'), mountBattles=document.getElementById('caseBattlesMount');
+  if(arena&&mountBattles&&arena.parentElement!==mountBattles)mountBattles.appendChild(arena);
+  if(mountBattles)mountBattles.style.display='none';
+}
 function showPage(name) {
     if(name==='home') name='tasks';
     if(name==='admin' && !profile?.is_admin){notify('Нет доступа');return;}
@@ -2177,14 +2242,13 @@ function showPage(name) {
     if (name === 'arena') { if(typeof loadBattles==='function')loadBattles(); if(typeof loadSafe==='function')loadSafe(); if(typeof loadArenaEvents==='function')loadArenaEvents(); }
 
     if (name === 'upgrade') {
-        loadInventory();
-        loadTargets();
+        loadInventory(); loadTargets();
+        const stage=document.getElementById('upgradeTargetStage');if(stage)stage.style.display='none';
+        const bal=document.getElementById('upgradeAddBalance');if(bal){bal.max=String(Math.max(0,Number(profile?.balance_cents||0)));bal.value='0';updateChance();}
     }
 
-    if (name === 'inventory') {
-        loadInventory();
-        loadReferrals();
-    }
+    if (name === 'inventory') { loadInventory(); }
+    if (name === 'friends') { loadReferrals(); }
 
     if (name === 'contracts') loadContracts();
     if (name === 'admin' && profile?.is_admin) { loadTasks(); loadAdminWithdrawals(); loadRace(); }
@@ -2800,6 +2864,7 @@ function renderUpgradeSources() {
 
     const available = inventory.filter(x => x.status === 'available').sort((a,b)=>{const d=a.value_cents-b.value_cents;return document.getElementById('sourceSort')?.value==='desc'?-d:d;});
 
+    const count=document.getElementById('upgradeSourceCount');if(count)count.textContent=`${available.length} предметов`;
     if (!available.length) {
 
         el.innerHTML = '<div class="empty">Нет предметов</div>';
@@ -2892,7 +2957,9 @@ function selectTargetFromElement(el) {
 
 function updateChance() {
     let chance = 0;
-    const addMoon = Math.max(0, Number(document.getElementById('upgradeAddBalance')?.value || 0));
+    const addCents = Math.max(0, Number(document.getElementById('upgradeAddBalance')?.value || 0));
+    const addMoon = addCents / 100;
+    const addLabel=document.getElementById('upgradeAddBalanceLabel');if(addLabel)addLabel.textContent=money(addCents);
     if (selectedSource && selectedTarget && Number(selectedTarget.value_cents) > Number(selectedSource.value_cents)) {
         chance = Math.max(0.01, Math.min(90, Math.round(((Number(selectedSource.value_cents) + Math.round(addMoon*100)) * 0.70 / Number(selectedTarget.value_cents)) * 10000) / 100));
     }
@@ -2936,7 +3003,7 @@ async function doUpgrade() {
         const result = await api('/api/upgrade', 'POST', {
             item_id:selectedSource.id,
             target_name:selectedTarget.name,
-            add_balance_cents:Math.round(Math.max(0, Number(document.getElementById('upgradeAddBalance')?.value || 0))*100)
+            add_balance_cents:Math.round(Math.max(0, Number(document.getElementById('upgradeAddBalance')?.value || 0)))
         });
 
         // Outcome is decided by backend; animation only visualizes that outcome.
@@ -3458,6 +3525,7 @@ async function copyRef() {
 ===================================================== */
 
 async function init() {
+    initJAKONIReferenceLayout();
 
     await loadMe();
 
