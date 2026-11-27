@@ -4192,7 +4192,7 @@ async def claim_referral_milestone(user=Depends(authorized_user)):
 async def daily_username_status(user=Depends(authorized_user)):
     uid = int(user['id'])
     name = ' '.join(str(user.get(k) or '').strip() for k in ('first_name','last_name')).strip()
-    eligible = '@jakonigifts_bot' in name.lower()
+    eligible = 'jakonigiftsbot' in re.sub(r'[^a-z0-9]', '', name.lower())
     today = time.strftime('%Y-%m-%d', time.gmtime())
     async with aiosqlite.connect(DB_PATH) as con:
         await ensure_task_schema(con)
@@ -4205,7 +4205,7 @@ async def daily_username_status(user=Depends(authorized_user)):
 async def claim_daily_username(user=Depends(authorized_user)):
     uid = int(user['id'])
     name = ' '.join(str(user.get(k) or '').strip() for k in ('first_name','last_name')).strip()
-    if '@jakonigifts_bot' not in name.lower():
+    if 'jakonigiftsbot' not in re.sub(r'[^a-z0-9]', '', name.lower()):
         raise HTTPException(403, 'Добавь @jakonigifts_bot в имя или фамилию Telegram, затем перезапусти Mini App')
     today = time.strftime('%Y-%m-%d', time.gmtime())
     reward = 1000
@@ -4289,7 +4289,7 @@ async def referral_race(mode: str = 'weekly', user=Depends(authorized_user)):
         place = i + 1
         raw_name = (row[1] or row[2] or 'Участник').strip()
         # Показываем только первое слово Telegram-имени, как в макете.
-        display_name = raw_name.split()[0] if raw_name.split() else 'Участник'
+        display_name = raw_name if raw_name else (row[2] or 'Участник')
         prize = prize_map.get(place, (place, 0, 'coins', '', ''))
         refs = int(row[4] or 0)
         leaderboard.append({
@@ -4302,7 +4302,7 @@ async def referral_race(mode: str = 'weekly', user=Depends(authorized_user)):
             'points': refs * 100,
             'prize_cents': int(prize[1] or 0),
             'prize_type': prize[2] or 'coins',
-            'skin_name': prize[3] or '',
+            'skin_name': prize[3] or 'Скин',
             'skin_image_url': prize[4] or ''
         })
     return {
