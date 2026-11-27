@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#071a32">
+<meta name="theme-color" content="#09090d">
 
 <title>JAKONI UP</title>
 
@@ -89,7 +89,7 @@ button {
 .header-right {
     display:flex;
     align-items:center;
-    gap:6px;
+    gap:8px;
 }
 
 .online-pill {
@@ -421,14 +421,10 @@ button {
 .admin-task-row small { color:var(--muted); display:block; margin-top:3px; }
 .admin-task-actions { display:flex; gap:6px; flex-shrink:0; }
 .admin-task-actions button { border:1px solid var(--border); background:#24222d; color:#fff; border-radius:9px; padding:7px 9px; font-size:9px; font-weight:800; }
-#broadcastText,#broadcastButtons { width:100%; min-height:90px; resize:vertical; background:#0d0c14; color:#fff; border:1px solid rgba(255,255,255,.12); border-radius:11px; padding:11px; font:12px/1.5 Inter,Arial,sans-serif; }
-#broadcastMedia { width:100%; padding:10px; background:#0d0c14; color:#ddd; border:1px solid var(--border); border-radius:11px; }
-.broadcast-progress { height:6px; background:#302637; border-radius:10px; overflow:hidden; margin-top:7px; }
-.broadcast-progress span { display:block; height:100%; background:linear-gradient(90deg,var(--red),var(--purple)); box-shadow:0 0 12px var(--red); }
 .promo-open-box { margin:10px 0; padding:10px; border:1px solid rgba(255,45,115,.4); border-radius:14px; background:rgba(255,45,115,.06); }
 
 .case-art {
-    height:105px;
+    height:85px;
     display:flex;
     align-items:center;
     justify-content:center;
@@ -436,8 +432,8 @@ button {
     filter:drop-shadow(0 7px 15px rgba(255,49,88,.2));
 }
 .case-art img {
-    width:112px;
-    height:104px;
+    width:88px;
+    height:88px;
     object-fit:contain;
     filter:drop-shadow(0 8px 18px rgba(255,49,88,.24));
 }
@@ -466,19 +462,6 @@ button {
     color:var(--red);
     font-weight:900;
 }
-
-/* MULTI OPEN */
-.open-count { margin:12px 0 10px; padding:10px 12px; border:1px solid var(--border); border-radius:14px; background:linear-gradient(145deg,#171720,#101016); }
-.open-count-buttons { display:flex; gap:7px; margin-top:7px; }
-.open-count-btn { flex:1; border:1px solid var(--border); background:#22212b; color:#aaa; border-radius:10px; padding:10px; font-weight:900; }
-.open-count-btn.active { color:#fff; border-color:var(--red); background:linear-gradient(100deg,rgba(255,49,88,.25),rgba(165,44,255,.25)); box-shadow:0 0 16px rgba(255,49,88,.16); }
-.open-total { text-align:center; margin-top:7px; font-size:9px; color:var(--muted); }
-.roulette-glow { position:absolute; inset:15% 35%; background:radial-gradient(circle,rgba(255,49,88,.35),transparent 70%); filter:blur(18px); pointer-events:none; }
-.result-batch { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; max-height:330px; overflow:auto; }
-.result-batch-card { background:#171720; border:1px solid var(--border); border-radius:12px; padding:8px; text-align:center; }
-.result-batch-card img { width:100%; height:80px; object-fit:contain; }
-.result-batch-card b { display:block; font-size:8px; line-height:1.3; margin-top:4px; }
-.result-batch-card span { display:block; color:var(--gold); font-size:9px; margin-top:4px; }
 
 /* CASE PAGE */
 
@@ -543,7 +526,6 @@ button {
 
 .roulette-track {
     height:100%;
-    will-change:transform;
     display:flex;
     align-items:center;
     gap:9px;
@@ -628,48 +610,6 @@ button {
 }
 .skin-image-fallback span {font-size:16px;font-weight:900;letter-spacing:2px}
 .skin-image-fallback small {max-width:95%;font-size:8px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
-/* Единый компонент изображения предмета для кейсов, рулетки, ленты, апгрейда и инвентаря */
-.skin-visual {
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    width:100%;
-    min-width:0;
-    min-height:0;
-    overflow:hidden;
-    border-radius:9px;
-    background:radial-gradient(ellipse at 50% 55%,rgba(132,91,255,.13),rgba(20,19,29,0) 72%);
-}
-.skin-visual img.skin-image {
-    display:block;
-    width:100%;
-    height:100%;
-    max-width:100%;
-    object-fit:contain;
-    opacity:0;
-    transform:translateY(5px) scale(.96);
-    filter:drop-shadow(0 0 9px rgba(137,100,255,.22));
-    transition:opacity .38s ease,transform .38s ease,filter .38s ease;
-}
-.skin-visual img.skin-image.is-loaded {
-    opacity:1;
-    transform:translateY(0) scale(1);
-    filter:drop-shadow(0 0 11px rgba(137,100,255,.3));
-}
-.skin-visual .skin-image-fallback {width:100%;height:100%;min-height:55px;}
-.item-card .skin-visual {height:100px;margin-bottom:3px;}
-.roulette-card .skin-visual {width:100%;height:72px;}
-.live-item .skin-visual {height:58px;}
-.inventory-card .skin-visual {width:82px;height:76px;flex:0 0 82px;}
-.upgrade-item .skin-visual {height:74px;margin-bottom:4px;}
-.result-batch-card .skin-visual {height:96px;}
-.case-art .skin-visual {height:112px;}
-.result-single-visual {width:100%;height:145px;margin:0 auto 8px;}
-#resultImage {width:150px;height:135px;object-fit:contain;filter:drop-shadow(0 0 15px rgba(137,100,255,.3));}
-@media (prefers-reduced-motion:reduce) {
-    .skin-visual img.skin-image {transition:none;transform:none;}
-}
 
 /* UPGRADE */
 
@@ -793,20 +733,98 @@ button {
 }
 
 .upgrade-wheel-wrap {display:flex;justify-content:center;align-items:center;margin:12px auto 18px;padding:5px}
-.upgrade-wheel {--chance-angle:0deg;position:relative;width:min(76vw,270px);height:min(76vw,270px);border-radius:50%;background:conic-gradient(from 0deg,#082d50 0deg 90deg,#0b4770 90deg 180deg,#092541 180deg 270deg,#12618a 270deg 360deg);border:8px solid #9deaff;box-shadow:0 0 0 3px rgba(87,208,255,.45),0 0 32px rgba(45,180,255,.42),inset 0 0 24px #031426}
-.wheel-success-zone {position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(88,230,255,.92) 0deg var(--chance-angle),rgba(255,255,255,.045) var(--chance-angle) 360deg);mask:radial-gradient(circle,transparent 0 57%,#000 58% 100%)}
+.upgrade-wheel {--chance-angle:0deg;position:relative;width:min(76vw,270px);height:min(76vw,270px);border-radius:50%;background:conic-gradient(from 0deg,#2b2637 0deg 360deg);border:8px solid #292333;box-shadow:0 0 0 2px rgba(177,44,255,.45),0 0 30px rgba(135,87,255,.28),inset 0 0 22px #050509}
+.wheel-success-zone {position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(53,230,154,.9) 0deg var(--chance-angle),rgba(255,255,255,.035) var(--chance-angle) 360deg);mask:radial-gradient(circle,transparent 0 57%,#000 58% 100%)}
 .wheel-pointer {position:absolute;z-index:4;left:50%;top:4px;width:4px;height:calc(50% - 7px);transform-origin:50% calc(100% - 1px);transform:translateX(-50%) rotate(0deg)}
-.wheel-pointer i {position:absolute;top:-3px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:22px solid #bdf6ff;filter:drop-shadow(0 0 9px #35cfff)}
-.wheel-center {position:absolute;inset:31%;border-radius:50%;background:radial-gradient(circle,#17618b,#061a2d 75%);border:2px solid rgba(166,240,255,.65);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2;box-shadow:0 0 18px rgba(0,0,0,.6)}
-.wheel-center strong {font-size:clamp(24px,8vw,37px);font-weight:900;color:#a9f3ff}
+.wheel-pointer i {position:absolute;top:-3px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:22px solid #fff;filter:drop-shadow(0 0 8px #ff3158)}
+.wheel-center {position:absolute;inset:31%;border-radius:50%;background:radial-gradient(circle,#282238,#100f17 75%);border:1px solid rgba(255,255,255,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2;box-shadow:0 0 18px rgba(0,0,0,.6)}
+.wheel-center strong {font-size:clamp(24px,8vw,37px);font-weight:900;color:var(--green)}
 .wheel-center small {font-size:7px;letter-spacing:.8px;color:#aaa;margin-top:3px}
 
+/* MINES */
 
-/* JAKONI winter roof over LIVE DROP: decorative only, never blocks feed items. */
-.live-feed{position:relative;margin-top:16px;padding-top:22px;overflow-x:auto;overflow-y:hidden;border-top:9px solid #dff7ff;background:linear-gradient(180deg,#dff7ff14 0,#ffffff00 26px)}
-.live-feed:before{content:"";position:absolute;z-index:5;pointer-events:none;left:0;right:0;top:-18px;height:28px;background:linear-gradient(180deg,#f8fdff 0%,#b7eaff 42%,#e9faff 68%,#75bfe8 100%);clip-path:polygon(0 0,100% 0,100% 58%,96% 72%,92% 55%,88% 78%,83% 56%,78% 76%,72% 54%,66% 80%,60% 56%,54% 76%,48% 55%,42% 78%,36% 54%,30% 76%,24% 55%,18% 78%,12% 54%,6% 76%,0 58%)}
-.live-feed:after{content:"";position:absolute;z-index:6;pointer-events:none;left:4%;right:3%;top:7px;height:28px;background:linear-gradient(180deg,#e9fbff 0%,#83d8ff 48%,#e9fbff 70%,#62b9e8 100%);clip-path:polygon(3% 0,7% 0,8% 100%,6% 78%,5% 100%,4% 28%,18% 0,21% 0,22% 100%,20% 75%,19% 100%,18% 22%,36% 0,39% 0,40% 100%,38% 78%,37% 100%,36% 25%,55% 0,58% 0,59% 100%,57% 76%,56% 100%,55% 20%,74% 0,77% 0,78% 100%,76% 75%,75% 100%,74% 24%,91% 0,94% 0,95% 100%,93% 78%,92% 100%,91% 25%);filter:drop-shadow(0 2px 3px #4ba8d988)}
-.live-item{position:relative;z-index:1}
+.mines-info {
+    display:flex;
+    gap:9px;
+    margin-bottom:14px;
+}
+
+.mines-stat {
+    flex:1;
+    background:#171720;
+    border:1px solid var(--border);
+    padding:12px;
+    border-radius:12px;
+}
+
+.mines-stat b {
+    display:block;
+    margin-top:5px;
+    font-size:17px;
+}
+
+.mines-settings {
+    padding:15px;
+    margin-bottom:13px;
+}
+
+.mines-settings input {
+    width:100%;
+    background:#0b0b11;
+    border:1px solid #333342;
+    padding:13px;
+    color:white;
+    border-radius:10px;
+    outline:none;
+    margin-top:7px;
+    margin-bottom:12px;
+    font-size:14px;
+}
+
+.mines-grid {
+    display:grid;
+    grid-template-columns:repeat(6,minmax(0,1fr));
+    gap:8px;
+    margin:15px 0;
+}
+
+.mine-cell {
+    aspect-ratio:1;
+    border-radius:11px;
+    background:linear-gradient(145deg,#282333,#17151e);
+    border:1px solid rgba(135,87,255,.22);
+    color:white;
+    font-size:21px;
+    box-shadow:inset 0 -4px 0 rgba(0,0,0,.3);
+    transition:.15s;
+}
+
+.mine-cell:active {
+    transform:scale(.92);
+}
+
+.mine-cell.safe {
+    background:rgba(53,230,154,.15);
+    border-color:var(--green);
+    animation:cellOpen .25s;
+}
+
+.mine-cell.boom {
+    background:rgba(255,49,88,.2);
+    border-color:var(--red);
+    animation:boom .35s;
+}
+
+@keyframes cellOpen {
+    from {transform:scale(.7)}
+    to {transform:scale(1)}
+}
+
+@keyframes boom {
+    0%,100% {transform:translateX(0)}
+    25% {transform:translateX(-4px)}
+    75% {transform:translateX(4px)}
+}
 
 /* INVENTORY */
 
@@ -846,11 +864,10 @@ button {
 }
 
 .inventory-actions {
-    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; min-width:0; width:100%;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
 }
-.inventory-actions button { width:100%; min-width:0; min-height:36px; box-sizing:border-box; display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15; }
-.inventory-sell-all { width:100%; margin:8px 0 12px; }
-.inventory-card{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.inventory-card .inventory-details{flex:1;min-width:110px}.inventory-card .inventory-actions{flex:0 0 100%;}
 
 .inventory-actions button {
     font-size:9px;
@@ -944,7 +961,7 @@ button {
     max-width:600px;
     margin:auto;
     display:grid;
-    grid-template-columns:repeat(5,minmax(0,1fr));
+    grid-template-columns:repeat(6,minmax(0,1fr));
     gap:1px;
 }
 
@@ -1073,8 +1090,6 @@ button {
     50% {opacity:.4}
 }
 
-@media(max-width:350px) {.online-pill{display:none}.header-deposit-btn{font-size:8px;padding:7px 6px}.logo{font-size:18px}}
-
 @media(max-width:370px) {
     .case-grid {gap:8px}
     .case-card {padding:10px}
@@ -1090,280 +1105,11 @@ button {
         transition-duration:.01ms!important;
     }
 }
-
-/* Neon 3D refresh + referral race */
-.panel,.upgrade-panel,.profile-card,.inventory-card{border:1px solid rgba(236,83,177,.22);box-shadow:0 12px 32px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.045);backdrop-filter:blur(12px)}
-.primary-btn{background:linear-gradient(115deg,#ff3f91,#b44cff);box-shadow:0 7px 22px rgba(239,55,151,.25),inset 0 1px rgba(255,255,255,.25);transition:transform .18s,filter .18s}
-.primary-btn:active,.secondary-btn:active{transform:translateY(2px) scale(.985)}
-.race-tabs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}.race-tab{padding:14px;border-radius:15px;background:#211b27;color:#e9dce8;border:1px solid #503448;font-weight:800}.race-tab.active{background:linear-gradient(120deg,#54253f,#34223f);border-color:#ed559b;box-shadow:0 0 20px #e83d8b33}
-.race-board{padding:14px}.race-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 16px;align-items:stretch}.race-podium-card{min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 5px;border-radius:17px;background:linear-gradient(155deg,#392b36,#211b28 70%);border:1px solid #76516a;box-shadow:inset 0 1px #ffffff12,0 8px 20px #0005;gap:6px}.race-podium-card.place-1{transform:translateY(-7px);border-color:#d8ae55;box-shadow:0 0 22px #e5b34b22}.race-podium-card.place-2{border-color:#a5a3b9}.race-podium-card.place-3{border-color:#a87855}.podium-medal{font-size:28px}.race-place{font-size:10px;font-weight:900;color:#ffd58a}.race-podium-card b{font-size:12px;overflow-wrap:anywhere}.race-podium-card strong{font-size:12px;color:#ffd66d}.race-podium-card small{font-size:10px;color:var(--muted)}.race-podium-card em{font-size:10px;font-style:normal;color:#ff9dce;overflow-wrap:anywhere}.race-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:9px;padding:12px 9px;margin-top:8px;border-radius:15px;background:linear-gradient(110deg,#29212d,#211b27);border:1px solid #483345}.race-number{background:#3b2d3c;border-radius:9px;padding:7px;text-align:center;font-weight:900}.race-row b{font-size:13px}.race-row small{grid-column:2;font-size:10px;color:var(--muted)}.race-row strong{grid-column:3;grid-row:1/3;color:#ffd36b;font-size:11px;text-align:right;max-width:110px;overflow-wrap:anywhere}.race-prize-edit{display:grid;grid-template-columns:65px 1fr 1fr;gap:7px;align-items:center;margin:10px 0}.race-prize-edit b{font-size:12px}.race-prize-edit input:last-child{grid-column:2/4}.invite-card{padding:20px;margin:18px 0;background:radial-gradient(ellipse at 100% 0%,#9a2c7540,transparent 48%),linear-gradient(145deg,#241321,#17111e);border-radius:24px}.invite-card h2{margin:0 0 7px;font-size:22px}.invite-card p{color:#c6b4c8;font-size:13px;line-height:1.5}.invite-card p b{color:#ffd56e}.invite-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.invite-stats div{background:#100b16;border-radius:15px;padding:13px 5px;text-align:center}.invite-stats b{display:block;font-size:22px}.invite-stats small{display:block;color:var(--muted);font-size:10px;margin-top:5px}.invite-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.invite-actions button{margin:0;padding:13px 5px;font-size:12px}.invite-list-btn{width:100%;margin-top:12px;padding:15px;border-radius:16px;background:linear-gradient(100deg,#3b1b39,#281c35);border:1px solid #8b3d76;color:white;text-align:left;font-weight:800}.invite-list-btn span{float:right;font-size:22px}
-
-
-/* JACONI neon motion + screenshot-style referral podium */
-:root{--moon:#d9d7e8}
-body{background-image:radial-gradient(ellipse at 8% 8%,rgba(235,42,139,.16),transparent 32%),radial-gradient(ellipse at 92% 28%,rgba(137,54,255,.17),transparent 35%),radial-gradient(ellipse at 50% 85%,rgba(255,73,158,.08),transparent 40%)}
-.panel,.upgrade-panel,.profile-card,.inventory-card,.invite-card{position:relative;overflow:hidden}
-.panel:before,.upgrade-panel:before,.profile-card:before,.inventory-card:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.055),transparent 28%,transparent 70%,rgba(255,63,159,.045))}
-.primary-btn,.race-tab,.upgrade-wheel{will-change:transform,filter}
-.primary-btn{filter:saturate(1.12)}
-.primary-btn:not(:disabled):hover{filter:brightness(1.16);box-shadow:0 0 24px rgba(239,55,151,.38),inset 0 1px rgba(255,255,255,.3)}
-.upgrade-launch-btn{display:block;width:min(100%,430px);margin:0 auto 5px;padding:16px 18px;font-size:15px;letter-spacing:.04em;box-shadow:0 0 24px rgba(239,55,151,.28),0 9px 25px rgba(0,0,0,.3)}
-.upgrade-launch-note{display:none!important}
-.upgrade-wheel{box-shadow:0 0 0 2px rgba(177,44,255,.45),0 0 28px rgba(221,51,163,.24),0 0 65px rgba(128,55,255,.16)}
-.race-board{padding:16px 13px 18px;background:radial-gradient(ellipse at 50% 0%,rgba(255,79,165,.12),transparent 52%),linear-gradient(155deg,#241a28,#1b1520 70%);border:1px solid rgba(224,132,190,.38);box-shadow:0 14px 38px #0007,0 0 24px rgba(224,65,155,.09)}
-.race-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:18px 0 17px;align-items:end}
-.race-podium-card{min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:42px 7px 12px;border-radius:17px;background:linear-gradient(155deg,#3a2938,#211a29 72%);border:1px solid #805a76;box-shadow:inset 0 1px #ffffff18,0 9px 20px #0006;gap:7px;overflow:visible}
-.race-podium-card:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.10),transparent 34%,transparent 70%,rgba(255,61,155,.08))}
-.race-podium-card.place-1{min-height:218px;border-color:#e4bb67;box-shadow:0 0 25px rgba(236,181,75,.19),inset 0 1px #fff3;z-index:2}
-.race-podium-card.place-3{min-height:188px;border-color:#b88b67}
-.race-podium-card.place-2{min-height:202px;border-color:#aaa1c5}
-.race-ribbon{position:absolute;top:0;left:10%;width:80%;padding:8px 2px 10px;background:linear-gradient(110deg,#ffe29b,#f2c96c);color:#342333;font-size:12px;font-weight:950;clip-path:polygon(0 0,100% 0,100% 82%,50% 100%,0 82%);text-shadow:none}
-.place-2 .race-ribbon{background:linear-gradient(110deg,#eee8ff,#cfc4ee)}
-.place-3 .race-ribbon{background:linear-gradient(110deg,#ffd9ae,#c88d64)}
-.podium-medal{font-size:32px;filter:drop-shadow(0 4px 9px #0008);margin-top:1px}
-.race-podium-card b{font-size:12px;line-height:1.25;overflow-wrap:anywhere;position:relative;z-index:1}
-.race-podium-card strong{font-size:11px;color:#ffdc83;position:relative;z-index:1}
-.race-podium-card small{font-size:10px;color:#c9b9ca;position:relative;z-index:1}
-.race-podium-card em{font-size:10px;font-style:normal;color:#ffadd5;overflow-wrap:anywhere;position:relative;z-index:1}
-.race-row{background:linear-gradient(110deg,#2b202e,#211a28);border:1px solid rgba(164,111,151,.5);box-shadow:inset 0 1px #ffffff0b,0 5px 12px #0003}
-.race-number{background:linear-gradient(145deg,#443347,#302333);color:#f4e9f3}
-@media(max-width:380px){.race-podium{gap:6px}.race-podium-card{padding-left:4px;padding-right:4px}.race-podium-card b{font-size:10px}.race-podium-card em{font-size:9px}.race-ribbon{font-size:10px}}
-
-
-/* Compact referral directory and skin exchange picker */
-.referral-list-head{display:flex;justify-content:space-between;align-items:center;margin:16px 2px 9px;font-size:11px;letter-spacing:.06em;color:#f5d5ec}
-.referral-list-head small{font-size:10px;color:var(--muted);letter-spacing:0}
-.referral-list{display:grid;gap:7px;min-height:36px}
-.referral-row{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:9px;align-items:center;padding:9px;border-radius:14px;background:linear-gradient(110deg,#211a28,#17131e);border:1px solid #493246}
-.referral-avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#49334b;border:1px solid #a65b91}
-.referral-avatar-fallback{display:grid;place-items:center;color:#fff;font-weight:900;font-size:15px}
-.referral-main{min-width:0}.referral-main b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.referral-main small{display:block;font-size:9px;color:var(--muted);margin-top:3px;line-height:1.35}
-.referral-status{font-size:9px;font-weight:800;padding:5px 7px;border-radius:20px;white-space:nowrap}.referral-status.active{color:#8ff0bd;background:#16432f}.referral-status.inactive{color:#c2b8c9;background:#39313f}
-.referral-pagination{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.referral-pagination button{margin:0;padding:10px 8px;font-size:11px}.referral-pagination button:disabled{opacity:.35;filter:grayscale(1)}
-.exchange-modal-backdrop{position:fixed;inset:0;z-index:9999;background:#050309c9;display:flex;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(8px)}
-.exchange-modal{width:min(100%,440px);max-height:min(82vh,720px);overflow:hidden;border:1px solid #78466f;border-radius:23px;background:linear-gradient(155deg,#251b2b,#15121c);box-shadow:0 22px 70px #000b;display:flex;flex-direction:column}
-.exchange-modal-head{padding:17px 17px 12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.exchange-modal-head b{font-size:15px}.exchange-modal-head small{display:block;color:var(--muted);font-size:10px;margin-top:5px}.exchange-close{border:0;border-radius:50%;width:32px;height:32px;background:#ffffff16;color:#fff;font-size:19px}
-.exchange-target-list{overflow:auto;padding:0 13px 10px;display:grid;gap:7px}.exchange-target{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px;border-radius:14px;background:#ffffff08;border:1px solid #ffffff12;color:#fff;text-align:left}.exchange-target img{width:48px;height:42px;object-fit:contain}.exchange-target b{display:block;font-size:11px;line-height:1.3}.exchange-target small{display:block;color:#d4a7ca;font-size:10px;margin-top:4px}.exchange-target strong{font-size:11px;color:#ffd36b;white-space:nowrap}.exchange-target:active{transform:scale(.985);border-color:#d34b9b}
-.exchange-modal-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-top:1px solid #ffffff12}.exchange-modal-foot small{font-size:10px;color:var(--muted)}.exchange-modal-foot button{margin:0;padding:9px 12px;font-size:11px}.exchange-empty{padding:22px 10px;text-align:center;color:var(--muted);font-size:12px}
-
-
-
-.bp-modal-backdrop{display:none;position:fixed;inset:0;z-index:3000;background:#020812df;backdrop-filter:blur(8px);padding:5vh 10px 3vh;align-items:center;justify-content:center}.bp-modal-backdrop.show{display:flex}.bp-modal-window{position:relative;width:min(100%,720px);max-height:92vh;overflow:auto;border:1px solid #64cfff88;border-radius:22px;background:linear-gradient(145deg,#071d32,#101322 70%,#102b42);box-shadow:0 20px 70px #000d;padding:18px 12px 14px}.bp-modal-close{position:sticky;float:right;top:0;z-index:4;border:1px solid #9beaff66;background:#0b2942;color:#fff;border-radius:50%;width:34px;height:34px;font-size:16px}.bp-modal-content .bp-card{width:100%;margin:0;cursor:default}.bp-modal-content .bp-days{max-height:62vh}.bp-modal-content .bp-day{flex-basis:150px;min-height:230px}.bp-level-task{font-size:9px;line-height:1.25;color:#b9d8e8;white-space:normal;overflow-wrap:anywhere}.premium-task{color:#f3d7a3}
-
-/* BATTLE PASS */
-.bp-card{padding:14px;margin:14px 0 18px;border:1px solid rgba(177,44,255,.42);background:linear-gradient(135deg,#21122f,#11111b 68%,#24152b);border-radius:18px;box-shadow:0 12px 34px #0008;overflow:hidden}
-.header-balance{font-size:11px;font-weight:900;color:#f4d7ff;background:#ffffff0d;border:1px solid #ffffff20;border-radius:10px;padding:8px 9px;white-space:nowrap}
-.bp-ticket{position:relative;margin-top:13px;padding:9px 0 10px;background:#09080f;border:1px dashed #9a64bd;border-radius:12px;overflow:hidden}
-.bp-lane-label{font-size:9px;font-weight:950;letter-spacing:.8px;padding:0 11px 6px}.free-label{color:#e8e8f2}.premium-label{color:#d9a6ff;padding-top:8px;border-top:1px dashed #ffffff25}.premium-label span{color:#f0d7ff}
-.bp-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.bp-title{font-size:19px;font-weight:950;letter-spacing:.5px}.bp-sub{font-size:11px;color:var(--muted);margin-top:4px}.bp-badge{font-size:10px;font-weight:900;color:#e8c8ff;background:#7737a833;border:1px solid #a75ce966;padding:7px 9px;border-radius:20px}
-.bp-progress{height:7px;background:#ffffff15;border-radius:9px;overflow:hidden;margin:13px 0 7px}.bp-progress>i{display:block;height:100%;background:linear-gradient(90deg,#8b3dff,#ff59bb);border-radius:9px;width:0}
-.bp-progress-label{display:flex;justify-content:space-between;color:#aaa;font-size:10px}.bp-tracks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}.bp-track{border:1px solid #ffffff16;border-radius:13px;padding:10px;background:#ffffff08}.bp-track b{display:block;font-size:12px;margin-bottom:4px}.bp-track small{font-size:10px;color:#aaa;line-height:1.4}.bp-actions{display:flex;gap:8px;margin-top:12px}.bp-actions button{flex:1;min-width:0;padding:11px 8px;border-radius:12px;font-size:11px}.bp-days{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;padding:0 10px 7px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#9b54c7 #ffffff12}.bp-day{flex:0 0 76px;scroll-snap-align:start;border:1px solid #ffffff20;background:#ffffff08;border-radius:8px;padding:7px 4px;text-align:center;min-height:110px;display:flex;flex-direction:column;gap:6px}.bp-day b{display:block;font-size:9px;white-space:nowrap}.bp-day small{display:block;font-size:9px;color:#b9a9c6;margin-top:5px;line-height:1.2}.bp-reward-strip{min-height:28px;display:flex;align-items:center;justify-content:center;border-radius:5px;font-size:10px;font-weight:900;line-height:1.1;padding:3px 2px}.bp-free-reward{background:#ffffff12;color:#f0eff8}.bp-premium-reward{background:#7137a633;color:#edcaff;border:1px solid #a75ce933}.bp-mystery-skin{position:relative;display:inline-flex;align-items:center;justify-content:center;width:36px;height:25px;filter:grayscale(1) brightness(.55);opacity:.85}.bp-mystery-skin svg{width:38px;height:20px;color:#b8b8c2}.bp-mystery-skin i{position:absolute;font-style:normal;font-size:13px;font-weight:1000;color:#fff;text-shadow:0 1px 4px #000;filter:none}.bp-day .bp-free-reward{color:#d9d9e5}.bp-day .bp-premium-reward{color:#e8b9ff}.bp-day.done{border-color:#39d99a88;background:#1b6c4b22}.bp-day.current{border-color:#c05aff;box-shadow:0 0 12px #a83cff33}.bp-day.locked{opacity:.6}.bp-note{font-size:10px;color:#aaa;line-height:1.45;margin-top:10px}
-.avatar{cursor:pointer;border:0}.avatar-menu{display:none;position:absolute;right:0;top:48px;z-index:1000;min-width:155px;padding:7px;background:#19151f;border:1px solid #ffffff20;border-radius:13px;box-shadow:0 12px 30px #000b}.avatar-menu.open{display:block}.avatar-menu button{display:block;width:100%;text-align:left;background:transparent;border:0;color:#fff;padding:11px;border-radius:9px;font-weight:800}.avatar-menu button:active{background:#ffffff12}.header-right{position:relative;gap:7px}
-
-
-/* BATTLE PASS clean ticket + referral race preview */
-.bp-card{width:calc(100% + 16px);margin:14px -8px 18px;padding:16px;border-radius:22px;background:radial-gradient(ellipse at 100% 0%,#8b36b733,transparent 48%),linear-gradient(145deg,#21162b,#100f19 70%,#24152a);border-color:#8b43a7;box-shadow:0 16px 38px #0008,0 0 24px #9a3dc522}
-.bp-ticket{padding:10px 4px;border-radius:16px;background:linear-gradient(145deg,#0c0b12,#17111f);border-color:#a86ac8}
-.bp-days{gap:9px;padding:4px 8px 10px}
-.bp-day{flex-basis:92px;min-height:124px;padding:8px 6px;border-radius:12px;gap:7px}
-.bp-day b{font-size:9px;letter-spacing:.25px}
-.bp-reward-strip{min-height:38px;flex-direction:column;gap:3px;padding:5px 3px;border-radius:8px;white-space:normal;overflow:hidden}
-.bp-reward-strip small{font-size:9px;font-weight:900;line-height:1;color:#fff9;margin:0}
-.bp-reward-strip strong{font-size:11px;line-height:1.1;max-width:100%;overflow-wrap:anywhere}
-.bp-claim-reward{width:100%;border:1px solid #ffffff35;cursor:pointer;box-shadow:0 3px 9px #0004}
-.bp-free-reward{background:linear-gradient(145deg,#24414b,#172c37);border:1px solid #5792a5;color:#e9faff}
-.bp-premium-reward{background:linear-gradient(145deg,#583b20,#35231d);border:1px solid #b9874e;color:#fff0c8}
-.bp-actions{margin-top:12px}.bp-actions button{width:100%;padding:14px 10px;border-radius:14px;font-size:12px}
-.home-race-card{margin:18px 0;padding:16px;border:1px solid #8c3d70;border-radius:22px;background:radial-gradient(ellipse at 100% 0%,#a42d7130,transparent 55%),linear-gradient(145deg,#211521,#100d17);box-shadow:0 12px 30px #0006}
-.home-race-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.home-race-head h2{font-size:19px;margin:0}.home-race-head p{font-size:11px;color:#bdaabb;margin:5px 0 0}.home-race-head>span{font-size:9px;font-weight:900;color:#ff8bbd;border:1px solid #a63c76;border-radius:20px;padding:6px 8px}
-.home-race-row{display:grid;grid-template-columns:28px 34px minmax(0,1fr) auto;align-items:center;gap:9px;padding:9px 7px;margin-top:7px;border:1px solid #69425e;border-radius:13px;background:#ffffff08}.home-race-row img,.home-race-avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#56314f;display:grid;place-items:center;font-weight:900}.home-race-place{background:#503b37;border-radius:9px;padding:7px;text-align:center;font-weight:900;color:#ffdb8b}.home-race-row b{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.home-race-row strong{font-size:11px;color:#ffda75;white-space:nowrap}.home-race-join{width:100%;margin-top:13px;padding:14px 10px;font-size:11px}.home-race-join b{float:right;font-size:18px;line-height:12px}
-.race-join-btn{width:100%;margin:12px 0;padding:15px;border-radius:15px}.race-join-btn:disabled{opacity:.65;background:linear-gradient(110deg,#236d50,#174c3c);box-shadow:none}
-.race-avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#56314f;border:1px solid #a65b91;display:block}.race-avatar-fallback{display:grid;place-items:center;font-weight:900;color:#fff}.race-podium-card .race-avatar{width:54px;height:54px;margin-top:2px}.race-row{grid-template-columns:30px 36px minmax(0,1fr) auto}.race-row b{grid-column:3;grid-row:1;font-size:12px}.race-row small{grid-column:3;grid-row:2}.race-row strong{grid-column:4;grid-row:1/3}
-@media(min-width:500px){.bp-card{width:calc(100% + 24px);margin-left:-12px;margin-right:-12px}}
-
-.stats-grid{display:flex;gap:9px;margin-bottom:14px}.stats-card{flex:1;background:#171720;border:1px solid var(--border);padding:12px;border-radius:12px}.stats-card b{display:block;margin-top:5px;font-size:17px}
-/* CONTRACTS */
-.contract-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px;margin:12px 0}.contract-summary div{background:#0e0d15;border:1px solid #49324e;border-radius:14px;padding:12px}.contract-summary small{display:block;color:var(--muted);font-size:9px}.contract-summary b{display:block;margin-top:5px;color:#ffdc83;font-size:17px}.contract-hint{font-size:11px;color:var(--muted);line-height:1.5;margin:10px 3px}.contract-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.contract-item{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 8px;border-radius:16px;background:linear-gradient(145deg,#211a2a,#15121d);border:1px solid #46304e;color:#fff}.contract-item.selected{border-color:#ff4da2;box-shadow:0 0 0 2px #ff4da233,0 0 18px #ff4da222}.contract-item img{width:100%;height:76px;object-fit:contain}.contract-item b{font-size:10px;line-height:1.25;text-align:center;min-height:25px}.contract-item strong{font-size:12px;color:#ffdb79}.contract-check{position:absolute;top:7px;right:7px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#35233d;color:#fff;font-weight:900}.contract-item.selected .contract-check{background:#e83d94}.contract-create{margin:14px 0;width:100%}.contract-create:disabled{opacity:.45}.contract-result{margin:14px 0;padding:18px;border-radius:20px;text-align:center;background:linear-gradient(145deg,#2c1b30,#17121e);border:1px solid #b34a91}.contract-result-title{font-weight:900;color:#ffdc83;margin-bottom:10px}.contract-result img{display:block;width:150px;height:110px;object-fit:contain;margin:0 auto 8px}.contract-result>b{display:block}.contract-result div{margin-top:8px}.contract-result small{display:block;color:var(--muted);margin-top:7px}.race-admin-timer{padding:12px;border-radius:14px;background:#100d17;border:1px solid #55344f}.race-admin-timer>div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.race-admin-timer button{font-size:10px;padding:12px 6px}.race-skin-modal{max-width:520px;width:94%;max-height:85vh;overflow:auto}.race-skin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:55vh;overflow:auto;margin:12px 0}.race-skin-choice{padding:8px;border:1px solid #49344f;border-radius:12px;background:#17121f;color:#fff;min-width:0}.race-skin-choice img{width:100%;height:68px;object-fit:contain}.race-skin-choice b{display:block;font-size:9px;line-height:1.25;margin-top:5px}
-
-
-.home-tasks-section{margin:18px 0 24px;padding:16px;border:1px solid rgba(170,70,130,.35);border-radius:22px;background:linear-gradient(145deg,#1b121f,#100d17)}
-.task-card{padding:11px!important;margin-bottom:9px;display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:9px;overflow:hidden}.task-card .task-channel-avatar{width:42px;height:42px;border-radius:12px}.task-card-copy{min-width:0}.task-card-copy>b{font-size:13px;line-height:1.2;display:block;overflow-wrap:anywhere}.task-card-copy p{font-size:10px;line-height:1.25;margin:4px 0;overflow-wrap:anywhere}.task-card-action{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:88px}.task-card-action>b{font-size:12px;color:var(--gold);white-space:nowrap}.task-card-action button{padding:8px 9px!important;font-size:9px!important;white-space:nowrap}.task-card-action button:disabled{opacity:.6}
-.task-channel-avatar{width:54px;height:54px;border-radius:16px;object-fit:cover;flex-shrink:0;background:#322033}
-.task-channel-fallback{display:grid;place-items:center;font-size:24px}
-.task-open-link{display:inline-block;color:#ff70b4;font-size:10px;font-weight:800;text-decoration:none;margin-top:3px}
-.daily-username-task{margin:10px 0 12px;border:1px solid #76502c;background:linear-gradient(120deg,#32251b,#17111a);padding:12px!important;overflow:hidden}
-.daily-name-row{display:flex;align-items:center;gap:10px;min-width:0}.daily-name-copy{flex:1;min-width:0}.daily-name-copy p{font-size:11px;line-height:1.3;margin:4px 0;overflow-wrap:anywhere}.daily-name-copy strong{display:block;color:var(--gold);font-size:14px}.daily-name-copy small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.daily-name-action{flex:0 0 auto;min-width:92px;padding:10px 11px!important;font-size:11px!important;white-space:nowrap}
-#page-admin .upgrade-banner{margin-bottom:14px}
-.race-skin-modal{max-width:520px;max-height:82vh;overflow:auto;position:relative;z-index:2}
-.race-skin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:58vh;overflow:auto}
-.race-skin-choice{min-width:0;background:#211b29;border:1px solid #60416b;border-radius:12px;padding:8px;color:#fff;display:flex;flex-direction:column;gap:6px;align-items:center}
-.race-skin-choice img{width:100%;height:70px;object-fit:contain}
-.race-skin-choice b{font-size:10px;line-height:1.25}
-
-.race-skin-overlay{z-index:10000;align-items:flex-start;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 10px calc(12px + env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch}
-.race-skin-modal{width:100%;max-width:620px;max-height:none;height:auto;margin:auto 0;padding:14px;background:linear-gradient(155deg,#21152b,#100e18 75%);border:1px solid #9b4fba;border-radius:20px;text-align:left;display:flex;flex-direction:column;box-shadow:0 20px 70px #000d}
-.race-skin-modal-head{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#17111f;z-index:2;padding:4px 0 10px}
-.race-skin-modal-head h2{margin:0;font-size:17px}.race-skin-modal-head p{margin:4px 0 0;color:#b9a8c5;font-size:11px}
-.race-skin-close{width:36px;height:36px;border-radius:50%;background:#ffffff14;color:#fff;font-size:18px;flex:0 0 auto}
-.race-skin-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-height:min(72vh,680px);overflow-y:auto;overscroll-behavior:contain;padding:3px 2px 12px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
-.race-skin-choice{min-height:126px;cursor:pointer}.race-skin-choice:active{transform:scale(.97);border-color:#ef63bd;background:#34203d}.race-skin-choice img{height:82px;object-fit:contain}.race-skin-choice b{font-size:10px;min-height:26px;text-align:center;overflow-wrap:anywhere}
-.race-prize-preview{display:flex;align-items:center;gap:8px;margin-top:6px;padding:6px;border:1px solid #49344f;border-radius:10px;background:#100d16}.race-prize-preview img{width:48px;height:38px;object-fit:contain}.race-prize-preview span{font-size:10px;color:#d8c8e1;overflow-wrap:anywhere}
-.daily-name-row{gap:8px}.daily-name-row .task-channel-avatar{width:40px;height:40px;border-radius:12px;font-size:18px}.daily-name-copy p{font-size:10px;line-height:1.22;margin:3px 0}.daily-name-copy strong{font-size:12px}.daily-name-copy small{font-size:9px}.daily-name-action{min-width:82px;padding:8px 8px!important;font-size:10px!important}
-@media(max-width:380px){.nav-btn{font-size:7px}.nav-btn .icon{font-size:17px}.race-skin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
-
-/* JAKONI UP · WINTER EVENT */
-:root{--bg:#061326;--panel:#0b1e36;--panel2:#102945;--border:rgba(120,205,255,.18);--red:#54c9ff;--red2:#80ddff;--purple:#357dca;--blue:#48c8ff;--green:#73e7cf;--gold:#b9eaff;--text:#f2f9ff;--muted:#91aec7}
-body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transparent 55%),#061326}
-.panel,.case-card,.stats-card,.profile-card{border-color:rgba(112,202,255,.18);box-shadow:0 8px 28px rgba(0,10,30,.28)}
-.primary-btn,.nav-btn.active{background:linear-gradient(135deg,#168ed0,#2457a5);box-shadow:0 5px 18px rgba(40,160,230,.2)}
-.case-tag{background:linear-gradient(135deg,#1679b8,#315db0)}
-#snowLayer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:90;contain:strict}
-.snowflake{position:absolute;top:-12px;color:#d9f4ff;opacity:.34;text-shadow:0 0 8px rgba(125,215,255,.55);animation:snowFall linear infinite;will-change:transform}
-@keyframes snowFall{to{transform:translate3d(var(--drift),110vh,0) rotate(260deg)}}
-#liveFeed{position:relative;padding-top:16px}
-#liveFeed:before{content:"";position:absolute;z-index:2;pointer-events:none;left:5px;right:5px;top:0;height:15px;background:repeating-linear-gradient(90deg,transparent 0 17px,rgba(115,210,255,.5) 18px 20px,transparent 21px 35px);border-top:1px solid rgba(135,220,255,.28);filter:drop-shadow(0 0 5px rgba(70,180,255,.3))}
-#liveFeed:after{content:"✦  ·  ✧  ·  ✦  ·  ✧  ·  ✦";position:absolute;top:-8px;left:0;right:0;text-align:center;letter-spacing:13px;font-size:10px;color:#d2f3ff;opacity:.7;pointer-events:none}
-@media(prefers-reduced-motion:reduce){.snowflake{animation:none!important;display:none!important}*{scroll-behavior:auto!important;transition:none!important}}
-.profile-setting{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;margin:12px 0;border:1px solid var(--border);border-radius:14px;background:rgba(70,160,220,.07)}
-.profile-setting input{width:22px;height:22px;accent-color:#42bfff}
-
-
-/* BATTLE PASS — premium winter redesign */
-.bp-modal-backdrop{padding: max(14px,env(safe-area-inset-top)) 10px max(14px,env(safe-area-inset-bottom));background:rgba(1,8,19,.88);backdrop-filter:blur(13px)}
-.bp-modal-window{width:min(100%,760px);max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;padding:42px 12px 14px;border:1px solid rgba(89,204,255,.72);border-radius:26px;background:radial-gradient(ellipse at 50% -10%,rgba(29,155,255,.24),transparent 55%),linear-gradient(155deg,#071d35 0%,#091426 55%,#11162b 100%);box-shadow:0 24px 80px #000e,0 0 34px #168ed044}
-.bp-modal-close{position:absolute;right:12px;top:10px;float:none;width:38px;height:38px;border:1px solid #8bdcff88;background:linear-gradient(145deg,#17466a,#0b2038);box-shadow:0 4px 15px #0008;font-size:19px}
-.bp-card,.bp-modal-content .bp-card{width:100%;margin:0;padding:17px 14px 15px;border:1px solid #3c9bce;border-radius:23px;background:radial-gradient(ellipse at 90% 0%,#276db744,transparent 42%),radial-gradient(ellipse at 0% 100%,#5a3b8b2b,transparent 45%),linear-gradient(145deg,#101f35,#101321 62%,#17162a);box-shadow:0 15px 40px #0008,inset 0 1px #ffffff12;cursor:pointer}
-.bp-modal-content .bp-card{cursor:default}
-.bp-head{align-items:center;margin-bottom:3px}.bp-title{font-size:clamp(21px,5vw,29px);letter-spacing:.7px;text-shadow:0 2px 14px #51caff55}.bp-sub{font-size:12px;color:#a8c9e2;line-height:1.35}.bp-badge{padding:8px 13px;border:1px solid #49b9f4;background:linear-gradient(135deg,#164a70,#17365a);color:#d9f4ff;font-size:10px;letter-spacing:.5px;white-space:nowrap}
-.bp-progress{height:10px;margin:17px 0 8px;background:#ffffff16;border:1px solid #ffffff12;border-radius:20px}.bp-progress>i{background:linear-gradient(90deg,#35c7ff,#6d8dff 55%,#b86cff);box-shadow:0 0 14px #45caff88}
-.bp-progress-label{font-size:11px;color:#c1d3e2;gap:8px;line-height:1.4}.bp-progress-label span:last-child{text-align:right}
-.bp-ticket{margin-top:15px;padding:12px 0 11px;border:1px solid #397ba5;border-radius:18px;background:linear-gradient(145deg,#071322,#0b1425);box-shadow:inset 0 1px #ffffff0b}
-.bp-days{display:flex;align-items:stretch;gap:11px;padding:2px 11px 12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding:11px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#43b9f2 #ffffff12}
-.bp-day{position:relative;flex:0 0 clamp(190px,68vw,218px);min-height:294px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:stretch;gap:9px;padding:12px;border:1px solid #ffffff20;border-radius:17px;background:linear-gradient(160deg,#17263b,#111725 70%,#1b1830);text-align:left;opacity:1;box-shadow:0 7px 18px #0005}
-.bp-day:before{content:"";position:absolute;inset:0 0 auto;height:3px;border-radius:17px 17px 0 0;background:linear-gradient(90deg,#36c7ff,#8878ff,#d56cff);opacity:.7}
-.bp-day.done{border-color:#43d7a577;background:linear-gradient(155deg,#123b37,#111d2a)}.bp-day.current{border-color:#54c9ff;box-shadow:0 0 0 1px #54c9ff55,0 0 22px #36baff2b}.bp-day.locked{opacity:.82}
-.bp-level-head{display:flex;justify-content:space-between;align-items:center;gap:7px}.bp-level-head b{font-size:12px;letter-spacing:.5px;color:#eff8ff}.bp-level-state{font-size:9px;font-weight:900;color:#9be7ff;border:1px solid #58bde755;border-radius:20px;padding:4px 7px;background:#1a507044;white-space:nowrap}
-.bp-level-task{display:block;min-height:48px;padding:9px 10px;border:1px solid #ffffff12;border-radius:11px;background:#ffffff08;color:#c5d9e8;font-size:10px;line-height:1.4;overflow-wrap:anywhere}
-.bp-level-task strong{display:block;margin-bottom:4px;color:#77d8ff;font-size:9px;letter-spacing:.7px}.premium-task{border-color:#b68a4b33;background:#4b351b33;color:#f0d7b1}.premium-task strong{color:#ffd58b}
-.bp-reward-row{display:grid;grid-template-columns:1fr;gap:5px}.bp-reward-caption{font-size:9px;font-weight:900;letter-spacing:.6px;color:#a9d8e9}.bp-premium-caption{color:#f5d28f}
-.bp-reward-strip{width:100%;min-height:43px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;padding:9px 10px;border-radius:11px;font-size:11px;line-height:1.2;white-space:normal;overflow-wrap:anywhere;text-align:center}
-.bp-free-reward{background:linear-gradient(110deg,#17465a,#18384b);border:1px solid #49bce1;color:#e5faff}.bp-premium-reward{background:linear-gradient(110deg,#5b421f,#392b27);border:1px solid #c69a55;color:#fff0ca}
-.bp-reward-strip strong{font-size:11px;line-height:1.2}.bp-reward-strip small{font-size:9px;font-weight:950;letter-spacing:.6px;color:#fff}.bp-claim-reward{cursor:pointer;box-shadow:0 4px 13px #0005;transition:transform .15s,filter .15s}.bp-claim-reward:active{transform:scale(.97);filter:brightness(1.2)}
-.bp-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:14px}.bp-actions button{width:100%;min-height:54px;margin:0;padding:14px 12px;border:1px solid #48b9ef;border-radius:15px;background:linear-gradient(110deg,#126fa5,#254d9b 55%,#613a9d);box-shadow:0 7px 18px #071a39;font-size:13px;font-weight:950;letter-spacing:.3px;color:#fff}.bp-actions button:disabled{opacity:.75;filter:saturate(.6)}
-.bp-note{margin-top:12px;padding:10px 11px;border:1px solid #ffffff12;border-radius:12px;background:#ffffff07;color:#a9c2d6;font-size:10px;line-height:1.5}
-@media(max-width:390px){.header{padding:14px 10px 10px}.logo{font-size:19px}.header-right{gap:4px}.online-pill{padding:6px 7px;font-size:8px}.header-balance{padding:7px 6px;font-size:10px}.header-deposit-btn{padding:7px 7px;font-size:9px}.avatar{width:32px;height:32px}.bp-card,.bp-modal-content .bp-card{padding:14px 11px}.bp-day{flex-basis:min(78vw,205px);min-height:300px}.bp-title{font-size:21px}.bp-progress-label{font-size:10px}}
-
-/* BATTLE PASS — aligned level cards and readable task/reward rows */
-.bp-day{display:grid!important;grid-template-rows:32px 1fr 14px 54px 1fr 14px 54px;align-content:stretch;gap:8px;min-height:660px!important;height:660px;box-sizing:border-box;padding:12px!important}
-.bp-level-head{min-height:32px;align-self:stretch}
-.bp-level-head b{white-space:nowrap;font-size:11px!important}
-.bp-level-state{flex:0 0 auto}
-.bp-level-task{height:100%;min-height:92px!important;max-height:120px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden;font-size:10px!important;line-height:1.35!important;overflow-wrap:break-word;word-break:normal}
-.bp-level-task strong{flex:0 0 auto}
-.bp-reward-row{display:contents}
-.bp-reward-caption{align-self:end;line-height:14px;white-space:nowrap}
-.bp-reward-strip{height:54px!important;min-height:54px!important;max-height:54px;box-sizing:border-box;display:flex!important;align-items:center;justify-content:center;overflow:hidden}
-.bp-reward-strip strong{display:block;max-width:100%;overflow-wrap:anywhere}
-.bp-day{flex:0 0 clamp(230px,72vw,260px)!important}
-@media(max-width:390px){.bp-day{flex-basis:min(82vw,250px)!important;min-height:660px!important;height:660px}.bp-level-task{min-height:96px!important}.bp-day{grid-template-rows:32px 1fr 14px 54px 1fr 14px 54px}}
-
-/* Compact home teaser; the full reward track lives in the modal */
-#page-home .bp-ticket,#page-home .bp-actions,#page-home .bp-note{display:none}
-#page-home .bp-card{position:relative;padding-bottom:18px;cursor:pointer}
-#page-home .bp-card:after{content:'ОТКРЫТЬ BATTLE PASS  →';display:block;margin-top:14px;padding:12px 14px;text-align:center;border:1px solid #48b9ef;border-radius:13px;background:linear-gradient(110deg,#126fa5,#254d9b 55%,#613a9d);color:#fff;font-size:11px;font-weight:950;letter-spacing:.5px;box-shadow:0 6px 16px #071a39}
-.case-art img{background:transparent!important;mix-blend-mode:normal;filter:drop-shadow(0 8px 18px rgba(20,150,255,.24))}
-
-
-/* BATTLE PASS v4 — cards fit inside the modal on narrow Telegram screens */
-.bp-modal-window{width:min(100%,720px);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px);padding:42px 10px 12px;overflow-x:hidden}
-.bp-modal-content,.bp-modal-content .bp-card{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
-.bp-card,.bp-modal-content .bp-card{padding:16px 12px}
-.bp-ticket{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;padding:10px 0}
-.bp-days{width:100%;box-sizing:border-box;gap:10px;padding:2px 10px 12px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
-.bp-day,.bp-day{flex:0 0 calc(100% - 2px)!important;width:calc(100% - 2px);max-width:100%;min-width:0;height:auto!important;min-height:0!important;box-sizing:border-box;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto auto auto auto auto!important;align-content:start;gap:8px;padding:13px!important;overflow:hidden}
-.bp-level-head{min-width:0;min-height:32px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.bp-level-head b{font-size:13px!important;white-space:nowrap}
-.bp-level-state{font-size:9px;flex-shrink:0}
-.bp-level-task{width:100%;height:auto!important;min-height:74px!important;max-height:none!important;box-sizing:border-box;display:block!important;overflow-wrap:anywhere;white-space:normal;font-size:12px!important;line-height:1.4!important;padding:10px 11px}
-.bp-level-task strong{font-size:10px!important;margin-bottom:5px}
-.bp-reward-row{display:grid!important;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0}
-.bp-reward-caption{font-size:10px;line-height:1.3;white-space:normal}
-.bp-reward-strip{width:100%;height:auto!important;min-height:52px!important;max-height:none!important;box-sizing:border-box;overflow-wrap:anywhere;white-space:normal;padding:10px!important;font-size:12px!important}
-.bp-reward-strip strong{font-size:12px!important;overflow-wrap:anywhere}
-.bp-actions button{min-height:56px;font-size:14px}
-@media(min-width:600px){.bp-day{flex-basis:calc(100% - 2px)!important;width:calc(100% - 2px)}}
-.contract-mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
-.contract-mode{min-width:0;min-height:74px;padding:12px 8px;border:1px solid #3b536b;border-radius:15px;background:linear-gradient(150deg,#17283e,#111725);color:#d9eafa;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 6px 16px #0004}
-.contract-mode b{font-size:12px;line-height:1.25}.contract-mode strong,.contract-mode small{display:none}
-.contract-mode[data-mode="x5"] strong,.contract-mode[data-mode="x10"] strong{color:#ffd38a}
-.contract-mode.active{border-color:#52caff;box-shadow:0 0 0 1px #52caff66,0 0 18px #2eaaff33;background:linear-gradient(145deg,#123b59,#17203a)}
-.contract-result{background:radial-gradient(circle at 50% 0,#2a5b7b66,transparent 55%),linear-gradient(145deg,#13253d,#171329);border-color:#48b9ef;box-shadow:0 12px 28px #0006}
-.contract-result-title{font-size:16px;letter-spacing:.6px;color:#9be4ff}
-@media(max-width:390px){.contract-mode-grid{gap:6px}.contract-mode{padding:10px 6px}.contract-mode b{font-size:10px}}
-
-
-.deposit-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:7px 0 14px;padding:12px 14px;border:1px solid rgba(255,207,91,.24);border-radius:14px;background:linear-gradient(110deg,#2a2118,#17151d)}.deposit-banner b{display:block;font-size:11px}.deposit-banner small{display:block;color:#aaa1af;font-size:9px;margin-top:4px}.deposit-banner button{flex-shrink:0;border:1px solid rgba(255,207,91,.35);background:linear-gradient(135deg,#59411b,#302315);color:#ffe0a0;border-radius:9px;padding:10px 12px;font-size:10px;font-weight:900}
-.deposit-modal-backdrop{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:18px}.deposit-modal-backdrop.show{display:flex}.deposit-modal{position:relative;width:min(440px,100%);max-height:85vh;overflow:auto;padding:23px 17px 18px;border:1px solid rgba(255,196,92,.28);border-radius:20px;background:linear-gradient(145deg,#201b25,#111018);box-shadow:0 22px 70px #000b}.deposit-modal-title{font-size:18px;font-weight:1000;letter-spacing:.4px}.deposit-modal-sub{font-size:11px;color:#bcb4c5;line-height:1.5;margin:8px 0 16px}.deposit-packages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.deposit-package{padding:14px 10px;border:1px solid rgba(255,255,255,.1);border-radius:13px;background:linear-gradient(145deg,#24202d,#15131c);color:#fff;text-align:left}.deposit-package strong{display:block;font-size:16px;color:#ffe09b}.deposit-package span{display:block;margin-top:5px;font-size:11px;color:#bdb4c7}.deposit-package small{display:block;margin-top:8px;color:#6fe2a5;font-size:10px;font-weight:900}.deposit-modal-foot{font-size:9px;line-height:1.45;color:#8e8797;margin-top:14px}
-.header-deposit-btn{border:1px solid rgba(255,205,112,.48);border-radius:10px;padding:8px 10px;background:linear-gradient(135deg,#f2c76d,#c88b35);color:#21150b;font-size:10px;font-weight:1000;white-space:nowrap;box-shadow:0 4px 14px #d99a3b33;cursor:pointer}.header-deposit-btn:active{transform:scale(.97)}.deposit-custom{margin-top:15px;padding:13px;border:1px solid rgba(255,205,112,.22);border-radius:14px;background:#ffffff06}.deposit-custom-title{font-size:11px;font-weight:1000;letter-spacing:.5px;margin-bottom:9px;color:#ffe09b}.deposit-custom-row{display:flex;gap:8px}.deposit-custom-row input{min-width:0;flex:1;border:1px solid #ffffff20;border-radius:10px;background:#100e16;color:#fff;padding:12px;font-size:14px;font-weight:800;outline:none}.deposit-custom-row input:focus{border-color:#e5b95f}.deposit-custom-row button{border:0;border-radius:10px;padding:0 13px;background:linear-gradient(135deg,#f2c76d,#c88b35);color:#21150b;font-size:10px;font-weight:1000;white-space:nowrap}.deposit-custom small{display:block;color:#9d94a8;font-size:9px;line-height:1.4;margin-top:8px}
-
-
-/* JAKONI UP launch splash */
-#jakoniSplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 48%,#192a46 0%,#090d18 58%,#05060a 100%);transition:opacity .55s ease,visibility .55s ease}
-#jakoniSplash.hide{opacity:0;visibility:hidden;pointer-events:none}
-.splash-lines{position:absolute;inset:-30%;background:repeating-linear-gradient(125deg,transparent 0 58px,rgba(68,139,255,.055) 59px 61px,transparent 62px 120px);animation:splashDrift 12s linear infinite}
-.splash-content{position:relative;width:min(82%,420px);text-align:center}
-.splash-mark{width:118px;height:118px;margin:0 auto 26px;border-radius:30px;display:grid;place-items:center;background:linear-gradient(145deg,#162e53,#0d1729);border:1px solid #4779c8;box-shadow:0 0 0 12px #3778df16,0 0 60px #2877ed35;font-size:54px;font-weight:1000;color:#fff}
-.splash-wordmark{font-size:clamp(34px,9vw,52px);font-weight:1000;letter-spacing:-2px;color:#fff}
-.splash-wordmark span{color:#3987ff}
-.splash-track{height:8px;border-radius:20px;background:#ffffff20;margin:38px auto 16px;overflow:hidden;width:82%}
-.splash-progress{height:100%;width:0;background:linear-gradient(90deg,#2877ee,#64a5ff);border-radius:20px;animation:splashLoad 2.2s cubic-bezier(.3,.7,.2,1) forwards}
-.splash-caption{font-size:13px;color:#a9b9d2;letter-spacing:.3px}
-@keyframes splashLoad{0%{width:0}45%{width:57%}100%{width:100%}}
-@keyframes splashDrift{to{transform:translate3d(50px,50px,0)}}
-.profile-hero{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;padding:16px;background:linear-gradient(135deg,#25213a,#171724)}
-.profile-avatar{margin:0;width:62px;height:62px;border-radius:17px}
-.profile-hero-info{min-width:0}.profile-hero-info h2{font-size:19px}.profile-balance{padding:10px;border:1px solid var(--border);border-radius:12px;text-align:right;font-size:11px;white-space:nowrap}
-.profile-balance b{display:block;font-size:16px;margin-top:3px;color:var(--gold)}
-.profile-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
-.profile-metric{padding:11px 7px;border:1px solid var(--border);border-radius:12px;text-align:center;background:#ffffff05}
-.profile-metric b{display:block;font-size:18px}.profile-metric small{font-size:9px;color:var(--muted)}
-.profile-section-card{padding:14px;margin:12px 0}
-.medal-progress{height:7px;background:#ffffff12;border-radius:20px;overflow:hidden;margin:12px 0}
-.medal-progress span{display:block;height:100%;background:linear-gradient(90deg,#347fff,#8bc1ff);border-radius:20px}
-.medal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.medal-group{border:1px solid var(--border);border-radius:13px;padding:10px;min-width:0}
-.medal-group-head{display:flex;justify-content:space-between;gap:5px;font-size:11px;font-weight:900}
-.medal-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:12px}
-.medal-item{text-align:center;min-width:0;opacity:.42;filter:grayscale(1)}
-.medal-item.unlocked{opacity:1;filter:none}
-.medal-icon{width:38px;height:42px;margin:0 auto 6px;display:grid;place-items:center;clip-path:polygon(50% 0,92% 22%,92% 78%,50% 100%,8% 78%,8% 22%);background:linear-gradient(145deg,#b9c7da,#45546b);color:#101725;font-size:18px}
-.medal-item.unlocked .medal-icon{background:linear-gradient(145deg,#ffe49b,#b98028);box-shadow:0 0 16px #f0c45a40}
-.medal-item small{display:block;font-size:8px;line-height:1.25;overflow-wrap:anywhere;min-height:22px}
-.profile-action-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--border)}
-.profile-action-row:last-child{border-bottom:0}
-.profile-action-row b{display:block;font-size:12px}.profile-action-row small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
-.profile-action-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#ffffff0c;font-size:18px;flex-shrink:0}
-.profile-action-left{display:flex;align-items:center;gap:10px;min-width:0}
-.profile-switch{width:44px;height:25px;appearance:none;border-radius:20px;background:#554b5b;position:relative;flex-shrink:0;cursor:pointer}
-.profile-switch:before{content:"";position:absolute;width:19px;height:19px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
-.profile-switch:checked{background:#347fff}.profile-switch:checked:before{left:22px}
-@media(max-width:390px){.profile-hero{grid-template-columns:54px minmax(0,1fr)}.profile-avatar{width:54px;height:54px}.profile-balance{grid-column:1/-1;text-align:left}.medal-grid{gap:6px}.medal-group{padding:8px}}
-
-
-/* Унифицированное центрирование крестиков во всех модальных окнах */
-.bp-modal-close,.exchange-close,.race-skin-close,.modal-close,.close-btn{
-  display:grid !important; place-items:center !important; text-align:center !important;
-  padding:0 !important; line-height:1 !important; flex:0 0 auto;
-  font-family:Arial,sans-serif; transform:none !important;
-}
-
 </style>
 </head>
 
 <body>
 
-<div id="jakoniSplash" aria-label="Загрузка JAKONI UP"><div class="splash-lines"></div><div class="splash-content"><div class="splash-mark">⚡</div><div class="splash-wordmark">JAKONI <span>UP</span></div><div class="splash-track"><div class="splash-progress"></div></div><div class="splash-caption" id="splashCaption">Загружаем профиль...</div></div></div>
 <div id="app">
 
 <header class="header">
@@ -1374,75 +1120,68 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
             <span class="online-dot"></span>
             <span id="onlineCount">0</span> ONLINE
         </div>
-        <div class="header-balance"><span id="headerBalance">0.00</span> 🌑</div>
-        <button class="header-deposit-btn" type="button" onclick="openDepositModal()">＋ Пополнить</button>
 
-        <button class="avatar" id="headerAvatar" type="button" aria-label="Меню пользователя" onclick="toggleAvatarMenu()">J</button>
-        <div class="avatar-menu" id="avatarMenu"><button onclick="showPage('inventory');toggleAvatarMenu(true)">🎒 Инвентарь</button><button id="avatarAdminButton" style="display:none" onclick="showPage('admin');toggleAvatarMenu(true)">🛠 Админ-панель</button></div>
+        <div class="avatar" id="headerAvatar">J</div>
     </div>
 </header>
 
 
-
-<div class="deposit-modal-backdrop" id="depositModal" onclick="if(event.target===this)closeDepositModal()"><div class="deposit-modal"><button class="bp-modal-close" onclick="closeDepositModal()">✕</button><div class="deposit-modal-title">ПОПОЛНЕНИЕ БАЛАНСА</div><p class="deposit-modal-sub">Оплата официально через Telegram Stars · 1 ⭐ = 1.2 🌑</p><div class="deposit-packages" id="depositPackages"><div class="empty">Загружаем пакеты...</div></div><div class="deposit-custom"><div class="deposit-custom-title">СВОЯ СУММА</div><div class="deposit-custom-row"><input id="customDepositStars" type="number" inputmode="numeric" min="10" max="5000" step="1" placeholder="Например, 750 ⭐"><button type="button" onclick="buyCustomStarsAmount()">ПОПОЛНИТЬ</button></div><small>От 10 до 5000 ⭐ за один платёж · 5000 ⭐ = 6000 🌑</small></div><div class="deposit-custom" style="margin-top:10px"><div class="deposit-custom-title">ВВОД ПРОМОКОДА</div><div class="deposit-custom-row"><input id="topupPromoInput" type="text" maxlength="64" placeholder="Введи промокод" autocomplete="off"><button type="button" onclick="applyTopupPromo()">ПРИМЕНИТЬ</button></div><div id="topupPromoResult" class="deposit-modal-foot">Промокод увеличит сумму зачисления после оплаты.</div></div><div class="deposit-modal-foot">Зачисление происходит автоматически только после подтверждения оплаты Telegram.</div></div></div>
-<div class="bp-modal-backdrop" id="bpModal" onclick="if(event.target===this)closeBattlePassModal()"><div class="bp-modal-window"><button class="bp-modal-close" onclick="closeBattlePassModal()">✕</button><div class="bp-modal-content" id="bpModalContent"></div></div></div>
-
 <!-- HOME -->
 
 <section class="page active" id="page-home">
-    <div class="deposit-banner"><div><b>💳 ПОПОЛНЕНИЕ БАЛАНСА</b><small>1 Telegram Star = 1.2 🌑 · безопасная оплата в Telegram</small></div><button type="button" onclick="openDepositModal()">ПОПОЛНИТЬ ＋</button></div>
 
-    <div class="bp-card" id="battlePassCard" onclick="openBattlePassModal()">
-      <div class="bp-head"><div><div class="bp-title">⚔️ BATTLE PASS</div><div class="bp-sub">100 УРОВНЕЙ · ДВЕ ЛИНИИ НАГРАД · ЗИМНИЙ СЕЗОН</div></div><span class="bp-badge" id="bpBadge">FREE</span></div>
-      <div class="bp-progress"><i id="bpProgressBar"></i></div><div class="bp-progress-label"><span id="bpProgressText">0 очков · 0 / 50 уровней</span><span id="bpTimer">День 1 доступен</span></div>
-      <div class="bp-ticket">
-        <div class="bp-days" id="bpDays"><div class="empty">Загружаем награды...</div></div>
-      </div>
-      <div class="bp-actions"><button class="secondary-btn" id="bpPremiumButton" onclick="event.stopPropagation();buyBattlePassPremium()">КУПИТЬ PREMIUM · 999 🌑</button></div>
-      <div class="bp-note" id="bpNote">Выполняй игровые активности, набирай очки и забирай награды. FREE доступен всем, PREMIUM открывает вторую линию призов.</div>
-    </div>
+    <div style="margin-top:22px">
+        <div class="live-head">
+            <div class="live-title">🔴 LIVE DROP</div>
+            <div class="live-badge">В РЕАЛЬНОМ ВРЕМЕНИ</div>
+        </div>
 
-
-
-
-
-
-
-    <section class="home-race-card">
-      <div class="home-race-head"><div><h2>🏆 Гонка рефералов</h2><p>Топ участников по приглашённым друзьям</p></div><span>LIVE</span></div>
-      <div id="homeRacePreview"><div class="empty">Загрузка участников...</div></div>
-      <button class="primary-btn home-race-join" onclick="showPage('race')">УЧАСТВОВАТЬ В РЕФЕРАЛЬНОЙ ГОНКЕ <b>›</b></button>
-    </section>
-    <section class="home-tasks-section">
-      <div class="home-race-head"><div><h2>🎯 Задания</h2><p>Выполняй и забирай награды</p></div><span>REWARDS</span></div>
-      <div id="dailyUsernameTask" class="panel daily-username-task"><div class="empty">Проверяем ежедневное задание...</div></div>
-      <div id="referrals10Task" class="panel daily-username-task"><div class="empty">Проверяем приглашённых друзей...</div></div>
-      <div id="homeTasksList"><div class="empty">Загружаем задания...</div></div>
-    </section>
-</section>
-
-
-<!-- CASES TAB -->
-<section class="page" id="page-cases">
-
-    <div style="margin:8px 0 18px">
-        <div class="live-head"><div class="live-title">🔴 LIVE DROP</div><div class="live-badge">В РЕАЛЬНОМ ВРЕМЕНИ</div></div>
-        <div class="live-feed" id="liveFeed"><div class="empty">Загружаем последние дропы...</div></div>
-        <div id="topupPromoBanner" class="panel" style="margin-top:12px;padding:13px;border:1px solid #48b9ef;border-radius:16px;background:linear-gradient(120deg,#102b45,#25183a)">
-          <div style="font-weight:900;color:#9be4ff">🎁 ПРОМОКОД НА ПОПОЛНЕНИЕ · +11%</div>
-          <div style="font-size:11px;color:var(--muted);margin:5px 0 9px">Активируй при пополнении Telegram Stars. Каждый пользователь может применить код один раз.</div>
-          <div style="display:flex;align-items:center;gap:8px"><b id="topupPromoCurrentCode" style="font-size:16px;letter-spacing:1px">ЗАГРУЗКА...</b><button class="secondary-btn" style="padding:8px 12px" onclick="copyCurrentTopupPromo()">КОПИРОВАТЬ</button></div>
-          <small id="topupPromoCountdown" class="muted">Код автоматически обновляется каждые 12 часов</small>
+        <div class="live-feed" id="liveFeed">
+            <div class="empty">Загружаем последние дропы...</div>
         </div>
     </div>
 
-    <div class="hero">
-      <h2>ОТКРЫВАЙ.<br><span>ЗАБИРАЙ.</span><br>ПОБЕЖДАЙ.</h2>
-      <p>ТВОЙ ПУТЬ К РЕДКИМ CS2 СКИНАМ НАЧИНАЕТСЯ ЗДЕСЬ.</p>
+    <div class="balance-card">
+        <div class="balance-top">
+            <div class="balance-title">ТВОЙ БАЛАНС</div>
+            <div style="font-size:22px">⚡</div>
+        </div>
+
+        <div class="balance-value">
+            <span id="balance">0.00</span>
+            <span>JS</span>
+        </div>
+
+        <div class="balance-bottom">
+            <div class="balance-stat">
+                <small>ЗАРАБОТАНО</small>
+                <b id="earned">0.00 ⭐</b>
+            </div>
+
+            <div class="balance-stat">
+                <small>РЕФЕРАЛЫ</small>
+                <b id="referrals">0</b>
+            </div>
+
+            <div class="balance-stat">
+                <small>ЗАКАЗЫ</small>
+                <b id="orders">0</b>
+            </div>
+        </div>
     </div>
 
-    <div class="section-title">🎁 КЕЙСЫ</div>
-    <div class="section-subtitle">ВЫБИРАЙ КЕЙС И ЗАБИРАЙ РЕДКИЕ ПРЕДМЕТЫ</div>
+
+    <div class="hero">
+        <h2>ОТКРЫВАЙ.<br><span>ЗАБИРАЙ.</span><br>ПОБЕЖДАЙ.</h2>
+        <p>ТВОЙ ПУТЬ К РЕДКИМ CS2 СКИНАМ НАЧИНАЕТСЯ ЗДЕСЬ.</p>
+    </div>
+
+
+
+
+
+    <div class="section-title">🎁 ВЫБЕРИ СВОЙ КЕЙС</div>
+    <div class="section-subtitle">8 ОСНОВНЫХ КЕЙСОВ + БЕСПЛАТНЫЙ ДРОП · РЕДКИЕ ПРЕДМЕТЫ</div>
 
     <div class="case-grid" id="caseGrid"></div>
 
@@ -1454,7 +1193,7 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
 <section class="page" id="page-case">
 
     <div class="back-row">
-        <button class="back-btn" onclick="showPage('cases')">‹</button>
+        <button class="back-btn" onclick="showPage('home')">‹</button>
 
         <div>
             <div class="case-heading" id="caseTitle">КЕЙС</div>
@@ -1463,19 +1202,8 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
     </div>
 
     <div class="roulette-box">
-        <div class="roulette-glow"></div>
         <div class="roulette-pointer"></div>
         <div class="roulette-track" id="rouletteTrack"></div>
-    </div>
-
-    <div class="open-count" id="openCountBox">
-        <div class="small-label">СКОЛЬКО ОТКРЫТЬ</div>
-        <div class="open-count-buttons">
-            <button class="open-count-btn active" data-count="1" onclick="setOpenCount(1)">1×</button>
-            <button class="open-count-btn" data-count="3" onclick="setOpenCount(3)">3×</button>
-            <button class="open-count-btn" data-count="5" onclick="setOpenCount(5)">5×</button>
-        </div>
-        <div class="open-total" id="openTotal">1 кейс · 0.00 🌑</div>
     </div>
 
     <button class="primary-btn" id="openCaseBtn" onclick="openCase()">
@@ -1492,7 +1220,7 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
 <section class="page" id="page-upgrade">
     <div class="upgrade-banner">
         <h2>⚡ UPGRADE</h2>
-        <p>ТОЛЬКО CS2 · КАТАЛОГ ИЗ 500 ПРЕДМЕТОВ · ФИКСИРОВАННЫЕ ЦЕНЫ 🌑</p>
+        <p>130 СЛУЧАЙНЫХ CS2 СКИНОВ · ФИКСИРОВАННЫЕ ЦЕНЫ 5–6000 ⭐</p>
     </div>
 
     <div class="upgrade-wheel-wrap">
@@ -1503,9 +1231,6 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
         </div>
     </div>
 
-    <button class="primary-btn upgrade-launch-btn" id="upgradeBtn" onclick="doUpgrade()">⚡ ЗАПУСТИТЬ АПГРЕЙД</button>
-    <div class="panel" style="padding:10px;margin:8px auto;max-width:430px"><label class="small-label" for="upgradeAddBalance">ДОБАВИТЬ К СТАВКЕ, 🌑</label><input class="trade-input" id="upgradeAddBalance" type="number" min="0" step="0.01" value="0" placeholder="0" oninput="updateChance()"></div>
-
     <div class="upgrade-layout">
         <div class="upgrade-panel">
             <div class="upgrade-panel-title">📥 ТВОИ ПРЕДМЕТЫ</div>
@@ -1513,38 +1238,64 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
             <div class="upgrade-list" id="upgradeSources"><div class="empty">Загрузка...</div></div>
         </div>
         <div class="upgrade-panel">
-            <div class="upgrade-panel-title">🎯 CS2 · <span id="upgradeCatalogCount">0/500</span></div>
+            <div class="upgrade-panel-title">🎯 ЦЕЛИ · <span id="upgradeCatalogCount">0/130</span></div>
             <select class="trade-input" style="margin:0 0 8px;padding:8px" id="targetSort" onchange="sortUpgradeLists()"><option value="asc">Дешевле → дороже</option><option value="desc">Дороже → дешевле</option></select>
-            <select class="trade-input" style="margin:0 0 8px;padding:8px" id="targetCategory" onchange="renderTargets()"><option value="all">Все виды оружия</option></select>
-            <div class="upgrade-chance-presets" style="display:flex;gap:6px;margin:2px 0 9px">
-              <button type="button" class="secondary-btn" onclick="chooseUpgradeChance(10)">10%</button>
-              <button type="button" class="secondary-btn" onclick="chooseUpgradeChance(25)">25%</button>
-              <button type="button" class="secondary-btn" onclick="chooseUpgradeChance(50)">50%</button>
-            </div>
             <div class="upgrade-list" id="upgradeTargets"><div class="empty">Загружаем каталог Steam...</div></div>
         </div>
     </div>
 
+    <button class="primary-btn" id="upgradeBtn" onclick="doUpgrade()">⚡ ЗАПУСТИТЬ АПГРЕЙД</button>
+    <div style="text-align:center;font-size:9px;color:var(--muted);margin-top:10px">РЕЗУЛЬТАТ ОПРЕДЕЛЯЕТСЯ СЕРВЕРОМ</div>
 </section>
 
 
-<!-- CONTRACTS -->
-<section class="page" id="page-contracts">
-  <div class="upgrade-banner"><h2>📜 КОНТРАКТЫ</h2><p>ОБЪЕДИНИ РОВНО 5 СКИНОВ И ПОЛУЧИ ОДИН НОВЫЙ ПРЕДМЕТ.</p></div>
-  <div class="contract-mode-grid" id="contractModeGrid">
-    <button type="button" class="contract-mode active" data-mode="standard" onclick="selectContractMode('standard')"><b>⚖️ СТАНДАРТ</b></button>
-    <button type="button" class="contract-mode" data-mode="x5" onclick="selectContractMode('x5')"><b>🔥 РИСК x5</b></button>
-    <button type="button" class="contract-mode" data-mode="x10" onclick="selectContractMode('x10')"><b>💎 РИСК x10</b></button>
-  </div>
-  <div class="contract-summary panel"><div><small>ВЫБРАНО</small><b id="contractCount">0 / 5</b></div><div><small>СУММА КОНТРАКТА</small><b id="contractTotal">0.00 🌑</b></div></div>
-  <div id="contractInventory" class="contract-grid"><div class="empty">Загружаем твои скины...</div></div>
-  <button class="primary-btn contract-create" id="createContractBtn" onclick="createContract()" disabled>СОБРАТЬ КОНТРАКТ · 5 СКИНОВ</button>
-  <div id="contractResult" class="contract-result" style="display:none"></div>
+<!-- MINES -->
+
+<section class="page" id="page-mines">
+
+    <div class="upgrade-banner">
+        <h2>💣 MINES</h2>
+        <p>ИЩИ БЕЗОПАСНЫЕ КЛЕТКИ. НЕ ПОПАДИСЬ НА МИНУ.</p>
+    </div>
+
+    <div class="mines-info">
+        <div class="mines-stat">
+            <div class="small-label">МНОЖИТЕЛЬ</div>
+            <b id="mineMultiplier">1.00x</b>
+        </div>
+
+        <div class="mines-stat">
+            <div class="small-label">ВОЗМОЖНЫЙ ВЫИГРЫШ</div>
+            <b id="minePayout">0.00 ⭐</b>
+        </div>
+    </div>
+
+    <div class="panel mines-settings" id="mineSettings">
+
+        <div class="small-label">СТАВКА В JAKONI STARS</div>
+        <input type="number" id="mineStake" value="10" min="1" max="1000">
+
+        <div class="small-label">КОЛИЧЕСТВО МИН</div>
+        <input type="number" id="mineCount" value="3" min="2" max="24">
+
+        <button class="primary-btn" onclick="startMines()">
+            💣 НАЧАТЬ ИГРУ
+        </button>
+    </div>
+
+    <div class="mines-grid" id="minesGrid"></div>
+
+    <button class="primary-btn" id="cashoutBtn" onclick="cashout()" style="display:none">
+        💰 ЗАБРАТЬ ВЫИГРЫШ
+    </button>
+
 </section>
+
 
 <!-- TASKS -->
-<section class="page" id="page-admin">
-  <div class="upgrade-banner"><h2>🛠 АДМИН-ПАНЕЛЬ</h2><p>Управление заданиями, гонкой и всеми инструментами проекта.</p></div>
+<section class="page" id="page-tasks">
+  <div class="upgrade-banner"><h2>🎯 ЗАДАНИЯ</h2><p>Выполняй активности и забирай награды в звёздах.</p></div>
+  <div id="tasksList"><div class="empty">Загрузка заданий...</div></div>
   <div id="adminTasksPanel" class="panel" style="display:none;padding:14px;margin-top:18px">
     <h3 style="margin:0 0 12px">🛠 АДМИН-ПАНЕЛЬ · ЗАДАНИЯ</h3>
     <input class="trade-input" id="adminTaskTitle" placeholder="Название задания">
@@ -1552,93 +1303,31 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
     <select class="trade-input" id="adminTaskType" onchange="toggleTaskChannel()">
       <option value="manual">Обычное задание</option>
       <option value="telegram_subscription">Проверка подписки на Telegram-канал</option>
-      <option value="telegram_vote">Голос за канал (ссылка + ручная проверка)</option>
-      <option value="telegram_boost">Буст канала (автопроверка)</option>
-      <option value="giveaway">Принять участие в розыгрыше (регистрация в JAKONI)</option>
     </select>
     <input class="trade-input" id="adminTaskChannel" placeholder="Username канала, например @jakoni_news" style="display:none">
-    <input class="trade-input" id="adminTaskLink" placeholder="Ссылка на голосование / буст (https://t.me/...)" style="display:none">
-    <input class="trade-input" id="adminTaskReward" type="number" min="0.01" step="0.01" placeholder="Награда, 🌑">
+    <input class="trade-input" id="adminTaskReward" type="number" min="0.01" step="0.01" placeholder="Награда, ⭐">
     <button class="primary-btn" onclick="adminCreateTask()">ДОБАВИТЬ ЗАДАНИЕ</button>
     <div class="small-label" style="margin-top:16px">УПРАВЛЕНИЕ ЗАДАНИЯМИ</div>
     <div id="adminTaskList" class="admin-task-list"></div>
-    <div class="small-label" style="margin-top:14px">ЗАЯВКИ НА ПРОВЕРКУ ГОЛОСОВ</div><div id="adminTaskSubmissions" class="admin-task-list">Загрузка...</div>
     <hr style="border:0;border-top:1px solid var(--border);margin:16px 0">
     <h3 style="margin:0 0 10px">🎟️ ПРОМОКОДЫ · БЕСПЛАТНЫЙ КЕЙС</h3>
     <input class="trade-input" id="adminPromoCode" placeholder="Промокод, например FREE100">
-    <select class="trade-input" id="adminPromoCase">
-      <option value="promo_free">🎁 БЕСПЛАТНЫЙ ПРОМО-КЕЙС</option>
-      <option value="starter">ПЕРВЫЙ ДРОП</option>
-      <option value="farm">ФАРМ-КЕЙС</option>
-      <option value="bronze">БРОНЗОВЫЙ РЕЙД</option>
-            <option value="gold">ЗОЛОТОЙ СЕЙФ</option>
-      <option value="platinum">ПЛАТИНОВЫЙ КОНТРАКТ</option>
-      <option value="diamond">АЛМАЗНЫЙ УРОВЕНЬ</option>
-      <option value="elite">ЭЛИТНЫЙ ЛУТ</option>
-      <option value="jackpot">ДЖЕКПОТ 777</option>
-    </select>
     <input class="trade-input" id="adminPromoUses" type="number" min="1" placeholder="Количество активаций">
     <button class="primary-btn" onclick="adminCreatePromo()">СОЗДАТЬ ПРОМОКОД</button>
     <div id="adminPromoList" class="admin-task-list"></div>
-    <hr style="border:0;border-top:1px solid var(--border);margin:16px 0">
-    <h3>🌑 ПРОМОКОДЫ НА БАЛАНС</h3>
-    <input class="trade-input" id="adminStarPromoCode" placeholder="Код, например BONUS100">
-    <input class="trade-input" id="adminStarPromoAmount" type="number" min="0.01" step="0.01" placeholder="Начисление, 🌑">
-    <input class="trade-input" id="adminStarPromoUses" type="number" min="1" placeholder="Количество активаций">
-    <button class="primary-btn" onclick="adminCreateStarPromo()">СОЗДАТЬ STAR-ПРОМОКОД</button>
-    <div id="adminStarPromoList" class="admin-task-list"></div>
-    <hr style="border:0;border-top:1px solid var(--border);margin:16px 0">
-    <h3>⭐ ПРОМОКОДЫ НА ПОПОЛНЕНИЕ TELEGRAM STARS</h3>
-    <p class="muted" style="font-size:10px">Процентный бонус начисляется сверх базовой суммы после подтверждения успешной оплаты Telegram.</p>
-    <input class="trade-input" id="adminTopupPromoCode" maxlength="64" placeholder="Код, например JAKONI5">
-    <input class="trade-input" id="adminTopupPromoPercent" type="number" min="1" max="100" step="1" placeholder="Бонус, % (например 5)">
-    <input class="trade-input" id="adminTopupPromoUses" type="number" min="1" placeholder="Количество активаций">
-    <button class="primary-btn" onclick="adminCreateTopupPromo()">СОЗДАТЬ ПРОМОКОД ПОПОЛНЕНИЯ</button>
-    <div id="adminTopupPromoList" class="admin-task-list"></div>
-    <hr style="border:0;border-top:1px solid var(--border);margin:16px 0">
-    <h3>📦 ЗАЯВКИ НА ВЫВОД</h3><div id="adminWithdrawList" class="admin-task-list">Загрузка...</div>
-    <hr style="border:0;border-top:1px solid var(--border);margin:18px 0">
-    <h3 style="margin:0 0 8px">📢 ЦЕНТР РАССЫЛОК</h3>
-    <p class="muted" style="font-size:10px">Создай сообщение, добавь фото, видео или GIF и URL-кнопки. Сначала отправь тест себе, затем запускай рассылку.</p>
-    <input class="trade-input" id="broadcastTitle" maxlength="100" placeholder="Название рассылки">
-    <textarea class="trade-input" id="broadcastText" rows="5" maxlength="4096" placeholder="Текст сообщения. HTML: &lt;b&gt;жирный&lt;/b&gt;, &lt;i&gt;курсив&lt;/i&gt;, &lt;a href="https://..."&gt;ссылка&lt;/a&gt;"></textarea>
-    <div class="small-label" style="margin:10px 0 6px">ВЛОЖЕНИЕ (НЕОБЯЗАТЕЛЬНО)</div>
-    <select class="trade-input" id="broadcastMediaType"><option value="photo">📷 Фото</option><option value="video">🎬 Видео</option><option value="animation">🎞 GIF</option></select>
-    <input class="trade-input" id="broadcastMedia" type="file" accept="image/*,video/mp4,image/gif">
-    <div id="broadcastMediaPreview" class="muted" style="font-size:10px;margin:4px 0 10px">Файл не выбран</div>
-    <div class="small-label" style="margin:10px 0 6px">АУДИТОРИЯ</div>
-    <select class="trade-input" id="broadcastTarget"><option value="all">Все активные пользователи бота</option><option value="active_7d">Активные за последние 7 дней</option></select>
-    <div class="small-label" style="margin:12px 0 6px">КНОПКИ · ОДНА НА СТРОКУ (НАЗВАНИЕ | HTTPS-ССЫЛКА)</div>
-    <textarea class="trade-input" id="broadcastButtons" rows="4" placeholder="🎁 Открыть JAKONI | https://t.me/jakonigifts_bot
-📢 Наш канал | https://t.me/your_channel"></textarea>
-    <button class="secondary-btn" style="width:100%;margin:8px 0" onclick="previewBroadcast()">👁 ПРЕДПРОСМОТР</button>
-    <div id="broadcastPreview" class="panel" style="display:none;padding:12px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere"></div>
-    <button class="primary-btn" onclick="createBroadcast()">СОХРАНИТЬ РАССЫЛКУ</button>
-    <div id="broadcastDraftActions" style="display:none;gap:8px;margin-top:8px">
-      <button class="secondary-btn" style="flex:1" onclick="testBroadcast()">🧪 ТЕСТ СЕБЕ</button>
-      <button class="primary-btn" style="flex:1" onclick="startBroadcast()">🚀 НАЧАТЬ</button>
-    </div>
-    <div class="small-label" style="margin-top:18px">ИСТОРИЯ И СТАТИСТИКА</div>
-    <div id="broadcastHistory" class="admin-task-list">Загрузка...</div>
-  </div>
-    <div id="adminRacePanel" class="panel" style="display:none;padding:14px;margin-top:16px">
-    <h3 style="margin:0 0 8px">🛠 УПРАВЛЕНИЕ РЕФЕРАЛЬНОЙ ГОНКОЙ</h3>
-    <div class="race-admin-timer"><b id="raceAdminTimerStatus">Гонка не запущена</b><div><button class="primary-btn" onclick="adminStartRaceTimer()">ЗАПУСТИТЬ НА 7 ДНЕЙ</button><button class="secondary-btn" onclick="adminStopRaceTimer()">ОСТАНОВИТЬ</button></div></div>
-    <h3 style="margin:16px 0 8px">🎁 ПРИЗЫ ТОП-10</h3><p class="muted">Для каждого места выбери монеты или скин из отдельного каталога из 50 предметов.</p>
-    <div id="racePrizeInputs"></div>
-    <button class="primary-btn" onclick="adminSavePrizes()">СОХРАНИТЬ ПРИЗЫ</button>
   </div>
 </section>
 
 <!-- REFERRAL RACE -->
 <section class="page" id="page-race">
   <div class="upgrade-banner"><h2>🏁 РЕФЕРАЛЬНАЯ ГОНКА</h2><p>Топ участников по количеству приглашённых друзей.</p></div>
-  <div class="panel" style="padding:13px;margin-bottom:12px"><div class="small-label">ТВОЯ ССЫЛКА</div><div class="ref-box" id="raceRefLink">Загрузка...</div><button class="primary-btn" onclick="copyRef()">СКОПИРОВАТЬ ССЫЛКУ</button><p class="muted" style="font-size:10px">Реферальные уровни: 12 🌑 / 6 🌑 / 3 🌑</p></div>
-  <button class="primary-btn race-join-btn" id="raceJoinButton" onclick="joinReferralRace()">🏁 УЧАСТВОВАТЬ В ГОНКЕ</button>
-  <div class="panel" style="padding:12px;text-align:center;margin:10px 0"><b id="raceTimerText">Гонка не запущена</b></div>
-  <div class="race-tabs"><button class="race-tab active" data-race-mode="weekly" onclick="setRaceMode('weekly')">За неделю</button><button class="race-tab" data-race-mode="all" onclick="setRaceMode('all')">За всё время</button></div>
+  <div class="panel" style="padding:13px;margin-bottom:12px"><div class="small-label">ТВОЯ ССЫЛКА</div><div class="ref-box" id="raceRefLink">Загрузка...</div><button class="primary-btn" onclick="copyRef()">СКОПИРОВАТЬ ССЫЛКУ</button><p class="muted" style="font-size:10px">Реферальные уровни: 12 ⭐ / 6 ⭐ / 3 ⭐</p></div>
   <div id="raceTable"><div class="empty">Загрузка рейтинга...</div></div>
-
+  <div id="adminRacePanel" class="panel" style="display:none;padding:14px;margin-top:16px">
+    <h3 style="margin:0 0 8px">🛠 НАСТРОЙКА ПРИЗОВ ТОП-10</h3>
+    <div id="racePrizeInputs"></div>
+    <button class="primary-btn" onclick="adminSavePrizes()">СОХРАНИТЬ ПРИЗЫ</button>
+  </div>
 </section>
 
 <!-- INVENTORY -->
@@ -1648,24 +1337,8 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
     <div class="section-title">🎒 МОЙ ИНВЕНТАРЬ</div>
     <div class="section-subtitle">ТВОИ ПОЛУЧЕННЫЕ ПРЕДМЕТЫ</div>
 
-    <div class="panel" style="padding:14px;margin:12px 0">
-      <div class="small-label">🎟️ АКТИВИРОВАТЬ ПРОМОКОД НА ЛУНЫ</div>
-      <input class="trade-input" id="starPromoInput" placeholder="ВВЕДИ ПРОМОКОД" maxlength="64">
-      <button class="primary-btn" onclick="redeemStarPromo()">АКТИВИРОВАТЬ</button>
-    </div>
     <div id="inventoryList">
         <div class="empty">Загрузка инвентаря...</div>
-    </div>
-
-    <div class="invite-card panel" id="inventoryInviteCard">
-      <h2>Приглашай друзей ✦</h2>
-      <p>Приглашай друзей по своей ссылке, следи за активностью команды и поднимайся в таблице лидеров.</p>
-      <div class="invite-stats"><div><b id="inviteTotal">0</b><small>приглашено</small></div><div><b id="inviteActive">0</b><small>активны</small></div><div><b id="inviteEarned">0 🪙</b><small>заработано</small></div></div>
-      <div class="invite-actions"><button class="primary-btn" onclick="shareInvite()">Пригласить</button><button class="secondary-btn" onclick="copyRef()">Копировать ссылку</button></div>
-      <div class="referral-list-head"><b>👥 ТВОИ РЕФЕРАЛЫ</b><small id="referralPageInfo">Страница 1</small></div>
-      <div id="referralList" class="referral-list"><div class="empty">Загрузка списка...</div></div>
-      <div class="referral-pagination"><button id="referralPrev" class="secondary-btn" onclick="changeReferralPage(-1)" disabled>← Назад</button><button id="referralNext" class="secondary-btn" onclick="changeReferralPage(1)" disabled>Вперёд →</button></div>
-      <button class="invite-list-btn" onclick="showPage('race')">🏆 Участвовать в реферальной гонке <span>›</span></button>
     </div>
 
     <div class="section-title">🔗 STEAM TRADE URL</div>
@@ -1684,7 +1357,7 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
         </button>
 
         <p style="font-size:9px;color:var(--muted);line-height:1.5">
-            Минимальный вывод от 85 🌑. Один вывод на пользователя каждые 24 часа.
+            Минимальная стоимость предмета для вывода — 100 ⭐. Заявки проверяются администратором.
         </p>
     </div>
 
@@ -1692,74 +1365,111 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
 
 
 <!-- PROFILE -->
+
 <section class="page" id="page-profile">
-  <div class="profile-card profile-hero panel">
-    <div class="profile-avatar" id="profileAvatar">J</div>
-    <div class="profile-hero-info"><h2 id="profileName">Игрок JAKONI</h2><p id="profileId">ID: —</p></div>
-    <div class="profile-balance">Баланс<b><span id="profileBalance">0.00</span> 🌑</b></div>
-    <div class="profile-metrics" style="grid-column:1/-1">
-      <div class="profile-metric"><b id="profileSkinCount">0</b><small>Скинов</small></div>
-      <div class="profile-metric"><b id="profileCaseCount">0</b><small>Кейсов открыто</small></div>
-      <div class="profile-metric"><b id="profileUpgradeCount">0</b><small>Апгрейдов</small></div>
+
+    <div class="profile-card panel">
+        <div class="profile-avatar" id="profileAvatar">J</div>
+        <h2 id="profileName">Игрок JAKONI</h2>
+        <p id="profileId">ID: —</p>
     </div>
-  </div>
-  <div class="panel profile-section-card">
-    <div class="profile-action-row"><div class="profile-action-left"><span class="profile-action-icon">🎧</span><div><b>Техподдержка</b><small>Написать в Telegram @jakonisupport</small></div></div><button class="secondary-btn" style="padding:9px 12px" onclick="openSupport()">ОТКРЫТЬ ›</button></div>
-    <div class="profile-action-row"><div class="profile-action-left"><span class="profile-action-icon">🔔</span><div><b>Оповещения в Telegram</b><small>Получать сообщения о новых заданиях JAKONI</small></div></div><input class="profile-switch" id="telegramNotifyToggle" type="checkbox" onchange="saveTelegramNotifications(this.checked)"></div>
-    <div class="profile-action-row"><div class="profile-action-left"><span class="profile-action-icon">❄️</span><div><b>Снегопад</b><small>Лёгкая зимняя анимация на экране</small></div></div><input class="profile-switch" id="snowToggle" type="checkbox" checked onchange="saveSnowSetting(this.checked)"></div>
-  </div>
-  <div class="panel profile-section-card">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><h3 style="margin:0">Медали и ранги</h3><small id="profileRank" class="muted">Ранг: Новичок</small></div><b id="medalCount">0 из 18</b></div>
-    <div class="medal-progress"><span id="medalProgressBar" style="width:0%"></span></div>
-    <div class="medal-grid" id="medalGrid"><div class="empty">Загружаем достижения...</div></div>
-  </div>
-  <div class="section-title">👥 РЕФЕРАЛЬНАЯ СИСТЕМА</div>
-  <div class="panel" style="padding:15px"><div class="small-label">ТВОЯ РЕФЕРАЛЬНАЯ ССЫЛКА</div><div class="ref-box" id="refLink">Загрузка...</div><button class="primary-btn" onclick="copyRef()">📋 СКОПИРОВАТЬ ССЫЛКУ</button></div>
-  <div class="section-title">📊 СТАТИСТИКА</div>
-  <div class="stats-grid"><div class="stats-card"><div class="small-label">РЕФЕРАЛЫ</div><b id="profileRefs">0</b></div><div class="stats-card"><div class="small-label">ЗАКАЗЫ</div><b id="profileOrders">0</b></div></div>
-  <div class="section-title">📜 ИСТОРИЯ ОПЕРАЦИЙ</div>
-  <div class="panel" style="padding:13px" id="historyList"><div class="empty">Пока нет операций</div></div>
+
+    <div class="section-title">👥 РЕФЕРАЛЬНАЯ СИСТЕМА</div>
+
+    <div class="panel" style="padding:15px">
+        <div class="small-label">ТВОЯ РЕФЕРАЛЬНАЯ ССЫЛКА</div>
+        <div class="ref-box" id="refLink">Загрузка...</div>
+
+        <button class="primary-btn" onclick="copyRef()">
+            📋 СКОПИРОВАТЬ ССЫЛКУ
+        </button>
+    </div>
+
+    <div class="section-title">📊 СТАТИСТИКА</div>
+
+    <div class="mines-info">
+        <div class="mines-stat">
+            <div class="small-label">РЕФЕРАЛЫ</div>
+            <b id="profileRefs">0</b>
+        </div>
+
+        <div class="mines-stat">
+            <div class="small-label">ЗАКАЗЫ</div>
+            <b id="profileOrders">0</b>
+        </div>
+    </div>
+
+    <div class="section-title">📜 ИСТОРИЯ ОПЕРАЦИЙ</div>
+
+    <div class="panel" style="padding:13px" id="historyList">
+        <div class="empty">Пока нет операций</div>
+    </div>
+
 </section>
 
 </div>
-<div id="snowLayer" aria-hidden="true"></div>
 
+
+<!-- BATTLES -->
+<section class="page" id="page-battles">
+  <div class="upgrade-banner" style="background:radial-gradient(circle at 90% 0,rgba(255,45,95,.28),transparent 55%),linear-gradient(130deg,#20101d,#14121d);border-color:rgba(255,60,100,.35)">
+    <div class="small-label" style="color:#ff829c">JAKONI ARENA</div>
+    <h2 style="margin:7px 0">⚔️ БИТВЫ СКИНОВ</h2>
+    <p>Собери команду или брось вызов ботам. Победитель забирает призовой фонд за вычетом комиссии 7%.</p>
+  </div>
+  <div class="panel" style="padding:14px;margin-bottom:12px">
+    <div class="section-title" style="margin:0 0 12px">Создать битву</div>
+    <div class="small-label">КЕЙС</div><select id="battleCase" class="trade-input" style="margin:7px 0 12px;width:100%;background:#191822;color:white;border:1px solid var(--border);padding:12px;border-radius:10px"></select>
+    <div class="small-label">УЧАСТНИКИ</div><div style="display:flex;gap:7px;margin:7px 0 12px" id="battlePlayers"><button class="secondary-btn" onclick="setBattlePlayers(2)">1 × 1</button><button class="secondary-btn" onclick="setBattlePlayers(3)">1 × 2</button><button class="secondary-btn" onclick="setBattlePlayers(4)">1 × 3</button></div>
+    <div class="small-label">РАУНДЫ</div><div style="display:flex;gap:7px;margin:7px 0 12px" id="battleRounds"><button class="secondary-btn" onclick="setBattleRounds(1)">1</button><button class="secondary-btn" onclick="setBattleRounds(2)">2</button><button class="secondary-btn" onclick="setBattleRounds(3)">3</button></div>
+    <div id="battleCost" class="muted" style="font-size:11px;margin:7px 0 12px">Выбери кейс и количество раундов</div>
+    <button class="primary-btn" onclick="createBattle(false)">НАЙТИ ИГРОКОВ</button>
+    <button class="secondary-btn" style="width:100%;margin-top:8px" onclick="createBattle(true)">🤖 СРАЗИТЬСЯ С БОТАМИ</button>
+  </div>
+  <div class="section-title">Открытые комнаты</div>
+  <div id="battleRooms"><div class="empty">Загружаем доступные битвы…</div></div>
+  <div class="section-title">Результат битвы</div><div id="battleResult" class="muted" style="font-size:11px">Здесь появятся результаты последней битвы.</div>
+</section>
 
 <!-- NAVIGATION -->
 
 <nav class="bottom-nav">
     <div class="nav-inner">
 
-        <button class="nav-btn active" data-page="home" onclick="showPage('home')"><span class="icon">🏠</span>ГЛАВНАЯ</button>
-        <button class="nav-btn" data-page="cases" onclick="showPage('cases')"><span class="icon">🎁</span>КЕЙСЫ</button>
+        <button class="nav-btn active" data-page="home" onclick="showPage('home')"><span class="icon">🎁</span>КЕЙСЫ</button>
+
+        <button class="nav-btn" data-page="battles" onclick="showPage('battles');loadBattles()"><span class="icon">⚔️</span>БАТЛЫ</button>
 
         <button class="nav-btn" data-page="upgrade" onclick="showPage('upgrade')">
             <span class="icon">⚡</span>
             АПГРЕЙД
         </button>
 
-        <button class="nav-btn" data-page="contracts" onclick="showPage('contracts')"><span class="icon">📜</span>КОНТРАКТЫ</button>
+        <button class="nav-btn" data-page="mines" onclick="showPage('mines')">
+            <span class="icon">💣</span>
+            MINES
+        </button>
 
+        <button class="nav-btn" data-page="tasks" onclick="showPage('tasks')"><span class="icon">🎯</span>ЗАДАНИЯ</button>
         <button class="nav-btn" data-page="race" onclick="showPage('race')"><span class="icon">🏁</span>ГОНКА</button>
+        <button class="nav-btn" data-page="inventory" onclick="showPage('inventory')"><span class="icon">🎒</span>ИНВЕНТАРЬ</button>
 
     </div>
 </nav>
 
-
-<div class="modal race-skin-overlay" id="raceSkinModal" onclick="if(event.target===this)closeRaceSkinPicker()"><div class="modal-box race-skin-modal"><div class="race-skin-modal-head"><div><h2>🎁 ВЫБОР ПРИЗА</h2><p>50 скинов · без цен</p></div><button class="race-skin-close" onclick="closeRaceSkinPicker()">✕</button></div><div id="raceSkinCatalog" class="race-skin-grid"><div class="empty">Загружаем каталог...</div></div></div></div>
 
 <!-- RESULT MODAL -->
 
 <div class="modal" id="resultModal">
     <div class="modal-box">
 
-        <div id="resultSingle">
-            <div class="skin-visual result-single-visual"><img id="resultImage" class="skin-image" src="" alt="" onload="this.classList.add('is-loaded')" onerror="skinImageFailed(this)"></div>
-            <h2 id="resultTitle">ПОЛУЧЕНО!</h2>
-            <p id="resultName">Предмет</p>
-            <div class="modal-value" id="resultValue">0 🌑</div>
-        </div>
-        <div id="resultBatch" class="result-batch" style="display:none"></div>
+        <img id="resultImage" src="" alt="">
+
+        <h2 id="resultTitle">ПОЛУЧЕНО!</h2>
+
+        <p id="resultName">Предмет</p>
+
+        <div class="modal-value" id="resultValue">0 ⭐</div>
 
         <button class="primary-btn" onclick="closeResult()">
             ЗАБРАТЬ
@@ -1791,8 +1501,6 @@ if (tg) {
 }
 
 const INIT_DATA = tg?.initData || '';
-const JAKONI_SPLASH_STARTED = Date.now();
-setTimeout(()=>document.getElementById('jakoniSplash')?.classList.add('hide'),9000);
 
 const API_BASE = '';
 
@@ -1813,7 +1521,6 @@ let minePayout = 0;
 
 let busy = false;
 let rouletteBusy = false;
-let openCaseCount = 1;
 
 
 /* =====================================================
@@ -1848,63 +1555,29 @@ function notify(text) {
 }
 
 function itemImage(url) {
-    if (!url) return '';
+    if (!url) {
+        return '';
+    }
+
     return escapeHtml(url);
-}
-
-function resetResultImage() {
-    const img = document.getElementById('resultImage');
-    if (!img) return null;
-    const next = img.nextElementSibling;
-    if (next && next.classList.contains('skin-image-fallback')) next.remove();
-    img.style.display = '';
-    img.classList.remove('is-loaded');
-    img.dataset.failed = '0';
-    img.dataset.proxyTried = '0';
-    img.onerror = () => skinImageFailed(img);
-    return img;
-}
-
-function skinImageFailed(img) {
-    if (!img || img.dataset.failed === '1') return;
-    const name = img.alt || 'Предмет';
-    // Retry once through the app's resolver: it can match the exact Market
-    // name, use the grouped catalog, then try Steam's own market artwork.
-    if (name && img.dataset.proxyTried !== '1') {
-        img.dataset.proxyTried = '1';
-        img.dataset.failed = '0';
-        img.src = API_BASE + '/api/skin-image?name=' + encodeURIComponent(name);
-        return;
-    }
-    img.dataset.failed = '1';
-    const fallback = document.createElement('div');
-    fallback.className = 'skin-image-fallback';
-    fallback.setAttribute('role', 'img');
-    fallback.setAttribute('aria-label', name);
-    const icon = document.createElement('span');
-    icon.textContent = '✦';
-    const label = document.createElement('small');
-    label.textContent = 'Изображение недоступно';
-    fallback.append(icon, label);
-
-    // Не удаляем общий resultImage из DOM: его повторно используют
-    // результаты открытия кейсов и апгрейдов.
-    if (img.id === 'resultImage') {
-        img.style.display = 'none';
-        const next = img.nextElementSibling;
-        if (next && next.classList.contains('skin-image-fallback')) next.remove();
-        img.insertAdjacentElement('afterend', fallback);
-        return;
-    }
-    img.replaceWith(fallback);
 }
 
 function imageHtml(url, name='') {
     const src = itemImage(url);
+
     if (!src) {
-        return `<div class="skin-visual"><div class="skin-image-fallback" role="img" aria-label="${escapeHtml(name)}"><span>✦</span><small>Изображение загружается</small></div></div>`;
+        const label = escapeHtml(String(name || 'CS2 SKIN').split('|')[0].trim());
+        return `<div class="skin-image-fallback" role="img" aria-label="${escapeHtml(name)}"><span>CS2</span><small>${label}</small></div>`;
     }
-    return `<div class="skin-visual"><img class="skin-image" src="${src}" alt="${escapeHtml(name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('is-loaded')" onerror="skinImageFailed(this)"></div>`;
+
+    return `
+        <img
+            src="${src}"
+            alt="${escapeHtml(name)}"
+            loading="lazy"
+            onerror="this.style.display='none'"
+        >
+    `;
 }
 
 async function api(path, method='GET', body=null) {
@@ -1938,105 +1611,10 @@ async function api(path, method='GET', body=null) {
 
 
 /* =====================================================
-   BATTLE PASS
-===================================================== */
-
-function openBattlePassModal(){const modal=document.getElementById('bpModal'),card=document.getElementById('battlePassCard'),slot=document.getElementById('bpModalContent');if(!modal||!card||!slot)return;if(card.parentElement!==slot){slot.appendChild(card);card.onclick=null;}modal.classList.add('show');document.body.style.overflow='hidden';loadBattlePass();}
-function closeBattlePassModal(){const modal=document.getElementById('bpModal'),card=document.getElementById('battlePassCard'),home=document.getElementById('page-home');if(!modal||!card||!home)return;home.insertBefore(card,home.firstChild);card.onclick=openBattlePassModal;modal.classList.remove('show');document.body.style.overflow='';}
-
-let battlePassData = null;
-let bpRefreshTimer = null;
-const bpRewardPreview = [
-  '5 🌑','7 🌑','10 🌑','Скин','15 🌑','10 🌑','25 🌑','12 🌑','15 🌑','30 🌑',
-  '17 🌑','Скин','20 🌑','37 🌑','50 🌑','25 🌑','30 🌑','Скин','40 🌑','60 🌑',
-  '50 🌑','Скин','62 🌑','75 🌑','Скин','87 🌑','100 🌑','Редкий скин','125 🌑','Эпик'
-];
-const bpPremiumPreview = [
-  '15 🌑','Скин','25 🌑','35 🌑','Скин','40 🌑','50 🌑','Скин','60 🌑','Скин',
-  '50 🌑','75 🌑','Скин','100 🌑','Эпик','75 🌑','100 🌑','Скин','125 🌑','150 🌑',
-  '2 скина','150 🌑','Эпик','175 🌑','200 🌑','Скин','225 🌑','250 🌑','Эпик','Легендарный'
-];
-async function loadBattlePass(){
-  const box=document.getElementById('bpDays'); if(!box)return;
-  try{
-    battlePassData=await api('/api/battle-pass');
-    const d=battlePassData, progress=Number(d.progress_level||0), points=Number(d.points||0), next=progress+1;
-    document.getElementById('bpProgressText').textContent=`${points.toLocaleString('ru-RU')} очков · ${progress} / 100 уровней`;
-    const within=Number(d.current_level_points||0), needed=Number(d.next_level_points||0);
-    const pct=needed>0?Math.max(0,Math.min(100,within/needed*100)):100;
-    document.getElementById('bpProgressBar').style.width=pct+'%';
-    document.getElementById('bpBadge').textContent=d.premium?'PREMIUM АКТИВЕН':'FREE ДОСТУПЕН';
-    document.getElementById('bpPremiumButton').textContent=d.premium?'✓ PREMIUM АКТИВЕН':`ОТКРЫТЬ PREMIUM · ${Math.round(Number(d.price_cents||99900)/100)} 🌑`;
-    document.getElementById('bpPremiumButton').disabled=!!d.premium;
-    document.getElementById('bpTimer').textContent=progress>=100?'СЕЗОН ПРОЙДЕН · 100 / 50':`До уровня ${next}: ${Math.max(0,Number(d.next_level_points||0)-Number(d.current_level_points||0)).toLocaleString('ru-RU')} очков`;
-    const claimed=new Set((d.claims||[]).map(x=>`${x.level||x.day}:${x.track}`));
-    const levels=d.levels||[];
-    box.innerHTML=levels.map(l=>{
-      const level=Number(l.level),done=level<=progress,cur=level===progress+1;
-      const freeClaim=done&&!!l.free_task_done&&!claimed.has(level+':free');
-      const premiumClaim=done&&d.premium&&!!l.premium_task_done&&!claimed.has(level+':premium');
-      const state=done?'ПОЛУЧЕН':cur?'ТЕКУЩИЙ':'ЗАКРЫТ';
-      const freeReward=freeClaim?`<button class="bp-reward-strip bp-free-reward bp-claim-reward" onclick="event.stopPropagation();claimBattlePass('free',${level})"><small>ЗАБРАТЬ НАГРАДУ</small><strong>${escapeHtml(l.free_reward)}</strong></button>`:`<div class="bp-reward-strip bp-free-reward"><strong>${escapeHtml(l.free_reward)}</strong></div>`;
-      const premiumReward=premiumClaim?`<button class="bp-reward-strip bp-premium-reward bp-claim-reward" onclick="event.stopPropagation();claimBattlePass('premium',${level})"><small>ЗАБРАТЬ НАГРАДУ</small><strong>${escapeHtml(l.premium_reward)}</strong></button>`:`<div class="bp-reward-strip bp-premium-reward"><strong>${escapeHtml(l.premium_reward)}</strong></div>`;
-      return `<article class="bp-day ${done?'done':cur?'current':'locked'}"><div class="bp-level-head"><b>УРОВЕНЬ ${level}</b><span class="bp-level-state">${done?'✓ ':''}${state}</span></div><div class="bp-level-task"><strong>FREE · ЗАДАНИЕ ${l.free_task_done?'✓ ВЫПОЛНЕНО':'· В ПРОЦЕССЕ'}</strong>${escapeHtml(l.free_task)}</div><div class="bp-reward-row"><span class="bp-reward-caption">БЕСПЛАТНАЯ НАГРАДА</span>${freeReward}</div><div class="bp-level-task premium-task"><strong>PREMIUM · ЗАДАНИЕ ${l.premium_task_done?'✓ ВЫПОЛНЕНО':'· В ПРОЦЕССЕ'}</strong>${escapeHtml(l.premium_task)}</div><div class="bp-reward-row"><span class="bp-reward-caption bp-premium-caption">PREMIUM НАГРАДА</span>${premiumReward}</div></article>`;
-    }).join('');
-    document.getElementById('bpNote').textContent='FREE доступен всем. PREMIUM стоит 999 🌑; расчётная стоимость второй линии — 2 570–2 910 🌑 по ценовым диапазонам каталога. Награды выдаются один раз после выполнения задания уровня.';
-  }catch(e){box.innerHTML=`<div class="empty">${escapeHtml(e.message||'Не удалось загрузить BATTLE PASS')}</div>`}
-}
-function formatBpTime(sec){sec=Math.max(0,Number(sec)||0);const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;return `${h}ч ${m}м ${s}с`}
-async function claimBattlePass(track,level){
-  try{const r=await api('/api/battle-pass/claim','POST',{track,level});notify(r.message||'Награда получена');await Promise.all([loadBattlePass(),loadMe(),loadInventory()]);}
-  catch(e){notify(e.message)}
-}
-async function buyBattlePassPremium(){
-  if(!confirm(`Купить BATTLE PASS PREMIUM за ${Math.round(Number(battlePassData?.price_cents||99900)/100)} 🌑? Вторая линия наград откроется на всех достигнутых уровнях.`))return;
-  try{const r=await api('/api/battle-pass/premium','POST',{});notify(r.message||'PREMIUM активирован');await Promise.all([loadBattlePass(),loadMe(),loadInventory()]);}
-  catch(e){notify(e.message)}
-}
-function toggleAvatarMenu(forceClose=false){const menu=document.getElementById('avatarMenu');if(!menu)return;if(forceClose)menu.classList.remove('open');else menu.classList.toggle('open')}
-document.addEventListener('click',e=>{const menu=document.getElementById('avatarMenu'),avatar=document.getElementById('headerAvatar');if(menu&&!menu.contains(e.target)&&e.target!==avatar)menu.classList.remove('open')});
-
-/* =====================================================
-   TELEGRAM STARS DEPOSIT
-===================================================== */
-let appliedTopupPromo=null;
-async function openDepositModal(){
-  const modal=document.getElementById('depositModal'),box=document.getElementById('depositPackages');
-  if(!modal||!box)return;modal.classList.add('show');document.body.style.overflow='hidden';
-  box.innerHTML='<div class="empty">Загружаем пакеты...</div>';appliedTopupPromo=null;
-  const pi=document.getElementById('topupPromoInput');if(pi)pi.value='';
-  const pr=document.getElementById('topupPromoResult');if(pr)pr.textContent='Промокод увеличит сумму зачисления после оплаты.';
-  try{const data=await api('/api/payments/packages');const min=Number(data.min_stars||10),max=Number(data.max_stars||5000);const input=document.getElementById('customDepositStars');if(input){input.min=min;input.max=max;input.placeholder=`От ${min} до ${max} ⭐`;input.oninput=refreshTopupPromoPreview;}
-  box.innerHTML=(data.packages||[]).map(p=>`<button class="deposit-package" onclick="selectDepositPackage(${Number(p.stars)})"><strong>${Number(p.stars).toLocaleString('ru-RU')} ⭐</strong><span>Оплата Telegram</span><small>+${escapeHtml(p.credit)} 🌑 на баланс</small></button>`).join('');
-  }catch(e){box.innerHTML=`<div class="empty">${escapeHtml(e.message||'Не удалось загрузить пакеты')}</div>`;}
-}
-function closeDepositModal(){const modal=document.getElementById('depositModal');if(modal)modal.classList.remove('show');document.body.style.overflow='';}
-async function buyCustomStarsAmount(){const raw=String(document.getElementById('customDepositStars')?.value||'').trim();if(!/^\d+$/.test(raw)){notify('Введи целое количество Stars');return;}const stars=Number(raw);if(!Number.isSafeInteger(stars)||stars<10||stars>5000){notify('Можно пополнить от 10 до 5000 ⭐ за один раз');return;}await buyStarsPackage(stars);}
-function selectDepositPackage(stars){const input=document.getElementById('customDepositStars');if(input)input.value=String(stars);refreshTopupPromoPreview();}
-async function applyTopupPromo(){
-  const code=String(document.getElementById('topupPromoInput')?.value||'').trim().toUpperCase(),stars=Number(document.getElementById('customDepositStars')?.value||0);
-  if(!code){notify('Введи промокод');return;}if(!Number.isInteger(stars)||stars<10||stars>5000){notify('Выбери пакет или введи сумму от 10 до 5000 ⭐');return;}
-  try{const r=await api('/api/payments/promo/preview','POST',{code,stars});appliedTopupPromo={code:r.code,percent:r.percent,stars};
-    document.getElementById('topupPromoInput').value=code;
-    document.getElementById('topupPromoResult').innerHTML=`<b style="color:#7ee59b">Промокод применён: +${Number(r.percent)}%</b><br>Базовое начисление: ${money(r.base_credit_cents)} 🌑<br>Бонус: +${money(r.bonus_cents)} 🌑<br><b>Итого после оплаты: ${money(r.total_credit_cents)} 🌑</b>`;
-    notify('Промокод применён');
-  }catch(e){appliedTopupPromo=null;document.getElementById('topupPromoResult').textContent=e.message;}
-}
-function refreshTopupPromoPreview(){if(appliedTopupPromo){appliedTopupPromo=null;const el=document.getElementById('topupPromoResult');if(el)el.textContent='Сумма изменилась — нажми «Применить» ещё раз.';}}
-async function buyStarsPackage(stars){
-  try{const body={stars};if(appliedTopupPromo&&Number(appliedTopupPromo.stars)===Number(stars))body.promo_code=appliedTopupPromo.code;
-    const data=await api('/api/payments/create-invoice','POST',body);if(!data.invoice_url)throw new Error('Telegram не вернул ссылку на оплату');
-    const tg=window.Telegram?.WebApp;if(tg?.openInvoice){tg.openInvoice(data.invoice_url,status=>{if(status==='paid'){notify(`Telegram подтвердил оплату ${stars} ⭐. Обновляем баланс…`);setTimeout(()=>loadMe(),1500);setTimeout(()=>loadMe(),4000);}else if(status==='failed')notify('Оплата не прошла. Средства не зачислены.');else if(status==='cancelled')notify('Оплата отменена. Баланс не изменён.');});}else{window.open(data.invoice_url,'_blank');}
-    closeDepositModal();
-  }catch(e){notify(e.message||'Не удалось создать счёт');}
-}
-
-/* =====================================================
    NAVIGATION
 ===================================================== */
 
 function showPage(name) {
-    if(name==='admin' && !profile?.is_admin){notify('Нет доступа');return;}
 
     document.querySelectorAll('.page').forEach(p => {
         p.classList.remove('active');
@@ -2055,8 +1633,6 @@ function showPage(name) {
 
     page.classList.add('active');
 
-    if (name === 'home') { loadBattlePass(); loadRace(); }
-
     if (name === 'upgrade') {
         loadInventory();
         loadTargets();
@@ -2064,11 +1640,9 @@ function showPage(name) {
 
     if (name === 'inventory') {
         loadInventory();
-        loadReferrals();
     }
 
-    if (name === 'contracts') loadContracts();
-    if (name === 'admin' && profile?.is_admin) { loadTasks(); loadAdminWithdrawals(); loadRace(); }
+    if (name === 'tasks') loadTasks();
     if (name === 'race') loadRace();
 
     if (name === 'profile') {
@@ -2098,58 +1672,30 @@ function showBackButton() {
    PROFILE
 ===================================================== */
 
-
-function applySnow(enabled){
-    const layer=document.getElementById('snowLayer'); if(!layer)return;
-    layer.innerHTML=''; layer.style.display=enabled?'block':'none';
-    if(!enabled || window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    const count=18;
-    for(let i=0;i<count;i++){const flake=document.createElement('span');flake.className='snowflake';flake.textContent=Math.random()>.5?'❄':'✧';flake.style.left=(Math.random()*100)+'%';flake.style.fontSize=(8+Math.random()*9)+'px';flake.style.opacity=(.16+Math.random()*.28).toFixed(2);flake.style.animationDuration=(13+Math.random()*17)+'s';flake.style.animationDelay=(-Math.random()*25)+'s';flake.style.setProperty('--drift',(Math.random()*70-35)+'px');layer.appendChild(flake);}
-}
-
-function renderProfileMedals(data){
-  const el=document.getElementById('medalGrid');if(!el)return;
-  el.innerHTML=(data.groups||[]).map(g=>`<div class="medal-group"><div class="medal-group-head"><span>${escapeHtml(g.icon)} ${escapeHtml(g.title)}</span><span>${(g.items||[]).filter(x=>x.unlocked).length} из 3</span></div><div class="medal-items">${(g.items||[]).map(x=>`<div class="medal-item ${x.unlocked?'unlocked':''}"><div class="medal-icon">${escapeHtml(g.icon)}</div><small>${escapeHtml(x.title)}</small><small>${x.unlocked?'ПОЛУЧЕНО':`от ${Number(x.threshold).toLocaleString('ru-RU')}`}</small></div>`).join('')}</div></div>`).join('')||'<div class="empty">Достижения пока не рассчитаны</div>';
-  const rank=document.getElementById('profileRank');if(rank)rank.textContent='Ранг: '+(data.rank||'Новичок');
-  const count=document.getElementById('medalCount');if(count)count.textContent=`${data.unlocked||0} из ${data.total||18}`;
-  const bar=document.getElementById('medalProgressBar');if(bar)bar.style.width=`${Math.min(100,100*(data.unlocked||0)/(data.total||18))}%`;
-}
-function openSupport(){const url='https://t.me/jakonisupport';if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,'_blank');}
-async function saveTelegramNotifications(enabled){
-  try{const r=await api('/api/settings/telegram-notifications','POST',{enabled});notify(r.message|| (enabled?'Оповещения включены':'Оповещения выключены'));}
-  catch(e){const el=document.getElementById('telegramNotifyToggle');if(el)el.checked=!enabled;notify(e.message||'Не удалось сохранить настройку');}
-}
-
-async function saveSnowSetting(enabled){
-    applySnow(enabled);
-    try{await api('/api/settings/snow','POST',{enabled});if(profile)profile.snow_enabled=enabled;}catch(e){notify(e.message);}
-}
-
 async function loadMe() {
 
     try {
 
         profile = await api('/api/me');
-        const snowToggle=document.getElementById('snowToggle');if(snowToggle)snowToggle.checked=profile.snow_enabled!==false;applySnow(profile.snow_enabled!==false);const notifyToggle=document.getElementById('telegramNotifyToggle');if(notifyToggle)notifyToggle.checked=!!profile.telegram_notifications;const pbal=document.getElementById('profileBalance');if(pbal)pbal.textContent=money(profile.balance_cents);renderProfileMedals(profile.medals||{groups:[],unlocked:0,total:18});
-        const avatarAdmin=document.getElementById('avatarAdminButton');
-        if(avatarAdmin) avatarAdmin.style.display=profile.is_admin?'block':'none';
         const adminTasks=document.getElementById('adminTasksPanel');
         const adminRace=document.getElementById('adminRacePanel');
         if(adminTasks) adminTasks.style.display=profile.is_admin?'block':'none';
         if(adminRace) adminRace.style.display=profile.is_admin?'block':'none';
-        if(profile.is_admin) { loadBroadcastHistory(); loadAdminTopupPromos(); }
 
-        const headerBalance=document.getElementById('headerBalance');
-        if(headerBalance) headerBalance.textContent=money(profile.balance_cents);
+        document.getElementById('balance').textContent =
+            money(profile.balance_cents);
 
-        const earnedEl=document.getElementById('earned'); if(earnedEl) earnedEl.textContent=money(profile.earned_cents)+' 🌑';
-        const referralsEl=document.getElementById('referrals'); if(referralsEl) referralsEl.textContent=profile.referrals||0;
-        const ordersEl=document.getElementById('orders'); if(ordersEl) ordersEl.textContent=profile.orders||0;
+        document.getElementById('earned').textContent =
+            money(profile.earned_cents) + ' ⭐';
+
+        document.getElementById('referrals').textContent =
+            profile.referrals || 0;
+
+        document.getElementById('orders').textContent =
+            profile.orders || 0;
 
         document.getElementById('profileRefs').textContent =
             profile.referrals || 0;
-        ['inviteTotal','inviteActive'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=(id==='inviteTotal'?(profile.referrals_total??profile.referrals):(profile.referrals||0));});
-        const ie=document.getElementById('inviteEarned'); if(ie) ie.textContent=money(profile.referral_earned_cents||0)+' 🪙';
 
         document.getElementById('profileOrders').textContent =
             profile.orders || 0;
@@ -2159,9 +1705,6 @@ async function loadMe() {
 
         document.getElementById('profileId').textContent =
             'ID: ' + profile.id;
-        const skinCount=document.getElementById('profileSkinCount');if(skinCount)skinCount.textContent=profile.skin_count||0;
-        const caseCount=document.getElementById('profileCaseCount');if(caseCount)caseCount.textContent=profile.opened_cases||0;
-        const upgradeCount=document.getElementById('profileUpgradeCount');if(upgradeCount)upgradeCount.textContent=profile.upgrade_count||0;
 
         const initial = (
             profile.name || 'J'
@@ -2212,7 +1755,7 @@ function renderHistory(rows) {
                 </div>
 
                 <b style="color:${positive ? 'var(--green)' : 'var(--red)'}">
-                    ${positive ? '+' : ''}${money(x.amount_cents)} 🌑
+                    ${positive ? '+' : ''}${money(x.amount_cents)} ⭐
                 </b>
             </div>
         `;
@@ -2226,61 +1769,72 @@ function renderHistory(rows) {
 ===================================================== */
 
 async function loadCases() {
+
     try {
+
         const data = await api('/api/cases');
+
         cases = data.cases || [];
-        document.getElementById('caseGrid').innerHTML = cases.map(c => {
-            const isPromo = !!c.promo_only || c.id === 'promo_free';
-            const isDailyFree = !!c.daily_free || c.id === 'daily_free';
-            return `<div class="case-card ${(isPromo || isDailyFree) ? 'promo-case-card' : ''}" onclick="selectCase('${escapeHtml(c.id)}')">
-                <div class="case-tag">${(isPromo || isDailyFree) ? 'FREE' : 'JAKONI'}</div>
-                <div class="case-art">
-                    ${c.case_image_url ? imageHtml(c.case_image_url, c.name) : `<span style="font-size:52px">${escapeHtml(c.emoji || '🎁')}</span>`}
-                </div>
-                <h3>${escapeHtml(c.name)}</h3>
-                <div class="case-price">${isPromo ? '🎟️ ПО ПРОМОКОДУ' : (isDailyFree ? '🎁 БЕСПЛАТНО · 1 РАЗ В 24 ЧАСА' : `⚡ ${money(c.price_cents)} 🌑`)}</div>
-            </div>`;
-        }).join('');
-    } catch(e) { notify(e.message); }
+
+        document.getElementById('caseGrid').innerHTML =
+            cases.map(c => {
+                const isPromo = c.id === 'promo';
+                return `<div class="case-card ${isPromo ? 'promo-case-card' : ''}" onclick="selectCase('${escapeHtml(c.id)}')">
+                    <div class="case-tag">${isPromo ? 'FREE' : 'JAKONI'}</div>
+                    <div class="case-art">
+                        ${c.image_url ? imageHtml(c.image_url, c.name) : `<span style="font-size:52px">${escapeHtml(c.emoji || '🎁')}</span>`}
+                    </div>
+                    <h3>${escapeHtml(c.name)}</h3>
+                    <div class="case-price">${isPromo ? '🎟️ ПО ПРОМОКОДУ' : `⚡ ${money(c.price_cents)} ⭐`}</div>
+                </div>`;
+            }).join('');
+
+    } catch(e) {
+        notify(e.message);
+    }
 }
 
-
-function formatDailyTime(sec){const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;return [h,m,s].map(x=>String(x).padStart(2,'0')).join(':');}
 
 async function selectCase(id) {
+
     try {
+
         const data = await api('/api/cases/' + encodeURIComponent(id));
+
         currentCase = data.case;
         caseItems = data.items || [];
-        document.getElementById('caseTitle').textContent = currentCase.name;
-        const isPromo = currentCase.id === 'promo_free';
-        const isDailyFree = currentCase.id === 'daily_free';
-        document.getElementById('casePrice').textContent = isPromo ? 'БЕСПЛАТНО ПО ПРОМОКОДУ' : (isDailyFree ? 'БЕСПЛАТНО · 1 РАЗ В 24 ЧАСА' : 'Цена: ' + money(currentCase.price_cents) + ' 🌑');
-        if(isDailyFree){if(window.dailyCaseTimer)clearInterval(window.dailyCaseTimer);const s=await api('/api/cases');const st=s.daily_free_status||{};let timer=document.getElementById('dailyCaseTimer');if(!timer){timer=document.createElement('div');timer.id='dailyCaseTimer';timer.className='muted';document.getElementById('casePrice').after(timer);}window.dailyCaseRemaining=Math.max(0,Number(st.remaining_seconds||0));window.dailyCaseTimer=setInterval(()=>{if(window.dailyCaseRemaining>0)window.dailyCaseRemaining--;timer.textContent=window.dailyCaseRemaining>0?'Следующий бесплатный кейс через '+formatDailyTime(window.dailyCaseRemaining):'Бесплатный кейс доступен!';const b=document.getElementById('openCaseBtn');if(b){b.disabled=window.dailyCaseRemaining>0;b.textContent=window.dailyCaseRemaining>0?'⏳ ДОСТУПЕН ЧЕРЕЗ '+formatDailyTime(window.dailyCaseRemaining):'🎁 ОТКРЫТЬ БЕСПЛАТНО';}},1000);timer.textContent=window.dailyCaseRemaining>0?'Следующий бесплатный кейс через '+formatDailyTime(window.dailyCaseRemaining):'Бесплатный кейс доступен!';}else{if(window.dailyCaseTimer)clearInterval(window.dailyCaseTimer);document.getElementById('dailyCaseTimer')?.remove();}
-        document.querySelector('.promo-open-box')?.remove();
-        const countBox = document.getElementById('openCountBox');
-        countBox.style.display = (isPromo || isDailyFree) ? 'none' : 'block';
-        const openBtn = document.getElementById('openCaseBtn');
-        openBtn.textContent = isPromo ? '🎟️ АКТИВИРОВАТЬ ПРОМОКОД' : (isDailyFree ? '🎁 ОТКРЫТЬ БЕСПЛАТНО' : '🔥 ОТКРЫТЬ КЕЙС');
-        if (isPromo) {
-            openBtn.insertAdjacentHTML('beforebegin', `<div class="promo-open-box"><input id="promoCodeInput" class="trade-input" placeholder="ВВЕДИ ПРОМОКОД" maxlength="64"><div class="muted" style="font-size:10px;margin-top:6px">Промокод выдаёт случайный предмет из этого кейса.</div></div>`);
-        }
-        document.getElementById('caseItems').innerHTML = caseItems.map(x => `<div class="item-card">${imageHtml(x.image_url, x.name)}<b>${escapeHtml(x.display_name || x.name)}</b><small>${money(x.price_cents)} 🌑</small></div>`).join('');
-        setOpenCount(1);
-        showPage('case');
-        requestAnimationFrame(() => createRoulette(caseItems));
-        showBackButton();
-    } catch(e) { notify(e.message); }
-}
 
-function setOpenCount(count) {
-    count = [1,3,5].includes(Number(count)) ? Number(count) : 1;
-    window.openCaseCount = count;
-    document.querySelectorAll('.open-count-btn').forEach(btn => btn.classList.toggle('active', Number(btn.dataset.count) === count));
-    const total = (Number(currentCase?.price_cents || 0) * count) / 100;
-    const label = count === 1 ? 'кейс' : 'кейса';
-    const el = document.getElementById('openTotal');
-    if (el) el.textContent = `${count} ${label} · ${total.toFixed(2)} 🌑`;
+        document.getElementById('caseTitle').textContent =
+            currentCase.name;
+
+        document.getElementById('casePrice').textContent =
+            currentCase.id === 'promo' ? 'БЕСПЛАТНО ПО ПРОМОКОДУ' : 'Цена: ' + money(currentCase.price_cents) + ' ⭐';
+
+        document.querySelector('.promo-open-box')?.remove();
+        const openBtn = document.getElementById('openCaseBtn');
+        openBtn.textContent = currentCase.id === 'promo' ? '🎟️ АКТИВИРОВАТЬ ПРОМОКОД' : '🔥 ОТКРЫТЬ КЕЙС';
+        if (currentCase.id === 'promo') {
+            openBtn.insertAdjacentHTML('beforebegin', `<div class="promo-open-box"><input id="promoCodeInput" class="trade-input" placeholder="ВВЕДИ ПРОМОКОД" maxlength="32"><div class="muted" style="font-size:10px;margin-top:6px">Один промокод можно активировать только один раз на аккаунт.</div></div>`);
+        }
+
+        document.getElementById('caseItems').innerHTML =
+            caseItems.map(x => `
+                <div class="item-card">
+                    ${imageHtml(x.image_url, x.name)}
+                    <b>${escapeHtml(x.display_name || x.name)}</b>
+                    <small>${money(x.price_cents)} ⭐</small>
+                </div>
+            `).join('');
+
+        createRoulette(caseItems);
+
+        showPage('case');
+
+        showBackButton();
+
+    } catch(e) {
+        notify(e.message);
+    }
 }
 
 
@@ -2288,80 +1842,161 @@ function setOpenCount(count) {
    ROULETTE
 ===================================================== */
 
-function createRoulette(items, finalItem=null, durationMs=3000) {
+function createRoulette(items, finalItem=null) {
+
     const track = document.getElementById('rouletteTrack');
-    if (!track || !items?.length) return Promise.resolve();
-    const cardCount = 61;
-    const centerIndex = 42;
+
     const list = [];
-    for (let i=0; i<cardCount; i++) {
-        if (finalItem && i===centerIndex) list.push(finalItem);
-        else list.push(items[Math.floor(Math.random()*items.length)]);
+
+    for (let i = 0; i < 34; i++) {
+
+        const item = items[
+            Math.floor(Math.random() * items.length)
+        ];
+
+        list.push(item);
     }
-    track.style.transition='none';
-    track.style.transform='translateX(0px)';
-    track.innerHTML=list.map(x=>`<div class="roulette-card">${imageHtml(x.image_url||x.image,x.name)}<small>${escapeHtml(x.display_name||x.name)}</small></div>`).join('');
-    return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
-        const cards=track.children, box=track.parentElement;
-        if (!finalItem) {
-            const anchor=cards[Math.floor(cardCount/2)];
-            const dx=(anchor.offsetLeft+anchor.offsetWidth/2)-box.clientWidth/2;
-            track.style.transform=`translateX(${-dx}px)`;
-            return resolve();
-        }
-        const winner=cards[centerIndex];
-        const distance=(winner.offsetLeft+winner.offsetWidth/2)-box.clientWidth/2;
-        track.style.transition=`transform ${durationMs}ms cubic-bezier(.08,.78,.08,1)`;
-        track.style.transform=`translateX(${-distance}px)`;
-        setTimeout(()=>{winner.classList.add('winner');resolve();},durationMs+100);
-    })));
+
+    if (finalItem) {
+        list.push(finalItem);
+    } else {
+        list.push(items[0]);
+    }
+
+    track.style.transition = 'none';
+    track.style.transform = 'translateX(0px)';
+
+    track.innerHTML = list.map(x => `
+        <div class="roulette-card">
+            ${imageHtml(x.image_url, x.name)}
+            <small>${escapeHtml(x.display_name || x.name)}</small>
+        </div>
+    `).join('');
+
+    return new Promise(resolve => {
+
+        requestAnimationFrame(() => {
+
+            requestAnimationFrame(() => {
+
+                if (!finalItem) {
+                    resolve();
+                    return;
+                }
+
+                const cards = track.children;
+                const winner = cards[cards.length - 1];
+
+                const box = track.parentElement;
+
+                const boxCenter = box.clientWidth / 2;
+
+                const winnerCenter =
+                    winner.offsetLeft + winner.offsetWidth / 2;
+
+                const distance = winnerCenter - boxCenter;
+
+                track.style.transition =
+                    'transform 3.7s cubic-bezier(.08,.78,.08,1)';
+
+                track.style.transform =
+                    `translateX(${-distance}px)`;
+
+                setTimeout(() => {
+
+                    winner.classList.add('winner');
+
+                    resolve();
+
+                }, 3900);
+
+            });
+
+        });
+
+    });
 }
 
+
 async function openCase() {
+
     if (!currentCase || busy) return;
-    if (currentCase.id === 'promo_free') {
+
+    if (currentCase.id === 'promo') {
         const code = document.getElementById('promoCodeInput')?.value.trim();
         if (!code) { notify('Введи промокод'); return; }
-        busy = true; const btn = document.getElementById('openCaseBtn'); btn.disabled = true; btn.textContent = '⏳ АКТИВИРУЕМ...';
+        busy = true;
+        const btn = document.getElementById('openCaseBtn');
+        btn.disabled = true;
+        btn.textContent = '⏳ АКТИВИРУЕМ...';
         try {
-            const result = await api('/api/promocode/redeem', 'POST', {code});
-            await createRoulette(caseItems, {name:result.item.name,display_name:result.item.name,image_url:result.item.image_url,price_cents:result.item.value_cents},2600);
-            showBatchResults([result.item], '🎁 БЕСПЛАТНЫЙ ДРОП!');
-            await loadInventory(); await loadFeed(); await loadMe(); await loadBattlePass();
+            const result = await api('/api/promo/redeem', 'POST', {code});
+            document.getElementById('resultImage').src = result.item.image_url || '';
+            document.getElementById('resultTitle').textContent = '🎁 БЕСПЛАТНЫЙ ДРОП!';
+            document.getElementById('resultName').textContent = result.item.name;
+            document.getElementById('resultValue').textContent = money(result.item.value_cents) + ' ⭐';
+            document.getElementById('resultModal').classList.add('show');
+            await loadInventory();
+            await loadFeed();
+            notify('Промокод активирован!');
         } catch(e) { notify(e.message); }
         finally { busy=false; btn.disabled=false; btn.textContent='🎟️ АКТИВИРОВАТЬ ПРОМОКОД'; }
         return;
     }
-    const count = window.openCaseCount || 1;
-    busy=true; const btn=document.getElementById('openCaseBtn'); btn.disabled=true; btn.textContent=`⏳ ОТКРЫВАЕМ ${count}×...`;
-    try {
-        const result=await api('/api/cases/open','POST',{case_id:currentCase.id,count});
-        const results=result.items || [result.item];
-        for (const item of results) await createRoulette(caseItems,{name:item.name,display_name:item.name,image_url:item.image_url,price_cents:item.value_cents},count===1?3200:1500);
-        showBatchResults(results,count===1?'🔥 ТВОЙ ДРОП!':`🔥 ${count} ДРОПА!`);
-        await loadMe(); await loadInventory(); await loadFeed(); await loadBattlePass();
-    } catch(e) { notify(e.message); }
-    finally { busy=false; const cooling=currentCase?.id==='daily_free'&&Number(window.dailyCaseRemaining||0)>0;btn.disabled=!!cooling;btn.textContent=cooling?'⏳ ДОСТУПЕН ЧЕРЕЗ '+formatDailyTime(window.dailyCaseRemaining):(currentCase?.id==='daily_free'?'🎁 ОТКРЫТЬ БЕСПЛАТНО':'🔥 ОТКРЫТЬ КЕЙС'); }
-}
 
-function showBatchResults(items,title) {
-    const single=document.getElementById('resultSingle'), batch=document.getElementById('resultBatch');
-    if(items.length===1){
-        single.style.display='block'; batch.style.display='none';
-        const resultImage = resetResultImage();
-        if (resultImage) {
-            resultImage.src=items[0].image_url||'';
-            resultImage.alt=items[0].name || 'Предмет';
-            if (!items[0].image_url) skinImageFailed(resultImage);
-        }
-        document.getElementById('resultTitle').textContent=title;
-        document.getElementById('resultName').textContent=items[0].name;
-        document.getElementById('resultValue').textContent=money(items[0].value_cents)+' 🌑';
-    } else {
-        single.style.display='none'; batch.style.display='grid';
-        batch.innerHTML=items.map(x=>`<div class="result-batch-card">${imageHtml(x.image_url,x.name)}<b>${escapeHtml(x.name)}</b><span>${money(x.value_cents)} 🌑</span></div>`).join('');
+    busy = true;
+
+    const btn = document.getElementById('openCaseBtn');
+
+    btn.disabled = true;
+    btn.textContent = '⏳ ОТКРЫВАЕМ...';
+
+    try {
+
+        // Сервер сначала определяет настоящий результат.
+        const result = await api('/api/cases/open', 'POST', {
+            case_id: currentCase.id
+        });
+
+        const item = result.item;
+
+        const finalItem = {
+            name: item.name,
+            display_name: item.name,
+            image_url: item.image_url,
+            price_cents: item.value_cents
+        };
+
+        // Затем показываем анимацию именно этого результата.
+        await createRoulette(caseItems, finalItem);
+
+        document.getElementById('resultImage').src =
+            item.image_url || '';
+
+        document.getElementById('resultTitle').textContent =
+            '🔥 ТВОЙ ДРОП!';
+
+        document.getElementById('resultName').textContent =
+            item.name;
+
+        document.getElementById('resultValue').textContent =
+            money(item.value_cents) + ' ⭐';
+
+        document.getElementById('resultModal').classList.add('show');
+
+        await loadMe();
+
+    } catch(e) {
+
+        notify(e.message);
+
+    } finally {
+
+        busy = false;
+
+        btn.disabled = false;
+        btn.textContent = '🔥 ОТКРЫТЬ КЕЙС';
     }
-    document.getElementById('resultModal').classList.add('show');
 }
 
 
@@ -2380,7 +2015,6 @@ function closeResult() {
 
 async function loadFeed() {
 
-    loadCurrentTopupPromo();
     try {
 
         const data = await api('/api/live');
@@ -2398,7 +2032,7 @@ async function loadFeed() {
 
                     <b>${escapeHtml(x.name)}</b>
 
-                    <small>+${money(x.value)} 🌑</small>
+                    <small>+${money(x.value)} ⭐</small>
 
                 </div>
             `).join('') :
@@ -2407,19 +2041,6 @@ async function loadFeed() {
     } catch(e) {}
 }
 
-
-
-let currentTopupPromoCode='';
-let topupPromoExpiresAt=0;
-async function loadCurrentTopupPromo(){
-  const codeEl=document.getElementById('topupPromoCurrentCode');if(!codeEl)return;
-  try{const d=await api('/api/topup-promo/current');currentTopupPromoCode=String(d.code||'');topupPromoExpiresAt=Number(d.expires_at||0);codeEl.textContent=currentTopupPromoCode||'НЕДОСТУПЕН';updateTopupPromoCountdown();}
-  catch(e){codeEl.textContent='ВРЕМЕННО НЕДОСТУПЕН';}
-}
-function updateTopupPromoCountdown(){const el=document.getElementById('topupPromoCountdown');if(!el||!topupPromoExpiresAt)return;const sec=Math.max(0,Math.floor(topupPromoExpiresAt-Date.now()/1000));el.textContent=`Обновление через ${Math.floor(sec/3600)} ч ${Math.floor((sec%3600)/60)} мин`;
-  if(sec===0)loadCurrentTopupPromo();}
-async function copyCurrentTopupPromo(){if(!currentTopupPromoCode)return;try{await navigator.clipboard.writeText(currentTopupPromoCode);notify('Промокод скопирован');}catch(e){const input=document.createElement('textarea');input.value=currentTopupPromoCode;document.body.appendChild(input);input.select();document.execCommand('copy');input.remove();notify('Промокод скопирован');}}
-if(!window._topupPromoTicker)window._topupPromoTicker=setInterval(updateTopupPromoCountdown,60000);
 
 async function presence() {
 
@@ -2440,7 +2061,6 @@ async function loadInventory() {
         const data = await api('/api/inventory');
 
         inventory = data.items || [];
-        window.inventoryStats = data.stats || {opened_cases:0,upgrades:0,activated_promocodes:0};
 
         renderInventory();
 
@@ -2456,14 +2076,19 @@ function renderInventory() {
 
     const el = document.getElementById('inventoryList');
 
-    const stats = window.inventoryStats || {opened_cases:0,upgrades:0,activated_promocodes:0};
     if (!inventory.length) {
-        el.innerHTML = `<div class="panel" style="padding:12px;margin:10px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center"><div><b>${Number(stats.opened_cases||0)}</b><small class="muted" style="display:block">Открыто кейсов</small></div><div><b>${Number(stats.upgrades||0)}</b><small class="muted" style="display:block">Апгрейдов</small></div><div><b>${Number(stats.activated_promocodes||0)}</b><small class="muted" style="display:block">Промокодов</small></div></div><div class="panel empty">🎒 ТВОЙ ИНВЕНТАРЬ ПОКА ПУСТ.<br><br>Открой кейс и получи первый предмет!</div>`;
+
+        el.innerHTML = `
+            <div class="panel empty">
+                🎒 ТВОЙ ИНВЕНТАРЬ ПОКА ПУСТ.<br><br>
+                Открой кейс и получи первый предмет!
+            </div>
+        `;
+
         return;
     }
 
-    const statsHtml = `<div class="panel" style="padding:12px;margin:10px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center"><div><b>${Number(stats.opened_cases||0)}</b><small class="muted" style="display:block">Открыто кейсов</small></div><div><b>${Number(stats.upgrades||0)}</b><small class="muted" style="display:block">Апгрейдов</small></div><div><b>${Number(stats.activated_promocodes||0)}</b><small class="muted" style="display:block">Промокодов</small></div></div>`;
-    el.innerHTML = statsHtml + `<button class="primary-btn inventory-sell-all" onclick="sellAllItems()">💰 ПРОДАТЬ ВСЁ</button>` + inventory.map(x => {
+    el.innerHTML = inventory.map(x => {
 
         const status = x.status === 'available'
             ? 'Доступен'
@@ -2477,7 +2102,7 @@ function renderInventory() {
                 <div class="inventory-details">
                     <b>${escapeHtml(x.name)}</b>
 
-                    <small>${money(x.value_cents)} 🌑</small>
+                    <small>${money(x.value_cents)} ⭐</small>
 
                     <div class="muted" style="font-size:9px;margin-top:5px">
                         ${status}
@@ -2488,10 +2113,7 @@ function renderInventory() {
 
                     ${x.status === 'available' ? `
                         <button onclick="sellItem(${x.id})">ПРОДАТЬ</button>
-                        <button onclick="exchangeItem(${x.id})">ОБМЕНЯТЬ</button>
-                        ${Number(x.value_cents||0) >= 8500
-                            ? `<button onclick="withdraw(${x.id})">ВЫВЕСТИ</button>`
-                            : `<button disabled title="Минимальная стоимость — 85 🌑">МИНИМУМ 85 🌑</button>`}
+                        <button onclick="withdraw(${x.id})">ВЫВЕСТИ</button>
                     ` : ''}
 
                 </div>
@@ -2503,92 +2125,13 @@ function renderInventory() {
 }
 
 
-let exchangePicker = {itemId:null, page:1, pages:1, busy:false, targets:[]};
-
-function closeExchangePicker(){document.getElementById('exchangePickerModal')?.remove();exchangePicker={itemId:null,page:1,pages:1,busy:false,targets:[]};}
-
-async function exchangeItem(id) {
-    const item = inventory.find(x => Number(x.id) === Number(id));
-    if (!item) return;
-    exchangePicker={itemId:Number(id),page:1,pages:1,busy:false,targets:[]};
-    document.getElementById('exchangePickerModal')?.remove();
-    const modal=document.createElement('div');
-    modal.id='exchangePickerModal';modal.className='exchange-modal-backdrop';
-    modal.innerHTML=`<div class="exchange-modal" role="dialog" aria-modal="true">
-      <div class="exchange-modal-head"><div><b>🔄 Выбери предмет для обмена</b><small>Доступны скины стоимостью до ${money(item.value_cents)} 🌑</small></div><button class="exchange-close" onclick="closeExchangePicker()">×</button></div>
-      <div id="exchangeTargetList" class="exchange-target-list"><div class="exchange-empty">Загружаем подходящие скины...</div></div>
-      <div class="exchange-modal-foot"><small id="exchangePageInfo">Страница 1</small><div style="display:flex;gap:7px"><button id="exchangePrev" class="secondary-btn" onclick="changeExchangePage(-1)" disabled>←</button><button id="exchangeNext" class="secondary-btn" onclick="changeExchangePage(1)" disabled>→</button></div></div>
-    </div>`;
-    modal.addEventListener('click',e=>{if(e.target===modal)closeExchangePicker();});
-    document.body.appendChild(modal);
-    await loadExchangeTargets();
-}
-
-async function loadExchangeTargets(){
-    if(exchangePicker.busy||!exchangePicker.itemId)return;
-    exchangePicker.busy=true;
-    const list=document.getElementById('exchangeTargetList');
-    if(list)list.innerHTML='<div class="exchange-empty">Загружаем подходящие скины...</div>';
-    try{
-        const d=await api(`/api/inventory/exchange-targets?item_id=${exchangePicker.itemId}&page=${exchangePicker.page}`);
-        exchangePicker.page=Number(d.page||1);exchangePicker.pages=Number(d.pages||1);
-        if(!d.items?.length){list.innerHTML='<div class="exchange-empty">Нет подходящих предметов для обмена.</div>';}
-        else { exchangePicker.targets=d.items; list.innerHTML=d.items.map((x,i)=>`<button class="exchange-target" onclick="selectExchangeTarget(${i})"><img src="${escapeHtml(x.image_url||'')}" alt="" onerror="this.style.visibility='hidden'"><span><b>${escapeHtml(x.display_name||x.name)}</b><small>Из каталога апгрейдов</small></span><strong>${money(x.value_cents)} 🌑</strong></button>`).join(''); }
-        const info=document.getElementById('exchangePageInfo');if(info)info.textContent=`${exchangePicker.page} / ${exchangePicker.pages} · ${d.total} скинов`;
-        const prev=document.getElementById('exchangePrev'),next=document.getElementById('exchangeNext');if(prev)prev.disabled=exchangePicker.page<=1;if(next)next.disabled=exchangePicker.page>=exchangePicker.pages;
-    }catch(e){if(list)list.innerHTML=`<div class="exchange-empty">${escapeHtml(e.message)}</div>`;}
-    finally{exchangePicker.busy=false;}
-}
-
-async function changeExchangePage(delta){const next=exchangePicker.page+delta;if(next<1||next>exchangePicker.pages)return;exchangePicker.page=next;await loadExchangeTargets();}
-
-function selectExchangeTarget(index){const target=exchangePicker.targets[index];if(target)confirmInventoryExchange(exchangePicker.itemId,target.name);}
-
-async function confirmInventoryExchange(id,targetName){
-    if(!confirm('Обменять предмет на выбранный скин?'))return;
-    try{const result=await api('/api/inventory/exchange','POST',{item_id:id,target_name:targetName});closeExchangePicker();notify(result.message||'Обмен выполнен');await loadInventory();await loadMe();}
-    catch(e){notify(e.message);}
-}
-
-let referralPage=1,referralPages=1,referralLoading=false;
-async function loadReferrals(){
-    const list=document.getElementById('referralList');if(!list||referralLoading)return;
-    referralLoading=true;list.innerHTML='<div class="empty">Загрузка рефералов...</div>';
-    try{
-        const d=await api(`/api/referrals?page=${referralPage}`);referralPage=Number(d.page||1);referralPages=Number(d.pages||1);
-        list.innerHTML=(d.items||[]).map(r=>{
-            const avatar=r.avatar?`<img class="referral-avatar" src="${escapeHtml(r.avatar)}" alt="" onerror="this.style.display='none'">`:`<div class="referral-avatar referral-avatar-fallback">${escapeHtml((r.name||'И').charAt(0).toUpperCase())}</div>`;
-            const invited=r.invited_at?escapeHtml(String(r.invited_at)):'—';
-            const activated=r.activated_at?escapeHtml(r.activated_at):'ещё не открывал Mini App';
-            const last=r.last_active_at?`Последняя активность: ${escapeHtml(r.last_active_at)}`:'Активность не зафиксирована';
-            return `<div class="referral-row">${avatar}<div class="referral-main"><b>${escapeHtml(r.name||'Игрок')}</b><small>Приглашён: ${invited}<br>Активирован: ${activated}<br>${last}</small></div><span class="referral-status ${r.active?'active':'inactive'}">${r.active?'АКТИВЕН':'НЕАКТИВЕН'}</span></div>`;
-        }).join('')||'<div class="empty">Пока нет приглашённых друзей</div>';
-        const info=document.getElementById('referralPageInfo');if(info)info.textContent=`Страница ${referralPage} из ${referralPages}`;
-        const prev=document.getElementById('referralPrev'),next=document.getElementById('referralNext');if(prev)prev.disabled=referralPage<=1;if(next)next.disabled=referralPage>=referralPages;
-    }catch(e){list.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`;}
-    finally{referralLoading=false;}
-}
-async function changeReferralPage(delta){const next=referralPage+delta;if(next<1||next>referralPages)return;referralPage=next;await loadReferrals();}
-
-async function sellAllItems() {
-    const available = inventory.filter(x => x.status === 'available');
-    if (!available.length) { notify('Нет предметов для продажи'); return; }
-    const total = available.reduce((sum,x) => sum + Number(x.value_cents||0),0);
-    if (!confirm(`Продать все ${available.length} доступных предметов за ${money(total)} 🌑?`)) return;
-    try {
-        const result = await api('/api/inventory/sell-all', 'POST', {});
-        notify(result.message || 'Все предметы проданы');
-        await loadInventory(); await loadMe(); await loadBattlePass();
-    } catch(e) { notify(e.message); }
-}
-
 async function sellItem(id) {
-    if (!confirm('Продать предмет по зафиксированной цене и получить луны на баланс?')) return;
+    if (!confirm('Продать предмет по зафиксированной цене и получить звёзды на баланс?')) return;
     try {
         const result = await api('/api/inventory/sell', 'POST', {item_id:id});
         notify(result.message || 'Предмет продан');
         await loadInventory();
-        await loadMe(); await loadBattlePass();
+        await loadMe();
     } catch(e) { notify(e.message); }
 }
 
@@ -2645,9 +2188,9 @@ async function loadTargets() {
 
         targets = data.targets || [];
         const countEl = document.getElementById('upgradeCatalogCount');
-        if (countEl) countEl.textContent = `${Number(data.catalog_count ?? targets.length)}/${Number(data.catalog_goal || 500)}`;
+        if (countEl) countEl.textContent = `${data.catalog_count || targets.length}/130`;
         renderTargets();
-        if (data.catalog_loading) setTimeout(() => loadTargets(), 60000);
+        if (data.catalog_loading) setTimeout(() => loadTargets(), 15000);
 
     } catch(e) {
         notify(e.message);
@@ -2681,7 +2224,7 @@ function renderUpgradeSources() {
 
             <b>${escapeHtml(x.name)}</b>
 
-            <small>${money(x.value_cents)} 🌑</small>
+            <small>${money(x.value_cents)} ⭐</small>
         </div>
     `).join('');
 }
@@ -2692,19 +2235,11 @@ function renderTargets() {
     const el = document.getElementById('upgradeTargets');
 
     if (!targets.length) {
-        el.innerHTML = '<div class="empty">Каталог пока пуст. Обновление цен Market.CSGO выполняется в фоне. Если источник временно недоступен, попробуй открыть апгрейд позже.</div>';
+        el.innerHTML = '<div class="empty">Каталог Steam наполняется. Цены и иконки загружаются…</div>';
         return;
     }
 
-    const categorySelect=document.getElementById('targetCategory');
-    if(categorySelect && categorySelect.options.length<=1){
-        const weapons=[...new Set(targets.map(x=>String(x.display_name||x.name||'').split(' | ')[0].trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
-        categorySelect.innerHTML='<option value="all">Все виды оружия</option>'+weapons.map(w=>`<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join('');
-    }
-    const chosen=categorySelect?.value||'all';
-    const filtered=chosen==='all'?targets:targets.filter(x=>String(x.display_name||x.name||'').split(' | ')[0].trim()===chosen);
-    const sortedTargets=[...filtered].sort((a,b)=>{const d=a.value_cents-b.value_cents;return document.getElementById('targetSort')?.value==='desc'?-d:d;});
-    if(!sortedTargets.length){el.innerHTML='<div class="empty">В этой категории пока нет предметов</div>';return;}
+    const sortedTargets=[...targets].sort((a,b)=>{const d=a.value_cents-b.value_cents;return document.getElementById('targetSort')?.value==='desc'?-d:d;});
     el.innerHTML = sortedTargets.map((x, index) => `
         <div
             class="upgrade-item ${selectedTarget?.name === x.name ? 'selected' : ''}"
@@ -2714,7 +2249,7 @@ function renderTargets() {
 
             <b>${escapeHtml(x.display_name)}</b>
 
-            <small>${money(x.value_cents)} 🌑</small>
+            <small>${money(x.value_cents)} ⭐</small>
         </div>
     `).join('');
 }
@@ -2732,21 +2267,6 @@ function selectSource(id) {
 }
 
 
-function chooseUpgradeChance(percent){
-  if(!selectedSource){notify('Сначала выбери свой скин');return;}
-  const sourceValue=Number(selectedSource.value_cents||0);
-  const desired=Number(percent);
-  const candidates=targets.filter(x=>Number(x.value_cents)>sourceValue);
-  if(!candidates.length){notify('Нет подходящих целей дороже выбранного предмета');return;}
-  const ranked=candidates.map(x=>({...x,_chance:sourceValue*0.70/Number(x.value_cents)*100}))
-    .sort((a,b)=>Math.abs(a._chance-desired)-Math.abs(b._chance-desired));
-  const chosen=ranked[0];
-  if(Math.abs(chosen._chance-desired)>2)notify(`Ближайший доступный шанс: ${chosen._chance.toFixed(1)}% (допуск каталога больше 2%)`);
-  selectedTarget=targets.find(x=>x.name===chosen.name)||chosen;
-  renderTargets();updateChance();
-  document.getElementById('upgradeTargets')?.scrollTo({top:0,behavior:'smooth'});
-}
-
 function selectTargetFromElement(el) {
     const name = el?.dataset?.target || '';
     selectedTarget = targets.find(x => x.name === name) || null;
@@ -2756,18 +2276,30 @@ function selectTargetFromElement(el) {
 
 
 function updateChance() {
+
     let chance = 0;
-    const addMoon = Math.max(0, Number(document.getElementById('upgradeAddBalance')?.value || 0));
-    if (selectedSource && selectedTarget && Number(selectedTarget.value_cents) > Number(selectedSource.value_cents)) {
-        chance = Math.max(0.01, Math.min(90, Math.round(((Number(selectedSource.value_cents) + Math.round(addMoon*100)) * 0.70 / Number(selectedTarget.value_cents)) * 10000) / 100));
+
+    if (selectedSource && selectedTarget) {
+
+        chance = Math.max(
+            1,
+            Math.min(
+                90,
+                Math.floor(
+                    selectedSource.value_cents *
+                    0.90 *
+                    100 /
+                    selectedTarget.value_cents
+                )
+            )
+        );
     }
+
     const wheel = document.getElementById('upgradeAnimation');
     if (wheel) {
         wheel.style.setProperty('--chance-angle', (chance * 3.6) + 'deg');
-        document.getElementById('wheelChance').textContent = chance.toFixed(2).replace(/\.00$/,'') + '%';
+        document.getElementById('wheelChance').textContent = chance + '%';
     }
-    const btn=document.getElementById('upgradeBtn');
-    if(btn) btn.disabled=!!(selectedSource && selectedTarget && Number(selectedTarget.value_cents)<=Number(selectedSource.value_cents));
 }
 
 
@@ -2800,8 +2332,7 @@ async function doUpgrade() {
         // Сервер принимает решение о выигрыше.
         const result = await api('/api/upgrade', 'POST', {
             item_id:selectedSource.id,
-            target_name:selectedTarget.name,
-            add_balance_cents:Math.round(Math.max(0, Number(document.getElementById('upgradeAddBalance')?.value || 0))*100)
+            target_name:selectedTarget.name
         });
 
         // Outcome is decided by backend; animation only visualizes that outcome.
@@ -2816,24 +2347,12 @@ async function doUpgrade() {
         await new Promise(resolve => setTimeout(resolve, 3500));
         animation.classList.remove('show', 'spinning');
 
-        // This modal is shared with case-opening results. Reset its mode before
-        // rendering upgrade output, otherwise a previous multi-drop case can remain visible.
-        const resultSingle = document.getElementById('resultSingle');
-        const resultBatch = document.getElementById('resultBatch');
-        resultSingle.style.display = 'block';
-        resultBatch.style.display = 'none';
-        resultBatch.innerHTML = '';
-
         if (result.win && result.target_item) {
 
             const item = result.target_item;
 
-            const resultImage = resetResultImage();
-            if (resultImage) {
-                resultImage.src = item.image_url || '';
-                resultImage.alt = item.display_name || item.name || 'Предмет апгрейда';
-                if (!item.image_url) skinImageFailed(resultImage);
-            }
+            document.getElementById('resultImage').src =
+                item.image_url || '';
 
             document.getElementById('resultTitle').textContent =
                 '⚡ АПГРЕЙД УДАЛСЯ!';
@@ -2842,15 +2361,11 @@ async function doUpgrade() {
                 item.display_name || item.name;
 
             document.getElementById('resultValue').textContent =
-                money(item.value_cents) + ' 🌑';
+                money(item.value_cents) + ' ⭐';
 
         } else {
 
-            const resultImage = resetResultImage();
-            if (resultImage) {
-                resultImage.removeAttribute('src');
-                resultImage.alt = '';
-            }
+            document.getElementById('resultImage').src = '';
 
             document.getElementById('resultTitle').textContent =
                 '💥 НЕ ПОВЕЗЛО!';
@@ -2891,160 +2406,202 @@ async function doUpgrade() {
 
 
 /* =====================================================
-   CONTRACTS
+   MINES
 ===================================================== */
-let contractItems=[];
-let selectedContractIds=new Set();
-let selectedContractMode='standard';
-function selectContractMode(mode){
-  if(!['standard','x5','x10'].includes(mode))return;
-  selectedContractMode=mode;
-  document.querySelectorAll('.contract-mode').forEach(el=>el.classList.toggle('active',el.dataset.mode===mode));
-  const btn=document.getElementById('createContractBtn');
-  if(btn)btn.textContent=mode==='standard'?'СОБРАТЬ КОНТРАКТ · 5 СКИНОВ':(mode==='x5'?'РИСК x5 · 5 СКИНОВ':'РИСК x10 · 5 СКИНОВ');
+
+async function startMines() {
+
+    if (busy) return;
+
+    const stake = Math.round(
+        Number(document.getElementById('mineStake').value) * 100
+    );
+
+    const mines = Number(
+        document.getElementById('mineCount').value
+    );
+
+    if (!stake || stake < 100 || stake > 100000) {
+        notify('Ставка должна быть от 1 до 1000 ⭐');
+        return;
+    }
+
+    if (mines < 2 || mines > 24) {
+        notify('Количество мин: от 2 до 24');
+        return;
+    }
+
+    try {
+
+        const result = await api('/api/mines/start', 'POST', {
+            stake,
+            mines
+        });
+
+        currentGame = {
+            session_id:result.session_id,
+            stake,
+            mines,
+            revealed:[]
+        };
+
+        mineMultiplier = 1;
+        minePayout = 0;
+
+        document.getElementById('mineMultiplier').textContent =
+            '1.00x';
+
+        document.getElementById('minePayout').textContent =
+            '0.00 ⭐';
+
+        document.getElementById('minesGrid').innerHTML =
+            Array.from({length:25}, (_,i) => `
+                <button class="mine-cell" id="mine-${i}" onclick="revealCell(${i})">
+                    ?
+                </button>
+            `).join('');
+
+        document.getElementById('cashoutBtn').style.display =
+            'block';
+
+        await loadMe();
+
+        notify('Игра началась! Удачи!');
+
+    } catch(e) {
+        notify(e.message);
+    }
 }
-async function loadContracts(){
-  const el=document.getElementById('contractInventory'); if(!el)return;
-  try{
-    const d=await api('/api/contracts/catalog'); contractItems=d.items||[];
-    selectedContractIds.clear(); renderContractItems();
-  }catch(e){el.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`;}
+
+
+async function revealCell(cell) {
+
+    if (!currentGame) return;
+
+    if (currentGame.revealed.includes(cell)) return;
+
+    const button = document.getElementById('mine-' + cell);
+
+    button.disabled = true;
+
+    try {
+
+        const result = await api('/api/mines/reveal', 'POST', {
+            session_id:currentGame.session_id,
+            cell
+        });
+
+        currentGame.revealed = result.revealed || [];
+
+        if (result.mine) {
+
+            (result.mine_cells || []).forEach(i => {
+
+                const el = document.getElementById('mine-' + i);
+
+                if (el) {
+                    el.textContent = '💣';
+                    el.classList.add('boom');
+                }
+            });
+
+            button.textContent = '💥';
+            button.classList.add('boom');
+
+            notify('БАХ! Ты попал на мину.');
+
+            currentGame = null;
+
+            document.getElementById('cashoutBtn').style.display =
+                'none';
+
+            await loadMe();
+
+            return;
+        }
+
+        button.textContent = '💎';
+        button.classList.add('safe');
+
+        mineMultiplier = result.multiplier;
+        minePayout = result.payout_cents;
+
+        document.getElementById('mineMultiplier').textContent =
+            mineMultiplier.toFixed(2) + 'x';
+
+        document.getElementById('minePayout').textContent =
+            money(minePayout) + ' ⭐';
+
+    } catch(e) {
+
+        button.disabled = false;
+
+        notify(e.message);
+    }
 }
-function renderContractItems(){
-  const el=document.getElementById('contractInventory'); if(!el)return;
-  if(!contractItems.length){el.innerHTML='<div class="empty">В инвентаре пока нет доступных скинов.</div>';updateContractSummary();return;}
-  el.innerHTML=contractItems.map(x=>{const selected=selectedContractIds.has(Number(x.id));return `<button type="button" class="contract-item ${selected?'selected':''}" onclick="toggleContractItem(${Number(x.id)})"><span class="contract-check">${selected?'✓':'+'}</span><img src="${escapeHtml(x.image||'')}" onerror="this.style.opacity='.15'"><b>${escapeHtml(x.name)}</b><strong>${money(x.value_cents)} 🌑</strong></button>`;}).join('');
-  updateContractSummary();
+
+
+async function cashout() {
+
+    if (!currentGame) return;
+
+    try {
+
+        const result = await api('/api/mines/cashout', 'POST', {
+            session_id:currentGame.session_id
+        });
+
+        notify(
+            'Ты забрал ' + money(result.payout_cents) + ' ⭐!'
+        );
+
+        currentGame = null;
+
+        document.getElementById('cashoutBtn').style.display =
+            'none';
+
+        await loadMe();
+
+    } catch(e) {
+        notify(e.message);
+    }
 }
-function toggleContractItem(id){
-  if(selectedContractIds.has(id))selectedContractIds.delete(id);
-  else if(selectedContractIds.size>=5)return notify('В контракт можно добавить ровно 5 скинов');
-  else selectedContractIds.add(id);
-  renderContractItems();
-}
-function updateContractSummary(){
-  const chosen=contractItems.filter(x=>selectedContractIds.has(Number(x.id)));
-  const total=chosen.reduce((a,x)=>a+Number(x.value_cents||0),0);
-  const c=document.getElementById('contractCount'),t=document.getElementById('contractTotal'),b=document.getElementById('createContractBtn');
-  if(c)c.textContent=`${chosen.length} / 5`;if(t)t.textContent=money(total)+' 🌑';if(b)b.disabled=chosen.length!==5||busy;
-}
-async function createContract(){
-  if(busy||selectedContractIds.size!==5)return;
-  const b=document.getElementById('createContractBtn');busy=true;if(b)b.disabled=true;
-  try{
-    const d=await api('/api/contracts/create','POST',{item_ids:[...selectedContractIds],contract_type:selectedContractMode});
-    const r=document.getElementById('contractResult');
-    r.style.display='block';r.innerHTML=`<div class="contract-result-title">КОНТРАКТ СОБРАН</div><img src="${escapeHtml(d.item.image||'')}" onerror="this.style.opacity='.15'"><b>${escapeHtml(d.item.name)}</b><div>${money(d.input_value_cents)} 🌑 → <strong>${money(d.item.value_cents)} 🌑</strong></div><small>${escapeHtml(d.chance||'')}. Целевой множитель: ${Number(d.target_multiplier||0).toFixed(2)}x · Фактический по цене предмета: ${Number(d.actual_multiplier||0).toFixed(2)}x</small>`;
-    selectedContractIds.clear();await Promise.all([loadContracts(),loadInventory(),loadMe(),loadBattlePass()]);
-  }catch(e){notify(e.message)}finally{busy=false;updateContractSummary();}
-}
+
 
 /* =====================================================
    TASKS & REFERRAL RACE
 ===================================================== */
-let currentBroadcastId = null;
-let broadcastMediaData = '';
-let broadcastMediaName = '';
-
-document.addEventListener('change', async (event) => {
-    if (event.target?.id !== 'broadcastMedia') return;
-    const file = event.target.files?.[0];
-    const preview = document.getElementById('broadcastMediaPreview');
-    broadcastMediaData = ''; broadcastMediaName = '';
-    if (!file) { preview.textContent = 'Файл не выбран'; return; }
-    if (file.size > 20 * 1024 * 1024) { event.target.value=''; preview.textContent='Файл больше 20 МБ'; notify('Максимальный размер файла — 20 МБ'); return; }
-    const type = document.getElementById('broadcastMediaType').value;
-    const valid = type==='photo' ? file.type.startsWith('image/') && file.type!=='image/gif' : type==='video' ? file.type==='video/mp4' : file.type==='image/gif';
-    if (!valid) { event.target.value=''; preview.textContent='Формат не соответствует выбранному типу'; notify('Выбери файл подходящего формата'); return; }
-    const dataUrl = await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});
-    broadcastMediaData = String(dataUrl).split(',')[1] || ''; broadcastMediaName=file.name;
-    preview.textContent = `Выбрано: ${file.name} · ${(file.size/1024/1024).toFixed(2)} МБ`;
-});
-
-function readBroadcastButtons() {
-    const lines=(document.getElementById('broadcastButtons')?.value||'').split('\n').map(x=>x.trim()).filter(Boolean);
-    return lines.map(line=>{const parts=line.split('|');return {text:(parts.shift()||'').trim(),url:parts.join('|').trim()};});
-}
-
-function previewBroadcast() {
-    const text=document.getElementById('broadcastText').value.trim();
-    const box=document.getElementById('broadcastPreview');
-    if(!text){notify('Добавь текст сообщения');return;}
-    const buttons=readBroadcastButtons();
-    box.style.display='block';
-    box.innerHTML=`<div style="font-weight:900;color:var(--gold);margin-bottom:8px">ПРЕДПРОСМОТР · JAKONI UP</div>${escapeHtml(text).replace(/&lt;(\/?)(b|i|u|s|code|pre)&gt;/gi,'<$1$2>').replace(/&lt;a href=&quot;([^&]+)&quot;&gt;([\s\S]*?)&lt;\/a&gt;/gi,'$2')}<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px">${buttons.map(b=>`<span class="secondary-btn">${escapeHtml(b.text||'Кнопка')}</span>`).join('')}</div>`;
-}
-
-async function createBroadcast() {
-    try {
-        const text=document.getElementById('broadcastText').value.trim();
-        if(!text){notify('Добавь текст сообщения');return;}
-        const data=await api('/api/admin/broadcasts','POST',{
-            title:document.getElementById('broadcastTitle').value.trim()||'Рассылка', text,
-            target:document.getElementById('broadcastTarget').value,
-            media_type:broadcastMediaData?document.getElementById('broadcastMediaType').value:'',
-            media_data:broadcastMediaData, media_name:broadcastMediaName, buttons:readBroadcastButtons()
-        });
-        currentBroadcastId=data.id;
-        document.getElementById('broadcastDraftActions').style.display='flex';
-        notify('Рассылка сохранена. Отправь тест перед запуском.');
-        await loadBroadcastHistory();
-    } catch(e){notify(e.message);}
-}
-
-async function testBroadcast(){if(!currentBroadcastId){notify('Сначала сохрани рассылку');return;}try{await api(`/api/admin/broadcasts/${currentBroadcastId}/test`,'POST',{});notify('Тестовое сообщение отправлено тебе в Telegram');}catch(e){notify(e.message);}}
-
-async function startBroadcast(){if(!currentBroadcastId)return;if(!confirm('Запустить массовую рассылку? Сообщение получат выбранные пользователи.'))return;try{const d=await api(`/api/admin/broadcasts/${currentBroadcastId}/start`,'POST',{});notify(`Рассылка запущена · ${d.total} получателей`);await loadBroadcastHistory();}catch(e){notify(e.message);}}
-
-async function loadBroadcastHistory(){
-    const el=document.getElementById('broadcastHistory');if(!el||!profile?.is_admin)return;
-    try{const d=await api('/api/admin/broadcasts');el.innerHTML=d.campaigns.map(c=>{const pct=c.total?Math.round((c.sent+c.failed)/c.total*100):0;return `<div class="admin-task-row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b>#${c.id} · ${escapeHtml(c.title)}</b><b>${c.status==='completed'?'ГОТОВО':c.status==='sending'?'ОТПРАВКА':c.status==='paused'?'ПАУЗА':'ЧЕРНОВИК'}</b></div><small>${c.sent}/${c.total} доставлено · ошибок ${c.failed} · ${c.target==='active_7d'?'Активные 7 дней':'Все активные'}</small><div class="broadcast-progress"><span style="width:${pct}%"></span></div>${c.status==='draft'||c.status==='paused'?`<button class="secondary-btn" style="margin-top:7px" onclick="currentBroadcastId=${c.id};document.getElementById('broadcastDraftActions').style.display='flex';startBroadcast()">ЗАПУСТИТЬ / ПРОДОЛЖИТЬ</button>`:''}</div>`;}).join('')||'Рассылок пока нет';}
-    catch(e){el.textContent=e.message;}
-}
-
-if (!window._broadcastHistoryTimer) window._broadcastHistoryTimer=setInterval(()=>{if(profile?.is_admin)loadBroadcastHistory();},5000);
-
 function toggleTaskChannel() {
     const type = document.getElementById('adminTaskType')?.value;
     const field = document.getElementById('adminTaskChannel');
-    if (field) field.style.display = ['telegram_subscription','telegram_vote','telegram_boost'].includes(type) ? 'block' : 'none';
-    const reward=document.getElementById('adminTaskReward'); if(reward){reward.disabled=type==='giveaway'; reward.placeholder=type==='giveaway'?'Для розыгрыша награда не начисляется':'Награда, 🌑'; if(type==='giveaway')reward.value='0'; else if(reward.value==='0')reward.value='';}
-    const link=document.getElementById('adminTaskLink'); if(link) link.style.display=['telegram_vote','telegram_boost','giveaway'].includes(type)?'block':'none';
+    if (field) field.style.display = type === 'telegram_subscription' ? 'block' : 'none';
 }
 
 async function loadTasks() {
-    const el = document.getElementById('homeTasksList');
+    const el = document.getElementById('tasksList');
     try {
         const data = await api('/api/tasks');
         if (!data.tasks?.length) {
             el.innerHTML = '<div class="empty">Активных заданий пока нет</div>';
         } else {
             el.innerHTML = data.tasks.map(t => {
-                const verified = ['telegram_subscription','telegram_boost'].includes(t.task_type);
-                const isGiveaway = t.task_type === 'giveaway';
+                const subscription = t.task_type === 'telegram_subscription';
                 const channel = String(t.channel_username || '').replace(/^@/, '');
-                const link = t.task_link || (channel ? `https://t.me/${encodeURIComponent(channel)}` : '');
-                return `<div class="panel task-card">
-                    ${t.channel_photo_url ? `<img src="${escapeHtml(t.channel_photo_url)}" class="task-channel-avatar" onerror="this.style.display='none'">` : `<div class="task-channel-avatar task-channel-fallback">🎯</div>`}
-                    <div class="task-card-copy"><b>${escapeHtml(t.title)}</b><p class="muted">${escapeHtml(t.description || '')}</p>
-                    ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener" class="task-open-link">ОТКРЫТЬ</a>` : ''}</div>
-                    <div class="task-card-action"><b>${isGiveaway ? '🎟 УЧАСТИЕ' : '+'+money(t.reward_cents)+' 🌑'}</b><button class="secondary-btn" ${(t.completed||t.pending) ? 'disabled' : ''} onclick="claimTask(${t.id})">${t.completed ? 'ВЫПОЛНЕНО' : (t.pending ? 'НА ПРОВЕРКЕ' : (isGiveaway ? 'УЧАСТВОВАТЬ' : (verified ? 'ПРОВЕРИТЬ' : 'ЗАБРАТЬ')))}</button></div>
+                return `<div class="panel" style="padding:14px;margin-bottom:10px">
+                    <b>${escapeHtml(t.title)}</b>
+                    <p class="muted" style="font-size:11px">${escapeHtml(t.description || '')}</p>
+                    ${subscription ? `<a href="https://t.me/${encodeURIComponent(channel)}" target="_blank" rel="noopener" class="secondary-btn" style="display:inline-block;text-decoration:none;margin-bottom:10px">ОТКРЫТЬ КАНАЛ @${escapeHtml(channel)}</a>` : ''}
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                        <b style="color:var(--gold)">+${money(t.reward_cents)} ⭐</b>
+                        <button class="secondary-btn" ${t.completed ? 'disabled' : ''} onclick="claimTask(${t.id},${subscription})">${t.completed ? 'ВЫПОЛНЕНО' : (subscription ? 'ПРОВЕРИТЬ ПОДПИСКУ' : 'ЗАБРАТЬ')}</button>
+                    </div>
                 </div>`;
             }).join('');
         }
         await loadAdminTasks();
-        await loadAdminTaskSubmissions();
         await loadAdminPromos();
-        await loadDailyUsernameTask();
-        await loadReferralMilestone();
     } catch(e) { el.innerHTML = `<div class="empty">Не удалось загрузить задания: ${escapeHtml(e.message)}<br><button class="secondary-btn" style="margin-top:10px" onclick="loadTasks()">ПОВТОРИТЬ</button></div>`; }
 }
-
-async function loadAdminTaskSubmissions(){
- const el=document.getElementById('adminTaskSubmissions');if(!el||!profile?.is_admin)return;
- try{const d=await api('/api/admin/task-submissions');el.innerHTML=(d.items||[]).map(x=>`<div class="admin-task-row"><div><b>${escapeHtml(x.name)}</b><small>${escapeHtml(x.title)} · Telegram ID ${x.user_id}</small></div><div class="admin-task-actions"><button onclick="reviewTaskSubmission(${x.id},'approve')">ОДОБРИТЬ</button><button onclick="reviewTaskSubmission(${x.id},'reject')">ОТКЛОНИТЬ</button></div></div>`).join('')||'Нет заявок на проверку';}catch(e){el.textContent=e.message;}
-}
-async function reviewTaskSubmission(id,action){if(!confirm(action==='approve'?'Подтвердить голос и начислить награду?':'Отклонить заявку?'))return;try{await api('/api/admin/task-submissions/'+id,'POST',{action});notify('Заявка обработана');await loadAdminTaskSubmissions();}catch(e){notify(e.message);}}
 
 async function loadAdminTasks() {
     const el = document.getElementById('adminTaskList');
@@ -3052,15 +2609,10 @@ async function loadAdminTasks() {
     try {
         const data = await api('/api/admin/tasks');
         el.innerHTML = data.tasks.length ? data.tasks.map(t => `<div class="admin-task-row">
-            <div><b>${escapeHtml(t.title)}</b><small>${t.active ? 'Активно' : 'Выключено'} · ${t.task_type==='giveaway' ? 'Участников: '+Number(t.participants||0) : '+'+money(t.reward_cents)+' 🌑'}</small></div>
-            <div class="admin-task-actions">${t.task_type==='giveaway' ? `<button onclick="showGiveawayParticipants(${t.id})">УЧАСТНИКИ</button>` : ''}<button onclick="toggleAdminTask(${t.id},${t.active})">${t.active ? 'ВЫКЛ' : 'ВКЛ'}</button><button onclick="deleteAdminTask(${t.id})">УДАЛИТЬ</button></div>
+            <div><b>${escapeHtml(t.title)}</b><small>${t.active ? 'Активно' : 'Выключено'} · +${money(t.reward_cents)} ⭐</small></div>
+            <div class="admin-task-actions"><button onclick="toggleAdminTask(${t.id},${t.active})">${t.active ? 'ВЫКЛ' : 'ВКЛ'}</button><button onclick="deleteAdminTask(${t.id})">УДАЛИТЬ</button></div>
         </div>`).join('') : '<div class="muted" style="font-size:10px">Заданий пока нет.</div>';
     } catch(e) { el.innerHTML = `<div class="muted">${escapeHtml(e.message)}</div>`; }
-}
-
-async function showGiveawayParticipants(id){
-    try{const data=await api('/api/admin/tasks/'+id+'/participants');const rows=data.participants||[];const list=rows.map((x,i)=>`${i+1}. Telegram ID ${x.user_id} · ${x.joined_at}`).join('\n');alert(rows.length?`Участники розыгрыша (${rows.length}):\n\n${list}`:'Пока никто не зарегистрировался.');}
-    catch(e){notify(e.message);}
 }
 
 async function toggleAdminTask(id, active) {
@@ -3076,27 +2628,9 @@ async function deleteAdminTask(id) {
 
 async function adminCreatePromo() {
     try {
-        const code = document.getElementById('adminPromoCode').value.trim().toUpperCase();
-        const usesRaw = document.getElementById('adminPromoUses').value.trim();
-        const case_id = document.getElementById('adminPromoCase').value;
-
-        if (!code) { notify('Введи промокод'); return; }
-        if (!/^[A-Z0-9_-]{3,64}$/.test(code)) {
-            notify('Промокод: только A-Z, 0-9, _ и -; длина 3–64');
-            return;
-        }
-        if (!usesRaw || !/^[0-9]+$/.test(usesRaw)) {
-            notify('Укажи количество активаций');
-            return;
-        }
-        const max_uses = Number(usesRaw);
-        if (!Number.isSafeInteger(max_uses) || max_uses < 1 || max_uses > 1000000) {
-            notify('Количество активаций: от 1 до 1 000 000');
-            return;
-        }
-        if (!case_id) { notify('Выбери кейс'); return; }
-
-        await api('/api/admin/promocodes', 'POST', {code, case_id, max_uses});
+        const code = document.getElementById('adminPromoCode').value.trim();
+        const max_uses = Number(document.getElementById('adminPromoUses').value);
+        await api('/api/admin/promo-codes', 'POST', {code, max_uses});
         document.getElementById('adminPromoCode').value = '';
         document.getElementById('adminPromoUses').value = '';
         await loadAdminPromos();
@@ -3108,73 +2642,23 @@ async function loadAdminPromos() {
     const el = document.getElementById('adminPromoList');
     if (!el || !profile?.is_admin) return;
     try {
-        const data = await api('/api/admin/promocodes');
-        el.innerHTML = data.promocodes.length ? data.promocodes.map(p => `<div class="admin-task-row">
-            <div><b>${escapeHtml(p.code)}</b><small>${p.uses}/${p.max_uses} активаций · ${p.active ? 'Активен' : 'Закрыт'}</small></div>
+        const data = await api('/api/admin/promo-codes');
+        el.innerHTML = data.promo_codes.length ? data.promo_codes.map(p => `<div class="admin-task-row">
+            <div><b>${escapeHtml(p.code)}</b><small>${p.used_count}/${p.max_uses} активаций · ${p.active ? 'Активен' : 'Закрыт'}</small></div>
             <div class="admin-task-actions"><button onclick="deleteAdminPromo(${p.id})">ВЫКЛ</button></div>
         </div>`).join('') : '<div class="muted" style="font-size:10px">Промокодов пока нет.</div>';
     } catch(e) { el.innerHTML = `<div class="muted">${escapeHtml(e.message)}</div>`; }
-    await loadAdminStarPromos(); await loadAdminWithdrawals();
 }
 
 async function deleteAdminPromo(id) {
-    try { await api('/api/admin/promocodes/' + id, 'PATCH', {active:false}); await loadAdminPromos(); notify('Промокод отключён'); }
+    try { await api('/api/admin/promo-codes/' + id, 'DELETE', {}); await loadAdminPromos(); notify('Промокод отключён'); }
     catch(e) { notify(e.message); }
 }
-
-async function redeemStarPromo(){
-  const input=document.getElementById('starPromoInput'); const code=input?.value.trim().toUpperCase();
-  if(!code){notify('Введи промокод');return;}
-  try{const r=await api('/api/star-promocode/redeem','POST',{code});notify(r.message||'Промокод активирован');input.value='';await loadMe();}
-  catch(e){notify(e.message);}
-}
-async function adminCreateStarPromo(){
-  try{const code=document.getElementById('adminStarPromoCode').value.trim().toUpperCase();const amount=document.getElementById('adminStarPromoAmount').value;const max_uses=Number(document.getElementById('adminStarPromoUses').value);
-  await api('/api/admin/star-promocodes','POST',{code,amount,max_uses});notify('Star-промокод создан');document.getElementById('adminStarPromoCode').value='';await loadAdminStarPromos();}
-  catch(e){notify(e.message);}
-}
-
-async function adminCreateTopupPromo(){
-  try{const code=document.getElementById('adminTopupPromoCode').value.trim().toUpperCase(),percent=Number(document.getElementById('adminTopupPromoPercent').value),max_uses=Number(document.getElementById('adminTopupPromoUses').value);
-  await api('/api/admin/topup-promocodes','POST',{code,percent,max_uses});
-  document.getElementById('adminTopupPromoCode').value='';document.getElementById('adminTopupPromoPercent').value='';document.getElementById('adminTopupPromoUses').value='';
-  await loadAdminTopupPromos();notify('Промокод на пополнение создан');}catch(e){notify(e.message);}
-}
-async function loadAdminTopupPromos(){
-  const el=document.getElementById('adminTopupPromoList');if(!el||!profile?.is_admin)return;
-  try{const d=await api('/api/admin/topup-promocodes');el.innerHTML=(d.promocodes||[]).map(p=>`<div class="admin-task-row"><div><b>${escapeHtml(p.code)} · +${p.percent}%</b><small>${p.uses}/${p.max_uses} активаций · ${p.active?'Активен':'Отключён'}</small></div><div class="admin-task-actions"><button onclick="toggleTopupPromo(${p.id},${p.active})">${p.active?'ВЫКЛ':'ВКЛ'}</button></div></div>`).join('')||'<div class="muted">Промокодов на пополнение пока нет.</div>';}catch(e){el.textContent=e.message;}
-}
-async function toggleTopupPromo(id,active){try{await api('/api/admin/topup-promocodes/'+id,'PATCH',{active:!active});await loadAdminTopupPromos();notify('Статус промокода изменён');}catch(e){notify(e.message);}}
-async function loadAdminStarPromos(){const el=document.getElementById('adminStarPromoList');if(!el||!profile?.is_admin)return;try{const d=await api('/api/admin/star-promocodes');el.innerHTML=d.promocodes.map(p=>`<div class="admin-task-row"><b>${escapeHtml(p.code)}</b><small>${money(p.reward_cents)} 🌑 · ${p.uses}/${p.max_uses}</small></div>`).join('')||'Промокодов пока нет';}catch(e){el.textContent=e.message;}}
-async function loadAdminWithdrawals(){const el=document.getElementById('adminWithdrawList');if(!el||!profile?.is_admin)return;try{const d=await api('/api/admin/withdrawals');el.innerHTML=d.items.map(x=>`<div class="admin-task-row"><div><b>${escapeHtml(x.name)}</b><small>${escapeHtml(x.user_name)} · ID ${x.user_id} · ${money(x.value_cents)} 🌑<br><a href="${escapeHtml(x.trade_url)}" target="_blank">Steam Trade URL</a></small></div><div class="admin-task-actions"><button onclick="reviewWithdrawal(${x.id},'approve')">ОДОБРИТЬ</button><button onclick="reviewWithdrawal(${x.id},'reject')">ОТКЛОНИТЬ</button></div></div>`).join('')||'Новых заявок нет';}catch(e){el.textContent=e.message;}}
-async function reviewWithdrawal(id,action){if(!confirm(action==='approve'?'Подтвердить заявку? Предмет нужно будет отправить вручную в Steam.':'Отклонить заявку и вернуть предмет в инвентарь?'))return;try{await api('/api/admin/withdrawals/'+id,'POST',{action});notify('Заявка обработана');await loadAdminWithdrawals();await loadInventory();}catch(e){notify(e.message);}}
-
-
-async function loadReferralMilestone(){
- const el=document.getElementById('referrals10Task');if(!el)return;
- try{const d=await api('/api/tasks/referrals-10');
- const status=d.claimed?'Награда уже получена':(d.eligible?'Условие выполнено — забирай награду':`Приглашено ${d.referrals} из 10 друзей`);
- el.innerHTML=`<div class="daily-name-row"><div class="task-channel-avatar task-channel-fallback">👥</div><div class="daily-name-copy"><b>ПРИГЛАСИ 10 ДРУЗЕЙ</b><p class="muted">Пригласи 10 пользователей по своей реферальной ссылке и получи награду.</p><strong>+100 🌑</strong><small>${escapeHtml(status)}</small></div><button class="secondary-btn daily-name-action" ${d.claimed||!d.eligible?'disabled':''} onclick="claimReferralMilestone()">${d.claimed?'ПОЛУЧЕНО':(d.eligible?'ЗАБРАТЬ':`${d.referrals}/10`)}</button></div>`;
- }catch(e){el.innerHTML=`<div class="muted">Не удалось проверить реферальное задание: ${escapeHtml(e.message)}</div>`;}
-}
-async function claimReferralMilestone(){try{const d=await api('/api/tasks/referrals-10/claim','POST',{});notify(`Начислено +${money(d.reward_cents)} 🌑`);await loadMe();await loadReferralMilestone();}catch(e){notify(e.message);await loadReferralMilestone();}}
-
-async function loadDailyUsernameTask(){
- const el=document.getElementById('dailyUsernameTask'); if(!el)return;
- try{const d=await api('/api/tasks/daily-username');
-  const status=d.claimed?'Награда за сегодня получена':(d.eligible?'Имя подходит — забирай награду':'Добавь @jakonigifts_bot в имя или фамилию Telegram');
-  el.innerHTML=`<div class="daily-name-row"><div class="task-channel-avatar task-channel-fallback">🌑</div><div class="daily-name-copy"><b>ЕЖЕДНЕВНЫЙ ФАРМ</b><p class="muted">Ежедневная награда +10 🌑. Для проверки добавь @jakonigifts_bot в имя или фамилию Telegram.</p><strong>+10 🌑 ежедневно</strong><small>${escapeHtml(d.claimed?'Сегодня уже получено':(d.eligible?'Имя подходит — можно забрать':'Нажми «Проверить» после изменения имени'))}</small></div><button class="secondary-btn daily-name-action" onclick="${d.claimed?'loadDailyUsernameTask()':(d.eligible?'claimDailyUsernameTask()':'checkDailyUsernameTask()')}">${d.claimed?'ГОТОВО':(d.eligible?'ЗАБРАТЬ':'ПРОВЕРИТЬ')}</button></div>`;
- }catch(e){el.innerHTML=`<div class="muted">Не удалось проверить ежедневное задание: ${escapeHtml(e.message)}</div>`;}
-}
-async function checkDailyUsernameTask(){try{const d=await api('/api/tasks/daily-username');if(d.claimed){notify('Награда за сегодня уже получена');}else if(d.eligible){notify('Имя подходит — нажми «Забрать»');}else{notify('Telegram ещё не передал обновлённое имя. Закрой Mini App и открой заново после изменения имени или фамилии.');}await loadDailyUsernameTask();}catch(e){notify(e.message);}}
-async function claimDailyUsernameTask(){try{const d=await api('/api/tasks/daily-username/claim','POST',{});notify('Начислено +'+money(d.reward_cents)+' 🌑');await loadMe();await loadDailyUsernameTask();}catch(e){notify(e.message);}}
 
 async function claimTask(id, isSubscription=false) {
     try {
         const result = await api('/api/tasks/' + id + '/claim', 'POST', {});
-        if(result.pending){notify(result.message||'Заявка отправлена на проверку');await loadTasks();return;}
-        if(result.participating){notify(result.message||'Ты зарегистрирован в розыгрыше');await loadTasks();return;}
-        notify(`Награда начислена: ${money(result.reward_cents)} 🌑`);
+        notify(`Награда начислена: ${money(result.reward_cents)} ⭐`);
         await loadTasks();
         await loadMe();
     } catch(e) { notify(e.message); }
@@ -3188,84 +2672,53 @@ async function adminCreateTask() {
             description: document.getElementById('adminTaskDescription').value,
             task_type: type,
             channel_username: document.getElementById('adminTaskChannel').value,
-            task_link: document.getElementById('adminTaskLink').value,
-            reward_cents: type === 'giveaway' ? 0 : Math.round(Number(document.getElementById('adminTaskReward').value) * 100)
+            reward_cents: Math.round(Number(document.getElementById('adminTaskReward').value) * 100)
         });
         notify('Задание #' + created.id + ' создано и опубликовано');
         document.getElementById('adminTaskTitle').value = '';
         document.getElementById('adminTaskDescription').value = '';
         document.getElementById('adminTaskChannel').value = '';
-        document.getElementById('adminTaskLink').value = '';
         document.getElementById('adminTaskReward').value = '';
         await loadTasks();
     } catch(e) { notify(e.message); }
 }
 
-let raceMode = 'weekly';
-function setRaceMode(mode) {
-    raceMode = mode === 'all' ? 'all' : 'weekly';
-    document.querySelectorAll('.race-tab').forEach(b => b.classList.toggle('active', b.dataset.raceMode === raceMode));
-    loadRace();
+function renderRacePrizeInputs(prizes=[]) {
+    const el = document.getElementById('racePrizeInputs');
+    if (!el) return;
+    const byPlace = new Map((prizes || []).map(x => [Number(x.place), Number(x.reward_cents || 0)]));
+    el.innerHTML = Array.from({length:10}, (_,i) => {
+        const place = i + 1;
+        const value = (byPlace.get(place) || 0) / 100;
+        return `<label style="display:flex;align-items:center;gap:10px;margin:8px 0;font-size:11px;color:#ddd">
+            <span style="width:54px">${place} место</span>
+            <input class="trade-input" id="racePrize${place}" type="number" min="0" step="0.01" value="${value.toFixed(2)}" placeholder="Награда ⭐" style="margin:0">
+        </label>`;
+    }).join('');
 }
-function renderRacePrizeInputs(prizes=[]){
- const el=document.getElementById('racePrizeInputs');if(!el)return;const byPlace=new Map((prizes||[]).map(x=>[Number(x.place),x]));
- el.innerHTML=Array.from({length:10},(_,i)=>{const place=i+1,row=byPlace.get(place)||{},kind=row.prize_type||'coins';return `<div class="race-prize-edit"><b>${place} место</b><select class="trade-input" id="racePrizeType${place}" onchange="toggleRacePrizeType(${place})"><option value="coins" ${kind==='coins'?'selected':''}>Монеты</option><option value="skin" ${kind==='skin'?'selected':''}>Скин</option></select><input class="trade-input" id="racePrize${place}" type="number" min="0" step="0.01" value="${(Number(row.reward_cents||0)/100).toFixed(2)}" placeholder="Монеты" style="${kind==='skin'?'display:none':''}"><div class="race-skin-select" id="raceSkinWrap${place}" style="grid-column:2/4;${kind==='skin'?'':'display:none'}"><input class="trade-input" id="raceSkin${place}" value="${escapeHtml(row.skin_name||'')}" placeholder="Скин не выбран" readonly><button class="secondary-btn" onclick="openRaceSkinPicker(${place})">ВЫБРАТЬ ПРИЗ: СКИН</button>${row.skin_name?`<div class="race-prize-preview"><img src="${escapeHtml(row.skin_image_url||'')}"><span>${escapeHtml(row.skin_name)}</span></div>`:''}</div></div>`;}).join('');
-}
-function toggleRacePrizeType(place){const kind=document.getElementById('racePrizeType'+place)?.value;const moneyInput=document.getElementById('racePrize'+place),wrap=document.getElementById('raceSkinWrap'+place);if(moneyInput)moneyInput.style.display=kind==='skin'?'none':'block';if(wrap)wrap.style.display=kind==='skin'?'block':'none';}
-let raceSkinTargetPlace=0;let raceCountdown=0;let raceSkinCatalogCache=[];
-async function openRaceSkinPicker(place){
- raceSkinTargetPlace=Number(place)||0;const modal=document.getElementById('raceSkinModal'),el=document.getElementById('raceSkinCatalog');if(!modal||!el)return;
- modal.classList.add('show');document.body.style.overflow='hidden';el.innerHTML='<div class="empty">Загружаем 50 скинов...</div>';
- try{const d=await api('/api/race/skin-catalog');raceSkinCatalogCache=(d.skins||[]).slice(0,50);if(raceSkinCatalogCache.length!==50)throw new Error('Каталог загрузился не полностью: найдено '+raceSkinCatalogCache.length+' из 50 скинов. Обнови страницу или проверь каталог в базе.');
- el.innerHTML=raceSkinCatalogCache.map((x,i)=>`<button type="button" class="race-skin-choice" data-skin-index="${i}"><img src="${escapeHtml(x.image)}" loading="lazy" onerror="this.style.opacity='.15'"><b>${escapeHtml(x.name)}</b></button>`).join('');
- el.querySelectorAll('[data-skin-index]').forEach(btn=>btn.addEventListener('click',()=>selectRaceSkin(Number(btn.dataset.skinIndex))));
- }catch(e){el.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`;}
-}
-async function selectRaceSkin(index){
- const skin=raceSkinCatalogCache[index];if(!skin)return;const place=raceSkinTargetPlace,input=document.getElementById('raceSkin'+place);if(input)input.value=skin.name;
- const wrap=document.getElementById('raceSkinWrap'+place);if(wrap){let preview=wrap.querySelector('.race-prize-preview');if(!preview){preview=document.createElement('div');preview.className='race-prize-preview';wrap.appendChild(preview);}preview.innerHTML=`<img src="${escapeHtml(skin.image)}"><span>${escapeHtml(skin.name)}</span>`;}
- closeRaceSkinPicker();
- try{await adminSavePrizes();notify('Скин сохранён как приз для '+place+' места');}catch(e){notify('Скин выбран, но не сохранён: '+e.message);}
-}
-function closeRaceSkinPicker(){document.getElementById('raceSkinModal')?.classList.remove('show');document.body.style.overflow='';}
+
 async function loadRace() {
-    const el=document.getElementById('raceTable');
+    const el = document.getElementById('raceTable');
     try {
-        const d=await api('/api/race?mode='+raceMode), rows=d.leaderboard||[];
-        const join=document.getElementById('raceJoinButton');
-        if(join){join.textContent=d.joined?'✓ ВЫ УЧАСТВУЕТЕ В ГОНКЕ':'🏁 УЧАСТВОВАТЬ В ГОНКЕ';join.disabled=!!d.joined||!d.race?.active;}
-        raceCountdown=Number(d.race?.remaining_seconds||0);const timer=document.getElementById('raceTimerText');if(timer)timer.textContent=d.race?.active?('До завершения: '+formatRaceRemaining(raceCountdown)):'Гонка не запущена';
-        const adminTimer=document.getElementById('raceAdminTimerStatus');if(adminTimer)adminTimer.textContent=d.race?.active?('Гонка идёт · осталось '+formatRaceRemaining(d.race.remaining_seconds)):'Гонка остановлена';
-        const podium=rows.filter(x=>Number(x.place)<=3), podiumOrder=[1,3,2].map(place=>podium.find(x=>Number(x.place)===place)).filter(Boolean), rest=rows.filter(x=>Number(x.place)>3);
-        const avatar=x=>x.avatar?`<img class="race-avatar" src="${escapeHtml(x.avatar)}" referrerpolicy="no-referrer" onerror="this.style.display='none'">`:`<span class="race-avatar race-avatar-fallback">${escapeHtml((x.name||'И').charAt(0).toUpperCase())}</span>`;
-        const podiumHtml=podiumOrder.length?`<div class="race-podium">${podiumOrder.map(x=>`<div class="race-podium-card place-${x.place}"><div class="race-ribbon">${x.place} МЕСТО</div><div class="podium-medal">${x.place===1?'👑':x.place===2?'🥈':'🥉'}</div>${avatar(x)}<b>${escapeHtml(x.name)}</b><strong>${Number(x.referrals||0).toLocaleString('ru-RU')} приглаш.</strong><small>${Number(x.points||0).toLocaleString('ru-RU')} очков</small><em>${x.prize_type==='skin'?`🎁 ${x.skin_image_url?`<img src="${escapeHtml(x.skin_image_url)}" style="width:34px;height:28px;object-fit:contain;vertical-align:middle">`:''} ${escapeHtml(x.skin_name||'Скин')}`:'🌑 '+money(x.prize_cents||0)}</em></div>`).join('')}</div>`:'';
-        const listHtml=rest.map(x=>`<div class="race-row"><span class="race-number">${x.place}</span>${avatar(x)}<b>${escapeHtml(x.name)}</b><small>${Number(x.referrals||0).toLocaleString('ru-RU')} приглаш. · ${Number(x.points||0).toLocaleString('ru-RU')} очков</small><strong>${x.prize_type==='skin'?`🎁 ${x.skin_image_url?`<img src="${escapeHtml(x.skin_image_url)}" style="width:30px;height:24px;object-fit:contain;vertical-align:middle">`:''} ${escapeHtml(x.skin_name||'Скин')}`:'🌑 '+money(x.prize_cents||0)}</strong></div>`).join('');
-        el.innerHTML=`<div class="panel race-board"><div class="live-head"><b>🏆 ${raceMode==='weekly'?'ТОП НЕДЕЛИ':'ТОП ЗА ВСЁ ВРЕМЯ'}</b><span class="muted">ПО ОЧКАМ</span></div>${podiumHtml}${listHtml||(!podium.length?'<div class="empty">Пока нет участников. Нажми «Участвовать в гонке» и приглашай друзей!</div>':'')}</div>`;
-        renderRacePrizeInputs(d.prizes||[]);
-        renderHomeRacePreview(d.leaderboard||[]);
-    } catch(e){el.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`;}
+        const d = await api('/api/race');
+        const rows = d.leaderboard || [];
+        el.innerHTML = '<div class="panel" style="padding:13px"><div class="live-head"><b>🏆 ТОП-10 УЧАСТНИКОВ</b><span class="muted">РЕФЕРАЛЫ</span></div>' +
+            (rows.length ? rows.map((x,i) => `<div class="history-row" style="gap:8px;align-items:center"><b>#${i+1} ${escapeHtml(x.name)}</b><span class="muted" style="font-size:10px">${x.referrals} приглаш.</span><b style="color:var(--gold);white-space:nowrap">🎁 ${money(x.prize_cents || 0)} ⭐</b></div>`).join('') : '<div class="empty">Пока нет участников</div>') + '</div>';
+        renderRacePrizeInputs(d.prizes || []);
+    } catch(e) { el.innerHTML = `<div class="empty">${escapeHtml(e.message)}</div>`; }
 }
-function renderHomeRacePreview(rows){
-  const el=document.getElementById('homeRacePreview');if(!el)return;
-  const top=(rows||[]).slice(0,5);
-  if(!top.length){el.innerHTML='<div class="empty">Пока нет участников — присоединяйся первым!</div>';return;}
-  el.innerHTML=top.map(x=>`<div class="home-race-row"><span class="home-race-place">${x.place}</span>${x.avatar?`<img src="${escapeHtml(x.avatar)}" referrerpolicy="no-referrer" onerror="this.style.display='none'">`:`<span class="home-race-avatar">${escapeHtml((x.name||'И').charAt(0).toUpperCase())}</span>`}<b>${escapeHtml(x.name)}</b><strong>+${Number(x.referrals||0)} 👥</strong></div>`).join('');
-}
-async function joinReferralRace(){
-  const b=document.getElementById('raceJoinButton');if(b)b.disabled=true;
-  try{const r=await api('/api/race/join','POST',{});notify(r.message||'Ты участвуешь в гонке!');await loadRace();}
-  catch(e){notify(e.message);if(b)b.disabled=false;}
-}
-function formatRaceRemaining(sec){sec=Math.max(0,Number(sec)||0);const d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60),s=Math.floor(sec%60);return `${d}д ${h}ч ${m}м ${s}с`;}
-async function adminStartRaceTimer(){if(!confirm('Запустить новую реферальную гонку на 7 дней? Текущий список участников будет очищен.'))return;try{await api('/api/admin/race/timer/start','POST',{});notify('Гонка запущена на 7 дней');await loadRace();}catch(e){notify(e.message)}}
-async function adminStopRaceTimer(){if(!confirm('Остановить реферальную гонку сейчас?'))return;try{await api('/api/admin/race/timer/stop','POST',{});notify('Гонка остановлена');await loadRace();}catch(e){notify(e.message)}}
+
 async function adminSavePrizes() {
     try {
-        const prizes=Array.from({length:10},(_,i)=>({place:i+1,prize_type:document.getElementById('racePrizeType'+(i+1))?.value||'coins',reward_cents:Math.round(Number(document.getElementById('racePrize'+(i+1))?.value||0)*100),skin_name:document.getElementById('raceSkin'+(i+1))?.value||''}));
-        await api('/api/admin/race-prizes','PUT',{prizes}); notify('Призы топ-10 сохранены'); await loadRace();
-    }catch(e){notify(e.message);}
+        const prizes = Array.from({length:10}, (_,i) => ({
+            place: i+1,
+            reward_cents: Math.round(Number(document.getElementById('racePrize'+(i+1))?.value || 0) * 100)
+        }));
+        await api('/api/admin/race-prizes', 'PUT', {prizes});
+        notify('Призы всех 10 мест сохранены');
+        await loadRace();
+    } catch(e) { notify(e.message); }
 }
-function shareInvite(){const link=profile?.referral_link;if(!link)return notify('Ссылка пока недоступна');if(tg?.openTelegramLink){tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent('Залетай в JAKONI UP!'));}else copyRef();}
 
 /* =====================================================
    REFERRALS
@@ -3306,6 +2759,21 @@ async function copyRef() {
 
 
 /* =====================================================
+   BATTLES
+===================================================== */
+let battlePlayersCount = 2;
+let battleRoundsCount = 1;
+function setBattlePlayers(n){battlePlayersCount=n;document.querySelectorAll('#battlePlayers button').forEach((b,i)=>b.style.borderColor=([2,3,4][i]===n?'var(--red)':'var(--border)'));updateBattleCost();}
+function setBattleRounds(n){battleRoundsCount=n;document.querySelectorAll('#battleRounds button').forEach((b,i)=>b.style.borderColor=([1,2,3][i]===n?'var(--red)':'var(--border)'));updateBattleCost();}
+function selectedBattleCase(){return cases.find(x=>String(x.id)===String(document.getElementById('battleCase')?.value));}
+function updateBattleCost(){const c=selectedBattleCase();const el=document.getElementById('battleCost');if(el)el.textContent=c?`Вход: ${money(Number(c.price_cents)*battleRoundsCount)} ⭐ с игрока · ${battleRoundsCount} раунд(а) · комиссия 7%`:'Выбери кейс';}
+function fillBattleCases(){const el=document.getElementById('battleCase');if(!el)return;const usable=cases.filter(x=>Number(x.price_cents)>0);el.innerHTML=usable.map(c=>`<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} — ${money(c.price_cents)} ⭐</option>`).join('');el.onchange=updateBattleCost;updateBattleCost();}
+async function loadBattles(){try{if(!cases.length)await loadCases();fillBattleCases();const d=await api('/api/battles');const el=document.getElementById('battleRooms');el.innerHTML=(d.rooms||[]).length?(d.rooms||[]).map(r=>`<div class="panel" style="padding:12px;margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px"><b>${escapeHtml(r.case_name)}</b><b style="color:var(--gold)">${money(r.entry_cents*r.rounds)} ⭐</b></div><div class="muted" style="font-size:10px;margin:6px 0">${r.joined}/${r.players_max} игроков · ${r.rounds} раунд(а) · вход с игрока</div><button class="primary-btn" onclick="joinBattle('${escapeHtml(r.id)}')">ПРИСОЕДИНИТЬСЯ</button></div>`).join(''):'<div class="empty">Пока нет открытых комнат. Создай первую!</div>';}catch(e){document.getElementById('battleRooms').innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`;}}
+async function createBattle(vsBot){const c=selectedBattleCase();if(!c){notify('Выбери кейс');return;}const payload={case_id:c.id,players:battlePlayersCount,rounds:battleRoundsCount};try{const d=await api(vsBot?'/api/battles/bot':'/api/battles/create','POST',payload);if(vsBot&&d.result)renderBattleResult(d.result);else notify('Комната создана! Ожидаем соперников.');await loadBattles();await loadMe();}catch(e){notify(e.message);}}
+async function joinBattle(id){try{await api(`/api/battles/${id}/join`,'POST',{});const d=await api(`/api/battles/${id}`);if(d.result&&d.result.players)renderBattleResult(d.result);else notify('Ты присоединился. Битва начнётся после заполнения комнаты.');await loadBattles();await loadMe();}catch(e){notify(e.message);}}
+function renderBattleResult(r){const el=document.getElementById('battleResult');if(!el)return;el.innerHTML=`<div class="panel" style="padding:13px"><b style="color:var(--gold)">🏆 ${r.tie?'НИЧЬЯ':'ПОБЕДИТЕЛЬ'}</b><div class="muted" style="font-size:10px;margin:5px 0">Банк ${money(r.pool_cents)} ⭐ · комиссия ${money(r.commission_cents)} ⭐ · выплата ${money(r.payout_cents)} ⭐</div>${(r.players||[]).map(p=>`<div class="history-row" style="display:flex;justify-content:space-between;gap:8px"><span>${escapeHtml(p.name)} ${r.winner_ids.includes(p.user_id)?'🏆':''}</span><b>${money(p.total_value_cents)} ⭐</b></div>`).join('')}</div>`;}
+
+/* =====================================================
    INITIALIZATION
 ===================================================== */
 
@@ -3313,18 +2781,14 @@ async function init() {
 
     await loadMe();
 
-    await loadBattlePass();
-
-    await loadRace();
-
-    await loadTasks();
-
     await loadCases();
 
     await loadFeed();
+    fillBattleCases();
+    setBattlePlayers(2);
+    setBattleRounds(1);
 
     await presence();
-    const splash=document.getElementById('jakoniSplash');const splashCaption=document.getElementById('splashCaption');if(splashCaption)splashCaption.textContent='JAKONI UP готов!';if(splash)setTimeout(()=>splash.classList.add('hide'),Math.max(350,2200-(Date.now()-JAKONI_SPLASH_STARTED)));
 
     setInterval(loadFeed, 10000);
 
@@ -3334,11 +2798,8 @@ async function init() {
 }
 
 
-setInterval(()=>{if(raceCountdown>0){raceCountdown--;const timer=document.getElementById('raceTimerText');if(timer)timer.textContent='До завершения: '+formatRaceRemaining(raceCountdown);if(raceCountdown===0)loadRace();}},1000);
-
 init();
 
-applySnow(true);
 </script>
 
 </body>
