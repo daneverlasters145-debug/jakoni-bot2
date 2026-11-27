@@ -38,7 +38,8 @@ TELEGRAM_STAR_MAX_DEPOSIT = 5000
 BASE_DIR = Path(__file__).parent
 WEB_DIR = BASE_DIR / 'webapp'
 
-app = FastAPI(title='JAKONI Mini App')
+APP_EDITION = 'JAKONI UP — RUSHSITE UI Edition'
+app = FastAPI(title=APP_EDITION)
 
 WEB_DIR.mkdir(parents=True, exist_ok=True)
 
