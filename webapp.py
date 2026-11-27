@@ -3072,12 +3072,12 @@ async def create_contract(payload: dict, user=Depends(authorized_user)):
     contract_type = str(payload.get('contract_type') or 'standard').lower()
     if contract_type not in ('standard','x5','x10'):
         raise HTTPException(400, 'Выбери один из трёх видов контракта')
-    if not isinstance(raw,list) or not 3 <= len(raw) <= 10:
-        raise HTTPException(400, 'Для контракта выбери от 3 до 10 скинов')
+    if not isinstance(raw,list) or len(raw) != 5:
+        raise HTTPException(400, 'Для контракта необходимо выбрать ровно 5 скинов')
     try: ids = list(dict.fromkeys(int(x) for x in raw))
     except Exception: raise HTTPException(400, 'Некорректный список предметов')
-    if len(ids) != len(raw) or not 3 <= len(ids) <= 10:
-        raise HTTPException(400, 'Нельзя добавлять один предмет дважды')
+    if len(ids) != 5 or len(ids) != len(raw):
+        raise HTTPException(400, 'Выбери 5 разных предметов — один скин нельзя добавлять дважды')
     async with aiosqlite.connect(DB_PATH) as con:
         await con.execute('BEGIN IMMEDIATE')
         marks=','.join('?' for _ in ids)
