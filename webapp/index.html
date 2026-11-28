@@ -1585,6 +1585,58 @@ body { overflow-y:auto!important; }
 #page-upgrade .upgrade-wheel-wrap { display:flex!important; visibility:visible!important; opacity:1!important; }
 #page-upgrade .upgrade-wheel { display:block!important; visibility:visible!important; }
 </style>
+
+<style id="jakoni-layout-final-fix-v3">
+/* Consistent top alignment on every tab, including Telegram iOS WebView. */
+html, body {
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 100% !important;
+  overflow-x: hidden !important;
+  scroll-behavior: auto !important;
+}
+body { overflow-y: auto !important; }
+#app {
+  margin: 0 auto !important;
+  padding-top: 0 !important;
+  min-height: 100vh !important;
+}
+#app > .header {
+  position: relative !important;
+  top: auto !important;
+  margin: 0 !important;
+}
+#app > section.page {
+  display: none !important;
+  position: relative !important;
+  top: auto !important;
+  margin: 0 !important;
+  padding: 0 15px 25px !important;
+  min-height: 0 !important;
+  animation: none !important;
+  transform: none !important;
+}
+#app > section.page.active {
+  display: block !important;
+}
+#app > section.page.active > :first-child {
+  margin-top: 0 !important;
+}
+#page-upgrade .upgrade-banner { margin: 0 0 10px !important; }
+#page-upgrade .upgrade-wheel-wrap {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  margin: 4px auto 12px !important;
+}
+#page-upgrade .upgrade-wheel {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.bottom-nav.rush-nav { z-index: 1000 !important; }
+</style>
+
 </head>
 
 <body>
@@ -1728,6 +1780,7 @@ body { overflow-y:auto!important; }
 <!-- UPGRADE: classic two-panel layout -->
 <section class="page" id="page-upgrade">
   <div class="upgrade-banner"><h2>⚡ АПГРЕЙД</h2><p>ВЫБЕРИ ПРЕДМЕТ ИЗ ИНВЕНТАРЯ И ЦЕЛЕВОЙ СКИН</p></div>
+  <div class="upgrade-wheel-wrap"><div class="upgrade-wheel" id="upgradeAnimation" style="--chance-angle:0deg"><div class="wheel-success-zone" id="wheelSuccessZone"></div><div class="wheel-pointer" id="wheelPointer"><i></i></div><div class="wheel-center"><strong id="wheelChance">0%</strong><small>ШАНС ПОБЕДЫ</small></div></div></div>
   <div class="upgrade-layout">
     <div class="upgrade-panel">
       <div class="upgrade-panel-title">📥 МОИ СКИНЫ <span id="upgradeSourceCount"></span></div>
@@ -1741,7 +1794,6 @@ body { overflow-y:auto!important; }
       <div class="upgrade-list" id="upgradeTargets"><div class="empty">Загружаем каталог...</div></div>
     </div>
   </div>
-  <div class="upgrade-wheel-wrap"><div class="upgrade-wheel" id="upgradeAnimation" style="--chance-angle:0deg"><div class="wheel-success-zone" id="wheelSuccessZone"></div><div class="wheel-pointer" id="wheelPointer"><i></i></div><div class="wheel-center"><strong id="wheelChance">0%</strong><small>ШАНС ПОБЕДЫ</small></div></div></div>
   <div class="upgrade-balance-slider panel"><div class="upgrade-slider-head"><label for="upgradeAddBalance">ДОБАВИТЬ К СТАВКЕ</label><b><span id="upgradeAddBalanceLabel">0</span> 🌑</b></div><input id="upgradeAddBalance" type="range" min="0" max="50000" step="100" value="0" oninput="updateChance()"><div class="upgrade-slider-scale"><span>0 🌑</span><span id="upgradeSliderMax">500 🌑</span></div></div>
   <button class="primary-btn upgrade-launch-btn" id="upgradeBtn" onclick="doUpgrade()">⚡ ЗАПУСТИТЬ АПГРЕЙД</button>
 </section>
@@ -2005,9 +2057,9 @@ body { overflow-y:auto!important; }
   <div class="nav-inner">
     <button class="nav-btn active" data-page="tasks" onclick="showPage('tasks')"><span class="icon">▣</span><span>ЗАДАНИЯ</span></button>
     <button class="nav-btn" data-page="cases" onclick="showPage('cases')"><span class="icon">▤</span><span>КЕЙСЫ</span></button>
+    <button class="nav-btn" data-page="upgrade" onclick="showPage('upgrade')"><span class="icon">ϟ</span><span>АПГРЕЙД</span></button>
     <button class="nav-btn" data-page="race" onclick="showPage('race')"><span class="icon">♜</span><span>ГОНКА</span></button>
     <button class="nav-btn" data-page="friends" onclick='showPage("friends")'><span class="icon">♧</span><span>ДРУЗЬЯ</span></button>
-    <button class="nav-btn" data-page="upgrade" onclick="showPage('upgrade')"><span class="icon">ϟ</span><span>АПГРЕЙД</span></button>
     <button class="nav-btn" data-page="contracts" onclick="showPage('contracts')"><span class="icon">▧</span><span>КОНТРАКТ</span></button>
     <button class="nav-btn" data-page="inventory" onclick="showPage('inventory')"><span class="icon">▣</span><span>ИНВЕНТАРЬ</span></button>
   </div>
