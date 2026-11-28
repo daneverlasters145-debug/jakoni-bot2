@@ -4134,30 +4134,41 @@ async def ensure_task_schema(con):
 
 
 async def verify_task_subscription(task, telegram_user_id):
-    channel = str(task[5] or '').strip()
-    if not channel:
+    """Verify real Telegram membership; supports public usernames and numeric chat IDs."""
+    raw_channel = str(task[5] or '').strip()
+    if not raw_channel:
         raise HTTPException(400, 'У задания не указан Telegram-канал')
     if not BOT_TOKEN:
-        raise HTTPException(503, 'Проверка подписки недоступна: не настроен BOT_TOKEN')
-    if not channel.startswith('@'):
-        channel = '@' + channel.lstrip('@')
+        raise HTTPException(503, 'Проверка подписки недоступна: BOT_TOKEN не настроен')
+
+    chat_id = int(raw_channel) if raw_channel.lstrip('-').isdigit() else '@' + raw_channel.lstrip('@')
     url = f'https://api.telegram.org/bot{BOT_TOKEN}/getChatMember'
     try:
-        timeout = aiohttp.ClientTimeout(total=12)
+        timeout = aiohttp.ClientTimeout(total=15, connect=6)
         async with aiohttp.ClientSession(timeout=timeout) as session:
-            async with session.get(url, params={'chat_id': channel, 'user_id': int(telegram_user_id)}) as resp:
+            async with session.get(url, params={'chat_id': chat_id, 'user_id': int(telegram_user_id)}) as resp:
                 data = await resp.json(content_type=None)
-        if not data.get('ok'):
-            raise HTTPException(400, 'Не удалось проверить канал. Добавь бота администратором канала и проверь @username.')
+        if resp.status != 200 or not data.get('ok'):
+            description = str(data.get('description') or 'неизвестная ошибка Telegram')
+            print(f'[JAKONI] getChatMember failed for {chat_id}: {description}')
+            if 'chat not found' in description.lower():
+                raise HTTPException(400, 'Канал не найден. Проверь @username или числовой ID канала.')
+            if 'administrator' in description.lower() or 'not enough rights' in description.lower():
+                raise HTTPException(400, 'Добавь бота администратором канала, чтобы он мог проверять подписки.')
+            raise HTTPException(502, f'Telegram не смог проверить подписку: {description}')
+
         member = data.get('result') or {}
         status = member.get('status')
-        if status in ('creator', 'administrator', 'member') or (status == 'restricted' and member.get('is_member')):
-            return True
-        return False
+        is_member = status in ('creator', 'administrator', 'member') or (status == 'restricted' and bool(member.get('is_member')))
+        return bool(is_member)
     except HTTPException:
         raise
-    except Exception:
-        raise HTTPException(502, 'Telegram временно не ответил. Попробуй ещё раз.')
+    except (aiohttp.ClientError, asyncio.TimeoutError) as exc:
+        print(f'[JAKONI] getChatMember network error: {type(exc).__name__}: {exc}')
+        raise HTTPException(502, 'Telegram временно не отвечает. Подожди несколько секунд и проверь ещё раз.')
+    except Exception as exc:
+        print(f'[JAKONI] subscription verification failed: {type(exc).__name__}: {exc}')
+        raise HTTPException(502, 'Не удалось проверить подписку. Попробуй ещё раз.')
 
 
 @app.get('/api/tasks')
@@ -4187,104 +4198,136 @@ async def get_tasks(user=Depends(authorized_user)):
 
 
 @app.post('/api/tasks/{task_id}/claim')
-async def claim_task(task_id:int,user=Depends(authorized_user)):
-    uid=int(user['id'])
+async def claim_task(task_id: int, user=Depends(authorized_user)):
+    uid = int(user['id'])
     async with aiosqlite.connect(DB_PATH) as con:
         await ensure_task_schema(con)
-        cur=await con.execute('SELECT id,title,description,reward_cents,task_type,channel_username FROM app_tasks WHERE id=? AND active=1',(task_id,))
-        task=await cur.fetchone()
+        cur = await con.execute(
+            "SELECT id,title,description,reward_cents,COALESCE(task_type,'manual'),COALESCE(channel_username,'') FROM app_tasks WHERE id=? AND active=1",
+            (task_id,)
+        )
+        task = await cur.fetchone()
         if not task:
-            raise HTTPException(404,'Задание не найдено')
+            raise HTTPException(404, 'Задание не найдено или уже выключено')
 
-        # Subscription is verified before the claim is created.
-        if task[4] in ('telegram_subscription','telegram_boost'):
-            if task[4] == 'telegram_subscription' and not await verify_task_subscription(task, uid):
-                raise HTTPException(403, 'Подписка не найдена. Подпишись на канал и нажми «Проверить подписку» ещё раз.')
+        task_type = str(task[4] or 'manual')
+        channel = str(task[5] or '').strip()
 
-        if task[4] == 'telegram_vote':
-            async with aiosqlite.connect(DB_PATH) as review_con:
-                await ensure_task_schema(review_con)
-                await review_con.execute("INSERT OR IGNORE INTO task_submissions(user_id,task_id,status,submitted_at) VALUES(?,?,'pending',?)",(uid,task_id,time.time()))
-                await review_con.commit()
-            return {'ok':True,'pending':True,'message':'Заявка отправлена администратору на проверку голоса'}
+        # All Telegram checks happen before the reward transaction. A failed check
+        # never creates a claim and never changes the user's balance.
+        if task_type == 'telegram_subscription':
+            if not await verify_task_subscription(task, uid):
+                raise HTTPException(403, 'Подписка не найдена. Подпишись на канал и нажми «Проверить» ещё раз.')
 
-        if task[4] == 'giveaway':
-            # This is JAKONI's own giveaway entry, not Telegram's native giveaway.
-            # Registration is idempotent and does not pay the displayed task reward.
-            await con.execute('BEGIN IMMEDIATE')
-            try:
-                await con.execute('INSERT OR IGNORE INTO task_claims(user_id,task_id,claimed_at) VALUES(?,?,?)',(uid,task_id,time.strftime('%Y-%m-%d %H:%M:%S',time.gmtime())))
-                await con.commit()
-            except Exception:
-                await con.rollback()
-                raise
-            return {'ok':True,'completed':True,'participating':True,'message':'Ты зарегистрирован в розыгрыше! Повторная регистрация невозможна.'}
-
-        if task[4] == 'telegram_boost':
-            channel = '@' + str(task[5] or '').lstrip('@')
+        elif task_type == 'telegram_boost':
+            if not channel:
+                raise HTTPException(400, 'У задания не указан канал для буста')
             if not BOT_TOKEN:
                 raise HTTPException(503, 'Проверка буста недоступна: BOT_TOKEN не настроен')
+            chat_id = int(channel) if channel.lstrip('-').isdigit() else '@' + channel.lstrip('@')
             try:
-                async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=12)) as session:
-                    async with session.get(f'https://api.telegram.org/bot{BOT_TOKEN}/getUserChatBoosts', params={'chat_id':channel,'user_id':uid}) as resp:
-                        boost_data=await resp.json(content_type=None)
-                if not boost_data.get('ok') or not (boost_data.get('result') or {}).get('boosts'):
+                timeout = aiohttp.ClientTimeout(total=15, connect=6)
+                async with aiohttp.ClientSession(timeout=timeout) as session:
+                    async with session.get(
+                        f'https://api.telegram.org/bot{BOT_TOKEN}/getUserChatBoosts',
+                        params={'chat_id': chat_id, 'user_id': uid}
+                    ) as resp:
+                        boost_data = await resp.json(content_type=None)
+                if resp.status != 200 or not boost_data.get('ok'):
+                    description = str(boost_data.get('description') or 'неизвестная ошибка Telegram')
+                    print(f'[JAKONI] getUserChatBoosts failed for {chat_id}: {description}')
+                    raise HTTPException(502, f'Telegram не смог проверить буст: {description}')
+                boosts = (boost_data.get('result') or {}).get('boosts') or []
+                if not boosts:
                     raise HTTPException(403, 'Буст от твоего аккаунта не найден. Сначала бусти канал, затем проверь снова.')
             except HTTPException:
                 raise
-            except Exception:
-                raise HTTPException(502, 'Telegram временно не ответил при проверке буста')
+            except (aiohttp.ClientError, asyncio.TimeoutError) as exc:
+                print(f'[JAKONI] boost verification network error: {type(exc).__name__}: {exc}')
+                raise HTTPException(502, 'Telegram временно не отвечает при проверке буста. Попробуй ещё раз.')
 
-        reward=int(task[3] or 0)
-        reason=f'Награда за задание #{task_id}'
+        elif task_type == 'telegram_vote':
+            # Telegram does not expose a general API for verifying every channel vote.
+            # Therefore votes go to the admin review queue; duplicate clicks are idempotent.
+            await con.execute('BEGIN IMMEDIATE')
+            try:
+                cur = await con.execute('SELECT 1 FROM task_claims WHERE user_id=? AND task_id=?', (uid, task_id))
+                if await cur.fetchone():
+                    await con.rollback()
+                    return {'ok': True, 'completed': True, 'message': 'Задание уже подтверждено'}
+                cur = await con.execute("SELECT id,status FROM task_submissions WHERE user_id=? AND task_id=?", (uid, task_id))
+                submission = await cur.fetchone()
+                if submission and submission[1] == 'pending':
+                    await con.rollback()
+                    return {'ok': True, 'pending': True, 'message': 'Заявка уже находится на проверке'}
+                if submission:
+                    await con.execute("UPDATE task_submissions SET status='pending',submitted_at=?,reviewed_at=0 WHERE id=?", (time.time(), submission[0]))
+                else:
+                    await con.execute("INSERT INTO task_submissions(user_id,task_id,status,submitted_at) VALUES(?,?,'pending',?)", (uid, task_id, time.time()))
+                await con.commit()
+                return {'ok': True, 'pending': True, 'message': 'Заявка отправлена администратору на проверку голоса'}
+            except Exception as exc:
+                await con.rollback()
+                print(f'[JAKONI] vote submission failed: {type(exc).__name__}: {exc}')
+                raise HTTPException(500, 'Не удалось отправить заявку. Попробуй ещё раз.')
 
+        elif task_type == 'giveaway':
+            # Participation is stored once and intentionally does not pay the task reward.
+            await con.execute('BEGIN IMMEDIATE')
+            try:
+                cur = await con.execute('INSERT OR IGNORE INTO task_claims(user_id,task_id,claimed_at) VALUES(?,?,?)', (uid, task_id, time.strftime('%Y-%m-%d %H:%M:%S', time.gmtime())))
+                await con.commit()
+                return {'ok': True, 'completed': True, 'participating': True,
+                        'message': 'Ты зарегистрирован в розыгрыше!' if cur.rowcount else 'Ты уже участвуешь в розыгрыше.'}
+            except Exception as exc:
+                await con.rollback()
+                print(f'[JAKONI] giveaway registration failed: {type(exc).__name__}: {exc}')
+                raise HTTPException(500, 'Не удалось зарегистрировать участие. Попробуй ещё раз.')
+
+        # Manual tasks are intentionally claimable by the user; subscription and boost
+        # tasks must pass their server-side Telegram checks above.
+        reward = int(task[3] or 0)
+        reason = f'Награда за задание #{task_id}'
         await con.execute('BEGIN IMMEDIATE')
         try:
-            cur=await con.execute('SELECT claimed_at FROM task_claims WHERE user_id=? AND task_id=?',(uid,task_id))
-            existing=await cur.fetchone()
+            cur = await con.execute('SELECT claimed_at FROM task_claims WHERE user_id=? AND task_id=?', (uid, task_id))
+            existing = await cur.fetchone()
             if existing:
-                # Older deployments used a generic ledger reason and could leave a claim
-                # without the corresponding credit. Repair only when the new task-specific
-                # ledger entry is missing; normal already-paid claims remain idempotent.
-                cur=await con.execute('SELECT 1 FROM ledger WHERE user_id=? AND reason=? LIMIT 1',(uid,reason))
-                already_paid=await cur.fetchone()
-                if not already_paid:
-                    # Legacy versions used the generic reason "Награда за задание".
-                    # If the number of legacy reward entries already covers all claims,
-                    # do not credit the user a second time. Otherwise repair the missing credit.
-                    cur=await con.execute(
-                        "SELECT COUNT(*) FROM ledger WHERE user_id=? AND reason='Награда за задание'",
-                        (uid,)
-                    )
-                    legacy_rewards=int((await cur.fetchone())[0] or 0)
-                    cur=await con.execute('SELECT COUNT(*) FROM task_claims WHERE user_id=?',(uid,))
-                    total_claims=int((await cur.fetchone())[0] or 0)
-                    if legacy_rewards >= total_claims:
-                        already_paid=True
-
+                cur = await con.execute('SELECT 1 FROM ledger WHERE user_id=? AND reason=? LIMIT 1', (uid, reason))
+                already_paid = await cur.fetchone()
                 if already_paid:
                     await con.rollback()
-                    raise HTTPException(409,'Задание уже выполнено')
-
-                await con.execute('UPDATE users SET balance_cents=balance_cents+?, total_earned_cents=total_earned_cents+? WHERE user_id=?',(reward,reward,uid))
-                await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)',(uid,reward,reason))
+                    raise HTTPException(409, 'Задание уже выполнено')
+                # Legacy repair: only restore a missing task-specific credit when the old
+                # generic ledger does not already account for all saved claims.
+                cur = await con.execute("SELECT COUNT(*) FROM ledger WHERE user_id=? AND reason='Награда за задание'", (uid,))
+                legacy_rewards = int((await cur.fetchone())[0] or 0)
+                cur = await con.execute('SELECT COUNT(*) FROM task_claims WHERE user_id=?', (uid,))
+                total_claims = int((await cur.fetchone())[0] or 0)
+                if legacy_rewards >= total_claims:
+                    await con.rollback()
+                    raise HTTPException(409, 'Задание уже выполнено')
+                balance_cur = await con.execute('UPDATE users SET balance_cents=balance_cents+?,total_earned_cents=total_earned_cents+? WHERE user_id=?', (reward, reward, uid))
+                if balance_cur.rowcount != 1:
+                    raise RuntimeError(f'User row {uid} not found while repairing task reward')
+                await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)', (uid, reward, reason))
                 await con.commit()
-                return {'ok':True,'reward_cents':reward,'repaired':True}
+                return {'ok': True, 'reward_cents': reward, 'repaired': True}
 
-            await con.execute('INSERT INTO task_claims(user_id,task_id) VALUES(?,?)',(uid,task_id))
-            balance_cur = await con.execute('UPDATE users SET balance_cents=balance_cents+?, total_earned_cents=total_earned_cents+? WHERE user_id=?',(reward,reward,uid))
+            await con.execute('INSERT INTO task_claims(user_id,task_id) VALUES(?,?)', (uid, task_id))
+            balance_cur = await con.execute('UPDATE users SET balance_cents=balance_cents+?,total_earned_cents=total_earned_cents+? WHERE user_id=?', (reward, reward, uid))
             if balance_cur.rowcount != 1:
                 raise RuntimeError(f'User row {uid} not found while crediting task reward')
-            await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)',(uid,reward,reason))
+            await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)', (uid, reward, reason))
             await con.commit()
         except HTTPException:
             raise
         except Exception as exc:
             await con.rollback()
             print(f'[JAKONI] claim_task failed: {type(exc).__name__}: {exc}')
-            raise HTTPException(500,'Не удалось начислить награду. Попробуй ещё раз.')
+            raise HTTPException(500, 'Не удалось начислить награду. Попробуй ещё раз.')
 
-    return {'ok':True,'reward_cents':reward}
+    return {'ok': True, 'reward_cents': reward}
 
 
 @app.get('/api/tasks/referrals-10')
@@ -4703,14 +4746,19 @@ async def admin_review_task_submission(submission_id:int,payload:dict,user=Depen
                 await con.rollback(); raise HTTPException(404,'Заявка уже обработана или не найдена')
             uid,task_id=int(row[0]),int(row[1])
             if action=='approve':
-                cur=await con.execute('SELECT reward_cents FROM app_tasks WHERE id=? AND active=1',(task_id,))
+                cur=await con.execute('SELECT reward_cents FROM app_tasks WHERE id=?',(task_id,))
                 task=await cur.fetchone()
                 if not task:
-                    await con.rollback(); raise HTTPException(404,'Задание больше не активно')
-                reward=int(task[0] or 0)
-                await con.execute('INSERT OR IGNORE INTO task_claims(user_id,task_id) VALUES(?,?)',(uid,task_id))
-                await con.execute('UPDATE users SET balance_cents=balance_cents+?,total_earned_cents=total_earned_cents+? WHERE user_id=?',(reward,reward,uid))
-                await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)',(uid,reward,f'Награда за голос в канале · задание #{task_id}'))
+                    await con.rollback(); raise HTTPException(404,'Задание не найдено')
+                cur=await con.execute('SELECT 1 FROM task_claims WHERE user_id=? AND task_id=?',(uid,task_id))
+                already_claimed=bool(await cur.fetchone())
+                if not already_claimed:
+                    reward=int(task[0] or 0)
+                    await con.execute('INSERT INTO task_claims(user_id,task_id) VALUES(?,?)',(uid,task_id))
+                    balance_cur=await con.execute('UPDATE users SET balance_cents=balance_cents+?,total_earned_cents=total_earned_cents+? WHERE user_id=?',(reward,reward,uid))
+                    if balance_cur.rowcount != 1:
+                        raise RuntimeError(f'User row {uid} not found while approving task vote')
+                    await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)',(uid,reward,f'Награда за голос в канале · задание #{task_id}'))
                 status='approved'
             else:
                 status='rejected'
@@ -4790,7 +4838,7 @@ async def admin_create_task(payload:dict,user=Depends(authorized_user)):
     if task_type in ('telegram_subscription','telegram_vote','telegram_boost') and BOT_TOKEN:
         try:
             async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=8)) as session:
-                async with session.get(f'https://api.telegram.org/bot{BOT_TOKEN}/getChat',params={'chat_id':'@'+channel}) as resp:
+                async with session.get(f'https://api.telegram.org/bot{BOT_TOKEN}/getChat',params={'chat_id':(int(channel) if channel.lstrip('-').isdigit() else '@'+channel.lstrip('@'))}) as resp:
                     chat_data=await resp.json(content_type=None)
             photo=(chat_data.get('result') or {}).get('photo') or {}
             file_id=photo.get('big_file_id') or photo.get('small_file_id')
