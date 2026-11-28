@@ -1802,7 +1802,7 @@ body { overflow-y: auto !important; }
       <div class="upgrade-list" id="upgradeSources"><div class="empty">Загрузка инвентаря...</div></div>
     </div>
     <div class="upgrade-panel">
-      <div class="upgrade-panel-title">🎯 ЦЕЛЬ <span class="upgrade-catalog-badge" id="upgradeCatalogCount">0/500</span></div>
+      <div class="upgrade-panel-title">🎯 ЦЕЛЬ <span class="upgrade-catalog-badge" id="upgradeCatalogCount">0/1000</span></div>
       <select class="trade-input" id="targetSort" onchange="sortUpgradeLists()"><option value="asc">Дешевле → дороже</option><option value="desc">Дороже → дешевле</option></select>
       <select class="trade-input" id="targetCategory" onchange="renderTargets()"><option value="all">Все виды оружия</option></select>
       <div class="upgrade-list" id="upgradeTargets"><div class="empty">Загружаем каталог...</div></div>
@@ -2230,11 +2230,12 @@ function skinImageFailed(img) {
 }
 
 function imageHtml(url, name='') {
-    const src = itemImage(url);
+    let src = itemImage(url);
+    if (!src && name) src = API_BASE + '/api/skin-image?name=' + encodeURIComponent(name);
     if (!src) {
         return `<div class="skin-visual"><div class="skin-image-fallback" role="img" aria-label="${escapeHtml(name)}"><span>✦</span><small>Изображение загружается</small></div></div>`;
     }
-    return `<div class="skin-visual"><img class="skin-image" src="${src}" alt="${escapeHtml(name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('is-loaded')" onerror="skinImageFailed(this)"></div>`;
+    return `<div class="skin-visual"><img class="skin-image" src="${escapeHtml(src)}" alt="${escapeHtml(name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('is-loaded')" onerror="skinImageFailed(this)"></div>`;
 }
 
 async function api(path, method='GET', body=null) {
@@ -2777,11 +2778,15 @@ function renderHistory(rows) {
    CASES
 ===================================================== */
 
+let casesRetryTimer = null;
 async function loadCases() {
     try {
         const data = await api('/api/cases');
         cases = data.cases || [];
-        document.getElementById('caseGrid').innerHTML = cases.map(c => {
+        if (casesRetryTimer) { clearTimeout(casesRetryTimer); casesRetryTimer = null; }
+        const grid = document.getElementById('caseGrid');
+        if (!grid) return;
+        grid.innerHTML = cases.length ? cases.map(c => {
             const isPromo = !!c.promo_only || c.id === 'promo_free';
             const isDailyFree = !!c.daily_free || c.id === 'daily_free';
             return `<div class="case-card ${(isPromo || isDailyFree) ? 'promo-case-card' : ''}" onclick="selectCase('${escapeHtml(c.id)}')">
@@ -2792,10 +2797,15 @@ async function loadCases() {
                 <h3>${escapeHtml(c.name)}</h3>
                 <div class="case-price">${isPromo ? '🎟️ ПО ПРОМОКОДУ' : (isDailyFree ? '🎁 БЕСПЛАТНО · 1 РАЗ В 24 ЧАСА' : `⚡ ${money(c.price_cents)} 🌑`)}</div>
             </div>`;
-        }).join('');
-    } catch(e) { notify(e.message); }
+        }).join('') : '<div class="empty">Кейсы LIS-SKINS ещё готовятся. Подождите несколько секунд…</div>';
+        if (!cases.length) casesRetryTimer = setTimeout(loadCases, 5000);
+    } catch(e) {
+        const grid=document.getElementById('caseGrid');
+        if(grid) grid.innerHTML = `<div class="empty">${escapeHtml(e.message || 'Кейсы пока загружаются')}<br><small>Автоматически повторяем загрузку…</small></div>`;
+        if (casesRetryTimer) clearTimeout(casesRetryTimer);
+        casesRetryTimer = setTimeout(loadCases, 5000);
+    }
 }
-
 
 function formatDailyTime(sec){const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;return [h,m,s].map(x=>String(x).padStart(2,'0')).join(':');}
 
@@ -3233,7 +3243,7 @@ async function loadTargets() {
         const countEl = document.getElementById('upgradeCatalogCount');
         if (countEl) countEl.textContent = `${Number(data.catalog_count ?? targets.length)}/${Number(data.catalog_goal || 1000)}`;
         renderTargets();
-        if (data.catalog_loading) setTimeout(() => loadTargets(), 60000);
+        if (data.catalog_loading) setTimeout(() => loadTargets(), 5000);
 
     } catch(e) {
         notify(e.message);
@@ -4086,5 +4096,5 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(133,255,74,.10),transpa
  .upgrade-quick-chances button{padding:10px 4px}
 }
 </style>
-\n</body>
+</body>
 </html>
