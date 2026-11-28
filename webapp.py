@@ -2328,6 +2328,36 @@ async def list_battles(user=Depends(authorized_user)):
     return {'rooms':rooms,'history':history,'commission_percent':7,'room_ttl_seconds':BATTLE_ROOM_TTL_SECONDS}
 
 
+@app.get('/api/battles/{battle_id}')
+async def get_battle_room(battle_id:int,user=Depends(authorized_user)):
+    """Return a single battle room for its waiting screen and result view."""
+    uid=int(user['id'])
+    async with aiosqlite.connect(DB_PATH) as con:
+        cur=await con.execute("""SELECT id,creator_id,case_id,case_price_cents,max_players,rounds,status,
+            created_at,expires_at,pot_cents,fee_cents,payout_cents,result_json
+            FROM battles WHERE id=?""",(battle_id,))
+        b=await cur.fetchone()
+        if not b:
+            raise HTTPException(404,'Комната батла не найдена')
+        cur=await con.execute("""SELECT user_id,display_name,stake_cents,score_cents,items_json,is_bot
+            FROM battle_players WHERE battle_id=? ORDER BY joined_at,id""",(battle_id,))
+        rows=await cur.fetchall()
+    case=_battle_case(b[2]) or {}
+    players=[]
+    for row in rows:
+        try: items=json.loads(row[4] or '[]')
+        except Exception: items=[]
+        players.append({'user_id':int(row[0]),'name':row[1] or 'Игрок','stake_cents':int(row[2]),
+            'score_cents':int(row[3]),'items':items,'is_bot':bool(row[5]),'is_me':int(row[0])==uid})
+    try: result=json.loads(b[12] or '{}')
+    except Exception: result={}
+    return {'id':b[0],'creator_id':b[1],'case_id':b[2],'case_name':case.get('name',b[2]),
+        'case_image_url':case.get('case_image_url',''),'case_emoji':case.get('emoji','🎁'),
+        'case_price_cents':int(b[3]),'max_players':int(b[4]),'rounds':int(b[5]),'status':b[6],
+        'created_at':b[7],'expires_at':b[8],'pot_cents':int(b[9]),'fee_cents':int(b[10]),
+        'payout_cents':int(b[11]),'players':players,'result':result,'commission_percent':7}
+
+
 @app.post('/api/battles/create')
 async def create_battle(payload:dict,user=Depends(authorized_user)):
     uid=int(user['id']); case_id=str(payload.get('case_id','')); case=_battle_case(case_id)
@@ -2519,6 +2549,50 @@ async def gift_inventory_item(item_id:int,payload:dict,user=Depends(authorized_u
         await con.execute('INSERT INTO game_actions(user_id,game,amount,detail) VALUES(?,?,0,?)',(recipient,'gift_received',json.dumps({'item_id':item_id,'sender_id':uid,'item_name':item[0]},ensure_ascii=False)))
         await con.commit()
     return {'ok':True,'recipient_id':recipient,'item_name':item[0]}
+
+
+@app.get('/api/skin-catalog')
+async def get_skin_catalog(q: str = '', min_price: int = 0, max_price: int = 1000000,
+                           offset: int = 0, user=Depends(authorized_user)):
+    """Read-only catalogue of externally observed CS2 prices.
+
+    This endpoint does not sell or reserve items: the current Market.CSGO feed
+    is a price reference, while actual fulfilment requires a configured seller
+    account and a verified trade workflow.
+    """
+    term = f"%{str(q).strip()[:80]}%"
+    low = max(0, min(int(min_price or 0), 100000000))
+    high = max(low, min(int(max_price or 1000000), 100000000))
+    start = max(0, min(int(offset or 0), 1000000))
+    limit = 40
+    async with aiosqlite.connect(DB_PATH) as con:
+        cur = await con.execute('''
+            SELECT market_hash_name, display_name, image_url, price_cents, price_text, fetched_at
+            FROM upgrade_catalog
+            WHERE market_hash_name NOT LIKE 'DOTA2::%'
+              AND price_cents BETWEEN ? AND ?
+              AND (market_hash_name LIKE ? OR display_name LIKE ?)
+            ORDER BY display_name COLLATE NOCASE ASC
+            LIMIT ? OFFSET ?
+        ''', (low, high, term, term, limit, start))
+        rows = await cur.fetchall()
+        cur = await con.execute('''
+            SELECT COUNT(*) FROM upgrade_catalog
+            WHERE market_hash_name NOT LIKE 'DOTA2::%'
+              AND price_cents BETWEEN ? AND ?
+              AND (market_hash_name LIKE ? OR display_name LIKE ?)
+        ''', (low, high, term, term))
+        total = int((await cur.fetchone())[0] or 0)
+    return {
+        'items': [{
+            'name': r[0], 'display_name': r[1], 'image': r[2],
+            'price_cents': int(r[3]), 'price_text': r[4], 'updated_at': float(r[5] or 0)
+        } for r in rows],
+        'total': total, 'offset': start, 'limit': limit,
+        'has_more': start + len(rows) < total,
+        'price_source': 'Market.CSGO',
+        'purchasable_here': False
+    }
 
 
 @app.get('/api/market')
