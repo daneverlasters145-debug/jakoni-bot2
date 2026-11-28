@@ -1804,7 +1804,7 @@ body { overflow-y: auto !important; }
     <div class="upgrade-panel">
       <div class="upgrade-panel-title">🎯 ЦЕЛЬ <span class="upgrade-catalog-badge" id="upgradeCatalogCount">0/1000</span></div>
       <select class="trade-input" id="targetSort" onchange="sortUpgradeLists()"><option value="asc">Дешевле → дороже</option><option value="desc">Дороже → дешевле</option></select>
-      <select class="trade-input" id="targetCategory" onchange="renderTargets()"><option value="all">Все категории предметов</option></select>
+      <select class="trade-input" id="targetCategory" onchange="renderTargets()"><option value="all">Все виды оружия</option></select>
       <div class="upgrade-list" id="upgradeTargets"><div class="empty">Загружаем каталог...</div></div>
     </div>
   </div>
@@ -2199,7 +2199,7 @@ function resetResultImage() {
 function skinImageFailed(img) {
     if (!img || img.dataset.failed === '1') return;
     const name = img.alt || 'Предмет';
-    // One catalogue-only retry. No Steam lookup is performed by the backend.
+    // Retry once through the app resolver using the fixed LIS-SKINS image catalogue.
     if (name && img.dataset.proxyTried !== '1') {
         img.dataset.proxyTried = '1';
         img.dataset.failed = '0';
@@ -2216,6 +2216,9 @@ function skinImageFailed(img) {
     const label = document.createElement('small');
     label.textContent = 'Изображение недоступно';
     fallback.append(icon, label);
+
+    // Не удаляем общий resultImage из DOM: его повторно используют
+    // результаты открытия кейсов и апгрейдов.
     if (img.id === 'resultImage') {
         img.style.display = 'none';
         const next = img.nextElementSibling;
@@ -3240,7 +3243,7 @@ async function loadTargets() {
         const countEl = document.getElementById('upgradeCatalogCount');
         if (countEl) countEl.textContent = `${Number(data.catalog_count ?? targets.length)}/${Number(data.catalog_goal || 1000)}`;
         renderTargets();
-        if (data.catalog_loading && !window.targetsRetryTimer) window.targetsRetryTimer = setInterval(() => loadTargets(), 15000);
+        if (data.catalog_loading) setTimeout(() => loadTargets(), 5000);
 
     } catch(e) {
         notify(e.message);
@@ -3292,11 +3295,11 @@ function renderTargets() {
 
     const categorySelect=document.getElementById('targetCategory');
     if(categorySelect && categorySelect.options.length<=1){
-        const categories=[...new Set(targets.map(x=>String(x.category||'Прочие предметы')).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'));
-        categorySelect.innerHTML='<option value="all">Все категории предметов</option>'+categories.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        const weapons=[...new Set(targets.map(x=>String(x.display_name||x.name||'').split(' | ')[0].trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+        categorySelect.innerHTML='<option value="all">Все виды оружия</option>'+weapons.map(w=>`<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join('');
     }
     const chosen=categorySelect?.value||'all';
-    const filtered=chosen==='all'?targets:targets.filter(x=>String(x.category||'Прочие предметы')===chosen);
+    const filtered=chosen==='all'?targets:targets.filter(x=>String(x.display_name||x.name||'').split(' | ')[0].trim()===chosen);
     const sortedTargets=[...filtered].sort((a,b)=>{const d=a.value_cents-b.value_cents;return document.getElementById('targetSort')?.value==='desc'?-d:d;});
     if(!sortedTargets.length){el.innerHTML='<div class="empty">В этой категории пока нет предметов</div>';return;}
     el.innerHTML = sortedTargets.map((x, index) => `
