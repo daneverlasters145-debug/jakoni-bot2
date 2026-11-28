@@ -134,6 +134,25 @@ STEAM_COUNTRY = 'RU'
 PRICE_CACHE_TTL = 100 * 365 * 24 * 60 * 60  # Успешный снимок цены фиксируется практически навсегда
 IMAGE_CACHE_TTL = 12 * 60 * 60
 
+# Public CS2 artwork feeds. These are used ONLY to resolve images; the test
+# bot's fixed LIS-SKINS names, prices and ordering remain untouched.
+STEAM_CATALOG_URL = (
+    'https://raw.githubusercontent.com/ByMykel/CSGO-API/'
+    'main/public/api/en/skins_not_grouped.json'
+)
+STEAM_CATALOG_GROUPED_URL = (
+    'https://raw.githubusercontent.com/ByMykel/CSGO-API/'
+    'main/public/api/en/skins.json'
+)
+STEAM_CASE_CATALOG_URL = (
+    'https://raw.githubusercontent.com/ByMykel/CSGO-API/'
+    'main/public/api/en/crates.json'
+)
+STEAM_CATALOG_FALLBACK_URL = (
+    'https://raw.githubusercontent.com/ByMykel/CSGO-API/'
+    'main/public/api/en/all.json'
+)
+
 _steam_semaphore = asyncio.Semaphore(4)
 _steam_lock = asyncio.Lock()
 _steam_requests = []
@@ -435,20 +454,24 @@ def pick_item(case, previous_name=None, exclude_names=None, force_name=None):
 
 
 async def load_image_catalog(force=False):
-    """Return only images already saved in the fixed local upgrade_catalog.
+    """Load fixed-catalog images first, then fill missing names from CS2 artwork feeds.
 
-    Never downloads a 52k external catalogue. Missing images are resolved lazily
-    by /api/skin-image for the individual skin that the WebView actually needs.
+    This function never changes the LIS-SKINS catalogue or its prices. It only
+    builds a name -> artwork map and keeps the existing fixed database entries
+    as the highest-priority source.
     """
     global _catalog_loaded_at, _catalog_images
     now = time.time()
-    if _catalog_images and now - _catalog_loaded_at < IMAGE_CACHE_TTL:
+    if not force and _catalog_images and now - _catalog_loaded_at < IMAGE_CACHE_TTL:
         return _catalog_images
+
     async with _catalog_lock:
         now = time.time()
-        if _catalog_images and now - _catalog_loaded_at < IMAGE_CACHE_TTL:
+        if not force and _catalog_images and now - _catalog_loaded_at < IMAGE_CACHE_TTL:
             return _catalog_images
+
         images = {}
+        # Preserve local, previously cached image URLs as the preferred source.
         try:
             async with aiosqlite.connect(DB_PATH) as con:
                 cur = await con.execute("""
@@ -461,14 +484,76 @@ async def load_image_catalog(force=False):
                 image = str(image_url or '').strip()
                 if not image:
                     continue
-                images[normalize_item_name(market_name)] = image
+                images.setdefault(normalize_item_name(market_name), image)
                 if display_name:
                     images.setdefault(normalize_item_name(display_name), image)
-            _catalog_images = images
-            _catalog_loaded_at = now
         except Exception as exc:
             print(f'[JAKONI] local image catalog read failed: {type(exc).__name__}: {exc}')
-    return _catalog_images
+
+        # Public feeds provide artwork for case skins that are not in the
+        # user's fixed upgrade snapshot (e.g. stickers, knives and older skins).
+        timeout = aiohttp.ClientTimeout(total=40, connect=10, sock_read=25)
+        urls = (STEAM_CATALOG_URL, STEAM_CATALOG_GROUPED_URL, STEAM_CATALOG_FALLBACK_URL)
+        try:
+            async with aiohttp.ClientSession(
+                timeout=timeout,
+                headers={'User-Agent': 'Mozilla/5.0 JAKONI-UP/6.0'}
+            ) as session:
+                for catalog_url in urls:
+                    try:
+                        async with session.get(catalog_url) as resp:
+                            if resp.status != 200:
+                                print(f'[JAKONI] Skin catalog HTTP {resp.status}: {catalog_url}')
+                                continue
+                            data = await resp.json(content_type=None)
+                    except Exception as exc:
+                        print(f'[JAKONI] Skin catalog request failed: {type(exc).__name__}: {exc}')
+                        continue
+
+                    if isinstance(data, dict):
+                        feed_rows = [v for v in data.values() if isinstance(v, dict)]
+                    elif isinstance(data, list):
+                        feed_rows = data
+                    else:
+                        continue
+
+                    for item in feed_rows:
+                        if not isinstance(item, dict):
+                            continue
+                        name = str(item.get('market_hash_name') or item.get('name') or '').strip()
+                        image = str(item.get('image') or item.get('image_url') or item.get('thumbnail') or '').strip()
+                        if not name or not image or not image.startswith(('https://', 'http://', '/static/')):
+                            continue
+                        images.setdefault(normalize_item_name(name), image)
+                        short_name = re.sub(
+                            r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$',
+                            '', name, flags=re.IGNORECASE
+                        )
+                        images.setdefault(normalize_item_name(short_name), image)
+                        wears = item.get('wears') or []
+                        if isinstance(wears, list):
+                            for wear in wears:
+                                if isinstance(wear, dict):
+                                    wear_name = str(wear.get('name') or wear.get('market_hash_name') or '').strip()
+                                    wear_image = str(wear.get('image') or image).strip()
+                                else:
+                                    wear_name = str(wear or '').strip()
+                                    wear_image = image
+                                if wear_name and wear_image:
+                                    variant = wear_name if '(' in wear_name else f'{short_name} ({wear_name})'
+                                    images.setdefault(normalize_item_name(variant), wear_image)
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            print(f'[JAKONI] public skin image catalog failed: {type(exc).__name__}: {exc}')
+
+        if images:
+            _catalog_images = images
+            _catalog_loaded_at = time.time()
+            print(f'[JAKONI] CS2 image map ready: {len(images)} names (fixed snapshot preserved).')
+        else:
+            print('[JAKONI] No usable CS2 image URLs found yet.')
+        return _catalog_images
 
 
 async def load_case_image_catalog(force=False):
@@ -533,41 +618,165 @@ async def get_case_image(case_name):
     return ''
 
 
+async def steam_request_slot():
+    async with _steam_lock:
+        now = time.time()
+
+        while _steam_requests and now - _steam_requests[0] >= 60:
+            _steam_requests.pop(0)
+
+        if len(_steam_requests) >= 18:
+            await asyncio.sleep(
+                max(
+                    0.1,
+                    60 - (now - _steam_requests[0]) + 0.1
+                )
+            )
+
+            now = time.time()
+
+            while _steam_requests and now - _steam_requests[0] >= 60:
+                _steam_requests.pop(0)
+
+        _steam_requests.append(time.time())
+
+
+async def fetch_steam_image(session, hash_name, app_id=STEAM_APP_ID):
+    # Сначала используем публичный Steam Market search/render API.
+    # Он возвращает icon_url даже тогда, когда HTML карточки не содержит og:image.
+    try:
+        search_url = 'https://steamcommunity.com/market/search/render/'
+        params = {
+            'query': str(hash_name), 'start': '0', 'count': '10',
+            'search_descriptions': '0', 'sort_column': 'popular',
+            'sort_dir': 'desc', 'appid': str(int(app_id)),
+            'norender': '1'
+        }
+        async with session.get(
+            search_url, params=params,
+            headers={'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json'},
+            timeout=aiohttp.ClientTimeout(total=12)
+        ) as resp:
+            if resp.status == 200:
+                payload = await resp.json(content_type=None)
+                results = payload.get('results') or [] if isinstance(payload, dict) else []
+                wanted = normalize_item_name(hash_name)
+                chosen = None
+                for result in results:
+                    result_name = result.get('hash_name') or result.get('name') or ''
+                    if normalize_item_name(result_name) == wanted:
+                        chosen = result
+                        break
+                if chosen is None and results:
+                    chosen = results[0]
+                if chosen:
+                    desc = chosen.get('asset_description') or {}
+                    icon = desc.get('icon_url') or chosen.get('icon_url') or ''
+                    if not icon:
+                        assets = chosen.get('assets') or {}
+                        app_assets = assets.get(str(int(app_id))) or assets.get(int(app_id)) or {}
+                        for context in app_assets.values() if isinstance(app_assets, dict) else []:
+                            if isinstance(context, dict):
+                                for asset in context.values():
+                                    if isinstance(asset, dict):
+                                        icon = (asset.get('description') or {}).get('icon_url', '')
+                                        if icon:
+                                            break
+                            if icon:
+                                break
+                    if icon:
+                        return 'https://community.cloudflare.steamstatic.com/economy/image/' + icon.lstrip('/')
+    except Exception:
+        pass
+
+    # Резерв: HTML страницы конкретного лота.
+    url = f'https://steamcommunity.com/market/listings/{int(app_id)}/{quote(hash_name, safe="")}'
+    try:
+        async with session.get(url, headers={'User-Agent': 'Mozilla/5.0', 'Accept-Language': 'en-US,en;q=0.9'}, timeout=aiohttp.ClientTimeout(total=12)) as resp:
+            if resp.status != 200:
+                return ''
+            page = await resp.text(errors='ignore')
+            match = re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)', page, re.I)
+            if not match:
+                match = re.search(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image', page, re.I)
+            return match.group(1).replace('&amp;', '&') if match else ''
+    except Exception:
+        return ''
+
+
 async def get_catalog_image(hash_name):
-    """Resolve one skin image from the fixed DB snapshot, then lazily from Steam."""
+    """Resolve exact/base CS2 artwork and cache it locally without changing prices."""
     raw_name = str(hash_name or '').strip()
     if not raw_name:
         return ''
+
     images = await load_image_catalog()
     key = normalize_item_name(raw_name)
     image = images.get(key, '')
+    base = re.sub(r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$', '', raw_name, flags=re.IGNORECASE)
+    candidates = [
+        base,
+        re.sub(r'^(?:StatTrak™?\s+|Souvenir\s+)', '', base, flags=re.IGNORECASE),
+        re.sub(r'^StatTrak™?\s+', '', raw_name, flags=re.IGNORECASE),
+        re.sub(r'^Souvenir\s+', '', raw_name, flags=re.IGNORECASE)
+    ]
+    for candidate in candidates:
+        if image:
+            break
+        image = images.get(normalize_item_name(candidate), '')
+
     if not image:
-        base = re.sub(r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$', '', raw_name, flags=re.I)
-        for candidate in (base,
-                          re.sub(r'^(?:StatTrak™?\s+|Souvenir\s+)', '', base, flags=re.I),
-                          re.sub(r'^StatTrak™?\s+', '', raw_name, flags=re.I),
-                          re.sub(r'^Souvenir\s+', '', raw_name, flags=re.I)):
-            image = images.get(normalize_item_name(candidate), '')
-            if image:
+        wanted = normalize_item_name(candidates[0])
+        for catalog_name, catalog_image in images.items():
+            if catalog_name == wanted or catalog_name.startswith(wanted + ' ('):
+                image = catalog_image
                 break
+
+    feed_fallback = image
     if image:
-        return image
-    # Lazy one-item lookup. This is intentionally NOT a catalogue download.
-    try:
-        timeout = aiohttp.ClientTimeout(total=12)
-        async with aiohttp.ClientSession(timeout=timeout, headers={'User-Agent':'Mozilla/5.0 JAKONI-UP/6.0'}) as session:
-            remote = await fetch_steam_image(session, raw_name)
-        if remote:
-            local = await cache_skin_image(remote, raw_name)
-            if local:
+        local = await cache_skin_image(image, raw_name)
+        if local and local.startswith('/static/'):
+            image = local
+            try:
                 async with aiosqlite.connect(DB_PATH) as con:
-                    await con.execute('UPDATE upgrade_catalog SET image_url=? WHERE market_hash_name=? OR display_name=?', (local, raw_name, raw_name))
+                    await con.execute(
+                        'UPDATE upgrade_catalog SET image_url=? WHERE market_hash_name=? OR display_name=?',
+                        (image, raw_name, raw_name)
+                    )
                     await con.commit()
-                _catalog_images[normalize_item_name(raw_name)] = local
-                return local
-    except Exception:
-        pass
-    return ''
+            except Exception:
+                pass
+            _catalog_images[normalize_item_name(raw_name)] = image
+            return image
+        # If a feed URL is blocked, still try Steam's own market artwork.
+
+    # Steam's exact market search is the final per-item resolver.
+    try:
+        timeout = aiohttp.ClientTimeout(total=14, connect=5, sock_read=9)
+        async with aiohttp.ClientSession(timeout=timeout, headers={'User-Agent':'Mozilla/5.0 JAKONI-UP/6.0'}) as session:
+            steam_image = await fetch_steam_image(session, raw_name)
+        if not steam_image and base != raw_name:
+            async with aiohttp.ClientSession(timeout=timeout, headers={'User-Agent':'Mozilla/5.0 JAKONI-UP/6.0'}) as session:
+                steam_image = await fetch_steam_image(session, base)
+        if steam_image:
+            local = await cache_skin_image(steam_image, raw_name)
+            resolved = local or steam_image
+            try:
+                async with aiosqlite.connect(DB_PATH) as con:
+                    await con.execute(
+                        'UPDATE upgrade_catalog SET image_url=? WHERE market_hash_name=? OR display_name=?',
+                        (resolved, raw_name, raw_name)
+                    )
+                    await con.commit()
+            except Exception:
+                pass
+            _catalog_images[normalize_item_name(raw_name)] = resolved
+            return resolved
+    except asyncio.CancelledError:
+        raise
+    except Exception as exc:
+        print(f'[JAKONI] Steam image fallback failed for {raw_name}: {type(exc).__name__}')
+    return feed_fallback or ''
 
 
 async def get_steam_market_data(hash_name):
