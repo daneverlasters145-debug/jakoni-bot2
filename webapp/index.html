@@ -1464,6 +1464,47 @@ input,select,textarea{border-radius:12px!important}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.22;background-image:radial-gradient(circle,#d8f5ff 1px,transparent 1.8px),radial-gradient(circle,#b8eaff 1px,transparent 1.8px);background-size:97px 113px,157px 173px;background-position:12px 8px,55px 60px;animation:winterDrift 18s linear infinite}
 @keyframes winterDrift{from{background-position:12px -180px,55px -130px}to{background-position:12px 500px,55px 610px}}
 </style>
+
+<style>
+/* JAKONI BATTLES — compact DUSTDROP-inspired layout */
+#page-cases{min-height:0}
+.daily-task-focus{outline:2px solid #ff4d8c!important;box-shadow:0 0 0 5px #ff4d8c22,0 0 28px #ff4d8c55!important;transition:box-shadow .25s ease}
+#caseBattlesMount{margin-top:0!important;padding-top:0!important}
+#arenaBattles{margin:0!important;padding:0!important}
+.battle-screen{display:block;width:100%;margin:0;padding:0}
+.battle-create-card{margin:0 0 18px;padding:18px 14px 15px;border:1px solid rgba(185,126,255,.32);border-radius:22px;background:linear-gradient(145deg,rgba(49,22,57,.78),rgba(17,14,30,.94));box-shadow:0 12px 30px #0005}
+.battle-create-title{font-size:23px;font-weight:950;letter-spacing:-.4px}
+.battle-create-subtitle{font-size:12px;color:#b8aec8;margin:3px 0 16px}
+.battle-label{font-size:11px;font-weight:900;letter-spacing:1px;color:#c6bbd1;text-transform:uppercase;margin:12px 0 8px}
+.battle-case-grid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(112px,1fr);grid-template-rows:1fr;gap:9px;overflow-x:auto;padding:2px 1px 9px;scroll-snap-type:x mandatory}
+.battle-case-card{min-width:0;min-height:132px;padding:10px 7px;border-radius:17px;border:1px solid #443453;background:linear-gradient(150deg,#171326,#0d0b16);color:#f7efff;text-align:center;scroll-snap-align:start}
+.battle-case-card.selected{border:1.5px solid #c78cff;background:linear-gradient(150deg,#38204c,#171126);box-shadow:0 0 18px #b85bff38}
+.battle-case-art{height:68px;display:flex;align-items:center;justify-content:center;font-size:43px;line-height:1}
+.battle-case-card b{display:block;font-size:12px;line-height:1.2;min-height:28px;overflow-wrap:anywhere}
+.battle-case-card small{display:block;margin-top:5px;font-weight:900;color:#f5ce70;font-size:12px}
+.battle-options-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 12px}
+.battle-option-group{min-width:0}
+.battle-segment{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.battle-segment button{min-width:0;padding:11px 5px;border-radius:30px;border:1px solid #4b3b5d;background:#100d1b;color:#e8dff1;font-size:13px;font-weight:900}
+.battle-segment button.selected{border-color:#c58cff;background:linear-gradient(120deg,#38204d,#24132f);color:#fff;box-shadow:0 0 12px #a855f733}
+.battle-hidden-select{display:none!important}
+.battle-cost-panel{padding:14px 10px;margin:8px 0 10px;border-radius:15px;background:#211d2c;color:#eee6f6;text-align:center;font-size:14px;font-weight:900}
+.battle-cost-panel.insufficient{color:#ffb5c5;background:#351b2a}
+.battle-create-button,.battle-practice-button{width:100%;min-height:54px;border-radius:18px!important;font-size:14px!important}
+.battle-practice-button{margin-top:9px}
+.battle-rules{margin:14px 2px 0;color:#a99eb8;font-size:12px;line-height:1.5}
+.battle-list-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:22px 2px 10px}
+.battle-list-heading h3{margin:0;font-size:20px;font-weight:950}
+.battle-list-heading span{font-size:11px;color:#a99eb8;white-space:nowrap}
+.battle-list-heading i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#48e69a;box-shadow:0 0 10px #48e69a;margin-right:5px}
+#battleRooms .arena-card,#battleHistory .arena-card{margin:10px 0;padding:14px;border:1px solid #453452;border-radius:18px;background:linear-gradient(145deg,#21172e,#11101a)}
+#battleRooms .primary-btn{width:100%;margin-top:10px}
+#upgradeAnimation,#upgradeAddBalance,.upgrade-wheel-wrap,.upgrade-balance-slider,.upgrade-launch-btn{display:none}
+#upgradeTargetStage{scroll-margin-top:16px}
+@media(max-width:430px){.battle-create-card{padding:15px 11px}.battle-case-grid{grid-auto-columns:118px}.battle-options-row{gap:8px}.battle-create-title{font-size:21px}}
+.daily-task-focus{outline:2px solid #ff4d8c!important;box-shadow:0 0 0 5px #ff4d8c22,0 0 28px #ff4d8c55!important;transition:box-shadow .25s ease}
+</style>
+
 </head>
 
 <body>
@@ -1529,7 +1570,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opa
 
 <!-- RUSHSITE-STYLE TASKS PAGE: existing task widgets are moved here on startup -->
 <section class="page" id="page-tasks">
-  <div class="rush-page-hero"><div class="rush-kicker">DAILY REWARDS</div><h2>ЗАДАНИЯ</h2><p>Выполняй задания, получай монеты и открывай новые возможности.</p><div class="rush-hero-actions"><button class="rush-pill active" onclick="document.getElementById('dailyUsernameTask')?.scrollIntoView({behavior:'smooth',block:'center'})">Ежедневная награда</button><button class="rush-pill" onclick="document.getElementById('homeTasksList')?.scrollIntoView({behavior:'smooth',block:'center'})">Все задания</button></div></div>
+  <div class="rush-page-hero"><div class="rush-kicker">DAILY REWARDS</div><h2>ЗАДАНИЯ</h2><p>Выполняй задания, получай монеты и открывай новые возможности.</p><div class="rush-hero-actions"><button class="rush-pill active" onclick="openDailyReward()">Ежедневная награда</button><button class="rush-pill" onclick="document.getElementById('homeTasksList')?.scrollIntoView({behavior:'smooth',block:'center'})">Все задания</button></div></div>
   <div id="rushTasksMount"></div>
   <div class="rush-shortcuts"><button onclick="showPage('cases')">🎁 Смотреть кейсы <b>›</b></button><button onclick="showPage('race')">🏆 Гонка рефералов <b>›</b></button></div>
 </section>
@@ -1752,18 +1793,24 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opa
 <section class="page" id="page-arena">
   <div class="upgrade-banner"><h2>⚔️ JAKONI ARENA</h2><p>БАТЛЫ · ВЗЛОМ СЕЙФА · СОБЫТИЯ</p></div>
   <div class="arena-tabs"><button class="arena-tab active" data-arena="battles" onclick="setArenaTab('battles')">⚔️ БАТЛЫ</button><button class="arena-tab" data-arena="safe" onclick="setArenaTab('safe')">🔐 СЕЙФ</button><button class="arena-tab" data-arena="events" onclick="setArenaTab('events')">🏆 СОБЫТИЯ</button></div>
-  <div id="arenaBattles">
-    <div class="arena-card"><b>СОЗДАТЬ БАТЛ</b><div class="arena-muted">2–4 игрока · 1–3 раунда · комиссия победного банка 7%</div>
-      <label class="small-label">КЕЙС</label><select class="arena-input" id="battleCase"></select>
-      <div class="arena-grid"><div><label class="small-label">ИГРОКИ</label><select class="arena-input" id="battlePlayers"><option value="2">2 игрока</option><option value="3">3 игрока</option><option value="4">4 игрока</option></select></div><div><label class="small-label">РАУНДЫ</label><select class="arena-input" id="battleRounds"><option value="1">1 раунд</option><option value="2">2 раунда</option><option value="3">3 раунда</option></select></div></div>
-      <div id="battleCost" class="arena-muted">Стоимость входа: —</div><button class="primary-btn" onclick="createBattleRoom()">СОЗДАТЬ КОМНАТУ</button>
-      <button class="secondary-btn" style="width:100%;margin-top:8px" onclick="runBotPractice()">🤖 БЕСПЛАТНАЯ ТРЕНИРОВКА С БОТОМ</button>
-      <div id="botPracticeResult"></div>
-    </div>
-    <div class="section-title">ОТКРЫТЫЕ КОМНАТЫ</div><div id="battleRooms"><div class="empty">Загружаем комнаты...</div></div>
-    <div class="section-title">МОЯ ИСТОРИЯ БАТЛОВ</div><div id="battleHistory"><div class="empty">Пока нет завершённых батлов</div></div>
-  </div>
-  <div id="arenaSafe" style="display:none">
+  <div id="arenaBattles" class="battle-screen">
+     <div class="battle-create-card">
+       <div class="battle-create-title">Создать батл</div>
+       <div class="battle-create-subtitle">2–4 игрока · 1–3 раунда · комиссия победного банка 7%</div>
+       <div class="battle-label">Выбери кейс</div>
+       <div class="battle-case-grid" id="battleCaseCards"><div class="empty">Загружаем кейсы...</div></div>
+       <select id="battleCase" class="battle-hidden-select"></select>
+       <div class="battle-options-row"><div class="battle-option-group"><div class="battle-label">Игроков</div><div class="battle-segment" id="battlePlayerButtons"><button class="selected" type="button" data-value="2" onclick="setBattleOption('players',2)">2</button><button type="button" data-value="3" onclick="setBattleOption('players',3)">3</button><button type="button" data-value="4" onclick="setBattleOption('players',4)">4</button></div><select id="battlePlayers" class="battle-hidden-select"><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div>
+       <div class="battle-option-group"><div class="battle-label">Раундов</div><div class="battle-segment" id="battleRoundButtons"><button class="selected" type="button" data-value="1" onclick="setBattleOption('rounds',1)">1</button><button type="button" data-value="2" onclick="setBattleOption('rounds',2)">2</button><button type="button" data-value="3" onclick="setBattleOption('rounds',3)">3</button></div><select id="battleRounds" class="battle-hidden-select"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div></div>
+       <div class="battle-cost-panel" id="battleCost">Вход за игрока: —</div>
+       <button class="primary-btn battle-create-button" onclick="createBattleRoom()">Создать комнату</button>
+       <button class="secondary-btn battle-practice-button" onclick="runBotPractice()">🤖 Бесплатная тренировка с ботом</button>
+       <div id="botPracticeResult"></div>
+       <p class="battle-rules">Все игроки открывают одинаковый кейс. Побеждает тот, у кого суммарная стоимость дропа выше. Победитель забирает банк за вычетом комиссии 7%. Если соперники не найдутся за 30 минут — ставка вернётся.</p>
+     </div>
+     <div class="battle-list-heading"><h3>Открытые батлы</h3><span><i></i> ВЖИВУЮ</span></div><div id="battleRooms"><div class="empty">Загружаем комнаты...</div></div>
+     <div class="battle-list-heading"><h3>Завершённые</h3></div><div id="battleHistory"><div class="empty">Пока нет завершённых батлов</div></div>
+   </div><div id="arenaSafe" style="display:none">
     <div class="arena-card" style="text-align:center"><div style="font-size:64px;margin:12px 0" id="safeVaultIcon">🔐</div><h2 style="margin:4px">ВЗЛОМ СЕЙФА</h2><p class="arena-muted">Одна попытка раз в минуту. Стоимость — 1 🌑. При успехе награда 10 🌑. Шанс успеха 8%.</p>
       <div class="arena-grid"><div class="arena-stat"><b id="safeAttempts">0</b><small>ПОПЫТКИ</small></div><div class="arena-stat"><b id="safeWins">0</b><small>УСПЕХИ</small></div></div>
       <div id="safeCooldown" class="arena-muted" style="margin:12px">Готов к попытке</div><button id="safeAttemptBtn" class="primary-btn" onclick="attemptSafe()">🔓 ПОПРОБОВАТЬ ВЗЛОМАТЬ · 1 🌑</button><div id="safeResult"></div>
@@ -2169,15 +2216,61 @@ async function buyStarsPackage(stars){
 /* =====================================================
    JAKONI ARENA
 ===================================================== */
-let arenaTab='battles', battleCases=[];
+let arenaTab='battles', battleCases=[], battleSelectedCase='';
+function setBattleOption(kind,value){
+  const select=document.getElementById(kind==='players'?'battlePlayers':'battleRounds');
+  if(select)select.value=String(value);
+  const wrap=document.getElementById(kind==='players'?'battlePlayerButtons':'battleRoundButtons');
+  if(wrap)wrap.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',Number(b.dataset.value)===Number(value)));
+  updateBattleCost();
+}
+function selectBattleCase(id){
+  battleSelectedCase=String(id);
+  const sel=document.getElementById('battleCase');if(sel)sel.value=battleSelectedCase;
+  renderBattleCaseCards();updateBattleCost();
+}
+function renderBattleCaseCards(){
+  const el=document.getElementById('battleCaseCards');if(!el)return;
+  if(!battleCases.length){el.innerHTML='<div class="empty">Нет доступных кейсов для батлов</div>';return;}
+  el.innerHTML=battleCases.map(x=>{
+    const id=String(x.id),price=Number(x.price_cents||x.price||0);
+    const art=x.image_url||x.image||x.cover_url;
+    return `<button type="button" class="battle-case-card ${id===battleSelectedCase?'selected':''}" onclick="selectBattleCase('${escapeHtml(id)}')"><div class="battle-case-art">${art?`<img src="${escapeHtml(art)}" alt="" style="max-width:100%;max-height:68px;object-fit:contain">`:escapeHtml(x.emoji||'🎁')}</div><b>${escapeHtml(x.name||id)}</b><small>${money(price)} 🌑</small></button>`;
+  }).join('');
+}
 function setArenaTab(tab){arenaTab=tab;document.querySelectorAll('.arena-tab').forEach(x=>x.classList.toggle('active',x.dataset.arena===tab));['battles','safe','events'].forEach(x=>{const el=document.getElementById('arena'+x[0].toUpperCase()+x.slice(1));if(el)el.style.display=x===tab?'block':'none'});if(tab==='battles')loadBattles();if(tab==='safe')loadSafe();if(tab==='events')loadArenaEvents();}
-async function loadBattleCases(){try{const d=await api('/api/cases');battleCases=(d.cases||[]).filter(x=>Number(x.price_cents||x.price||0)>0);const sel=document.getElementById('battleCase');if(!sel)return;sel.innerHTML=battleCases.map(x=>`<option value="${escapeHtml(x.id)}">${escapeHtml(x.name)} · ${money(x.price_cents||x.price)} 🌑</option>`).join('');updateBattleCost();}catch(e){const sel=document.getElementById('battleCase');if(sel)sel.innerHTML='<option value="starter">Первый дроп</option>';}}
-function updateBattleCost(){const c=battleCases.find(x=>x.id===document.getElementById('battleCase')?.value);const rounds=Number(document.getElementById('battleRounds')?.value||1);const v=Number(c?.price_cents||c?.price||0)*rounds;const el=document.getElementById('battleCost');if(el)el.textContent=`Вход за игрока: ${money(v)} 🌑 · банк ${money(v*Number(document.getElementById('battlePlayers')?.value||2))} 🌑`}
-document.addEventListener('change',e=>{if(['battleCase','battlePlayers','battleRounds'].includes(e.target?.id))updateBattleCost()});
-function repeatBattle(caseId,players,rounds){const c=document.getElementById('battleCase'),p=document.getElementById('battlePlayers'),r=document.getElementById('battleRounds');if(c)c.value=caseId;if(p)p.value=String(players);if(r)r.value=String(rounds);updateBattleCost();window.scrollTo({top:0,behavior:'smooth'});notify('Параметры прошлого батла восстановлены. Нажми «Создать комнату».')}
-async function createBattleRoom(){try{const r=await api('/api/battles/create','POST',{case_id:document.getElementById('battleCase').value,players:Number(document.getElementById('battlePlayers').value),rounds:Number(document.getElementById('battleRounds').value)});notify(`Комната #${r.battle_id} создана. Ставка списана.`);await Promise.all([loadBattles(),loadMe()]);}catch(e){notify(e.message)}}
+async function loadBattleCases(){
+  try{
+    const d=await api('/api/cases');
+    battleCases=(d.cases||[]).filter(x=>Number(x.price_cents||x.price||0)>0);
+    if(!battleSelectedCase||!battleCases.some(x=>String(x.id)===battleSelectedCase))battleSelectedCase=String(battleCases[0]?.id||'');
+    const sel=document.getElementById('battleCase');
+    if(sel)sel.innerHTML=battleCases.map(x=>`<option value="${escapeHtml(x.id)}">${escapeHtml(x.name)}</option>`).join('');
+    if(sel)sel.value=battleSelectedCase;
+    renderBattleCaseCards();updateBattleCost();
+  }catch(e){const el=document.getElementById('battleCaseCards');if(el)el.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`;}
+}
+function updateBattleCost(){
+  const c=battleCases.find(x=>String(x.id)===String(document.getElementById('battleCase')?.value||battleSelectedCase));
+  const rounds=Number(document.getElementById('battleRounds')?.value||1),players=Number(document.getElementById('battlePlayers')?.value||2);
+  const entry=Number(c?.price_cents||c?.price||0)*rounds,bank=entry*players;
+  const balance=Number(profile?.balance_cents||0),enough=balance>=entry;
+  const el=document.getElementById('battleCost');
+  if(el){el.classList.toggle('insufficient',!enough);el.textContent=c?(enough?`Вход за игрока: ${money(entry)} 🌑 · банк ${money(bank)} 🌑`:`Не хватает монет · ${money(entry)} 🌑 за вход`):'Выбери кейс';}
+  const btn=document.querySelector('.battle-create-button');if(btn)btn.disabled=!c||!enough;
+}
+document.addEventListener('change',e=>{if(['battleCase','battlePlayers','battleRounds'].includes(e.target?.id)){if(e.target.id==='battleCase'){battleSelectedCase=e.target.value;renderBattleCaseCards();}updateBattleCost();}});
+function repeatBattle(caseId,players,rounds){selectBattleCase(caseId);setBattleOption('players',players);setBattleOption('rounds',rounds);window.scrollTo({top:0,behavior:'smooth'});notify('Параметры прошлого батла восстановлены. Нажми «Создать комнату».')}
+async function createBattleRoom(){try{const r=await api('/api/battles/create','POST',{case_id:document.getElementById('battleCase').value,players:Number(document.getElementById('battlePlayers').value),rounds:Number(document.getElementById('battleRounds').value)});notify(`Комната #${r.battle_id} создана. Ставка списана.`);await Promise.all([loadBattles(),loadMe()]);updateBattleCost();}catch(e){notify(e.message)}}
 async function joinBattleRoom(id){try{const r=await api(`/api/battles/${id}/join`,'POST',{});if(r.started&&r.result){const winners=(r.result.winner_ids||[]).map(String);notify(winners.includes(String(profile?.id))?`Победа! Получено ${money(r.result.payout_cents)} 🌑`:`Батл завершён. Банк: ${money(r.result.pot_cents)} 🌑`)}else notify('Ты вошёл в комнату. Ждём остальных игроков.');await Promise.all([loadBattles(),loadMe()]);}catch(e){notify(e.message)}}
-async function loadBattles(){const rooms=document.getElementById('battleRooms'),hist=document.getElementById('battleHistory');if(!rooms)return;try{const d=await api('/api/battles');rooms.innerHTML=(d.rooms||[]).length?d.rooms.map(x=>`<div class="arena-card"><div class="arena-row"><b>⚔️ БАТЛ #${x.id}</b><span class="muted">${x.players_count}/${x.max_players} игроков</span></div><div style="margin:8px 0"><b>${escapeHtml(x.case_name)}</b><div class="arena-muted">${x.rounds} раунд(а) · вход ${money(x.case_price_cents*x.rounds)} 🌑 · банк ${money(x.pot_cents)} 🌑</div></div><div>${(x.players||[]).map(p=>`<span class="arena-player">${escapeHtml(p.name)}</span>`).join('')}</div>${x.joined?'<button class="secondary-btn" disabled style="width:100%;margin-top:9px">ТЫ В КОМНАТЕ</button>':`<button class="primary-btn" style="margin-top:9px" onclick="joinBattleRoom(${x.id})">ВОЙТИ В БАТЛ</button>`}</div>`).join(''):'<div class="empty">Открытых комнат пока нет. Создай первую!</div>';if(hist)hist.innerHTML=(d.history||[]).length?d.history.map(x=>`<div class="arena-card"><b>БАТЛ #${x.id}</b><div class="arena-muted">${escapeHtml(x.case_id)} · ${x.max_players} игроков · ${x.rounds} раунд(а)</div><div class="arena-muted">Банк ${money(x.pot_cents)} 🌑 · комиссия ${money(x.fee_cents)} 🌑 · выплата ${money(x.payout_cents)} 🌑</div><button class="secondary-btn" style="width:100%;margin-top:8px" onclick="repeatBattle('${x.case_id}',${x.max_players},${x.rounds})">ПОВТОРИТЬ БАТЛ</button></div>`).join(''):'<div class="empty">Пока нет завершённых батлов</div>';}catch(e){rooms.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`}}
+async function loadBattles(){
+  const rooms=document.getElementById('battleRooms'),hist=document.getElementById('battleHistory');if(!rooms)return;
+  try{
+    const d=await api('/api/battles');
+    rooms.innerHTML=(d.rooms||[]).length?d.rooms.map(x=>`<div class="arena-card"><div class="arena-row"><b>⚔️ БАТЛ #${x.id}</b><span class="muted">${x.players_count}/${x.max_players} игроков</span></div><div style="margin:8px 0"><b>${escapeHtml(x.case_name)}</b><div class="arena-muted">${x.rounds} раунд(а) · вход ${money(x.case_price_cents*x.rounds)} 🌑 · банк ${money(x.pot_cents)} 🌑</div></div><div>${(x.players||[]).map(p=>`<span class="arena-player">${escapeHtml(p.name)}</span>`).join('')}</div>${x.joined?'<button class="secondary-btn" disabled style="width:100%;margin-top:9px">ТЫ В КОМНАТЕ</button>':`<button class="primary-btn" style="margin-top:9px" onclick="joinBattleRoom(${x.id})">ВОЙТИ В БАТЛ</button>`}</div>`).join(''):'<div class="empty">Открытых батлов нет — создай свой 👆</div>';
+    if(hist)hist.innerHTML=(d.history||[]).length?d.history.map(x=>`<div class="arena-card"><b>БАТЛ #${x.id}</b><div class="arena-muted">${escapeHtml(x.case_id)} · ${x.max_players} игроков · ${x.rounds} раунд(а)</div><div class="arena-muted">Банк ${money(x.pot_cents)} 🌑 · комиссия ${money(x.fee_cents)} 🌑 · выплата ${money(x.payout_cents)} 🌑</div><button class="secondary-btn" style="width:100%;margin-top:8px" onclick="repeatBattle('${escapeHtml(x.case_id)}',${x.max_players},${x.rounds})">ПОВТОРИТЬ БАТЛ</button></div>`).join(''):'<div class="empty">Пока нет завершённых батлов</div>';
+  }catch(e){rooms.innerHTML=`<div class="empty">Не удалось загрузить батлы: ${escapeHtml(e.message)}</div>`;if(hist)hist.innerHTML='';}
+}
 async function runBotPractice(){const box=document.getElementById('botPracticeResult');try{const r=await api('/api/battles/bot-practice','POST',{case_id:document.getElementById('battleCase').value,rounds:Number(document.getElementById('battleRounds').value)});box.innerHTML=`<div class="arena-result"><b>${r.winner==='you'?'🏆 ТЫ ПОБЕДИЛ БОТА':r.winner==='bot'?'🤖 БОТ ПОБЕДИЛ':'🤝 НИЧЬЯ'}</b><div class="arena-muted">Твой результат: ${money(r.my_score_cents)} 🌑 · Бот: ${money(r.bot_score_cents)} 🌑</div><div class="arena-muted">Тренировка бесплатная, баланс не менялся.</div></div>`;}catch(e){notify(e.message)}}
 async function loadSafe(){try{const d=await api('/api/safe');document.getElementById('safeAttempts').textContent=d.attempts;document.getElementById('safeWins').textContent=d.wins;const btn=document.getElementById('safeAttemptBtn'),cd=document.getElementById('safeCooldown');if(btn)btn.disabled=d.remaining_seconds>0;if(cd)cd.textContent=d.remaining_seconds>0?`Следующая попытка через ${d.remaining_seconds} сек.`:'Сейф готов к взлому';}catch(e){notify(e.message)}}
 async function attemptSafe(){const btn=document.getElementById('safeAttemptBtn'),icon=document.getElementById('safeVaultIcon'),res=document.getElementById('safeResult');if(btn)btn.disabled=true;if(icon){icon.textContent='⚙️';icon.style.transform='rotate(180deg)';}if(res)res.innerHTML='<div class="arena-muted">Подбираем комбинацию...</div>';await new Promise(r=>setTimeout(r,1100));try{const d=await api('/api/safe/attempt','POST',{});if(icon){icon.textContent=d.win?'🔓':'🔒';icon.style.transform='';}if(res)res.innerHTML=`<div class="arena-result"><b>${d.win?'🎉 СЕЙФ ВЗЛОМАН!':'❌ НЕ УДАЛОСЬ ВЗЛОМАТЬ'}</b><div>${d.win?`Награда: ${money(d.reward_cents)} 🌑`:'Попробуй снова после таймера.'}</div></div>`;await Promise.all([loadSafe(),loadMe()]);}catch(e){if(icon){icon.textContent='🔐';icon.style.transform='';}if(res)res.innerHTML='';notify(e.message);await loadSafe();}}
@@ -2216,6 +2309,13 @@ function initJAKONIReferenceLayout(){
 function showPage(name) {
     if(name==='home') name='tasks';
     if(name==='admin' && !profile?.is_admin){notify('Нет доступа');return;}
+    if(name==='cases') switchCaseBattle('cases');
+    else {
+      const main=document.getElementById('caseMainContent'), mount=document.getElementById('caseBattlesMount');
+      if(main)main.style.display='block';
+      if(mount)mount.style.display='none';
+      document.querySelectorAll('.case-battle-tab').forEach(b=>b.classList.toggle('active',b.dataset.caseMode==='cases'));
+    }
 
     document.querySelectorAll('.page').forEach(p => {
         p.classList.remove('active');
@@ -2233,6 +2333,9 @@ function showPage(name) {
     if (!page) return;
 
     page.classList.add('active');
+    window.scrollTo(0,0);
+    document.documentElement.scrollTop=0;
+    document.body.scrollTop=0;
 
     if (name === 'home') { loadBattlePass(); loadRace(); }
     if (name === 'tasks') { loadTasks(); }
@@ -2242,9 +2345,11 @@ function showPage(name) {
     if (name === 'arena') { if(typeof loadBattles==='function')loadBattles(); if(typeof loadSafe==='function')loadSafe(); if(typeof loadArenaEvents==='function')loadArenaEvents(); }
 
     if (name === 'upgrade') {
+        selectedSource=null;selectedTarget=null;
         loadInventory(); loadTargets();
         const stage=document.getElementById('upgradeTargetStage');if(stage)stage.style.display='none';
-        const bal=document.getElementById('upgradeAddBalance');if(bal){bal.max=String(Math.max(0,Number(profile?.balance_cents||0)));bal.value='0';updateChance();}
+        const bal=document.getElementById('upgradeAddBalance');if(bal){bal.max=String(Math.max(0,Number(profile?.balance_cents||0)));bal.value='0';}
+        updateChance();
     }
 
     if (name === 'inventory') { loadInventory(); }
@@ -2922,12 +3027,12 @@ function renderTargets() {
 
 function selectSource(id) {
 
-    selectedSource = inventory.find(
-        x => x.id === id
-    );
-
+    selectedSource = inventory.find(x => x.id === id);
+    selectedTarget = null;
+    const targetStage=document.getElementById('upgradeTargetStage');
+    if(targetStage)targetStage.style.display='none';
+    document.getElementById('upgradeTargetToggle')?.classList.remove('active');
     renderUpgradeSources();
-
     updateChance();
 }
 
@@ -2968,8 +3073,15 @@ function updateChance() {
         wheel.style.setProperty('--chance-angle', (chance * 3.6) + 'deg');
         document.getElementById('wheelChance').textContent = chance.toFixed(2).replace(/\.00$/,'') + '%';
     }
+    const ready=!!(selectedSource&&selectedTarget);
+    const wheelWrap=document.querySelector('.upgrade-wheel-wrap');
+    const slider=document.querySelector('.upgrade-balance-slider');
+    const launch=document.querySelector('.upgrade-launch-btn');
+    if(wheelWrap)wheelWrap.style.display=ready?'flex':'none';
+    if(slider)slider.style.display=ready?'block':'none';
+    if(launch)launch.style.display=ready?'block':'none';
     const btn=document.getElementById('upgradeBtn');
-    if(btn) btn.disabled=!!(selectedSource && selectedTarget && Number(selectedTarget.value_cents)<=Number(selectedSource.value_cents));
+    if(btn)btn.disabled=!ready||Number(selectedTarget.value_cents)<=Number(selectedSource.value_cents);
 }
 
 
@@ -3361,6 +3473,13 @@ async function loadReferralMilestone(){
 }
 async function claimReferralMilestone(){try{const d=await api('/api/tasks/referrals-10/claim','POST',{});notify(`Начислено +${money(d.reward_cents)} 🌑`);await loadMe();await loadReferralMilestone();}catch(e){notify(e.message);await loadReferralMilestone();}}
 
+function openDailyReward(){
+  showPage('tasks');
+  setTimeout(()=>{
+    const card=document.getElementById('dailyUsernameTask');
+    if(card){card.scrollIntoView({behavior:'smooth',block:'center'});card.classList.add('daily-task-focus');setTimeout(()=>card.classList.remove('daily-task-focus'),1800);}
+  },100);
+}
 async function loadDailyUsernameTask(){
  const el=document.getElementById('dailyUsernameTask'); if(!el)return;
  try{const d=await api('/api/tasks/daily-username');
