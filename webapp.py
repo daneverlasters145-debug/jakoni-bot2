@@ -1535,10 +1535,23 @@ async def touch_app_user_profile(con, user):
 # MAIN
 # =========================================================
 
+@app.get('/health')
+async def health():
+    # Lightweight platform health-check endpoint; does not depend on SQLite or external APIs.
+    return {'status': 'ok', 'service': 'jakoni'}
+
+
 @app.get('/')
 async def index():
+    # Support both deployment layouts:
+    # 1) webapp/index.html (legacy layout)
+    # 2) index.html beside webapp.py (Update 7 archive layout)
+    candidates = (WEB_DIR / 'index.html', BASE_DIR / 'index.html')
+    index_file = next((candidate for candidate in candidates if candidate.is_file()), None)
+    if index_file is None:
+        raise HTTPException(503, 'Mini App frontend index.html is missing from deployment')
     return FileResponse(
-        WEB_DIR / 'index.html',
+        index_file,
         headers={
             'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
             'Pragma': 'no-cache',
