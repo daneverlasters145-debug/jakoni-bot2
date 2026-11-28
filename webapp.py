@@ -134,7 +134,6 @@ STEAM_COUNTRY = 'RU'
 PRICE_CACHE_TTL = 100 * 365 * 24 * 60 * 60  # Успешный снимок цены фиксируется практически навсегда
 IMAGE_CACHE_TTL = 12 * 60 * 60
 
-
 _steam_semaphore = asyncio.Semaphore(4)
 _steam_lock = asyncio.Lock()
 _steam_requests = []
@@ -153,18 +152,23 @@ _upgrade_image_retry_at = 0
 PAID_CASE_TARGET_RTP = 0.50       # обычный пул: среднее около 50% цены кейса
 UPGRADE_TARGET_RTP = 0.70
 UPGRADE_COMMISSION = 0.0
-WITHDRAW_MIN_VALUE_CENTS = 1000
+WITHDRAW_MIN_VALUE_CENTS = 8500
 WITHDRAW_COOLDOWN_SECONDS = 24 * 60 * 60
-WITHDRAW_MAX_ITEMS_PER_24H = 2
 
 
 
-# Stable free-case snapshots: populated once from the fixed LIS-SKINS catalogue.
+# Stable free-case snapshots: populated once from the real CS2 upgrade catalogue.
 _FREE_CASE_SNAPSHOT = None
 _FREE_CASE_SNAPSHOT_LOCK = asyncio.Lock()
 # Farm-case rare drop schedule is persisted per user in SQLite (not process memory).
 
 async def ensure_free_case_catalog():
+    """Populate all paid/free cases from the fixed LIS-SKINS catalogue.
+
+    Case rewards are fixed to the requested ranges. The skin names/images are
+    real entries from upgrade_catalog and the payout values are the case values.
+    Farm case (case 8) keeps its existing economy unchanged.
+    """
     global _FREE_CASE_SNAPSHOT
     if _FREE_CASE_SNAPSHOT is not None:
         PROMO_FREE_CASE['items'], DAILY_FREE_CASE['items'] = _FREE_CASE_SNAPSHOT
@@ -173,41 +177,80 @@ async def ensure_free_case_catalog():
         if _FREE_CASE_SNAPSHOT is not None:
             PROMO_FREE_CASE['items'], DAILY_FREE_CASE['items'] = _FREE_CASE_SNAPSHOT
             return
+        global _upgrade_population_task
+        if _upgrade_population_task is not None and not _upgrade_population_task.done():
+            try:
+                await _upgrade_population_task
+            except Exception:
+                pass
         async with aiosqlite.connect(DB_PATH) as con:
-            cur = await con.execute(
-                "SELECT market_hash_name, display_name, image_url, price_cents "
-                "FROM upgrade_catalog WHERE price_text LIKE '%LIS-SKINS%' "
-                "AND image_url<>'' AND market_hash_name NOT LIKE 'DOTA2::%' "
-                "ORDER BY price_cents ASC, market_hash_name ASC"
-            )
+            cur = await con.execute("""
+                SELECT market_hash_name, display_name, image_url, price_cents
+                FROM upgrade_catalog
+                WHERE TRIM(COALESCE(image_url,''))<>''
+                  AND market_hash_name NOT LIKE 'DOTA2::%'
+                  AND market_hash_name NOT LIKE 'Sticker |%'
+                  AND market_hash_name NOT LIKE 'Graffiti |%'
+                ORDER BY price_cents ASC, market_hash_name ASC
+            """)
             rows = await cur.fetchall()
-        def make_items(low, high, excluded):
-            candidates = [r for r in rows if low <= int(r[3]) <= high and r[0] not in excluded]
-            # Evenly spread the fixed selection across the requested price band.
-            if len(candidates) < 10:
-                return []
-            chosen=[]
-            for i in range(10):
-                idx=round(i*(len(candidates)-1)/9)
-                row=candidates[idx]
-                if row[0] not in {x[0] for x in chosen}: chosen.append(row)
-            if len(chosen) != 10:
-                for row in candidates:
-                    if row[0] not in {x[0] for x in chosen}: chosen.append(row)
-                    if len(chosen)==10: break
-            return [(str(r[1] or r[0]), 'CS2', int(r[3]), int(r[3])) for r in chosen]
-        daily=make_items(1000,5000,set())
-        daily_hashes=set()
-        # Match rows back to their canonical market names, not display labels.
-        if daily:
-            names={str(x[0]) for x in daily}
-            daily_hashes={r[0] for r in rows if str(r[1] or r[0]) in names and 1000<=int(r[3])<=5000}
-        promo=make_items(1000,4000,daily_hashes)
-        if len(daily)!=10 or len(promo)!=10:
-            return
+        if len(rows) < 120:
+            raise HTTPException(503, 'Каталог LIS-SKINS ещё загружается. Попробуй открыть кейсы через несколько секунд.')
 
+        used=set()
+        def pick_names(n, min_price, max_price):
+            pool=[r for r in rows if min_price <= int(r[3]) <= max_price and r[0] not in used]
+            if len(pool) < n:
+                pool=[r for r in rows if r[0] not in used]
+            # Spread picks through the pool to avoid consecutive cheapest skins.
+            chosen=[]
+            if not pool:
+                return chosen
+            for i in range(min(n, len(pool))):
+                idx=round(i*(len(pool)-1)/max(1,n-1)) if n>1 else 0
+                r=pool[idx]
+                if r[0] not in used and r[0] not in {x[0] for x in chosen}:
+                    chosen.append(r); used.add(r[0])
+            if len(chosen)<n:
+                for r in pool:
+                    if r[0] not in used:
+                        chosen.append(r); used.add(r[0])
+                    if len(chosen)>=n: break
+            return chosen
+
+        def build_case(n, value_specs, source_min, source_max):
+            chosen=pick_names(n, source_min, source_max)
+            if len(chosen)<n:
+                raise HTTPException(503, 'Не удалось подобрать уникальные скины из LIS-SKINS для кейсов.')
+            out=[]
+            for i,r in enumerate(chosen):
+                lo,hi=value_specs[i] if i < len(value_specs) else value_specs[-1]
+                out.append((str(r[1] or r[0]), 'CS2', int(lo), int(hi)))
+            return out
+
+        # Cases 1-7: 15 real skins each; highest-value items have lower chance
+        # because case_item_weights() is value-inversely weighted.
+        specs = {
+            'starter': ([(80,80),(60,60),(60,60)] + [(5,30)]*12, 1000, 10000),
+            'bronze': ([(150,150),(100,100),(100,100)] + [(10,50)]*12, 1000, 10000),
+            'gold': ([(350,350),(180,180),(180,180)] + [(40,120)]*12, 1000, 10000),
+            'platinum': ([(700,700),(470,470),(470,470)] + [(80,260)]*12, 1000, 10000),
+            'diamond': ([(1800,1800),(1200,1200),(1200,1200)] + [(330,700)]*12, 1000, 10000),
+            'elite': ([(2200,2200),(1400,1400),(1400,1400)] + [(330,900)]*12, 1000, 10000),
+            'jackpot': ([(7000,7000),(3000,3000),(3000,3000)] + [(600,1200)]*12, 1000, 10000),
+        }
+        for cid,(value_specs,source_min,source_max) in specs.items():
+            case=next(c for c in CASES if c['id']==cid)
+            case['items']=build_case(15,value_specs,source_min,source_max)
+            case['lo']=min(lo for lo,hi in value_specs)
+            case['hi']=max(hi for lo,hi in value_specs)
+
+        # Case 9 and 10: 15 real skins with fixed 5-25 🌑 rewards.
+        promo=build_case(15, [(5,25)]*15, 1000, 10000)
+        daily=build_case(15, [(5,25)]*15, 1000, 10000)
         _FREE_CASE_SNAPSHOT=(promo,daily)
         PROMO_FREE_CASE['items'], DAILY_FREE_CASE['items']=promo,daily
+
 
 
 def case_item_weights(case):
@@ -424,10 +467,9 @@ def pick_item(case, previous_name=None, exclude_names=None, force_name=None):
 
 
 async def load_image_catalog(force=False):
-    """Return images already stored in the fixed LIS-SKINS catalogue.
+    """Return the fixed LIS-SKINS image map stored in upgrade_catalog.
 
-    This function intentionally performs NO bulk CS2/ByMykel/Steam image
-    catalogue download. The old 52k-item image feed is completely removed.
+    No external 50k-item image catalogue is downloaded here.
     """
     global _catalog_loaded_at, _catalog_images
     now = time.time()
@@ -440,10 +482,11 @@ async def load_image_catalog(force=False):
         images = {}
         try:
             async with aiosqlite.connect(DB_PATH) as con:
-                cur = await con.execute(
-                    "SELECT market_hash_name, display_name, image_url FROM upgrade_catalog "
-                    "WHERE image_url<>'' AND market_hash_name NOT LIKE 'DOTA2::%'"
-                )
+                cur = await con.execute("""
+                    SELECT market_hash_name, display_name, image_url
+                    FROM upgrade_catalog
+                    WHERE TRIM(COALESCE(image_url,''))<>''
+                """)
                 rows = await cur.fetchall()
             for market_name, display_name, image_url in rows:
                 image = str(image_url or '').strip()
@@ -452,10 +495,12 @@ async def load_image_catalog(force=False):
                 images[normalize_item_name(market_name)] = image
                 if display_name:
                     images.setdefault(normalize_item_name(display_name), image)
+                base = re.sub(r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$', '', str(market_name), flags=re.I)
+                images.setdefault(normalize_item_name(base), image)
             _catalog_images = images
             _catalog_loaded_at = time.time()
         except Exception as exc:
-            print(f'[JAKONI] LIS-SKINS image cache read failed: {type(exc).__name__}: {exc}')
+            print(f'[JAKONI] LIS-SKINS image map read failed: {type(exc).__name__}: {exc}')
     return _catalog_images
 
 
@@ -522,55 +567,24 @@ async def get_case_image(case_name):
 
 
 async def get_catalog_image(hash_name):
-    """Resolve a skin image by exact market name, base name or normalized alias."""
-    images = await load_image_catalog()
+    """Resolve an image only from the fixed LIS-SKINS upgrade catalogue."""
     raw_name = str(hash_name or '').strip()
     if not raw_name:
         return ''
-
-    key = normalize_item_name(raw_name)
-    image = images.get(key, '')
-
-    # Remove wear and StatTrak/Souvenir prefixes/suffixes for catalog matching.
-    base = re.sub(r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$', '', raw_name, flags=re.IGNORECASE)
-    candidates = [base, re.sub(r'^(?:StatTrak™?\s+|Souvenir\s+)', '', base, flags=re.IGNORECASE),
-                  re.sub(r'^StatTrak™?\s+', '', raw_name, flags=re.IGNORECASE),
-                  re.sub(r'^Souvenir\s+', '', raw_name, flags=re.IGNORECASE)]
+    images = await load_image_catalog()
+    candidates = [raw_name]
+    base = re.sub(r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$', '', raw_name, flags=re.I)
+    candidates.extend([
+        base,
+        re.sub(r'^(?:StatTrak™?\s+|Souvenir\s+)', '', base, flags=re.I),
+        re.sub(r'^StatTrak™?\s+', '', raw_name, flags=re.I),
+        re.sub(r'^Souvenir\s+', '', raw_name, flags=re.I),
+    ])
     for candidate in candidates:
-        if image:
-            break
         image = images.get(normalize_item_name(candidate), '')
-
-    # Some grouped entries store a base skin name while the market name has
-    # an extra wear suffix. Compare normalized base names as a final fallback.
-    if not image:
-        wanted = normalize_item_name(candidates[0])
-        for catalog_name, catalog_image in images.items():
-            if catalog_name == wanted or catalog_name.startswith(wanted + ' ('):
-                image = catalog_image
-                break
-
-    # Avoid the old loose token-substring match: it could silently attach
-    # artwork belonging to a different skin. Use Steam's market page as the
-    # final source when the exact/base catalog lookup has no match.
-    if image:
-        cached = await cache_skin_image(image, raw_name)
-        if cached.startswith('/static/'):
-            return cached
-        # The catalog URL may be stale or blocked even though the skin exists.
-        # In that case try Steam's own market artwork before falling back to CDN.
-    try:
-        timeout = aiohttp.ClientTimeout(total=14, connect=5, sock_read=9)
-        async with aiohttp.ClientSession(timeout=timeout, headers={'User-Agent':'Mozilla/5.0 JAKONI-UP/5.0'}) as session:
-            steam_image = await fetch_steam_image(session, raw_name)
-        if not steam_image and base != raw_name:
-            async with aiohttp.ClientSession(timeout=timeout, headers={'User-Agent':'Mozilla/5.0 JAKONI-UP/5.0'}) as session:
-                steam_image = await fetch_steam_image(session, base)
-        if steam_image:
-            return await cache_skin_image(steam_image, raw_name)
-    except Exception as exc:
-        print(f'[JAKONI] Steam image fallback failed for {raw_name}: {type(exc).__name__}')
-    return cached if image else ''
+        if image:
+            return await cache_skin_image(image, raw_name)
+    return ''
 
 
 def parse_steam_price(value):
@@ -917,65 +931,24 @@ async def get_steam_market_data(hash_name):
 async def item_market_record(item):
     name, kind, lo, hi = item
     hash_name = market_hash_name(name, kind)
-
-    # Resolve the image from the already-loaded CS2 catalog first. Do not make
-    # the image depend on Steam priceoverview availability or its rate limit.
-    image_url = await get_catalog_image(hash_name)
-    if not image_url:
-        image_url = await get_catalog_image(name)
-
-    # Price lookup is best-effort. Steam rate limits priceoverview requests;
-    # cap the wait so one slow response cannot hold the whole case screen.
-    try:
-        data = await asyncio.wait_for(get_steam_market_data(hash_name), timeout=4.0)
-    except asyncio.TimeoutError:
-        data = {
-            'price_cents': None,
-            'price_text': 'Цена Steam пока недоступна',
-            'image_url': '',
-            'fetched_at': None,
-            'success': False,
-            'source': 'estimate'
-        }
-    except Exception as exc:
-        print(f'[JAKONI] Market data skipped for {hash_name}: {type(exc).__name__}: {exc}')
-        data = {
-            'price_cents': None,
-            'price_text': 'Цена Steam пока недоступна',
-            'image_url': '',
-            'fetched_at': None,
-            'success': False,
-            'source': 'estimate'
-        }
-
-    if not image_url:
-        image_url = data.get('image_url', '') or ''
-    if not image_url:
-        image_url = await get_catalog_image(hash_name) or await get_catalog_image(name)
-
-    if data.get('success') and data.get('price_cents'):
-        value = int(data['price_cents'])
-        price_text = data.get('price_text') or 'Цена Steam'
-        source = data.get('source', 'steam')
-    else:
-        value = fallback_value(item)
-        price_text = 'Оценка JAKONI'
-        source = 'estimate'
-
+    image_url = await get_catalog_image(hash_name) or await get_catalog_image(name)
+    value = fallback_value(item)
     return {
         'name': name,
         'display_name': name,
         'kind': kind,
         'market_hash_name': hash_name,
         'price_cents': value,
-        'price_text': price_text,
+        'price_text': 'Фиксированная награда кейса',
         'image_url': image_url,
-        'fetched_at': data.get('fetched_at'),
-        'success': bool(data.get('success')),
-        'price_source': source,
-        'stale': data.get('stale', False),
+        'fetched_at': None,
+        'success': bool(image_url),
+        'price_source': 'case_fixed',
+        'stale': False,
         'chance_percent': 0
     }
+
+
 
 
 # =========================================================
@@ -1298,9 +1271,6 @@ async def startup():
             )
         """)
 
-        # Keep the fixed LIS-SKINS catalogue intact across restarts.
-        # Legacy rows are replaced only by a successful LIS-SKINS refresh.
-
         # Миграция старых заданий без потери данных.
         cur = await con.execute('PRAGMA table_info(app_tasks)')
         task_columns = {row[1] for row in await cur.fetchall()}
@@ -1425,7 +1395,7 @@ async def startup():
         )''')
         await con.commit()
 
-    # Первичное заполнение каталога из LIS-SKINS; цены фиксируются в SQLite.
+    # Первичное заполнение фиксированного каталога LIS-SKINS; цены сохраняются в SQLite.
     global _upgrade_population_task
     if _upgrade_population_task is None or _upgrade_population_task.done():
         _upgrade_population_task = asyncio.create_task(populate_upgrade_catalog())
@@ -2507,12 +2477,50 @@ async def admin_create_event(payload:dict,user=Depends(authorized_user)):
 # INVENTORY GIFTS + PLAYER MARKET
 # =========================================================
 
+@app.get('/api/gifts')
+async def inventory_gifts(user=Depends(authorized_user)):
+    uid=int(user['id'])
+    async with aiosqlite.connect(DB_PATH) as con:
+        cur=await con.execute('''SELECT g.id,g.item_id,g.sender_id,g.recipient_id,g.item_name,g.value_cents,g.created_at,
+            COALESCE(s.display_name,'Игрок'),COALESCE(r.display_name,'Игрок')
+            FROM inventory_gifts g LEFT JOIN app_user_profiles s ON s.user_id=g.sender_id
+            LEFT JOIN app_user_profiles r ON r.user_id=g.recipient_id
+            WHERE g.sender_id=? OR g.recipient_id=? ORDER BY g.id DESC LIMIT 50''',(uid,uid))
+        rows=await cur.fetchall()
+    return {'gifts':[{'id':r[0],'item_id':r[1],'sender_id':r[2],'recipient_id':r[3],
+        'item_name':r[4],'value_cents':r[5],'created_at':r[6],'sender_name':r[7],
+        'recipient_name':r[8],'direction':'sent' if int(r[2])==uid else 'received'} for r in rows]}
+
+
+@app.post('/api/inventory/{item_id}/gift')
+async def gift_inventory_item(item_id:int,payload:dict,user=Depends(authorized_user)):
+    uid=int(user['id']); username=str(payload.get('username','')).strip().lstrip('@')[:64]
+    if not username: raise HTTPException(400,'Введи Telegram username получателя')
+    async with aiosqlite.connect(DB_PATH) as con:
+        await con.execute('BEGIN IMMEDIATE')
+        cur=await con.execute('SELECT user_id FROM app_user_profiles WHERE LOWER(username)=LOWER(?) LIMIT 1',(username,))
+        target=await cur.fetchone()
+        if not target: await con.rollback(); raise HTTPException(404,'Пользователь не найден. Он должен хотя бы один раз открыть JAKONI UP.')
+        recipient=int(target[0])
+        if recipient==uid: await con.rollback(); raise HTTPException(400,'Нельзя отправить подарок самому себе')
+        cur=await con.execute("SELECT item_name,value_cents FROM user_inventory WHERE id=? AND user_id=? AND status='available'",(item_id,uid))
+        item=await cur.fetchone()
+        if not item: await con.rollback(); raise HTTPException(404,'Предмет недоступен для передачи')
+        cur=await con.execute("UPDATE user_inventory SET user_id=?,source=? WHERE id=? AND user_id=? AND status='available'",(recipient,f'gift_from:{uid}',item_id,uid))
+        if not cur.rowcount: await con.rollback(); raise HTTPException(409,'Предмет уже передан или недоступен')
+        await con.execute('INSERT INTO inventory_gifts(item_id,sender_id,recipient_id,item_name,value_cents,created_at) VALUES(?,?,?,?,?,?)',(item_id,uid,recipient,item[0],int(item[1]),time.time()))
+        await con.execute('INSERT INTO game_actions(user_id,game,amount,detail) VALUES(?,?,0,?)',(uid,'gift_sent',json.dumps({'item_id':item_id,'recipient_id':recipient,'item_name':item[0]},ensure_ascii=False)))
+        await con.execute('INSERT INTO game_actions(user_id,game,amount,detail) VALUES(?,?,0,?)',(recipient,'gift_received',json.dumps({'item_id':item_id,'sender_id':uid,'item_name':item[0]},ensure_ascii=False)))
+        await con.commit()
+    return {'ok':True,'recipient_id':recipient,'item_name':item[0]}
+
+
 @app.get('/api/skin-catalog')
 async def get_skin_catalog(q: str = '', min_price: int = 0, max_price: int = 1000000,
                            offset: int = 0, user=Depends(authorized_user)):
     """Read-only catalogue of externally observed CS2 prices.
 
-    This endpoint does not sell or reserve items: the current LIS-SKINS feed
+    This endpoint does not sell or reserve items: the current Market.CSGO feed
     is a price reference, while actual fulfilment requires a configured seller
     account and a verified trade workflow.
     """
@@ -2546,7 +2554,7 @@ async def get_skin_catalog(q: str = '', min_price: int = 0, max_price: int = 100
         } for r in rows],
         'total': total, 'offset': start, 'limit': limit,
         'has_more': start + len(rows) < total,
-        'price_source': 'LIS-SKINS',
+        'price_source': 'lis_skins_fixed',
         'purchasable_here': False
     }
 
@@ -3119,8 +3127,8 @@ async def presence(user=Depends(authorized_user)):
 
 # =========================================================
 # UPGRADE CATALOG: 1000 REAL CS2 SKINS
-# Prices are fixed JAKONI Moon snapshots in the 10..2000 range.
-# price_cents stores hundredths: 30.00 -> 3000, 2000.00 -> 200000.
+# Prices are fixed JAKONI Moon snapshots in the 10..10000 range.
+# price_cents stores hundredths: 10.00 -> 1000, 10000.00 -> 1000000.
 # =========================================================
 async def _fetch_usd_rub_rate(session):
     """Return a current USD/RUB rate; never silently invent a conversion rate."""
@@ -3143,111 +3151,80 @@ async def _fetch_usd_rub_rate(session):
 async def populate_upgrade_catalog():
     """Build exactly 1000 unique real skins from the public LIS-SKINS export.
 
-    Prices are read once and stored as a fixed snapshot in upgrade_catalog.
-    Only Field-Tested, Well-Worn and Battle-Scarred normal weapon/knife/glove
-    skins are accepted. StatTrak/Souvenir and non-skin items are excluded.
+    The first successful load is stored as a fixed snapshot in upgrade_catalog.
+    Only normal weapon/knife/glove skins with Field-Tested, Well-Worn or
+    Battle-Scarred wear are accepted; StatTrak/Souvenir and non-skin items are excluded.
     """
     try:
-        timeout = aiohttp.ClientTimeout(total=70, connect=10, sock_read=55)
-        headers = {'User-Agent': 'Mozilla/5.0 (compatible; JAKONI-UP/7.0)', 'Accept': 'application/json'}
-        url = 'https://lis-skins.com/market_export_json/csgo.json'
-        async with aiohttp.ClientSession(timeout=timeout, headers=headers) as session:
-            async with session.get(url) as resp:
+        timeout=aiohttp.ClientTimeout(total=70, connect=10, sock_read=55)
+        headers={'User-Agent':'Mozilla/5.0 (compatible; JAKONI-LIS/1.0)','Accept':'application/json'}
+        async with aiohttp.ClientSession(timeout=timeout,headers=headers) as session:
+            async with session.get('https://lis-skins.com/market_export_json/csgo.json') as resp:
                 if resp.status != 200:
                     raise RuntimeError(f'LIS-SKINS export HTTP {resp.status}')
-                payload = await resp.json(content_type=None)
+                payload=await resp.json(content_type=None)
 
-        if isinstance(payload, dict):
-            raw_rows = payload.get('data') or payload.get('items') or payload.get('prices') or payload.get('skins') or []
-            if isinstance(raw_rows, dict):
-                raw_rows = list(raw_rows.values())
-            elif not raw_rows:
-                raw_rows = [v for v in payload.values() if isinstance(v, dict)]
-        elif isinstance(payload, list):
-            raw_rows = payload
-        else:
-            raw_rows = []
-        if not raw_rows:
-            raise RuntimeError('LIS-SKINS вернул пустой или неизвестный формат каталога')
+        if isinstance(payload,dict):
+            raw=payload.get('data') or payload.get('items') or payload.get('prices') or payload.get('skins') or []
+            if isinstance(raw,dict): raw=list(raw.values())
+            elif not raw: raw=[v for v in payload.values() if isinstance(v,dict)]
+        elif isinstance(payload,list):
+            raw=payload
+        else: raw=[]
+        if not raw: raise RuntimeError('LIS-SKINS вернул пустой или неизвестный формат каталога')
 
-        wear_re = re.compile(r'\s+\((Field-Tested|Well-Worn|Battle-Scarred)\)$', re.I)
-        blocked = re.compile(r'^(?:Sticker|Sealed Graffiti|Graffiti|Music Kit|Agent|Patch|Collectible|Case|Container|Key|Tool|Pin|Pass|Coupon|Charm)\s*\|', re.I)
-        candidates = {}
-
-        def price_to_cents(value):
-            if value is None:
-                return 0
-            if isinstance(value, dict):
-                value = value.get('price') or value.get('amount') or value.get('value')
+        wear_re=re.compile(r'\s+\((Field-Tested|Well-Worn|Battle-Scarred)\)$',re.I)
+        blocked=re.compile(r'^(?:Sticker|Sealed Graffiti|Graffiti|Music Kit|Agent|Patch|Collectible|Case|Container|Key|Tool|Pin|Pass|Coupon|Charm)\s*\|',re.I)
+        candidates={}
+        def price_cents(v):
+            if isinstance(v,dict): v=v.get('price') or v.get('amount') or v.get('value')
             try:
-                text = str(value).strip().replace(' ', '').replace(',', '.')
-                # LIS exports can expose prices as decimal units; store them in cents.
-                return int(round(float(text) * 100))
-            except (TypeError, ValueError):
-                return 0
-
-        def row_name(row):
-            return str(row.get('market_hash_name') or row.get('market_hash') or row.get('market_name') or row.get('name') or '').strip()
-
-        def row_image(row):
-            for key in ('image', 'image_url', 'icon_url', 'icon', 'thumbnail', 'image_link'):
-                value = str(row.get(key) or '').strip()
-                if value.startswith(('https://', 'http://')):
-                    return value
+                t=str(v).strip().replace(' ','').replace(',','.')
+                return int(round(float(t)*100))
+            except Exception: return 0
+        def image_of(r):
+            for k in ('image','image_url','icon_url','icon','thumbnail','image_link'):
+                x=str(r.get(k) or '').strip()
+                if x.startswith(('https://','http://')): return x
             return ''
-
-        def row_price(row):
-            for key in ('price', 'min_price', 'lowest_price', 'lowest_ask', 'sell_price', 'amount', 'value'):
-                value = price_to_cents(row.get(key))
-                if value > 0:
-                    return value
-            return 0
-
-        for row in raw_rows:
-            if not isinstance(row, dict):
-                continue
-            name = row_name(row)
-            if not name or ' | ' not in name or blocked.search(name):
-                continue
-            if re.search(r'^(?:StatTrak™?\s+|Souvenir\s+)', name, re.I):
-                continue
-            wear = wear_re.search(name)
-            if not wear:
-                continue
-            price_cents = row_price(row)
-            if not 1000 <= price_cents <= 1000000:
-                continue
-            image = row_image(row)
-            if not image:
-                continue
-            # Fixed price per exact skin name; do not overwrite duplicates.
-            key = normalize_item_name(name)
-            candidates.setdefault(key, (name, name, image, price_cents))
-
-        if len(candidates) < 1000:
+        for r in raw:
+            if not isinstance(r,dict): continue
+            name=str(r.get('market_hash_name') or r.get('market_hash') or r.get('market_name') or r.get('name') or '').strip()
+            if not name or ' | ' not in name or blocked.search(name): continue
+            if re.search(r'^(?:StatTrak™?\s+|Souvenir\s+)',name,re.I): continue
+            if not wear_re.search(name): continue
+            p=0
+            for k in ('price','min_price','lowest_price','lowest_ask','sell_price','amount','value'):
+                p=price_cents(r.get(k))
+                if p: break
+            if not 1000 <= p <= 1000000: continue
+            image=image_of(r)
+            if not image: continue
+            key=normalize_item_name(name)
+            candidates.setdefault(key,(name,name,image,p))
+        if len(candidates)<1000:
             raise RuntimeError(f'LIS-SKINS: найдено только {len(candidates)} уникальных скинов с ценой и изображением; требуется 1000')
-
-        selected = sorted(candidates.values(), key=lambda x: (x[3], x[0].lower()))[:1000]
-        if len(selected) != 1000:
-            raise RuntimeError(f'Не удалось сформировать ровно 1000 уникальных скинов; получено {len(selected)}')
-
-        now = time.time()
-        entries = [(name, display_name, image, price, 'LIS-SKINS fixed price', now)
-                   for name, display_name, image, price in selected]
+        selected=sorted(candidates.values(),key=lambda x:(x[3],x[0].lower()))[:1000]
+        now=time.time()
+        entries=[(name,display,image,p,'LIS-SKINS fixed price',now) for name,display,image,p in selected]
         async with aiosqlite.connect(DB_PATH) as con:
+            # Do not destroy a valid fixed snapshot on transient refresh errors.
+            cur=await con.execute("SELECT COUNT(*) FROM upgrade_catalog WHERE price_text LIKE 'LIS-SKINS%' AND image_url<>''")
+            existing=int((await cur.fetchone())[0] or 0)
+            if existing>=1000:
+                return
             await con.execute('BEGIN IMMEDIATE')
             await con.execute('DELETE FROM upgrade_catalog')
-            await con.executemany(
-                "INSERT INTO upgrade_catalog (market_hash_name,display_name,image_url,price_cents,price_text,fetched_at) VALUES(?,?,?,?,?,?)",
-                entries
-            )
+            await con.executemany("INSERT INTO upgrade_catalog (market_hash_name,display_name,image_url,price_cents,price_text,fetched_at) VALUES(?,?,?,?,?,?)",entries)
             await con.commit()
         _catalog_images.clear()
-        print(f'[JAKONI] LIS-SKINS upgrade catalog fixed: {len(entries)} unique skins.')
+        print(f'[JAKONI] LIS-SKINS fixed upgrade catalog loaded: {len(entries)} unique skins.')
     except asyncio.CancelledError:
         raise
     except Exception as exc:
-        print(f'[JAKONI] LIS-SKINS catalog refresh failed; existing fixed catalogue preserved: {type(exc).__name__}: {exc}')
+        print(f'[JAKONI] LIS-SKINS catalog refresh failed; preserving existing data: {type(exc).__name__}: {exc}')
+
+
 
 
 # =========================================================
@@ -3298,6 +3275,8 @@ async def upgrade_targets(user=Depends(authorized_user)):
     image_map = await load_image_catalog()
     for r in rows:
         image = (r[4] or '').strip()
+        if image:
+            image = '/api/skin-image?name=' + quote(str(r[0]), safe='')
         if not image:
             image = image_map.get(normalize_item_name(r[0]), '')
         # Keep the catalogue endpoint fast: browser fetches CDN images in parallel.
@@ -3351,7 +3330,7 @@ async def upgrade(
     if not target_item:
         raise HTTPException(404, 'Целевой предмет не найден в зафиксированном каталоге')
 
-    # Используем неизменяемый снимок LIS-SKINS из upgrade_catalog.
+    # Используем неизменяемый снимок Steam из upgrade_catalog.
     target_display_name = target_item[0]
     target_value = int(target_item[1])
     image = target_item[2] or await get_catalog_image(target)
@@ -3359,10 +3338,10 @@ async def upgrade(
         image = await cache_skin_image(image, target_display_name)
     price_source = 'fixed_catalog'
 
-    if target_value < 1000 or target_value > 1000000:
+    if target_value < 3000 or target_value > 200000:
         raise HTTPException(
             400,
-            'Для апгрейда доступны цели стоимостью от 10 до 10000 JAKONI Moon'
+            'Для апгрейда доступны цели стоимостью от 30 до 2000 JAKONI Moon'
         )
 
     async with aiosqlite.connect(DB_PATH) as con:
@@ -3751,24 +3730,18 @@ async def withdraw(
 
         await con.execute('BEGIN IMMEDIATE')
 
-        now_ts = time.time()
-        window_start = now_ts - WITHDRAW_COOLDOWN_SECONDS
         cur = await con.execute(
-            "SELECT COUNT(*) FROM economy_events WHERE user_id=? AND event_type='withdraw_request' AND created_at>=?",
-            (uid, window_start)
+            'SELECT last_requested_at FROM withdraw_limits WHERE user_id=?',
+            (uid,)
         )
-        withdraw_count_24h = int((await cur.fetchone())[0] or 0)
-        if withdraw_count_24h >= WITHDRAW_MAX_ITEMS_PER_24H:
-            cur = await con.execute(
-                "SELECT MIN(created_at) FROM economy_events WHERE user_id=? AND event_type='withdraw_request' AND created_at>=?",
-                (uid, window_start)
-            )
-            oldest = float((await cur.fetchone())[0] or now_ts)
-            remaining = max(0, int((oldest + WITHDRAW_COOLDOWN_SECONDS) - now_ts))
+        cooldown_row = await cur.fetchone()
+        now_ts = time.time()
+        if cooldown_row and now_ts - float(cooldown_row[0]) < WITHDRAW_COOLDOWN_SECONDS:
+            remaining = int(WITHDRAW_COOLDOWN_SECONDS - (now_ts - float(cooldown_row[0])))
             await con.rollback()
             hours, rem = divmod(remaining, 3600)
             minutes = rem // 60
-            raise HTTPException(429, f'Можно вывести максимум 2 предмета за 24 часа. Следующий вывод будет доступен через {hours} ч. {minutes} мин.')
+            raise HTTPException(429, f'Вывод доступен один раз в 24 часа. Повтори через {hours} ч. {minutes} мин.')
 
         cur = await con.execute(
             '''
@@ -3815,7 +3788,7 @@ async def withdraw(
             await con.rollback()
             raise HTTPException(
                 400,
-                'Минимальная стоимость предмета для вывода — 10 🌑.'
+                'Минимальная стоимость предмета для вывода — 85 🌑.'
             )
 
         await con.execute(
@@ -3892,7 +3865,7 @@ def require_admin(user):
 
 @app.get('/api/admin/marketcsgo/status')
 async def admin_marketcsgo_status(user=Depends(authorized_user)):
-    """Безопасная проверка API LIS-SKINS. Ключ никогда не возвращается клиенту."""
+    """Безопасная проверка API Market.CSGO. Ключ никогда не возвращается клиенту."""
     require_admin(user)
     if not MARKETCSGO_API_KEY:
         return {'configured': False, 'connected': False,
@@ -3906,23 +3879,23 @@ async def admin_marketcsgo_status(user=Depends(authorized_user)):
             ) as response:
                 if response.status != 200:
                     return {'configured': True, 'connected': False,
-                            'message': f'LIS-SKINS вернул HTTP {response.status}.'}
+                            'message': f'Market.CSGO вернул HTTP {response.status}.'}
                 data = await response.json(content_type=None)
         if not isinstance(data, dict) or data.get('success') is not True:
             return {'configured': True, 'connected': False,
-                    'message': 'LIS-SKINS отклонил запрос. Проверьте, включён ли API и верен ли ключ.'}
+                    'message': 'Market.CSGO отклонил запрос. Проверьте, включён ли API и верен ли ключ.'}
         return {
             'configured': True, 'connected': True,
             'currency': str(data.get('currency') or 'неизвестно'),
             'money': data.get('money'),
             'money_settlement': data.get('money_settlement', 0),
-            'message': 'Подключение к LIS-SKINS успешно.'
+            'message': 'Подключение к Market.CSGO успешно.'
         }
     except asyncio.TimeoutError:
         return {'configured': True, 'connected': False,
-                'message': 'LIS-SKINS не ответил за 12 секунд. Попробуйте позже.'}
+                'message': 'Market.CSGO не ответил за 12 секунд. Попробуйте позже.'}
     except Exception as exc:
-        print(f'[LIS-SKINS] API status check failed: {type(exc).__name__}')
+        print(f'[Market.CSGO] API status check failed: {type(exc).__name__}')
         return {'configured': True, 'connected': False,
                 'message': 'Не удалось выполнить проверку API. Подробности доступны в логах сервера без раскрытия ключа.'}
 
@@ -4082,6 +4055,9 @@ async def ensure_task_schema(con):
     if 'claimed_at' not in claim_cols:
         await con.execute("ALTER TABLE task_claims ADD COLUMN claimed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP")
     await con.execute('''CREATE TABLE IF NOT EXISTS referral_milestone_claims (
+        user_id INTEGER PRIMARY KEY, claimed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )''')
+    await con.execute('''CREATE TABLE IF NOT EXISTS referral_50_milestone_claims (
         user_id INTEGER PRIMARY KEY, claimed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     )''')
     await con.commit()
@@ -4320,6 +4296,40 @@ async def claim_referral_milestone(user=Depends(authorized_user)):
         await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)', (uid,reward,'Награда за 10 приглашённых друзей'))
         await con.commit()
     return {'ok': True, 'reward_cents': reward, 'claimed': True}
+
+
+@app.get('/api/tasks/referrals-50')
+async def referral_50_milestone_status(user=Depends(authorized_user)):
+    uid=int(user['id'])
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_task_schema(con)
+        cur=await con.execute('SELECT COUNT(*) FROM users WHERE referrer_id=?',(uid,))
+        count=int((await cur.fetchone())[0] or 0)
+        cur=await con.execute('SELECT 1 FROM referral_50_milestone_claims WHERE user_id=?',(uid,))
+        claimed=bool(await cur.fetchone())
+    return {'referrals':count,'required':50,'reward_cents':70000,'claimed':claimed,'eligible':count>=50}
+
+
+@app.post('/api/tasks/referrals-50/claim')
+async def claim_referral_50_milestone(user=Depends(authorized_user)):
+    uid=int(user['id']); reward=70000
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_task_schema(con)
+        await con.execute('BEGIN IMMEDIATE')
+        cur=await con.execute('SELECT COUNT(*) FROM users WHERE referrer_id=?',(uid,))
+        count=int((await cur.fetchone())[0] or 0)
+        if count<50:
+            await con.rollback(); raise HTTPException(400,f'Нужно пригласить ещё {50-count} друзей')
+        cur=await con.execute('SELECT 1 FROM referral_50_milestone_claims WHERE user_id=?',(uid,))
+        if await cur.fetchone():
+            await con.rollback(); raise HTTPException(409,'Награда за 50 приглашённых уже получена')
+        cur=await con.execute('UPDATE users SET balance_cents=balance_cents+?, total_earned_cents=total_earned_cents+? WHERE user_id=?',(reward,reward,uid))
+        if cur.rowcount!=1:
+            await con.rollback(); raise HTTPException(404,'Пользователь не найден')
+        await con.execute('INSERT INTO referral_50_milestone_claims(user_id) VALUES(?)',(uid,))
+        await con.execute('INSERT INTO ledger(user_id,amount_cents,reason) VALUES(?,?,?)',(uid,reward,'Награда за 50 приглашённых друзей'))
+        await con.commit()
+    return {'ok':True,'reward_cents':reward,'claimed':True}
 
 
 @app.get('/api/tasks/daily-username')
