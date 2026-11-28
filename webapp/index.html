@@ -1734,6 +1734,12 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opa
 <section class="page" id="page-admin">
   <div class="upgrade-banner"><h2>🛠 АДМИН-ПАНЕЛЬ</h2><p>Управление заданиями, гонкой и всеми инструментами проекта.</p></div>
   <div id="adminTasksPanel" class="panel" style="display:none;padding:14px;margin-top:18px">
+    <div class="panel" style="padding:12px;margin-bottom:16px;border:1px solid var(--border)">
+      <h3 style="margin:0 0 8px">🔌 MARKET.CSGO · ПОДКЛЮЧЕНИЕ</h3>
+      <p class="muted" style="font-size:11px;margin:0 0 10px">Проверка API-ключа и баланса торгового аккаунта. Секретный ключ не отображается.</p>
+      <div id="marketCsgoStatus" class="muted" style="font-size:12px;margin-bottom:10px">Статус ещё не проверен.</div>
+      <button class="primary-btn" style="width:100%" onclick="loadMarketCSGOStatus()">ПРОВЕРИТЬ ПОДКЛЮЧЕНИЕ</button>
+    </div>
     <h3 style="margin:0 0 12px">🛠 АДМИН-ПАНЕЛЬ · ЗАДАНИЯ</h3>
     <input class="trade-input" id="adminTaskTitle" placeholder="Название задания">
     <input class="trade-input" id="adminTaskDescription" placeholder="Описание / условие">
@@ -2452,7 +2458,7 @@ function showPage(name) {
     if (name === 'friends') { loadReferrals(); }
 
     if (name === 'contracts') loadContracts();
-    if (name === 'admin' && profile?.is_admin) { loadTasks(); loadAdminWithdrawals(); loadRace(); }
+    if (name === 'admin' && profile?.is_admin) { loadTasks(); loadAdminWithdrawals(); loadRace(); loadMarketCSGOStatus(); }
     if (name === 'race') loadRace();
     if (name === 'arena') { loadBattleCases(); setArenaTab(arenaTab); }
 
@@ -3572,6 +3578,24 @@ async function loadAdminTopupPromos(){
 }
 async function toggleTopupPromo(id,active){try{await api('/api/admin/topup-promocodes/'+id,'PATCH',{active:!active});await loadAdminTopupPromos();notify('Статус промокода изменён');}catch(e){notify(e.message);}}
 async function loadAdminStarPromos(){const el=document.getElementById('adminStarPromoList');if(!el||!profile?.is_admin)return;try{const d=await api('/api/admin/star-promocodes');el.innerHTML=d.promocodes.map(p=>`<div class="admin-task-row"><b>${escapeHtml(p.code)}</b><small>${money(p.reward_cents)} 🌑 · ${p.uses}/${p.max_uses}</small></div>`).join('')||'Промокодов пока нет';}catch(e){el.textContent=e.message;}}
+async function loadMarketCSGOStatus(){
+  const el=document.getElementById('marketCsgoStatus');
+  if(!el||!profile?.is_admin)return;
+  el.textContent='Проверяем соединение с Market.CSGO...';
+  try{
+    const d=await api('/api/admin/marketcsgo/status');
+    if(!d.configured){
+      el.textContent='⚠️ API-ключ не настроен. Добавь MARKETCSGO_API_KEY в Railway → Variables, затем перезапусти приложение.';
+      return;
+    }
+    if(!d.connected){
+      el.textContent='❌ '+(d.message||'Нет соединения');
+      return;
+    }
+    el.textContent='✅ API подключён · Баланс: '+Number(d.available_balance||0).toLocaleString('ru-RU',{maximumFractionDigits:3})+' '+(d.currency||'')+' · Заморожено: '+Number(d.frozen_balance||0).toLocaleString('ru-RU',{maximumFractionDigits:3})+' '+(d.currency||'')+'. Торговые операции пока отключены.';
+  }catch(e){el.textContent='❌ '+(e.message||'Ошибка проверки API');}
+}
+
 async function loadAdminWithdrawals(){const el=document.getElementById('adminWithdrawList');if(!el||!profile?.is_admin)return;try{const d=await api('/api/admin/withdrawals');el.innerHTML=d.items.map(x=>`<div class="admin-task-row"><div><b>${escapeHtml(x.name)}</b><small>${escapeHtml(x.user_name)} · ID ${x.user_id} · ${money(x.value_cents)} 🌑<br><a href="${escapeHtml(x.trade_url)}" target="_blank">Steam Trade URL</a></small></div><div class="admin-task-actions"><button onclick="reviewWithdrawal(${x.id},'approve')">ОДОБРИТЬ</button><button onclick="reviewWithdrawal(${x.id},'reject')">ОТКЛОНИТЬ</button></div></div>`).join('')||'Новых заявок нет';}catch(e){el.textContent=e.message;}}
 async function reviewWithdrawal(id,action){if(!confirm(action==='approve'?'Подтвердить заявку? Предмет нужно будет отправить вручную в Steam.':'Отклонить заявку и вернуть предмет в инвентарь?'))return;try{await api('/api/admin/withdrawals/'+id,'POST',{action});notify('Заявка обработана');await loadAdminWithdrawals();await loadInventory();}catch(e){notify(e.message);}}
 
