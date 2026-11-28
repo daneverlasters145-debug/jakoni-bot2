@@ -465,7 +465,9 @@ async def load_image_catalog(force=False):
 
         images = {}
         timeout = aiohttp.ClientTimeout(total=40, connect=10, sock_read=25)
-        urls = (STEAM_CATALOG_URL, STEAM_CATALOG_GROUPED_URL, STEAM_CATALOG_FALLBACK_URL)
+        # Only dedicated CS2 skin feeds are loaded. all.json is a broad all-items dump
+        # (stickers, agents, cases and other assets) and is intentionally excluded.
+        urls = (STEAM_CATALOG_URL, STEAM_CATALOG_GROUPED_URL)
 
         try:
             async with aiohttp.ClientSession(
@@ -3213,9 +3215,9 @@ async def presence(user=Depends(authorized_user)):
 
 
 # =========================================================
-# UPGRADE CATALOG: up to 500 REAL CS2 SKINS
-# Prices are fixed JAKONI Moon snapshots in the 10..2000 range.
-# price_cents stores hundredths: 30.00 -> 3000, 10000.00 -> 1000000.
+# UPGRADE CATALOG: exactly 1,000 unique REAL CS2 skins
+# Prices are fixed JAKONI Moon snapshots in the 5..10,000 range.
+# price_cents stores hundredths: 5.00 -> 500, 10,000.00 -> 1,000,000.
 # =========================================================
 async def _fetch_usd_rub_rate(session):
     """Return a current USD/RUB rate; never silently invent a conversion rate."""
@@ -3279,21 +3281,26 @@ async def populate_upgrade_catalog():
             base=re.sub(wear_re,'',item[0],flags=re.I)
             base=re.sub(r'^(?:StatTrak™?\s+|Souvenir\s+)','',base,flags=re.I)
             unique.setdefault(normalize_item_name(base),item)
-        upgrade_unique={k:v for k,v in unique.items() if 3000<=v[3]<=1000000}
+        upgrade_unique={k:v for k,v in unique.items() if 500<=v[3]<=1000000}
         if len(upgrade_unique)<1000:
-            raise RuntimeError(f'В Market.CSGO найдено только {len(upgrade_unique)} уникальных скинов для апгрейдов от 30 до 10000🌑 (нужно 1000). Существующий каталог сохранён.')
+            raise RuntimeError(f'В Market.CSGO найдено только {len(upgrade_unique)} уникальных скинов стоимостью 5–10000 ₽ (нужно 1000). Существующий каталог сохранён.')
+        # Reserve up to 40 low-priced unique skins for the free-case pools.
+        cheap=sorted((x for x in upgrade_unique.values() if 500<=x[3]<3000),key=lambda x:x[3])[:40]
+        cheap_keys={normalize_item_name(re.sub(r'^(?:StatTrak™?\s+|Souvenir\s+)', '', re.sub(wear_re,'',x[0],flags=re.I), flags=re.I)) for x in cheap}
+        regular={k:v for k,v in upgrade_unique.items() if k not in cheap_keys and v[3]>=3000}
         by_weapon={}
-        for item in sorted(upgrade_unique.values(),key=lambda x:x[3]): by_weapon.setdefault(item[4],[]).append(item)
+        for item in sorted(regular.values(),key=lambda x:x[3]): by_weapon.setdefault(item[4],[]).append(item)
         selected=[]; weapon_names=sorted(by_weapon)
-        while len(selected)<1000:
+        target_regular=1000-len(cheap)
+        while len(selected)<target_regular:
             progressed=False
             for weapon in weapon_names:
                 if by_weapon[weapon]:
                     selected.append(by_weapon[weapon].pop(0)); progressed=True
-                    if len(selected)==1000: break
+                    if len(selected)==target_regular: break
             if not progressed: break
-        # Keep a small additional 5–30🌑 pool so both free cases can use real low-priced skins.
-        cheap=sorted((x for x in unique.values() if 500<=x[3]<3000),key=lambda x:x[3])[:40]
+        if len(selected)+len(cheap)<1000:
+            raise RuntimeError(f'Не удалось собрать 1000 уникальных скинов (собрано {len(selected)+len(cheap)}); старый каталог сохранён.')
         now=time.time()
         all_selected=selected+cheap
         entries=[(name,display,image,price,f'{price/100:.2f} ₽ · Market.CSGO avg_price',now)
@@ -3420,15 +3427,15 @@ async def upgrade_targets(user=Depends(authorized_user)):
         cur = await con.execute('''
             SELECT market_hash_name, display_name, price_cents, price_text, image_url
             FROM upgrade_catalog
-            WHERE price_cents >= 3000 AND price_cents <= 1000000 AND market_hash_name NOT LIKE 'DOTA2::%'
+            WHERE price_cents >= 500 AND price_cents <= 1000000 AND market_hash_name NOT LIKE 'DOTA2::%'
             ORDER BY price_cents ASC, display_name COLLATE NOCASE ASC
         ''')
         rows = await cur.fetchall()
         cur = await con.execute('''
-            SELECT COUNT(CASE WHEN price_cents BETWEEN 3000 AND 1000000 AND market_hash_name NOT LIKE 'DOTA2::%' THEN 1 END),
+            SELECT COUNT(CASE WHEN price_cents BETWEEN 500 AND 1000000 AND market_hash_name NOT LIKE 'DOTA2::%' THEN 1 END),
                    SUM(CASE WHEN market_hash_name LIKE 'DOTA2::%' THEN 1 ELSE 0 END),
-                   MIN(CASE WHEN price_cents BETWEEN 3000 AND 1000000 AND market_hash_name NOT LIKE 'DOTA2::%' THEN price_cents END),
-                   MAX(CASE WHEN price_cents BETWEEN 3000 AND 1000000 AND market_hash_name NOT LIKE 'DOTA2::%' THEN price_cents END),
+                   MIN(CASE WHEN price_cents BETWEEN 500 AND 1000000 AND market_hash_name NOT LIKE 'DOTA2::%' THEN price_cents END),
+                   MAX(CASE WHEN price_cents BETWEEN 500 AND 1000000 AND market_hash_name NOT LIKE 'DOTA2::%' THEN price_cents END),
                    MAX(fetched_at)
             FROM upgrade_catalog
         ''')
@@ -3440,7 +3447,7 @@ async def upgrade_targets(user=Depends(authorized_user)):
         last_catalog_refresh = float(stats[4] or 0)
     global _upgrade_population_task, _upgrade_image_retry_at
     has_missing_images = any(not (r[4] or '').strip() for r in rows)
-    invalid_catalog = (dota_count > 0 or (count > 0 and (min_price < 3000 or max_price > 1000000)))
+    invalid_catalog = (dota_count > 0 or (count > 0 and (min_price < 500 or max_price > 1000000)))
     catalog_stale = bool(last_catalog_refresh and time.time() - last_catalog_refresh >= 6 * 60 * 60)
     # Empty/partial catalogues are visible immediately. Refresh at most every
     # 30 minutes when incomplete, every 6 hours when complete and stale.
@@ -3519,10 +3526,10 @@ async def upgrade(
         image = await cache_skin_image(image, target_display_name)
     price_source = 'fixed_catalog'
 
-    if target_value < 3000 or target_value > 1000000:
+    if target_value < 500 or target_value > 1000000:
         raise HTTPException(
             400,
-            'Для апгрейда доступны цели стоимостью от 30 до 10 000 🌑'
+            'Для апгрейда доступны цели стоимостью от 5 до 10 000 ₽'
         )
 
     async with aiosqlite.connect(DB_PATH) as con:
