@@ -1360,7 +1360,7 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
 
 
 /* JAKONI ARENA additions */
-.arena-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}.arena-tab{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:12px;padding:11px 5px;font-weight:900;font-size:10px}.arena-tab.active{background:linear-gradient(135deg,#168ed0,#2457a5);border-color:#48b9ef}.arena-card{padding:14px;margin:10px 0;border:1px solid var(--border);border-radius:16px;background:linear-gradient(145deg,var(--panel),var(--panel2));box-shadow:0 8px 22px #0003}.arena-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.arena-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.arena-input{width:100%;padding:11px;border:1px solid var(--border);border-radius:11px;background:var(--panel2);color:var(--text);margin:5px 0 10px}.arena-muted{font-size:10px;color:var(--muted);line-height:1.5}.arena-stat{padding:10px;border-radius:12px;background:#ffffff08;text-align:center}.arena-stat b{display:block;font-size:18px}.arena-player{display:inline-flex;padding:6px 9px;border-radius:9px;background:#ffffff0b;margin:3px;font-size:10px}.arena-result{border:1px solid rgba(72,185,239,.35);background:rgba(30,120,190,.1);padding:12px;border-radius:12px;margin-top:10px}.inventory-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}.inventory-filter{padding:10px 4px;border:1px solid var(--border);border-radius:10px;background:var(--panel);color:var(--text);font-size:10px;font-weight:800}.inventory-filter.active{border-color:var(--blue);background:#258bd322}
+.arena-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}.arena-tab{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:12px;padding:11px 5px;font-weight:900;font-size:10px}.arena-tab.active{background:linear-gradient(135deg,#168ed0,#2457a5);border-color:#48b9ef}.arena-card{padding:14px;margin:10px 0;border:1px solid var(--border);border-radius:16px;background:linear-gradient(145deg,var(--panel),var(--panel2));box-shadow:0 8px 22px #0003}.arena-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.arena-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.arena-input{width:100%;padding:11px;border:1px solid var(--border);border-radius:11px;background:var(--panel2);color:var(--text);margin:5px 0 10px}.arena-muted{font-size:10px;color:var(--muted);line-height:1.5}.arena-stat{padding:10px;border-radius:12px;background:#ffffff08;text-align:center}.arena-stat b{display:block;font-size:18px}.arena-player{display:inline-flex;padding:6px 9px;border-radius:9px;background:#ffffff0b;margin:3px;font-size:10px}.arena-result{border:1px solid rgba(72,185,239,.35);background:rgba(30,120,190,.1);padding:12px;border-radius:12px;margin-top:10px}.inventory-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:10px 0}.inventory-filter{padding:10px 4px;border:1px solid var(--border);border-radius:10px;background:var(--panel);color:var(--text);font-size:10px;font-weight:800}.inventory-filter.active{border-color:var(--blue);background:#258bd322}
 
 
 /* =====================================================
@@ -1449,7 +1449,7 @@ button:active{transform:scale(.97)}
 .friends-how h3{margin:0 0 12px;font-size:13px}
 .friends-step{display:flex;align-items:center;gap:10px;margin:10px 0;color:#d9d4e4;font-size:12px}
 .friends-step b{width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:#7c3ca2;color:white;flex:none}
-#page-inventory .inventory-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:6px;background:#171421;border-radius:15px}
+#page-inventory .inventory-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;padding:6px;background:#171421;border-radius:15px}
 #page-inventory .inventory-filter{padding:10px 4px;font-size:10px}
 #page-inventory .inventory-filter.active{background:linear-gradient(110deg,#ff4b83,#a53a9b)!important;color:#fff}
 #page-inventory #inventoryList{margin-top:12px}
@@ -1913,7 +1913,7 @@ body { overflow-y: auto !important; }
     <div id="adminRacePanel" class="panel" style="display:none;padding:14px;margin-top:16px">
     <h3 style="margin:0 0 8px">🛠 УПРАВЛЕНИЕ РЕФЕРАЛЬНОЙ ГОНКОЙ</h3>
     <div class="race-admin-timer"><b id="raceAdminTimerStatus">Гонка не запущена</b><div><button class="primary-btn" onclick="adminStartRaceTimer()">ЗАПУСТИТЬ НА 7 ДНЕЙ</button><button class="secondary-btn" onclick="adminStopRaceTimer()">ОСТАНОВИТЬ</button></div></div>
-    <h3 style="margin:16px 0 8px">🎁 ПРИЗЫ ТОП-10</h3><p class="muted">Для каждого места выбери монеты или скин из отдельного каталога из 50 предметов.</p>
+    <h3 style="margin:16px 0 8px">🎁 ПРИЗЫ ТОП-10</h3><p class="muted">Для каждого места выбери монеты или реальный скин из каталога Market.CSGO с ценой 100–10 000 🌑.</p>
     <div id="racePrizeInputs"></div>
     <button class="primary-btn" onclick="adminSavePrizes()">СОХРАНИТЬ ПРИЗЫ</button>
   </div>
@@ -1986,10 +1986,8 @@ body { overflow-y: auto !important; }
     <div class="inventory-tabs">
       <button class="inventory-filter active" data-inv-tab="skins" onclick="setInventoryTab('skins')">🎒 МОИ СКИНЫ</button>
       <button class="inventory-filter" data-inv-tab="market" onclick="setInventoryTab('market')">🛒 МАРКЕТ ИГРОКОВ</button>
-      <button class="inventory-filter" data-inv-tab="catalog" onclick="setInventoryTab('catalog')">📊 ЦЕНЫ CS2</button>
-      <button class="inventory-filter" data-inv-tab="gifts" onclick="setInventoryTab('gifts')">🎁 ПОДАРКИ</button>
     </div>
-    <input class="trade-input" id="inventorySearch" placeholder="🔎 Поиск предмета..." oninput="inventoryTab==='market'?loadMarketplace():inventoryTab==='catalog'?loadSkinCatalog():renderInventory()">
+    <input class="trade-input" id="inventorySearch" placeholder="🔎 Поиск предмета..." oninput="inventoryTab==='market'?loadMarketplace():renderInventory()">
     <div id="inventoryList">
         <div class="empty">Загрузка инвентаря...</div>
     </div>
@@ -2021,7 +2019,7 @@ body { overflow-y: auto !important; }
         </button>
 
         <p style="font-size:9px;color:var(--muted);line-height:1.5">
-            Минимальный вывод от 85 🌑. Один вывод на пользователя каждые 24 часа.
+            Минимальный вывод от 10 🌑. До 2 предметов за каждые 24 часа.
         </p>
     </div>
 
@@ -2076,7 +2074,7 @@ body { overflow-y: auto !important; }
 </nav>
 
 
-<div class="modal race-skin-overlay" id="raceSkinModal" onclick="if(event.target===this)closeRaceSkinPicker()"><div class="modal-box race-skin-modal"><div class="race-skin-modal-head"><div><h2>🎁 ВЫБОР ПРИЗА</h2><p>50 скинов · без цен</p></div><button class="race-skin-close" onclick="closeRaceSkinPicker()">✕</button></div><div id="raceSkinCatalog" class="race-skin-grid"><div class="empty">Загружаем каталог...</div></div></div></div>
+<div class="modal race-skin-overlay" id="raceSkinModal" onclick="if(event.target===this)closeRaceSkinPicker()"><div class="modal-box race-skin-modal"><div class="race-skin-modal-head"><div><h2>🎁 ВЫБОР ПРИЗА</h2><p>Реальные скины Market.CSGO · 100–10 000 🌑</p></div><button class="race-skin-close" onclick="closeRaceSkinPicker()">✕</button></div><input class="trade-input" id="raceSkinSearch" placeholder="Поиск скина на английском..." oninput="searchRaceSkins()"><div id="raceSkinCatalog" class="race-skin-grid"><div class="empty">Загружаем каталог...</div></div><button id="raceSkinMore" class="secondary-btn" style="width:100%;margin-top:10px;display:none" onclick="loadMoreRaceSkins()">ПОКАЗАТЬ ЕЩЁ</button></div></div>
 
 <!-- RESULT MODAL -->
 
@@ -3005,27 +3003,7 @@ async function loadInventory() {
 
 
 let inventoryTab='skins';
-let skinCatalogOffset=0;
-function setInventoryTab(tab){inventoryTab=tab;document.querySelectorAll('.inventory-filter').forEach(x=>x.classList.toggle('active',x.dataset.invTab===tab));if(tab==='gifts')loadInventoryGifts();else if(tab==='market')loadMarketplace();else if(tab==='catalog'){skinCatalogOffset=0;loadSkinCatalog();}else renderInventory();}
-async function loadSkinCatalog(append=false){
-  const el=document.getElementById('inventoryList');if(!el)return;
-  const q=String(document.getElementById('inventorySearch')?.value||'').trim();
-  if(!append){skinCatalogOffset=0;el.innerHTML='<div class="empty">Загружаем цены CS2...</div>';}
-  try{
-    const d=await api('/api/skin-catalog?q='+encodeURIComponent(q)+'&offset='+skinCatalogOffset);
-    const rows=d.items||[];
-    const cards=rows.map(x=>`<div class="inventory-card">${imageHtml(x.image,x.display_name||x.name)}<div class="inventory-details"><b>${escapeHtml(x.display_name||x.name)}</b><small>Ориентир рынка: ${money(x.price_cents)} ₽</small><div class="muted" style="font-size:10px">Источник: Market.CSGO · ${x.updated_at?new Date(x.updated_at*1000).toLocaleString('ru-RU'): 'дата неизвестна'}</div></div></div>`).join('');
-    const intro='<div class="panel" style="padding:12px;margin:8px 0"><b>📊 Рыночные цены CS2</b><div class="muted" style="font-size:12px;margin-top:5px">Цены используются как справочная оценка. Это не предложения о покупке и не гарантия цены вывода.</div></div>';
-    if(!append)el.innerHTML=intro+(cards||'<div class="panel empty">Предметы не найдены. Попробуй изменить запрос.</div>');else el.insertAdjacentHTML('beforeend',cards);
-    skinCatalogOffset+=rows.length;
-    const old=document.getElementById('skinCatalogMore');if(old)old.remove();
-    if(d.has_more)el.insertAdjacentHTML('beforeend','<button id="skinCatalogMore" class="secondary-btn" style="width:100%;margin:12px 0" onclick="loadSkinCatalog(true)">ПОКАЗАТЬ ЕЩЁ</button>');
-    if(!d.total&&!q)el.insertAdjacentHTML('beforeend','<div class="muted" style="text-align:center">Каталог обновляется в фоновом режиме.</div>');
-  }catch(e){el.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`;}
-}
-
-async function giftItem(id){const username=prompt('Введи Telegram username получателя (без @):');if(!username)return;try{const r=await api(`/api/inventory/${id}/gift`,'POST',{username});notify(`Подарок отправлен: ${r.item_name}`);await Promise.all([loadInventory(),loadMe()]);}catch(e){notify(e.message)}}
-async function loadInventoryGifts(){const el=document.getElementById('inventoryList');if(!el)return;try{const d=await api('/api/gifts');const rows=d.gifts||[];el.innerHTML=rows.length?rows.map(x=>`<div class="inventory-card"><div class="inventory-details"><b>${escapeHtml(x.item_name)}</b><small>${money(x.value_cents)} 🌑</small><div class="muted" style="font-size:10px">${x.direction==='sent'?`Отправлен игроку ${escapeHtml(x.recipient_name)}`:`Получен от ${escapeHtml(x.sender_name)}`}</div></div></div>`).join(''):'<div class="panel empty">Подарков пока нет. Отправляй скины друзьям по Telegram username.</div>';}catch(e){el.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`}}
+function setInventoryTab(tab){inventoryTab=tab;document.querySelectorAll('.inventory-filter').forEach(x=>x.classList.toggle('active',x.dataset.invTab===tab));if(tab==='market')loadMarketplace();else renderInventory();}
 async function listSkinOnMarket(id){const raw=prompt('Цена лота в 🌑 (например 25.50):');if(raw===null)return;const price=Math.round(Number(String(raw).replace(',','.'))*100);if(!Number.isSafeInteger(price)||price<100){notify('Укажи цену не меньше 1 🌑');return;}try{const r=await api('/api/market/list','POST',{item_id:id,price_cents:price});notify(`Лот выставлен: ${r.item_name}`);await loadInventory();}catch(e){notify(e.message)}}
 async function loadMarketplace(){const el=document.getElementById('inventoryList');if(!el)return;const q=String(document.getElementById('inventorySearch')?.value||'').trim();try{const d=await api('/api/market?q='+encodeURIComponent(q));const rows=d.listings||[];el.innerHTML=rows.length?rows.map(x=>`<div class="inventory-card">${imageHtml(x.image,x.name)}<div class="inventory-details"><b>${escapeHtml(x.name)}</b><small>Цена: ${money(x.price_cents)} 🌑</small><div class="muted" style="font-size:10px">${x.own?'ТВОЙ ЛОТ':`Продавец: ${escapeHtml(x.seller_name)}`}</div></div><div class="inventory-actions">${x.own?`<button onclick="cancelMarketListing(${x.id})">СНЯТЬ ЛОТ</button>`:`<button onclick="buyMarketListing(${x.id})">КУПИТЬ</button>`}</div></div>`).join(''):'<div class="panel empty">На маркете пока нет подходящих лотов.</div>';}catch(e){el.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`}}
 async function buyMarketListing(id){if(!confirm('Купить этот предмет по указанной цене?'))return;try{const r=await api(`/api/market/${id}/buy`,'POST',{});notify(`Куплено: ${r.item_name}`);await Promise.all([loadMarketplace(),loadMe(),loadInventory()]);}catch(e){notify(e.message)}}
@@ -3036,9 +3014,7 @@ function renderInventory() {
     const el = document.getElementById('inventoryList');
 
     const stats = window.inventoryStats || {opened_cases:0,upgrades:0,activated_promocodes:0};
-    if(inventoryTab==='gifts'){loadInventoryGifts();return;}
     if(inventoryTab==='market'){loadMarketplace();return;}
-    if(inventoryTab==='catalog'){loadSkinCatalog();return;}
     const q=String(document.getElementById('inventorySearch')?.value||'').trim().toLowerCase();
     const visible=inventory.filter(x=>String(x.name||'').toLowerCase().includes(q));
     if (!inventory.length) {
@@ -3073,11 +3049,10 @@ function renderInventory() {
                     ${x.status === 'available' ? `
                         <button onclick="sellItem(${x.id})">ПРОДАТЬ</button>
                         <button onclick="exchangeItem(${x.id})">ОБМЕНЯТЬ</button>
-                        <button onclick="giftItem(${x.id})">🎁 ПОДАРИТЬ</button>
                         <button onclick="listSkinOnMarket(${x.id})">🛒 НА МАРКЕТ</button>
-                        ${Number(x.value_cents||0) >= 8500
+                        ${Number(x.value_cents||0) >= 1000
                             ? `<button onclick="withdraw(${x.id})">ВЫВЕСТИ</button>`
-                            : `<button disabled title="Минимальная стоимость — 85 🌑">МИНИМУМ 85 🌑</button>`}
+                            : `<button disabled title="Минимальная стоимость — 10 🌑">МИНИМУМ 10 🌑</button>`}
                     ` : ''}
 
                 </div>
@@ -3231,7 +3206,7 @@ async function loadTargets() {
 
         targets = data.targets || [];
         const countEl = document.getElementById('upgradeCatalogCount');
-        if (countEl) countEl.textContent = `${Number(data.catalog_count ?? targets.length)}/${Number(data.catalog_goal || 500)}`;
+        if (countEl) countEl.textContent = `${Number(data.catalog_count ?? targets.length)}/${Number(data.catalog_goal || 1000)}`;
         renderTargets();
         if (data.catalog_loading) setTimeout(() => loadTargets(), 60000);
 
@@ -3850,20 +3825,29 @@ function renderRacePrizeInputs(prizes=[]){
  el.innerHTML=Array.from({length:10},(_,i)=>{const place=i+1,row=byPlace.get(place)||{},kind=row.prize_type||'coins';return `<div class="race-prize-edit"><b>${place} место</b><select class="trade-input" id="racePrizeType${place}" onchange="toggleRacePrizeType(${place})"><option value="coins" ${kind==='coins'?'selected':''}>Монеты</option><option value="skin" ${kind==='skin'?'selected':''}>Скин</option></select><input class="trade-input" id="racePrize${place}" type="number" min="0" step="0.01" value="${(Number(row.reward_cents||0)/100).toFixed(2)}" placeholder="Монеты" style="${kind==='skin'?'display:none':''}"><div class="race-skin-select" id="raceSkinWrap${place}" style="grid-column:2/4;${kind==='skin'?'':'display:none'}"><input class="trade-input" id="raceSkin${place}" value="${escapeHtml(row.skin_name||'')}" placeholder="Скин не выбран" readonly><button class="secondary-btn" onclick="openRaceSkinPicker(${place})">ВЫБРАТЬ ПРИЗ: СКИН</button>${row.skin_name?`<div class="race-prize-preview"><img src="${escapeHtml(row.skin_image_url||'')}"><span>${escapeHtml(row.skin_name)}</span></div>`:''}</div></div>`;}).join('');
 }
 function toggleRacePrizeType(place){const kind=document.getElementById('racePrizeType'+place)?.value;const moneyInput=document.getElementById('racePrize'+place),wrap=document.getElementById('raceSkinWrap'+place);if(moneyInput)moneyInput.style.display=kind==='skin'?'none':'block';if(wrap)wrap.style.display=kind==='skin'?'block':'none';}
-let raceSkinTargetPlace=0;let raceCountdown=0;let raceSkinCatalogCache=[];
+let raceSkinTargetPlace=0;let raceCountdown=0;let raceSkinCatalogCache=[];let raceSkinOffset=0;let raceSkinQuery='';
 async function openRaceSkinPicker(place){
- raceSkinTargetPlace=Number(place)||0;const modal=document.getElementById('raceSkinModal'),el=document.getElementById('raceSkinCatalog');if(!modal||!el)return;
- modal.classList.add('show');document.body.style.overflow='hidden';el.innerHTML='<div class="empty">Загружаем 50 скинов...</div>';
- try{const d=await api('/api/race/skin-catalog');raceSkinCatalogCache=(d.skins||[]).slice(0,50);if(raceSkinCatalogCache.length!==50)throw new Error('Каталог загрузился не полностью: найдено '+raceSkinCatalogCache.length+' из 50 скинов. Обнови страницу или проверь каталог в базе.');
- el.innerHTML=raceSkinCatalogCache.map((x,i)=>`<button type="button" class="race-skin-choice" data-skin-index="${i}"><img src="${escapeHtml(x.image)}" loading="lazy" onerror="this.style.opacity='.15'"><b>${escapeHtml(x.name)}</b></button>`).join('');
- el.querySelectorAll('[data-skin-index]').forEach(btn=>btn.addEventListener('click',()=>selectRaceSkin(Number(btn.dataset.skinIndex))));
+ raceSkinTargetPlace=Number(place)||0;const modal=document.getElementById('raceSkinModal');if(!modal)return;
+ modal.classList.add('show');document.body.style.overflow='hidden';raceSkinOffset=0;raceSkinQuery='';const search=document.getElementById('raceSkinSearch');if(search)search.value='';
+ await loadRaceSkinPage(false);
+}
+async function loadRaceSkinPage(append){
+ const el=document.getElementById('raceSkinCatalog');if(!el)return;if(!append)el.innerHTML='<div class="empty">Загружаем реальные цены и изображения...</div>';
+ try{const d=await api('/api/race/skin-catalog?q='+encodeURIComponent(raceSkinQuery)+'&offset='+raceSkinOffset);const rows=d.skins||[];
+  if(!append)raceSkinCatalogCache=[];const base=raceSkinCatalogCache.length;raceSkinCatalogCache.push(...rows);
+  const html=rows.map((x,i)=>`<button type="button" class="race-skin-choice" data-skin-index="${base+i}"><img src="${escapeHtml(x.image)}" loading="lazy" onerror="this.style.opacity='.15'"><b>${escapeHtml(x.name)}</b><small>${money(x.price_cents)} 🌑</small></button>`).join('');
+  if(!append)el.innerHTML=html||'<div class="empty">Скины не найдены.</div>';else el.insertAdjacentHTML('beforeend',html);
+  raceSkinOffset+=rows.length;el.querySelectorAll('[data-skin-index]').forEach(btn=>{if(btn.dataset.bound)return;btn.dataset.bound='1';btn.addEventListener('click',()=>selectRaceSkin(Number(btn.dataset.skinIndex)));});
+  const more=document.getElementById('raceSkinMore');if(more)more.style.display=d.has_more?'block':'none';
  }catch(e){el.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`;}
 }
+function searchRaceSkins(){raceSkinQuery=String(document.getElementById('raceSkinSearch')?.value||'').trim();raceSkinOffset=0;loadRaceSkinPage(false)}
+function loadMoreRaceSkins(){loadRaceSkinPage(true)}
 async function selectRaceSkin(index){
  const skin=raceSkinCatalogCache[index];if(!skin)return;const place=raceSkinTargetPlace,input=document.getElementById('raceSkin'+place);if(input)input.value=skin.name;
- const wrap=document.getElementById('raceSkinWrap'+place);if(wrap){let preview=wrap.querySelector('.race-prize-preview');if(!preview){preview=document.createElement('div');preview.className='race-prize-preview';wrap.appendChild(preview);}preview.innerHTML=`<img src="${escapeHtml(skin.image)}"><span>${escapeHtml(skin.name)}</span>`;}
- closeRaceSkinPicker();
- try{await adminSavePrizes();notify('Скин сохранён как приз для '+place+' места');}catch(e){notify('Скин выбран, но не сохранён: '+e.message);}
+ const moneyInput=document.getElementById('racePrize'+place);if(moneyInput)moneyInput.value=(Number(skin.price_cents||0)/100).toFixed(2);
+ const wrap=document.getElementById('raceSkinWrap'+place);if(wrap){let preview=wrap.querySelector('.race-prize-preview');if(!preview){preview=document.createElement('div');preview.className='race-prize-preview';wrap.appendChild(preview);}preview.innerHTML=`<img src="${escapeHtml(skin.image)}"><span>${escapeHtml(skin.name)} · ${money(skin.price_cents)} 🌑</span>`;}
+ closeRaceSkinPicker();try{await adminSavePrizes();notify('Скин и его реальная цена сохранены для '+place+' места');}catch(e){notify('Скин выбран, но не сохранён: '+e.message);}
 }
 function closeRaceSkinPicker(){document.getElementById('raceSkinModal')?.classList.remove('show');document.body.style.overflow='';}
 async function loadRace() {
