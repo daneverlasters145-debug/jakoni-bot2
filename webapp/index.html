@@ -1515,7 +1515,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opa
 #battleRooms .arena-card,#battleHistory .arena-card{margin:10px 0;padding:14px;border:1px solid #453452;border-radius:18px;background:linear-gradient(145deg,#21172e,#11101a)}
 #battleRooms .primary-btn{width:100%;margin-top:10px}
 /* Upgrade controls are shown by updateChance() after both items are selected. */
-.upgrade-wheel-wrap,.upgrade-balance-slider,.upgrade-launch-btn{display:none}
+.upgrade-balance-slider,.upgrade-launch-btn{display:none} /* Колесо апгрейда всегда видно; элементы ставки открываются после выбора предметов. */
 #upgradeTargetStage{scroll-margin-top:16px}
 @media(max-width:430px){.battle-create-card{padding:15px 11px}.battle-case-grid{grid-auto-columns:118px}.battle-options-row{gap:8px}.battle-create-title{font-size:21px}}
 .daily-task-focus{outline:2px solid #ff4d8c!important;box-shadow:0 0 0 5px #ff4d8c22,0 0 28px #ff4d8c55!important;transition:box-shadow .25s ease}
@@ -1573,6 +1573,18 @@ html, body { min-height:100%; overflow-x:hidden; }
 .page.active { display:block!important; }
 </style>
 
+
+<style id="jakoni-final-layout-fix">
+/* iOS Telegram WebApp: keep the app header visible and tabs aligned to the top. */
+html, body { margin:0!important; min-height:100%; overflow-x:hidden; }
+body { overflow-y:auto!important; }
+#app { margin:0 auto!important; padding-top:0!important; }
+#app > .header { display:flex!important; position:sticky!important; top:0!important; z-index:500!important; width:100%; }
+#app > section.page { margin-block-start:0!important; padding-top:4px!important; scroll-margin-top:64px; }
+#app > section.page.active { display:block!important; }
+#page-upgrade .upgrade-wheel-wrap { display:flex!important; visibility:visible!important; opacity:1!important; }
+#page-upgrade .upgrade-wheel { display:block!important; visibility:visible!important; }
+</style>
 </head>
 
 <body>
@@ -2428,12 +2440,16 @@ function initJAKONIReferenceLayout(){
 }
 function resetPageViewport(){
     const reset=()=>{
-        window.scrollTo({top:0,left:0,behavior:'auto'});
+        try { window.scrollTo(0,0); } catch(e) {}
+        const root=document.scrollingElement||document.documentElement;
+        if(root) root.scrollTop=0;
         document.documentElement.scrollTop=0;
         document.body.scrollTop=0;
+        const app=document.getElementById('app');
+        if(app) app.scrollTop=0;
     };
     reset();
-    requestAnimationFrame(()=>{reset();requestAnimationFrame(reset);});
+    requestAnimationFrame(()=>{reset();requestAnimationFrame(()=>{reset();setTimeout(reset,80);});});
 }
 
 function showPage(name) {
@@ -3222,7 +3238,8 @@ function updateChance() {
     const wheelWrap=document.querySelector('.upgrade-wheel-wrap');
     const slider=document.querySelector('.upgrade-balance-slider');
     const launch=document.querySelector('.upgrade-launch-btn');
-    if(wheelWrap)wheelWrap.style.display=ready?'flex':'none';
+    // Колесо показываем сразу при открытии вкладки, даже до выбора предметов.
+    if(wheelWrap)wheelWrap.style.display='flex';
     if(slider)slider.style.display=ready?'block':'none';
     if(launch)launch.style.display=ready?'block':'none';
     const btn=document.getElementById('upgradeBtn');
