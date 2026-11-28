@@ -1554,6 +1554,25 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opa
 #caseBattlesMount{margin-top:0}
 #caseBattlesMount .battle-create-card{margin-top:0}
 </style>
+
+<style id="jakoni-page-spacing-fix">
+/* Keep the app header visible and remove the apparent blank top area on tab changes. */
+html, body { min-height:100%; overflow-x:hidden; }
+#app { margin-top:0!important; padding-top:0!important; }
+#app > .header {
+  position:sticky!important;
+  top:0!important;
+  z-index:200!important;
+  min-height:54px!important;
+}
+.page {
+  margin-top:0!important;
+  padding-top:2px!important;
+  min-height:0!important;
+}
+.page.active { display:block!important; }
+</style>
+
 </head>
 
 <body>
@@ -2407,6 +2426,16 @@ function initJAKONIReferenceLayout(){
   if(arena&&mountBattles&&arena.parentElement!==mountBattles)mountBattles.appendChild(arena);
   if(mountBattles)mountBattles.style.display='none';
 }
+function resetPageViewport(){
+    const reset=()=>{
+        window.scrollTo({top:0,left:0,behavior:'auto'});
+        document.documentElement.scrollTop=0;
+        document.body.scrollTop=0;
+    };
+    reset();
+    requestAnimationFrame(()=>{reset();requestAnimationFrame(reset);});
+}
+
 function showPage(name) {
     if(name==='home') name='tasks';
     const avatarMenu=document.getElementById('avatarMenu');if(avatarMenu)avatarMenu.classList.remove('open');
@@ -2435,9 +2464,7 @@ function showPage(name) {
     if (!page) return;
 
     page.classList.add('active');
-    window.scrollTo(0,0);
-    document.documentElement.scrollTop=0;
-    document.body.scrollTop=0;
+    resetPageViewport();
 
     if (name === 'home') { loadBattlePass(); loadRace(); }
     if (name === 'tasks') { loadTasks(); }
@@ -2470,7 +2497,7 @@ function showPage(name) {
         tg.BackButton.hide();
     }
 
-    window.scrollTo(0, 0);
+    resetPageViewport();
 }
 
 
