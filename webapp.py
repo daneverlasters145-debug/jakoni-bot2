@@ -177,8 +177,7 @@ async def ensure_free_case_catalog():
                 FROM upgrade_catalog
                 WHERE price_cents BETWEEN 1000 AND 1000000
                   AND market_hash_name NOT LIKE 'DOTA2::%'
-                  AND TRIM(COALESCE(image_url,''))<>''
-                ORDER BY price_cents ASC, market_hash_name ASC
+                  ORDER BY price_cents ASC, market_hash_name ASC
             """)
             rows = await cur.fetchall()
         if len(rows) < 20:
@@ -193,7 +192,6 @@ async def ensure_free_case_catalog():
                         FROM upgrade_catalog
                         WHERE price_cents BETWEEN 1000 AND 1000000
                           AND market_hash_name NOT LIKE 'DOTA2::%'
-                          AND TRIM(COALESCE(image_url,''))<>''
                         ORDER BY price_cents ASC, market_hash_name ASC
                     """)
                     rows = await cur.fetchall()
@@ -439,7 +437,7 @@ def pick_item(case, previous_name=None, exclude_names=None, force_name=None):
 async def load_image_catalog(force=False):
     """Resolve images only from the fixed local upgrade_catalog snapshot.
 
-    The old ByMykel 52k-name download is intentionally removed. The catalog is
+    The legacy external image-name download is intentionally removed. The catalog is
     populated once from LIS-SKINS and its image URLs are kept with each row.
     """
     global _catalog_loaded_at, _catalog_images
@@ -2687,12 +2685,20 @@ async def case_detail(
             'Кейс не найден'
         )
 
-    records = await asyncio.gather(
-        *(
-            item_market_record(x)
-            for x in case['items']
-        )
-    )
+    # Case contents are already frozen in the local LIS-SKINS snapshot. Do not
+    # call Steam/Market.CSGO here: the case page must render even when an
+    # external market is slow or unavailable.
+    records = []
+    for item in case['items']:
+        name = str(item[0])
+        records.append({
+            'name': name,
+            'display_name': name,
+            'image_url': await get_catalog_image(name),
+            'price_cents': fallback_value(item),
+            'price_text': 'LIS-SKINS fixed RUB v2',
+            'price_source': 'lis_skins_fixed_rub'
+        })
 
     chances = case_item_chances(case)
     for i, record in enumerate(records):
@@ -3148,9 +3154,12 @@ async def populate_upgrade_catalog():
                 WHERE price_cents BETWEEN 1000 AND 1000000
                   AND market_hash_name NOT LIKE 'DOTA2::%'
                   AND TRIM(COALESCE(display_name,''))<>''
-                  AND price_text LIKE '%LIS-SKINS%'
+                  AND price_text = 'LIS-SKINS fixed RUB v2'
             """)
             existing = int((await cur.fetchone())[0] or 0)
+        # Old snapshots used USD values directly as JAKONI Moon. Rebuild that
+        # snapshot once into RUB-based fixed prices; after v2 exists, never
+        # refresh it again on startup.
         if existing >= 1000:
             return
 
@@ -3197,7 +3206,14 @@ async def populate_upgrade_catalog():
         if not raw_rows:
             raise RuntimeError('LIS-SKINS export returned an empty/unknown format')
 
-        def price_to_cents(v):
+        # LIS-SKINS grouped exports are USD price snapshots. Convert once to
+        # RUB and store the converted value as JAKONI Moon (1 Moon = 1 RUB).
+        # The conversion rate is captured together with the snapshot, so the
+        # 1000 prices remain fixed afterwards.
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=25), headers=headers) as fx_session:
+            usd_rub = await _fetch_usd_rub_rate(fx_session)
+
+        def price_to_moon_cents(v, currency='USD'):
             if v is None or isinstance(v, bool):
                 return None
             text = str(v).strip().replace('\u00a0',' ').replace('$','').replace('USD','').replace('₽','').replace('RUB','').strip()
@@ -3208,9 +3224,17 @@ async def populate_upgrade_catalog():
                 value = float(text)
             except Exception:
                 return None
-            if value <= 0 or value > 10000:
+            cur = str(currency or 'USD').upper().strip()
+            # The grouped export is normally in USD minor units. Accept both
+            # minor-unit integers (e.g. 2292 = $22.92) and decimal USD (22.92).
+            if cur in ('RUB','RUR'):
+                rub = value / 100.0 if value > 10000 else value
+            else:
+                usd = (value / 100.0) if value > 1000 else value
+                rub = usd * usd_rub
+            if rub <= 0 or rub > 10000:
                 return None
-            return int(round(value * 100))
+            return int(round(rub * 100))
 
         wear_re = re.compile(r'\s+\((Field-Tested|Well-Worn|Battle-Scarred)\)$', re.I)
         banned_re = re.compile(r'^(?:StatTrak™?\s+|Souvenir\s+)', re.I)
@@ -3237,7 +3261,8 @@ async def populate_upgrade_catalog():
                     if row.get(key) is not None:
                         price_raw = row.get(key)
                         break
-            price = price_to_cents(price_raw)
+            row_currency = row.get('currency') or row.get('price_currency') or row.get('currency_code') or 'USD'
+            price = price_to_moon_cents(price_raw, row_currency)
             if price is None or not 1000 <= price <= 1000000:
                 continue
 
@@ -3260,7 +3285,7 @@ async def populate_upgrade_catalog():
 
         selected = sorted(candidates.values(), key=lambda x: (x[3], normalize_item_name(x[1])))[:1000]
         now = time.time()
-        entries = [(name, display, image, price, 'LIS-SKINS fixed price', now) for name, display, image, price in selected]
+        entries = [(name, display, image, price, 'LIS-SKINS fixed RUB v2', now) for name, display, image, price in selected]
 
         async with aiosqlite.connect(DB_PATH) as con:
             await con.execute('BEGIN IMMEDIATE')
@@ -3341,6 +3366,7 @@ async def ensure_paid_case_catalog():
     jackpot=next((c for c in CASES if c.get('id')=='jackpot'), None)
     CASES=rebuilt + [jackpot, farm] if jackpot and farm else rebuilt + [c for c in CASES if c.get('id') not in {x[0] for x in specs}]
     ensure_paid_case_catalog._ready=True
+    print(f'[JAKONI] Paid case catalog ready: {len(rebuilt)} LIS-SKINS cases, {sum(len(c.get("items", [])) for c in rebuilt)} fixed drops.')
 
 
 # =========================================================
@@ -3383,7 +3409,7 @@ async def upgrade_targets(user=Depends(authorized_user)):
     target_rows=[]
     for r in rows:
         image=(r[4] or '').strip() or image_map.get(normalize_item_name(r[0]), '') or image_map.get(normalize_item_name(r[1] or r[0]), '')
-        target_rows.append({'name':r[0],'display_name':r[1],'value_cents':int(r[2]),'price_text':r[3],'image_url':image,'price_source':'lis_skins_fixed'})
+        target_rows.append({'name':r[0],'display_name':r[1],'value_cents':int(r[2]),'price_text':r[3],'image_url':image,'price_source':'lis_skins_fixed_rub'})
     return {'targets':target_rows,'catalog_count':len(target_rows),'catalog_goal':1000,'catalog_loading':len(target_rows)<1000,'catalog_partial':len(target_rows)<1000}
 
 
