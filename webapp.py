@@ -1459,6 +1459,10 @@ async def startup():
             items_json TEXT NOT NULL DEFAULT '[]', joined_at REAL NOT NULL,
             is_bot INTEGER NOT NULL DEFAULT 0, UNIQUE(battle_id,user_id)
         )''')
+        # Additive migration: synchronized battle reveal start time.
+        battle_columns = await (await con.execute('PRAGMA table_info(battles)')).fetchall()
+        if 'reveal_started_at' not in {row[1] for row in battle_columns}:
+            await con.execute('ALTER TABLE battles ADD COLUMN reveal_started_at REAL NOT NULL DEFAULT 0')
         await con.execute('CREATE INDEX IF NOT EXISTS idx_battles_status ON battles(status,created_at)')
         await con.execute('''CREATE TABLE IF NOT EXISTS safe_attempts (
             user_id INTEGER PRIMARY KEY, last_attempt_at REAL NOT NULL,
@@ -2278,9 +2282,10 @@ async def _finish_battle(con, battle_id):
             (w['user_id'],'battle',prize,json.dumps({'battle_id':battle_id,'payout_cents':prize,'commission_cents':fee,'winners':len(winners)},ensure_ascii=False)))
     result={'players':results,'winner_ids':[x['user_id'] for x in winners],
         'pot_cents':pot,'fee_cents':fee,'payout_cents':payout,'commission_percent':7}
-    await con.execute('''UPDATE battles SET status='finished',finished_at=?,winner_ids_json=?,
+    reveal_started = time.time()
+    await con.execute('''UPDATE battles SET status='revealing',finished_at=?,reveal_started_at=?,winner_ids_json=?,
         fee_cents=?,payout_cents=?,result_json=? WHERE id=?''',
-        (time.time(),json.dumps(result['winner_ids']),fee,payout,json.dumps(result,ensure_ascii=False),battle_id))
+        (reveal_started,reveal_started,json.dumps(result['winner_ids']),fee,payout,json.dumps(result,ensure_ascii=False),battle_id))
     return result
 
 
@@ -2288,6 +2293,8 @@ async def _finish_battle(con, battle_id):
 async def list_battles(user=Depends(authorized_user)):
     uid=int(user['id']); now=time.time()
     async with aiosqlite.connect(DB_PATH) as con:
+        # Finalize reveals even if participants closed the room modal before the animation ended.
+        await con.execute("UPDATE battles SET status='finished' WHERE status='revealing' AND reveal_started_at>0 AND reveal_started_at + 3.0 + rounds*1.65 + 1.0 <= ?", (now,))
         # Expired rooms are settled with a conditional status transition to prevent double refunds.
         cur=await con.execute("SELECT id FROM battles WHERE status='waiting' AND expires_at<=?",(now,))
         expired=[int(x[0]) for x in await cur.fetchall()]
@@ -2335,11 +2342,18 @@ async def get_battle_room(battle_id:int,user=Depends(authorized_user)):
     uid=int(user['id'])
     async with aiosqlite.connect(DB_PATH) as con:
         cur=await con.execute("""SELECT id,creator_id,case_id,case_price_cents,max_players,rounds,status,
-            created_at,expires_at,pot_cents,fee_cents,payout_cents,result_json
+            created_at,expires_at,pot_cents,fee_cents,payout_cents,result_json,reveal_started_at
             FROM battles WHERE id=?""",(battle_id,))
         b=await cur.fetchone()
         if not b:
             raise HTTPException(404,'Комната батла не найдена')
+        # The reveal sequence is the same on every participant's device.
+        if b[6] == 'revealing':
+            reveal_seconds = 3.0 + int(b[5]) * 1.65 + 1.0
+            if time.time() >= float(b[13] or b[7]) + reveal_seconds:
+                await con.execute("UPDATE battles SET status='finished' WHERE id=? AND status='revealing'",(battle_id,))
+                await con.commit()
+                b = list(b); b[6] = 'finished'; b = tuple(b)
         cur=await con.execute("""SELECT user_id,display_name,stake_cents,score_cents,items_json,is_bot
             FROM battle_players WHERE battle_id=? ORDER BY joined_at,id""",(battle_id,))
         rows=await cur.fetchall()
@@ -2356,7 +2370,8 @@ async def get_battle_room(battle_id:int,user=Depends(authorized_user)):
         'case_image_url':case.get('case_image_url',''),'case_emoji':case.get('emoji','🎁'),
         'case_price_cents':int(b[3]),'max_players':int(b[4]),'rounds':int(b[5]),'status':b[6],
         'created_at':b[7],'expires_at':b[8],'pot_cents':int(b[9]),'fee_cents':int(b[10]),
-        'payout_cents':int(b[11]),'players':players,'result':result,'commission_percent':7}
+        'payout_cents':int(b[11]),'players':players,'result':result,'commission_percent':7,
+        'reveal_started_at':float(b[13] or 0),'reveal_duration_seconds':3.0+int(b[5])*1.65}
 
 
 @app.post('/api/battles/create')
