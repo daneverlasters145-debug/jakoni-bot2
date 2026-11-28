@@ -2304,7 +2304,11 @@ async def list_battles(user=Depends(authorized_user)):
         for r in rows:
             pc=await con.execute('SELECT user_id,display_name FROM battle_players WHERE battle_id=? ORDER BY joined_at,id',(r[0],))
             ps=await pc.fetchall()
-            rooms.append({'id':r[0],'creator_id':r[1],'case_id':r[2],'case_name':(_battle_case(r[2]) or {}).get('name',r[2]),
+            case_meta = _battle_case(r[2]) or {}
+            rooms.append({'id':r[0],'creator_id':r[1],'case_id':r[2],
+                'case_name':case_meta.get('name',r[2]),
+                'case_image_url':case_meta.get('case_image_url',''),
+                'case_emoji':case_meta.get('emoji','🎁'),
                 'case_price_cents':r[3],'max_players':r[4],'rounds':r[5],'status':r[6],
                 'created_at':r[7],'expires_at':r[8],'players':[{'user_id':x[0],'name':x[1]} for x in ps],
                 'players_count':len(ps),'joined':any(int(x[0])==uid for x in ps),'pot_cents':r[9]})
@@ -2313,7 +2317,13 @@ async def list_battles(user=Depends(authorized_user)):
         for r in await cur.fetchall():
             try: result=json.loads(r[7] or '{}')
             except Exception: result={}
-            history.append({'id':r[0],'case_id':r[1],'max_players':r[2],'rounds':r[3],
+            case_meta = _battle_case(r[1]) or {}
+            history.append({'id':r[0],'case_id':r[1],
+                'case_name':case_meta.get('name',r[1]),
+                'case_image_url':case_meta.get('case_image_url',''),
+                'case_emoji':case_meta.get('emoji','🎁'),
+                'case_price_cents':case_meta.get('price',0),
+                'max_players':r[2],'rounds':r[3],
                 'pot_cents':r[4],'fee_cents':r[5],'payout_cents':r[6],'result':result,'finished_at':r[8]})
     return {'rooms':rooms,'history':history,'commission_percent':7,'room_ttl_seconds':BATTLE_ROOM_TTL_SECONDS}
 
