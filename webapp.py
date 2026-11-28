@@ -1459,6 +1459,10 @@ async def startup():
             items_json TEXT NOT NULL DEFAULT '[]', joined_at REAL NOT NULL,
             is_bot INTEGER NOT NULL DEFAULT 0, UNIQUE(battle_id,user_id)
         )''')
+        # Additive migrations for existing battle tables.
+        player_columns = await (await con.execute('PRAGMA table_info(battle_players)')).fetchall()
+        if 'is_bot' not in {row[1] for row in player_columns}:
+            await con.execute('ALTER TABLE battle_players ADD COLUMN is_bot INTEGER NOT NULL DEFAULT 0')
         # Additive migration: synchronized battle reveal start time.
         battle_columns = await (await con.execute('PRAGMA table_info(battles)')).fetchall()
         if 'reveal_started_at' not in {row[1] for row in battle_columns}:
@@ -2236,65 +2240,69 @@ def _battle_case(case_id):
 
 
 async def _finish_battle(con, battle_id):
-    cur = await con.execute('''SELECT id,case_id,case_price_cents,max_players,rounds,status,pot_cents
-        FROM battles WHERE id=?''', (battle_id,))
+    cur = await con.execute("""SELECT id,case_id,case_price_cents,max_players,rounds,status,pot_cents
+        FROM battles WHERE id=?""", (battle_id,))
     b = await cur.fetchone()
     if not b or b[5] != 'waiting':
         return None
-    cur = await con.execute('''SELECT user_id,display_name,stake_cents FROM battle_players
-        WHERE battle_id=? AND is_bot=0 ORDER BY joined_at,id''', (battle_id,))
+    cur = await con.execute("""SELECT user_id,display_name,stake_cents,is_bot FROM battle_players
+        WHERE battle_id=? ORDER BY joined_at,id""", (battle_id,))
     players = await cur.fetchall()
     if len(players) != int(b[3]):
         return None
     case = _battle_case(b[1])
     if not case:
         raise HTTPException(400, 'Кейс батла больше не существует')
-    results=[]
-    for uid,name,stake in players:
-        drops=[]; score=0
+
+    image_map = await load_image_catalog()
+    results = []
+    for uid, name, stake, is_bot in players:
+        drops = []
+        score = 0
         for _ in range(int(b[4])):
-            drop=pick_item(case)
-            value=int(drop.get('value',0))
+            drop = pick_item(case)
+            value = int(drop.get('value', 0))
+            image = image_map.get(normalize_item_name(drop['name']), '')
+            if not image:
+                image = await get_catalog_image(drop['name'])
+            item = {'name': drop['name'], 'kind': drop.get('kind', ''),
+                    'value_cents': value, 'image_url': image or ''}
             score += value
-            drops.append({'name':drop['name'],'kind':drop.get('kind',''),'value_cents':value})
-        results.append({'user_id':int(uid),'name':name or 'Игрок','score_cents':score,'items':drops})
+            drops.append(item)
+        results.append({'user_id': int(uid), 'name': name or ('JAKONI BOT' if is_bot else 'Игрок'),
+                        'is_bot': bool(is_bot), 'score_cents': score, 'items': drops})
         await con.execute('UPDATE battle_players SET score_cents=?,items_json=? WHERE battle_id=? AND user_id=?',
-            (score,json.dumps(drops,ensure_ascii=False),battle_id,uid))
-    top=max(x['score_cents'] for x in results)
-    winners=[x for x in results if x['score_cents']==top]
-    # All generated drops go to the winner(s); ties split the item pool evenly.
-    all_drops=[(p['user_id'], item) for p in results for item in p['items']]
-    for index,(owner_id,item) in enumerate(all_drops):
-        recipient=int(winners[index % len(winners)]['user_id'])
-        image=''
-        await con.execute('''INSERT INTO user_inventory(user_id,item_name,item_image,value_cents,status,source)
-            VALUES(?,?,?,?,?,?)''',(recipient,item['name'],image,int(item['value_cents']),'available',f'battle:{battle_id}'))
-    pot=int(b[6])
-    fee=(pot*BATTLE_COMMISSION_BPS)//10000
-    payout=max(0,pot-fee)
-    each=payout//len(winners)
-    remainder=payout-each*len(winners)
-    for idx,w in enumerate(winners):
-        prize=each+(1 if idx<remainder else 0)
-        await con.execute('UPDATE users SET balance_cents=balance_cents+?,total_earned_cents=total_earned_cents+? WHERE user_id=?',
-            (prize,prize,w['user_id']))
-        await con.execute('INSERT INTO game_actions(user_id,game,amount,detail) VALUES(?,?,?,?)',
-            (w['user_id'],'battle',prize,json.dumps({'battle_id':battle_id,'payout_cents':prize,'commission_cents':fee,'winners':len(winners)},ensure_ascii=False)))
-    result={'players':results,'winner_ids':[x['user_id'] for x in winners],
-        'pot_cents':pot,'fee_cents':fee,'payout_cents':payout,'commission_percent':7}
+            (score, json.dumps(drops, ensure_ascii=False), battle_id, uid))
+
+    top = max(x['score_cents'] for x in results)
+    winners = [x for x in results if x['score_cents'] == top]
+    # The winner receives skins only. The battle bank is never credited to a user's balance.
+    human_winners = [w for w in winners if not w['is_bot']]
+    if human_winners:
+        all_drops = [item for player in results for item in player['items']]
+        for index, item in enumerate(all_drops):
+            recipient = int(human_winners[index % len(human_winners)]['user_id'])
+            await con.execute('''INSERT INTO user_inventory(user_id,item_name,item_image,value_cents,status,source)
+                VALUES(?,?,?,?,?,?)''', (recipient, item['name'], item.get('image_url', ''),
+                int(item['value_cents']), 'available', f'battle:{battle_id}'))
+
+    pot = int(b[6])
+    result = {'players': results, 'winner_ids': [x['user_id'] for x in winners],
+              'pot_cents': pot, 'fee_cents': 0, 'payout_cents': 0,
+              'prize_type': 'skins_only', 'commission_percent': 0}
     reveal_started = time.time()
     await con.execute('''UPDATE battles SET status='revealing',finished_at=?,reveal_started_at=?,winner_ids_json=?,
-        fee_cents=?,payout_cents=?,result_json=? WHERE id=?''',
-        (reveal_started,reveal_started,json.dumps(result['winner_ids']),fee,payout,json.dumps(result,ensure_ascii=False),battle_id))
+        fee_cents=0,payout_cents=0,result_json=? WHERE id=?''',
+        (reveal_started, reveal_started, json.dumps(result['winner_ids']),
+         json.dumps(result, ensure_ascii=False), battle_id))
     return result
-
 
 @app.get('/api/battles')
 async def list_battles(user=Depends(authorized_user)):
     uid=int(user['id']); now=time.time()
     async with aiosqlite.connect(DB_PATH) as con:
         # Finalize reveals even if participants closed the room modal before the animation ended.
-        await con.execute("UPDATE battles SET status='finished' WHERE status='revealing' AND reveal_started_at>0 AND reveal_started_at + 3.0 + rounds*1.65 + 1.0 <= ?", (now,))
+        await con.execute("UPDATE battles SET status='finished' WHERE status='revealing' AND reveal_started_at>0 AND reveal_started_at + 3.0 + rounds*3.0 + 1.0 <= ?", (now,))
         # Expired rooms are settled with a conditional status transition to prevent double refunds.
         cur=await con.execute("SELECT id FROM battles WHERE status='waiting' AND expires_at<=?",(now,))
         expired=[int(x[0]) for x in await cur.fetchall()]
@@ -2310,7 +2318,7 @@ async def list_battles(user=Depends(authorized_user)):
         cur=await con.execute("SELECT id,creator_id,case_id,case_price_cents,max_players,rounds,status,created_at,expires_at,pot_cents FROM battles WHERE status='waiting' ORDER BY id DESC LIMIT 30")
         rows=await cur.fetchall(); rooms=[]
         for r in rows:
-            pc=await con.execute('SELECT user_id,display_name FROM battle_players WHERE battle_id=? ORDER BY joined_at,id',(r[0],))
+            pc=await con.execute('SELECT user_id,display_name,is_bot FROM battle_players WHERE battle_id=? ORDER BY joined_at,id',(r[0],))
             ps=await pc.fetchall()
             case_meta = _battle_case(r[2]) or {}
             rooms.append({'id':r[0],'creator_id':r[1],'case_id':r[2],
@@ -2318,7 +2326,7 @@ async def list_battles(user=Depends(authorized_user)):
                 'case_image_url':case_meta.get('case_image_url',''),
                 'case_emoji':case_meta.get('emoji','🎁'),
                 'case_price_cents':r[3],'max_players':r[4],'rounds':r[5],'status':r[6],
-                'created_at':r[7],'expires_at':r[8],'players':[{'user_id':x[0],'name':x[1]} for x in ps],
+                'created_at':r[7],'expires_at':r[8],'players':[{'user_id':x[0],'name':x[1],'is_bot':bool(x[2])} for x in ps],
                 'players_count':len(ps),'joined':any(int(x[0])==uid for x in ps),'pot_cents':r[9]})
         cur=await con.execute("SELECT b.id,b.case_id,b.max_players,b.rounds,b.pot_cents,b.fee_cents,b.payout_cents,b.result_json,b.finished_at FROM battles b JOIN battle_players p ON p.battle_id=b.id WHERE p.user_id=? AND b.status='finished' ORDER BY b.id DESC LIMIT 10",(uid,))
         history=[]
@@ -2349,7 +2357,7 @@ async def get_battle_room(battle_id:int,user=Depends(authorized_user)):
             raise HTTPException(404,'Комната батла не найдена')
         # The reveal sequence is the same on every participant's device.
         if b[6] == 'revealing':
-            reveal_seconds = 3.0 + int(b[5]) * 1.65 + 1.0
+            reveal_seconds = 3.0 + int(b[5]) * 3.0 + 1.0
             if time.time() >= float(b[13] or b[7]) + reveal_seconds:
                 await con.execute("UPDATE battles SET status='finished' WHERE id=? AND status='revealing'",(battle_id,))
                 await con.commit()
@@ -2358,6 +2366,11 @@ async def get_battle_room(battle_id:int,user=Depends(authorized_user)):
             FROM battle_players WHERE battle_id=? ORDER BY joined_at,id""",(battle_id,))
         rows=await cur.fetchall()
     case=_battle_case(b[2]) or {}
+    image_map = await load_image_catalog()
+    case_items = []
+    for case_item in (case.get('items') or []):
+        item_name = str(case_item[0])
+        case_items.append({'name': item_name, 'image_url': image_map.get(normalize_item_name(item_name), '')})
     players=[]
     for row in rows:
         try: items=json.loads(row[4] or '[]')
@@ -2371,7 +2384,7 @@ async def get_battle_room(battle_id:int,user=Depends(authorized_user)):
         'case_price_cents':int(b[3]),'max_players':int(b[4]),'rounds':int(b[5]),'status':b[6],
         'created_at':b[7],'expires_at':b[8],'pot_cents':int(b[9]),'fee_cents':int(b[10]),
         'payout_cents':int(b[11]),'players':players,'result':result,'commission_percent':7,
-        'reveal_started_at':float(b[13] or 0),'reveal_duration_seconds':3.0+int(b[5])*1.65}
+        'reveal_started_at':float(b[13] or 0),'reveal_duration_seconds':3.0+int(b[5])*3.0,'case_items':case_items}
 
 
 @app.post('/api/battles/create')
@@ -2422,6 +2435,43 @@ async def join_battle(battle_id:int,payload:dict,user=Depends(authorized_user)):
         if count+1==int(b[2]): result=await _finish_battle(con,battle_id)
         await con.commit()
     return {'ok':True,'battle_id':battle_id,'started':bool(result),'result':result,'balance_cents':int(bal[0])-stake}
+
+
+@app.post('/api/battles/{battle_id}/add-bot')
+async def add_bot_to_battle(battle_id: int, payload: dict = None, user=Depends(authorized_user)):
+    """Creator fills a vacant paid-battle slot with a house bot; the bot adds no money to the pot."""
+    uid = int(user['id'])
+    now = time.time()
+    async with aiosqlite.connect(DB_PATH) as con:
+        await con.execute('BEGIN IMMEDIATE')
+        cur = await con.execute("""SELECT creator_id,case_price_cents,max_players,rounds,status,expires_at
+            FROM battles WHERE id=?""", (battle_id,))
+        battle = await cur.fetchone()
+        if not battle:
+            await con.rollback()
+            raise HTTPException(404, 'Батл не найден')
+        creator_id, case_price, max_players, rounds, status, expires_at = battle
+        if int(creator_id) != uid:
+            await con.rollback()
+            raise HTTPException(403, 'Добавить бота может только создатель комнаты')
+        if status != 'waiting' or float(expires_at) <= now:
+            await con.rollback()
+            raise HTTPException(409, 'Комната уже закрыта')
+        cur = await con.execute('SELECT COUNT(*) FROM battle_players WHERE battle_id=?', (battle_id,))
+        count = int((await cur.fetchone())[0])
+        if count >= int(max_players):
+            await con.rollback()
+            raise HTTPException(409, 'Свободных мест больше нет')
+        bot_uid = -((int(battle_id) * 10) + count + 1)
+        stake = int(case_price) * int(rounds)
+        await con.execute('''INSERT INTO battle_players
+            (battle_id,user_id,display_name,stake_cents,joined_at,is_bot)
+            VALUES(?,?,?,?,?,1)''', (battle_id, bot_uid, 'JAKONI BOT', stake, now))
+        result = None
+        if count + 1 == int(max_players):
+            result = await _finish_battle(con, battle_id)
+        await con.commit()
+    return {'ok': True, 'battle_id': battle_id, 'started': bool(result), 'result': result}
 
 
 @app.post('/api/battles/bot-practice')
