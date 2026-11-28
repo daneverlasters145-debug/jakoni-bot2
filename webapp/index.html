@@ -1734,6 +1734,8 @@ body { overflow-y: auto !important; }
 
     <div class="case-grid" id="caseGrid"></div>
 
+    </div>
+    <div id="caseBattlesMount"></div>
 </section>
 
 
@@ -1773,7 +1775,6 @@ body { overflow-y: auto !important; }
     <div class="section-title">ВОЗМОЖНЫЙ ДРОП</div>
     <div class="item-grid" id="caseItems"></div>
 
-</div><div id="caseBattlesMount"></div>
 </section>
 
 
@@ -1781,6 +1782,18 @@ body { overflow-y: auto !important; }
 <section class="page" id="page-upgrade">
   <div class="upgrade-banner"><h2>⚡ АПГРЕЙД</h2><p>ВЫБЕРИ ПРЕДМЕТ ИЗ ИНВЕНТАРЯ И ЦЕЛЕВОЙ СКИН</p></div>
   <div class="upgrade-wheel-wrap"><div class="upgrade-wheel" id="upgradeAnimation" style="--chance-angle:0deg"><div class="wheel-success-zone" id="wheelSuccessZone"></div><div class="wheel-pointer" id="wheelPointer"><i></i></div><div class="wheel-center"><strong id="wheelChance">0%</strong><small>ШАНС ПОБЕДЫ</small></div></div></div>
+  <div class="upgrade-controls-top">
+    <div class="upgrade-balance-slider panel"><div class="upgrade-slider-head"><label for="upgradeAddBalance">ДОБАВИТЬ К СТАВКЕ</label><b><span id="upgradeAddBalanceLabel">0</span> 🌑</b></div><input id="upgradeAddBalance" type="range" min="0" max="50000" step="100" value="0" oninput="updateChance()"><div class="upgrade-slider-scale"><span>0 🌑</span><span id="upgradeSliderMax">500 🌑</span></div></div>
+    <div class="upgrade-quick-chances" aria-label="Быстрый выбор шанса">
+      <span>БЫСТРЫЙ ВЫБОР ШАНСА</span>
+      <div>
+        <button type="button" onclick="chooseUpgradeChance(10)">10%</button>
+        <button type="button" onclick="chooseUpgradeChance(25)">25%</button>
+        <button type="button" onclick="chooseUpgradeChance(50)">50%</button>
+      </div>
+    </div>
+    <button class="primary-btn upgrade-launch-btn" id="upgradeBtn" onclick="doUpgrade()">⚡ ЗАПУСТИТЬ АПГРЕЙД</button>
+  </div>
   <div class="upgrade-layout">
     <div class="upgrade-panel">
       <div class="upgrade-panel-title">📥 МОИ СКИНЫ <span id="upgradeSourceCount"></span></div>
@@ -1794,8 +1807,7 @@ body { overflow-y: auto !important; }
       <div class="upgrade-list" id="upgradeTargets"><div class="empty">Загружаем каталог...</div></div>
     </div>
   </div>
-  <div class="upgrade-balance-slider panel"><div class="upgrade-slider-head"><label for="upgradeAddBalance">ДОБАВИТЬ К СТАВКЕ</label><b><span id="upgradeAddBalanceLabel">0</span> 🌑</b></div><input id="upgradeAddBalance" type="range" min="0" max="50000" step="100" value="0" oninput="updateChance()"><div class="upgrade-slider-scale"><span>0 🌑</span><span id="upgradeSliderMax">500 🌑</span></div></div>
-  <button class="primary-btn upgrade-launch-btn" id="upgradeBtn" onclick="doUpgrade()">⚡ ЗАПУСТИТЬ АПГРЕЙД</button>
+
 </section>
 
 
@@ -3253,10 +3265,12 @@ function selectSource(id) {
 function chooseUpgradeChance(percent){
   if(!selectedSource){notify('Сначала выбери свой скин');return;}
   const sourceValue=Number(selectedSource.value_cents||0);
+  const addValue=Math.max(0,Number(document.getElementById('upgradeAddBalance')?.value||0));
+  const stakeValue=sourceValue+addValue;
   const desired=Number(percent);
-  const candidates=targets.filter(x=>Number(x.value_cents)>sourceValue);
-  if(!candidates.length){notify('Нет подходящих целей дороже выбранного предмета');return;}
-  const ranked=candidates.map(x=>({...x,_chance:sourceValue*0.70/Number(x.value_cents)*100}))
+  const candidates=targets.filter(x=>Number(x.value_cents)>stakeValue);
+  if(!candidates.length){notify('Нет подходящих целей для выбранной ставки');return;}
+  const ranked=candidates.map(x=>({...x,_chance:stakeValue*0.70/Number(x.value_cents)*100}))
     .sort((a,b)=>Math.abs(a._chance-desired)-Math.abs(b._chance-desired));
   const chosen=ranked[0];
   if(Math.abs(chosen._chance-desired)>2)notify(`Ближайший доступный шанс: ${chosen._chance.toFixed(1)}% (допуск каталога больше 2%)`);
@@ -3288,10 +3302,12 @@ function updateChance() {
     }
     const ready=!!(selectedSource&&selectedTarget);
     const wheelWrap=document.querySelector('.upgrade-wheel-wrap');
+    const controls=document.querySelector('.upgrade-controls-top');
     const slider=document.querySelector('.upgrade-balance-slider');
     const launch=document.querySelector('.upgrade-launch-btn');
-    // Колесо показываем сразу при открытии вкладки, даже до выбора предметов.
+    // Колесо показываем сразу; ставка, быстрые шансы и запуск — после выбора двух предметов.
     if(wheelWrap)wheelWrap.style.display='flex';
+    if(controls)controls.style.display=ready?'block':'none';
     if(slider)slider.style.display=ready?'block':'none';
     if(launch)launch.style.display=ready?'block':'none';
     const btn=document.getElementById('upgradeBtn');
@@ -3959,5 +3975,31 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(133,255,74,.10),transpa
 @media(max-width:390px){.battle-room-window{padding:18px 10px 12px}.battle-room-slot{min-height:76px}.battle-room-slot b{font-size:10px}}
 </style>
 
-</body>
+
+
+<style id="jakoni-tabs-and-upgrade-repair">
+/* Repair the tab flow in Telegram iOS: each page is a sibling, starts at the same top edge. */
+#app{display:block!important;position:relative!important;width:100%;max-width:760px;margin:0 auto!important;padding:0 0 calc(126px + env(safe-area-inset-bottom))!important;min-height:100vh}
+#app>.header{position:relative!important;top:auto!important;margin:0!important}
+#app>section.page{display:none!important;position:relative!important;inset:auto!important;float:none!important;clear:both!important;width:100%!important;margin:0!important;padding:8px 15px 28px!important;min-height:0!important;transform:none!important}
+#app>section.page.active{display:block!important}
+#app>section.page.active>:first-child{margin-top:0!important}
+.bottom-nav.rush-nav{position:fixed!important;z-index:1000!important;bottom:calc(8px + env(safe-area-inset-bottom))!important}
+#page-cases #caseMainContent{display:block}
+#caseBattlesMount{width:100%;margin:0;padding:0 0 18px}
+.upgrade-controls-top{display:none;margin:8px 0 12px}
+.upgrade-controls-top .upgrade-balance-slider{margin:0 0 8px!important;padding:12px!important}
+.upgrade-quick-chances{padding:10px 12px;margin:0 0 8px;border:1px solid rgba(168,255,69,.2);border-radius:14px;background:linear-gradient(130deg,#14251a,#101a14)}
+.upgrade-quick-chances>span{display:block;margin-bottom:8px;color:#a6b6a8;font-size:9px;font-weight:900;letter-spacing:.7px}
+.upgrade-quick-chances>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.upgrade-quick-chances button{padding:11px 6px;border:1px solid rgba(168,255,69,.28);border-radius:10px;background:#1b3020;color:#dfffca;font-size:13px;font-weight:900}
+.upgrade-quick-chances button:active{transform:scale(.97);background:#294725}
+.upgrade-launch-btn{margin:0 0 12px!important;min-height:50px}
+#page-upgrade .upgrade-layout{margin-top:0}
+@media(max-width:430px){
+ #app>section.page{padding-left:12px!important;padding-right:12px!important}
+ .upgrade-quick-chances button{padding:10px 4px}
+}
+</style>
+\n</body>
 </html>
