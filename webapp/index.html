@@ -1515,7 +1515,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opa
 #battleRooms .arena-card,#battleHistory .arena-card{margin:10px 0;padding:14px;border:1px solid #453452;border-radius:18px;background:linear-gradient(145deg,#21172e,#11101a)}
 #battleRooms .primary-btn{width:100%;margin-top:10px}
 /* Upgrade controls are shown by updateChance() after both items are selected. */
-.upgrade-balance-slider,.upgrade-launch-btn{display:none} /* Колесо апгрейда всегда видно; элементы ставки открываются после выбора предметов. */
+.upgrade-balance-slider,.upgrade-launch-btn{display:block} /* Элементы управления видны сразу; запуск активируется после выбора пары. */
 #upgradeTargetStage{scroll-margin-top:16px}
 @media(max-width:430px){.battle-create-card{padding:15px 11px}.battle-case-grid{grid-auto-columns:118px}.battle-options-row{gap:8px}.battle-create-title{font-size:21px}}
 .daily-task-focus{outline:2px solid #ff4d8c!important;box-shadow:0 0 0 5px #ff4d8c22,0 0 28px #ff4d8c55!important;transition:box-shadow .25s ease}
@@ -2070,9 +2070,9 @@ body { overflow-y: auto !important; }
     <button class="nav-btn active" data-page="tasks" onclick="showPage('tasks')"><span class="icon">▣</span><span>ЗАДАНИЯ</span></button>
     <button class="nav-btn" data-page="cases" onclick="showPage('cases')"><span class="icon">▤</span><span>КЕЙСЫ</span></button>
     <button class="nav-btn" data-page="upgrade" onclick="showPage('upgrade')"><span class="icon">ϟ</span><span>АПГРЕЙД</span></button>
+    <button class="nav-btn" data-page="contracts" onclick="showPage('contracts')"><span class="icon">▧</span><span>КОНТРАКТ</span></button>
     <button class="nav-btn" data-page="race" onclick="showPage('race')"><span class="icon">♜</span><span>ГОНКА</span></button>
     <button class="nav-btn" data-page="friends" onclick='showPage("friends")'><span class="icon">♧</span><span>ДРУЗЬЯ</span></button>
-    <button class="nav-btn" data-page="contracts" onclick="showPage('contracts')"><span class="icon">▧</span><span>КОНТРАКТ</span></button>
     <button class="nav-btn" data-page="inventory" onclick="showPage('inventory')"><span class="icon">▣</span><span>ИНВЕНТАРЬ</span></button>
   </div>
 </nav>
@@ -3270,25 +3270,37 @@ function selectSource(id) {
     selectedSource = inventory.find(x => x.id === id);
     selectedTarget = null;
     renderUpgradeSources();
-    updateChance();
+    if(Number.isFinite(pendingUpgradeChance)) applyUpgradeChanceTarget();
+    else updateChance();
 }
 
 
+let pendingUpgradeChance = null;
+
 function chooseUpgradeChance(percent){
-  if(!selectedSource){notify('Сначала выбери свой скин');return;}
+  pendingUpgradeChance = Number(percent);
+  if(!selectedSource){
+    document.querySelectorAll('.upgrade-quick-chances button').forEach(b=>b.classList.toggle('selected',Number(b.textContent.replace('%',''))===pendingUpgradeChance));
+    notify(`Выбран ориентир ${pendingUpgradeChance}%. Теперь выбери свой скин.`);
+    return;
+  }
+  applyUpgradeChanceTarget();
+}
+
+function applyUpgradeChanceTarget(){
+  if(!selectedSource || !Number.isFinite(pendingUpgradeChance)) return;
   const sourceValue=Number(selectedSource.value_cents||0);
   const addValue=Math.max(0,Number(document.getElementById('upgradeAddBalance')?.value||0));
   const stakeValue=sourceValue+addValue;
-  const desired=Number(percent);
+  const desired=pendingUpgradeChance;
   const candidates=targets.filter(x=>Number(x.value_cents)>stakeValue);
   if(!candidates.length){notify('Нет подходящих целей для выбранной ставки');return;}
   const ranked=candidates.map(x=>({...x,_chance:stakeValue*0.70/Number(x.value_cents)*100}))
     .sort((a,b)=>Math.abs(a._chance-desired)-Math.abs(b._chance-desired));
   const chosen=ranked[0];
-  if(Math.abs(chosen._chance-desired)>2)notify(`Ближайший доступный шанс: ${chosen._chance.toFixed(1)}% (допуск каталога больше 2%)`);
   selectedTarget=targets.find(x=>x.name===chosen.name)||chosen;
+  document.querySelectorAll('.upgrade-quick-chances button').forEach(b=>b.classList.toggle('selected',Number(b.textContent.replace('%',''))===desired));
   renderTargets();updateChance();
-  document.getElementById('upgradeTargets')?.scrollTo({top:0,behavior:'smooth'});
 }
 
 function selectTargetFromElement(el) {
@@ -3317,11 +3329,11 @@ function updateChance() {
     const controls=document.querySelector('.upgrade-controls-top');
     const slider=document.querySelector('.upgrade-balance-slider');
     const launch=document.querySelector('.upgrade-launch-btn');
-    // Колесо показываем сразу; ставка, быстрые шансы и запуск — после выбора двух предметов.
+    // Все элементы управления видны сразу. Кнопка запуска только блокируется до выбора валидной пары.
     if(wheelWrap)wheelWrap.style.display='flex';
-    if(controls)controls.style.display=ready?'block':'none';
-    if(slider)slider.style.display=ready?'block':'none';
-    if(launch)launch.style.display=ready?'block':'none';
+    if(controls)controls.style.display='block';
+    if(slider)slider.style.display='block';
+    if(launch)launch.style.display='block';
     const btn=document.getElementById('upgradeBtn');
     if(btn)btn.disabled=!ready||Number(selectedTarget.value_cents)<=Number(selectedSource.value_cents);
 }
@@ -3584,7 +3596,7 @@ async function loadTasks() {
                     ${t.channel_photo_url ? `<img src="${escapeHtml(t.channel_photo_url)}" class="task-channel-avatar" onerror="this.style.display='none'">` : `<div class="task-channel-avatar task-channel-fallback">🎯</div>`}
                     <div class="task-card-copy"><b>${escapeHtml(t.title)}</b><p class="muted">${escapeHtml(t.description || '')}</p>
                     ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener" class="task-open-link">ОТКРЫТЬ</a>` : ''}</div>
-                    <div class="task-card-action"><b>${isGiveaway ? '🎟 УЧАСТИЕ' : '+'+money(t.reward_cents)+' 🌑'}</b><button class="secondary-btn" ${(t.completed||t.pending) ? 'disabled' : ''} onclick="claimTask(${t.id})">${t.completed ? 'ВЫПОЛНЕНО' : (t.pending ? 'НА ПРОВЕРКЕ' : (isGiveaway ? 'УЧАСТВОВАТЬ' : (verified ? 'ПРОВЕРИТЬ' : 'ЗАБРАТЬ')))}</button></div>
+                    <div class="task-card-action"><b>${isGiveaway ? '🎟 УЧАСТИЕ' : '+'+money(t.reward_cents)+' 🌑'}</b><button class="secondary-btn" ${(t.completed||t.pending) ? 'disabled' : ''} onclick="claimTask(${t.id},this)">${t.completed ? 'ВЫПОЛНЕНО' : (t.pending ? 'НА ПРОВЕРКЕ' : (isGiveaway ? 'УЧАСТВОВАТЬ' : (verified ? 'ПРОВЕРИТЬ' : 'ЗАБРАТЬ')))}</button></div>
                 </div>`;
             }).join('');
         }
@@ -3746,15 +3758,22 @@ async function loadDailyUsernameTask(){
 async function checkDailyUsernameTask(){try{const d=await api('/api/tasks/daily-username');if(d.claimed){notify('Награда за сегодня уже получена');}else if(d.eligible){notify('Имя подходит — нажми «Забрать»');}else{notify('Telegram ещё не передал обновлённое имя. Закрой Mini App и открой заново после изменения имени или фамилии.');}await loadDailyUsernameTask();}catch(e){notify(e.message);}}
 async function claimDailyUsernameTask(){try{const d=await api('/api/tasks/daily-username/claim','POST',{});notify('Начислено +'+money(d.reward_cents)+' 🌑');await loadMe();await loadDailyUsernameTask();}catch(e){notify(e.message);}}
 
-async function claimTask(id, isSubscription=false) {
+async function claimTask(id, button=null) {
+    if(button?.dataset?.busy==='1') return;
+    if(button){button.dataset.busy='1';button.disabled=true;button.textContent='ПРОВЕРЯЕМ...';}
     try {
         const result = await api('/api/tasks/' + id + '/claim', 'POST', {});
         if(result.pending){notify(result.message||'Заявка отправлена на проверку');await loadTasks();return;}
         if(result.participating){notify(result.message||'Ты зарегистрирован в розыгрыше');await loadTasks();return;}
+        if(result.completed){notify(result.message||'Задание уже подтверждено');await loadTasks();return;}
         notify(`Награда начислена: ${money(result.reward_cents)} 🌑`);
         await loadTasks();
         await loadMe();
-    } catch(e) { notify(e.message); }
+    } catch(e) {
+        notify(e.message||'Не удалось проверить задание. Попробуй ещё раз.');
+    } finally {
+        if(button){button.dataset.busy='0';button.disabled=false;}
+    }
 }
 
 async function adminCreateTask() {
@@ -3999,13 +4018,13 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(133,255,74,.10),transpa
 .bottom-nav.rush-nav{position:fixed!important;z-index:1000!important;bottom:calc(8px + env(safe-area-inset-bottom))!important}
 #page-cases #caseMainContent{display:block}
 #caseBattlesMount{width:100%;margin:0;padding:0 0 18px}
-.upgrade-controls-top{display:none;margin:8px 0 12px}
+.upgrade-controls-top{display:block;margin:8px 0 12px}
 .upgrade-controls-top .upgrade-balance-slider{margin:0 0 8px!important;padding:12px!important}
 .upgrade-quick-chances{padding:10px 12px;margin:0 0 8px;border:1px solid rgba(168,255,69,.2);border-radius:14px;background:linear-gradient(130deg,#14251a,#101a14)}
 .upgrade-quick-chances>span{display:block;margin-bottom:8px;color:#a6b6a8;font-size:9px;font-weight:900;letter-spacing:.7px}
 .upgrade-quick-chances>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .upgrade-quick-chances button{padding:11px 6px;border:1px solid rgba(168,255,69,.28);border-radius:10px;background:#1b3020;color:#dfffca;font-size:13px;font-weight:900}
-.upgrade-quick-chances button:active{transform:scale(.97);background:#294725}
+.upgrade-quick-chances button:active{transform:scale(.97);background:#294725}.upgrade-quick-chances button.selected{border-color:#c7ff70;background:linear-gradient(120deg,#365c25,#203a1c);box-shadow:0 0 14px #a8ff4544;color:#fff}.upgrade-launch-btn:disabled{opacity:.48;filter:saturate(.55);box-shadow:none;cursor:not-allowed}
 .upgrade-launch-btn{margin:0 0 12px!important;min-height:50px}
 #page-upgrade .upgrade-layout{margin-top:0}
 @media(max-width:430px){
