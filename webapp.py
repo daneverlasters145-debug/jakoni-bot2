@@ -169,8 +169,9 @@ _upgrade_image_retry_at = 0
 PAID_CASE_TARGET_RTP = 0.50       # обычный пул: среднее около 50% цены кейса
 UPGRADE_TARGET_RTP = 0.70
 UPGRADE_COMMISSION = 0.0
-WITHDRAW_MIN_VALUE_CENTS = 8500
+WITHDRAW_MIN_VALUE_CENTS = 1000
 WITHDRAW_COOLDOWN_SECONDS = 24 * 60 * 60
+WITHDRAW_MAX_ITEMS_PER_24H = 2
 
 
 
@@ -2579,44 +2580,6 @@ async def admin_create_event(payload:dict,user=Depends(authorized_user)):
 # INVENTORY GIFTS + PLAYER MARKET
 # =========================================================
 
-@app.get('/api/gifts')
-async def inventory_gifts(user=Depends(authorized_user)):
-    uid=int(user['id'])
-    async with aiosqlite.connect(DB_PATH) as con:
-        cur=await con.execute('''SELECT g.id,g.item_id,g.sender_id,g.recipient_id,g.item_name,g.value_cents,g.created_at,
-            COALESCE(s.display_name,'Игрок'),COALESCE(r.display_name,'Игрок')
-            FROM inventory_gifts g LEFT JOIN app_user_profiles s ON s.user_id=g.sender_id
-            LEFT JOIN app_user_profiles r ON r.user_id=g.recipient_id
-            WHERE g.sender_id=? OR g.recipient_id=? ORDER BY g.id DESC LIMIT 50''',(uid,uid))
-        rows=await cur.fetchall()
-    return {'gifts':[{'id':r[0],'item_id':r[1],'sender_id':r[2],'recipient_id':r[3],
-        'item_name':r[4],'value_cents':r[5],'created_at':r[6],'sender_name':r[7],
-        'recipient_name':r[8],'direction':'sent' if int(r[2])==uid else 'received'} for r in rows]}
-
-
-@app.post('/api/inventory/{item_id}/gift')
-async def gift_inventory_item(item_id:int,payload:dict,user=Depends(authorized_user)):
-    uid=int(user['id']); username=str(payload.get('username','')).strip().lstrip('@')[:64]
-    if not username: raise HTTPException(400,'Введи Telegram username получателя')
-    async with aiosqlite.connect(DB_PATH) as con:
-        await con.execute('BEGIN IMMEDIATE')
-        cur=await con.execute('SELECT user_id FROM app_user_profiles WHERE LOWER(username)=LOWER(?) LIMIT 1',(username,))
-        target=await cur.fetchone()
-        if not target: await con.rollback(); raise HTTPException(404,'Пользователь не найден. Он должен хотя бы один раз открыть JAKONI UP.')
-        recipient=int(target[0])
-        if recipient==uid: await con.rollback(); raise HTTPException(400,'Нельзя отправить подарок самому себе')
-        cur=await con.execute("SELECT item_name,value_cents FROM user_inventory WHERE id=? AND user_id=? AND status='available'",(item_id,uid))
-        item=await cur.fetchone()
-        if not item: await con.rollback(); raise HTTPException(404,'Предмет недоступен для передачи')
-        cur=await con.execute("UPDATE user_inventory SET user_id=?,source=? WHERE id=? AND user_id=? AND status='available'",(recipient,f'gift_from:{uid}',item_id,uid))
-        if not cur.rowcount: await con.rollback(); raise HTTPException(409,'Предмет уже передан или недоступен')
-        await con.execute('INSERT INTO inventory_gifts(item_id,sender_id,recipient_id,item_name,value_cents,created_at) VALUES(?,?,?,?,?,?)',(item_id,uid,recipient,item[0],int(item[1]),time.time()))
-        await con.execute('INSERT INTO game_actions(user_id,game,amount,detail) VALUES(?,?,0,?)',(uid,'gift_sent',json.dumps({'item_id':item_id,'recipient_id':recipient,'item_name':item[0]},ensure_ascii=False)))
-        await con.execute('INSERT INTO game_actions(user_id,game,amount,detail) VALUES(?,?,0,?)',(recipient,'gift_received',json.dumps({'item_id':item_id,'sender_id':uid,'item_name':item[0]},ensure_ascii=False)))
-        await con.commit()
-    return {'ok':True,'recipient_id':recipient,'item_name':item[0]}
-
-
 @app.get('/api/skin-catalog')
 async def get_skin_catalog(q: str = '', min_price: int = 0, max_price: int = 1000000,
                            offset: int = 0, user=Depends(authorized_user)):
@@ -3228,7 +3191,7 @@ async def presence(user=Depends(authorized_user)):
 
 
 # =========================================================
-# UPGRADE CATALOG: up to 500 REAL CS2 SKINS
+# UPGRADE CATALOG: 1000 REAL CS2 SKINS
 # Prices are fixed JAKONI Moon snapshots in the 10..2000 range.
 # price_cents stores hundredths: 30.00 -> 3000, 2000.00 -> 200000.
 # =========================================================
@@ -3251,101 +3214,141 @@ async def _fetch_usd_rub_rate(session):
 
 
 async def populate_upgrade_catalog():
-    """Build a real-price catalogue from Market.CSGO public USD price dump.
+    """Build a 1000-item real CS2 upgrade catalogue from Market.CSGO.
 
-    This deliberately avoids Steam Community Market search/render: Railway's
-    cloud IP was receiving HTTP 429. Market.CSGO publishes a bulk USD snapshot,
-    so one request replaces dozens of paginated Steam requests. Images/names are
-    resolved against ByMykel. Only items with an actual market price and image
-    are stored; there are no random or synthetic prices.
+    Source of price: Market.CSGO class/instance catalogue ``avg_price`` in USD.
+    Only normal weapon/knife/glove skins with Field-Tested or Battle-Scarred
+    wear are accepted. StatTrak, Souvenir, stickers, cases and other non-skin
+    entries are excluded. English market_hash_name and the matching artwork
+    are stored unchanged.
     """
     try:
         image_map = await load_image_catalog()
-        timeout = aiohttp.ClientTimeout(total=50, connect=10, sock_read=35)
-        headers = {'User-Agent': 'Mozilla/5.0 (compatible; JAKONI-UP/5.0)', 'Accept': 'application/json'}
+        timeout = aiohttp.ClientTimeout(total=70, connect=10, sock_read=55)
+        headers = {
+            'User-Agent': 'Mozilla/5.0 (compatible; JAKONI-UP/6.0)',
+            'Accept': 'application/json'
+        }
         async with aiohttp.ClientSession(timeout=timeout, headers=headers) as session:
-            async with session.get('https://market.csgo.com/api/v2/prices/USD.json') as resp:
+            async with session.get('https://market.csgo.com/api/v2/prices/class_instance/USD.json') as resp:
                 if resp.status != 200:
-                    raise RuntimeError(f'Market.CSGO price dump HTTP {resp.status}')
+                    raise RuntimeError(f'Market.CSGO average-price dump HTTP {resp.status}')
                 payload = await resp.json(content_type=None)
             usd_rub = await _fetch_usd_rub_rate(session)
 
         if isinstance(payload, dict):
-            raw_rows = payload.get('items') or payload.get('data') or payload.get('prices') or []
+            raw_rows = payload.get('items') or []
+            if isinstance(raw_rows, dict):
+                raw_rows = list(raw_rows.values())
+            elif not raw_rows:
+                # class_instance endpoint normally returns items as an object
+                raw_rows = [v for v in payload.values() if isinstance(v, dict)]
         elif isinstance(payload, list):
             raw_rows = payload
         else:
             raw_rows = []
         if not raw_rows:
-            raise RuntimeError('Market.CSGO вернул пустой или неизвестный формат каталога')
+            raise RuntimeError('Market.CSGO вернул пустой каталог средних цен')
 
-        candidates = {}
-        wear_re = r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$'
+        wear_re = re.compile(r'\s+\((Field-Tested|Battle-Scarred)\)$', re.I)
+        blocked_prefix = re.compile(r'^(?:StatTrak™?\s+|Souvenir\s+)', re.I)
+        blocked_types = re.compile(
+            r'^(?:Sticker|Sealed Graffiti|Graffiti|Music Kit|Agent|Patch|Collectible|Case|Container|Key|Tool|Pin|Pass|Coupon)\s*\|',
+            re.I
+        )
+
+        # First collect both allowed wears, then choose one wear per base skin.
+        by_base = {}
         for row in raw_rows:
             if not isinstance(row, dict):
                 continue
-            market_name = str(row.get('market_hash_name') or row.get('market_hash') or row.get('name') or '').strip()
-            raw_price = row.get('price') or row.get('min_price') or row.get('sell_price')
+            market_name = str(
+                row.get('market_hash_name') or row.get('market_hash') or row.get('name') or ''
+            ).strip()
+            if not market_name or ' | ' not in market_name:
+                continue
+            if blocked_prefix.search(market_name) or blocked_types.search(market_name):
+                continue
+            wear_match = wear_re.search(market_name)
+            if not wear_match:
+                continue
+
+            raw_avg = row.get('avg_price')
             try:
-                usd_price = float(str(raw_price).replace(',', '.'))
+                avg_usd = float(str(raw_avg).replace(',', '.'))
             except (TypeError, ValueError):
                 continue
-            rub_price = usd_price * usd_rub
-            price_cents = int(round(rub_price * 100))
-            if ' | ' not in market_name or not 3000 <= price_cents <= 1000000:
+            if avg_usd <= 0:
                 continue
-            weapon = market_name.split(' | ', 1)[0].strip()
-            base_name = re.sub(wear_re, '', market_name, flags=re.I)
-            image = image_map.get(normalize_item_name(market_name)) or image_map.get(normalize_item_name(base_name)) or ''
-            # Some Market.CSGO names include StatTrak/Souvenir prefixes; match base item too.
-            if not image:
-                clean = re.sub(r'^(?:StatTrak™?\s+|Souvenir\s+)', '', base_name, flags=re.I)
-                image = image_map.get(normalize_item_name(clean), '')
-            if not image:
-                continue
-            candidates[market_name] = (market_name, base_name, image, price_cents, weapon)
 
-        if len(candidates) < 500:
-            raise RuntimeError(f'В Market.CSGO найдено только {len(candidates)} предметов с реальной ценой и изображением в диапазоне 30–10000 ₽; требуется 500. Существующий каталог сохранён.')
-
-        # Deduplicate wear variants by base skin name, then balance weapon families.
-        # Keep the cheapest real market listing for each distinct skin.
-        unique_skins = {}
-        for item in sorted(candidates.values(), key=lambda x: x[3]):
-            base_name = re.sub(wear_re, '', item[0], flags=re.I)
-            base_name = re.sub(r'^(?:StatTrak™?\s+|Souvenir\s+)', '', base_name, flags=re.I)
+            base_name = wear_re.sub('', market_name).strip()
+            # Never keep StatTrak/Souvenir hidden behind a variant name.
+            base_name = blocked_prefix.sub('', base_name).strip()
             base_key = normalize_item_name(base_name)
-            # Keep one representative wear/variant per actual skin to avoid
-            # catalogues filled with repeated copies of the same paint.
-            unique_skins.setdefault(base_key, item)
-        if len(unique_skins) < 500:
-            raise RuntimeError(f'После удаления повторяющихся вариантов осталось только {len(unique_skins)} уникальных скинов; требуется 500. Старый каталог сохранён.')
+
+            image = image_map.get(normalize_item_name(market_name), '')
+            if not image:
+                image = image_map.get(normalize_item_name(base_name), '')
+            if not image:
+                continue
+
+            rub_price = avg_usd * usd_rub
+            price_cents = int(round(rub_price * 100))
+            if not 3000 <= price_cents <= 1000000:
+                continue
+
+            wear = wear_match.group(1).lower()
+            candidate = (market_name, market_name, image, price_cents, market_name.split(' | ', 1)[0].strip(), wear)
+            current = by_base.get(base_key)
+            # Prefer Field-Tested when both qualities exist; otherwise keep BS.
+            if current is None or (current[5] != 'field-tested' and wear == 'field-tested'):
+                by_base[base_key] = candidate
+
+        if len(by_base) < 1000:
+            raise RuntimeError(
+                f'После фильтрации найдено только {len(by_base)} уникальных скинов с реальной средней ценой и изображением; требуется 1000. Старый каталог сохранён.'
+            )
+
+        # Keep a broad weapon-family mix instead of filling the catalogue with
+        # the cheapest variants of a few popular weapons.
         by_weapon = {}
-        for item in sorted(unique_skins.values(), key=lambda x: x[3]):
+        for item in sorted(by_base.values(), key=lambda x: (x[4].lower(), x[3], x[0].lower())):
             by_weapon.setdefault(item[4], []).append(item)
         selected = []
-        weapon_names = sorted(by_weapon)
-        while len(selected) < 500:
+        weapon_names = sorted(by_weapon, key=str.lower)
+        while len(selected) < 1000:
             progressed = False
             for weapon in weapon_names:
                 if by_weapon[weapon]:
                     selected.append(by_weapon[weapon].pop(0))
                     progressed = True
-                    if len(selected) == 500:
+                    if len(selected) == 1000:
                         break
             if not progressed:
                 break
+
+        if len(selected) != 1000:
+            raise RuntimeError(f'Не удалось сформировать ровно 1000 уникальных скинов; получено {len(selected)}. Старый каталог сохранён.')
+
         now = time.time()
-        entries = [(name, display, image, price, f'{price/100:.2f} ₽ · Market.CSGO', now)
-                   for name, display, image, price, _weapon in selected]
+        entries = [
+            (market_name, display_name, image, price, f'{price / 100:.2f} ₽ · Market.CSGO avg', now)
+            for market_name, display_name, image, price, _weapon, _wear in selected
+        ]
         async with aiosqlite.connect(DB_PATH) as con:
             await con.execute('BEGIN IMMEDIATE')
             await con.execute('DELETE FROM upgrade_catalog')
-            await con.executemany("""INSERT INTO upgrade_catalog
+            await con.executemany(
+                """INSERT INTO upgrade_catalog
                 (market_hash_name,display_name,image_url,price_cents,price_text,fetched_at)
-                VALUES(?,?,?,?,?,?)""", entries)
+                VALUES(?,?,?,?,?,?)""",
+                entries
+            )
             await con.commit()
-        print(f'[JAKONI] Upgrade catalog refreshed: {len(entries)} real Market.CSGO items, RUB 30–10000; FX USD/RUB={usd_rub:.4f}.')
+        print(
+            f'[JAKONI] Upgrade catalog refreshed: {len(entries)} real Market.CSGO average-price skins, '
+            f'Field-Tested/Battle-Scarred only, RUB 30–10000; USD/RUB={usd_rub:.4f}.'
+        )
     except asyncio.CancelledError:
         raise
     except Exception as exc:
@@ -3386,10 +3389,10 @@ async def upgrade_targets(user=Depends(authorized_user)):
     catalog_stale = bool(last_catalog_refresh and time.time() - last_catalog_refresh >= 6 * 60 * 60)
     # Empty/partial catalogues are visible immediately. Refresh at most every
     # 30 minutes when incomplete, every 6 hours when complete and stale.
-    incomplete_retry_due = count < 500 and time.time() >= _upgrade_image_retry_at
+    incomplete_retry_due = count < 1000 and time.time() >= _upgrade_image_retry_at
     retry_allowed = (incomplete_retry_due or catalog_stale or has_missing_images) and time.time() >= _upgrade_image_retry_at
     if retry_allowed and (_upgrade_population_task is None or _upgrade_population_task.done()):
-        _upgrade_image_retry_at = time.time() + (1800 if count < 500 else 21600)
+        _upgrade_image_retry_at = time.time() + (1800 if count < 1000 else 21600)
         _upgrade_population_task = asyncio.create_task(populate_upgrade_catalog())
     if invalid_catalog:
         rows = []
@@ -3420,9 +3423,9 @@ async def upgrade_targets(user=Depends(authorized_user)):
     return {
         'targets': target_rows,
         'catalog_count': len(target_rows),
-        'catalog_goal': 500,
+        'catalog_goal': 1000,
         'catalog_loading': (_upgrade_population_task is not None and not _upgrade_population_task.done()),
-        'catalog_partial': len(target_rows) < 500
+        'catalog_partial': len(target_rows) < 1000
     }
 
 
@@ -3853,18 +3856,24 @@ async def withdraw(
 
         await con.execute('BEGIN IMMEDIATE')
 
-        cur = await con.execute(
-            'SELECT last_requested_at FROM withdraw_limits WHERE user_id=?',
-            (uid,)
-        )
-        cooldown_row = await cur.fetchone()
         now_ts = time.time()
-        if cooldown_row and now_ts - float(cooldown_row[0]) < WITHDRAW_COOLDOWN_SECONDS:
-            remaining = int(WITHDRAW_COOLDOWN_SECONDS - (now_ts - float(cooldown_row[0])))
+        window_start = now_ts - WITHDRAW_COOLDOWN_SECONDS
+        cur = await con.execute(
+            "SELECT COUNT(*) FROM economy_events WHERE user_id=? AND event_type='withdraw_request' AND created_at>=?",
+            (uid, window_start)
+        )
+        withdraw_count_24h = int((await cur.fetchone())[0] or 0)
+        if withdraw_count_24h >= WITHDRAW_MAX_ITEMS_PER_24H:
+            cur = await con.execute(
+                "SELECT MIN(created_at) FROM economy_events WHERE user_id=? AND event_type='withdraw_request' AND created_at>=?",
+                (uid, window_start)
+            )
+            oldest = float((await cur.fetchone())[0] or now_ts)
+            remaining = max(0, int((oldest + WITHDRAW_COOLDOWN_SECONDS) - now_ts))
             await con.rollback()
             hours, rem = divmod(remaining, 3600)
             minutes = rem // 60
-            raise HTTPException(429, f'Вывод доступен один раз в 24 часа. Повтори через {hours} ч. {minutes} мин.')
+            raise HTTPException(429, f'Можно вывести максимум 2 предмета за 24 часа. Следующий вывод будет доступен через {hours} ч. {minutes} мин.')
 
         cur = await con.execute(
             '''
@@ -3911,7 +3920,7 @@ async def withdraw(
             await con.rollback()
             raise HTTPException(
                 400,
-                'Минимальная стоимость предмета для вывода — 85 🌑.'
+                'Минимальная стоимость предмета для вывода — 10 🌑.'
             )
 
         await con.execute(
