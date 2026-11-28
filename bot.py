@@ -44,10 +44,11 @@ for i in range(1, 4):
     if channel and url:
         CHANNELS.append((channel, url))
 
+# Фиксированная награда в 🌑 за активацию реферала по каждому уровню.
 REWARD = {
-    1: Decimal("12.00"),
-    2: Decimal("6.00"),
-    3: Decimal("3.00")
+    1: Decimal("7.00"),
+    2: Decimal("4.00"),
+    3: Decimal("2.00")
 }
 TASKS = [
     (5, Decimal("40.00")),
