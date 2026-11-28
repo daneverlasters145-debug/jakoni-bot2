@@ -439,11 +439,9 @@ def pick_item(case, previous_name=None, exclude_names=None, force_name=None):
 
 
 async def load_image_catalog(force=False):
-    """Load CS2 skin images from the current ByMykel API formats.
+    """Resolve skin images only from the fixed local upgrade catalog.
 
-    skins_not_grouped.json contains market_hash_name variants, while
-    skins.json contains grouped base names and wear variants. We accept both
-    formats and never replace a working cache with an empty/invalid response.
+    No external large CS2 image-name catalog is downloaded here.
     """
     global _catalog_loaded_at, _catalog_images
 
@@ -451,82 +449,32 @@ async def load_image_catalog(force=False):
     if not force and _catalog_images and now - _catalog_loaded_at < IMAGE_CACHE_TTL:
         return _catalog_images
 
-    async with _catalog_lock:
-        now = time.time()
-        if not force and _catalog_images and now - _catalog_loaded_at < IMAGE_CACHE_TTL:
-            return _catalog_images
+    images = {}
+    try:
+        async with aiosqlite.connect(DB_PATH) as con:
+            cur = await con.execute(
+                '''
+                SELECT market_hash_name, display_name, image_url
+                FROM upgrade_catalog
+                WHERE image_url IS NOT NULL AND TRIM(image_url) <> ''
+                '''
+            )
+            rows = await cur.fetchall()
 
-        images = {}
-        timeout = aiohttp.ClientTimeout(total=40, connect=10, sock_read=25)
-        urls = (STEAM_CATALOG_URL, STEAM_CATALOG_GROUPED_URL, STEAM_CATALOG_FALLBACK_URL)
+        for market_hash_name, display_name, image_url in rows:
+            image = str(image_url or '').strip()
+            if not image:
+                continue
+            for name in (market_hash_name, display_name):
+                name = str(name or '').strip()
+                if name:
+                    images.setdefault(normalize_item_name(name), image)
 
-        try:
-            async with aiohttp.ClientSession(
-                timeout=timeout,
-                headers={'User-Agent': 'Mozilla/5.0 JAKONI-STARS/2.0'}
-            ) as session:
-                for catalog_url in urls:
-                    try:
-                        async with session.get(catalog_url) as resp:
-                            if resp.status != 200:
-                                print(f'[JAKONI] Skin catalog HTTP {resp.status}: {catalog_url}')
-                                continue
-                            data = await resp.json(content_type=None)
-                    except Exception as exc:
-                        print(f'[JAKONI] Skin catalog request failed: {type(exc).__name__}: {exc}')
-                        continue
-
-                    # all.json is an object keyed by item id; normalize it to rows.
-                    if isinstance(data, dict):
-                        rows = [v for v in data.values() if isinstance(v, dict)]
-                    elif isinstance(data, list):
-                        rows = data
-                    else:
-                        continue
-
-                    for item in rows:
-                        if not isinstance(item, dict):
-                            continue
-                        name = str(item.get('market_hash_name') or item.get('name') or '').strip()
-                        image = str(item.get('image') or item.get('image_url') or item.get('thumbnail') or '').strip()
-                        if not name or not image or not image.startswith(('https://', 'http://')):
-                            continue
-
-                        # Exact market name (with wear) and base display name.
-                        images.setdefault(normalize_item_name(name), image)
-                        short_name = re.sub(
-                            r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$',
-                            '', name, flags=re.IGNORECASE
-                        )
-                        images.setdefault(normalize_item_name(short_name), image)
-
-                        # Grouped skins expose wear variants in a separate array.
-                        wears = item.get('wears') or []
-                        if isinstance(wears, list):
-                            for wear in wears:
-                                if isinstance(wear, dict):
-                                    wear_name = str(wear.get('name') or wear.get('market_hash_name') or '').strip()
-                                    wear_image = str(wear.get('image') or image).strip()
-                                else:
-                                    wear_name = str(wear or '').strip()
-                                    wear_image = image
-                                if wear_name:
-                                    variant = wear_name if '(' in wear_name else f'{short_name} ({wear_name})'
-                                    images.setdefault(normalize_item_name(variant), wear_image)
-
-                    # Merge ungrouped, grouped and all-items catalogs: some stickers,
-                    # souvenir and special variants only exist in the secondary feeds.
-
-            if images:
-                _catalog_images = images
-                _catalog_loaded_at = time.time()
-                print(f'[JAKONI] CS2 skin image catalog loaded: {len(images)} names.')
-            else:
-                print('[JAKONI] CS2 skin image catalog returned no usable images.')
-        except asyncio.CancelledError:
-            raise
-        except Exception as exc:
-            print(f'[JAKONI] Skin image catalog failed: {type(exc).__name__}: {exc}')
+        if images:
+            _catalog_images = images
+            _catalog_loaded_at = time.time()
+    except Exception as exc:
+        print(f'[JAKONI] Local skin image catalog read failed: {type(exc).__name__}: {exc}')
 
     return _catalog_images
 
