@@ -1930,7 +1930,7 @@ body { overflow-y: auto !important; }
 <!-- REFERRAL RACE -->
 <section class="page" id="page-race">
   <div class="upgrade-banner"><h2>🏁 РЕФЕРАЛЬНАЯ ГОНКА</h2><p>Топ участников по количеству приглашённых друзей.</p></div>
-  <div class="panel" style="padding:13px;margin-bottom:12px"><div class="small-label">ТВОЯ ССЫЛКА</div><div class="ref-box" id="raceRefLink">Загрузка...</div><button class="primary-btn" onclick="copyRef()">СКОПИРОВАТЬ ССЫЛКУ</button><p class="muted" style="font-size:10px">Реферальные уровни: 12 🌑 / 6 🌑 / 3 🌑</p></div>
+  <div class="panel" style="padding:13px;margin-bottom:12px"><div class="small-label">ТВОЯ ССЫЛКА</div><div class="ref-box" id="raceRefLink">Загрузка...</div><button class="primary-btn" onclick="copyRef()">СКОПИРОВАТЬ ССЫЛКУ</button><p class="muted" style="font-size:10px">Награда за приглашения: 7 🌑 / 4 🌑 / 2 🌑</p></div>
   <button class="primary-btn race-join-btn" id="raceJoinButton" onclick="joinReferralRace()">🏁 УЧАСТВОВАТЬ В ГОНКЕ</button>
   <div class="panel" style="padding:12px;text-align:center;margin:10px 0"><b id="raceTimerText">Гонка не запущена</b></div>
   <div class="race-tabs"><button class="race-tab active" data-race-mode="weekly" onclick="setRaceMode('weekly')">За неделю</button><button class="race-tab" data-race-mode="all" onclick="setRaceMode('all')">За всё время</button></div>
@@ -2051,10 +2051,8 @@ body { overflow-y: auto !important; }
     <div class="medal-progress"><span id="medalProgressBar" style="width:0%"></span></div>
     <div class="medal-grid" id="medalGrid"><div class="empty">Загружаем достижения...</div></div>
   </div>
-  <div class="section-title">👥 РЕФЕРАЛЬНАЯ СИСТЕМА</div>
-  <div class="panel" style="padding:15px"><div class="small-label">ТВОЯ РЕФЕРАЛЬНАЯ ССЫЛКА</div><div class="ref-box" id="refLink">Загрузка...</div><button class="primary-btn" onclick="copyRef()">📋 СКОПИРОВАТЬ ССЫЛКУ</button></div>
   <div class="section-title">📊 СТАТИСТИКА</div>
-  <div class="stats-grid"><div class="stats-card"><div class="small-label">РЕФЕРАЛЫ</div><b id="profileRefs">0</b></div><div class="stats-card"><div class="small-label">ЗАКАЗЫ</div><b id="profileOrders">0</b></div></div>
+  <div class="stats-grid"><div class="stats-card"><div class="small-label">ЗАКАЗЫ</div><b id="profileOrders">0</b></div></div>
   <div class="section-title">📜 ИСТОРИЯ ОПЕРАЦИЙ</div>
   <div class="panel" style="padding:13px" id="historyList"><div class="empty">Пока нет операций</div></div>
 </section>
@@ -2446,7 +2444,7 @@ function renderBattleRoom(d){
         const item=pool.length?pool[(seed+k*7)%pool.length]:null;
         return item?`<div class="battle-reel-card"><img src="${escapeHtml(item.image_url||'')}" alt="" onerror="this.style.opacity='.12'"><small>${escapeHtml(item.name||'')}</small></div>`:`<div class="battle-reel-card"><span>🎁</span></div>`;
       }).join('');
-      const target=`<div class="battle-reel-card battle-reel-target"><img src="${escapeHtml(it.image_url||'')}" alt="" onerror="this.style.opacity='.12'"><small>${escapeHtml(it.name||'Предмет')}</small><b>${money(it.value_cents)} 🌑</b></div>`;
+      const target=`<div class="battle-reel-card battle-reel-target" data-winning-card="1"><img src="${escapeHtml(it.image_url||'')}" alt="" onerror="this.style.opacity='.12'"><small>${escapeHtml(it.name||'Предмет')}</small><b>${money(it.value_cents)} 🌑</b></div>`;
       return `<div class="battle-reel-window"><div class="battle-reel-marker"></div><div class="battle-reel-track" data-target-index="18">${cards}${target}</div></div><div class="battle-reel-result"><img src="${escapeHtml(it.image_url||'')}" alt="" onerror="this.style.display='none'"><span>${escapeHtml(it.name||'Предмет')}</span><b>${money(it.value_cents)} 🌑</b></div>`;
     };
     revealHtml=`<div class="battle-live-round"><div class="battle-live-title"><span>🎁 ОТКРЫТИЕ КЕЙСОВ</span><b>РАУНД ${ri+1} / ${d.rounds}</b></div><div class="battle-live-grid">${players.map((p,pi)=>`<article class="battle-live-player" style="--player-delay:${pi*.08}s"><header><b>${escapeHtml(p.name)}</b><small>${p.is_bot?'БОТ':`ИГРОК ${pi+1}`}</small></header>${reelFor(p)}</article>`).join('')}</div><div class="battle-round-progress">${Array.from({length:Number(d.rounds||1)},(_,i)=>`<i class="${i<ri?'done':i===ri?'active':''}"></i>`).join('')}</div></div>`;
@@ -2468,7 +2466,7 @@ function renderBattleRoom(d){
       .battle-room-wait{padding:22px 14px;border-radius:18px;background:linear-gradient(145deg,#17291d,#101b14);text-align:center;color:#c5d6c7;line-height:1.5;display:flex;flex-direction:column;align-items:center;gap:8px}.battle-room-wait b{font-size:15px;color:#d9f3c6;letter-spacing:.6px}.battle-room-wait span{font-size:13px;max-width:360px}.battle-room-wait small{font-size:11px;color:#92aa97}.battle-wait-icon{font-size:28px}
       .battle-countdown{margin:14px 0;padding:24px 12px;border:1px solid #9be94d66;border-radius:20px;background:radial-gradient(circle,#314c25,#101b14 72%);text-align:center;display:grid;justify-items:center;gap:7px}.battle-countdown small,.battle-countdown span{font-size:11px;letter-spacing:1.2px;color:#b9d1b8}.battle-countdown strong{font-size:76px;line-height:1;color:#d9ff70;text-shadow:0 0 30px #a6ed4b88;animation:battleCountPop .85s ease both}.battle-countdown span{font-weight:900;color:#e8f4dc}@keyframes battleCountPop{0%{transform:scale(1.7);opacity:0}60%{transform:scale(.92);opacity:1}100%{transform:scale(1)}}
       .battle-live-round{margin:14px 0;padding:13px;border:1px solid #526b42;border-radius:20px;background:linear-gradient(145deg,#1b2b1d,#0c160f)}.battle-live-title{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:12px;font-size:12px;font-weight:900}.battle-live-title span{color:#d8f56a}.battle-live-title b{color:#a7bea9;font-size:10px}.battle-live-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px}.battle-live-player{min-width:0;padding:10px;border:1px solid #344a37;border-radius:15px;background:#101b13;animation:battlePlayerIn .4s ease both;animation-delay:var(--player-delay)}.battle-live-player header{display:flex;justify-content:space-between;gap:5px;align-items:center}.battle-live-player header b{font-size:12px;overflow-wrap:anywhere}.battle-live-player header small{font-size:9px;color:#91a994}
-      .battle-reel-window{position:relative;width:100%;height:100px;margin:10px 0 7px;overflow:hidden;border:1px solid #49633e;border-radius:13px;background:linear-gradient(90deg,#0b140e,#1b2c1e 50%,#0b140e);box-shadow:inset 0 0 18px #0009}.battle-reel-window:before,.battle-reel-window:after{content:'';position:absolute;z-index:2;top:0;bottom:0;width:24px;pointer-events:none}.battle-reel-window:before{left:0;background:linear-gradient(90deg,#101b13,transparent)}.battle-reel-window:after{right:0;background:linear-gradient(270deg,#101b13,transparent)}.battle-reel-marker{position:absolute;z-index:3;left:50%;top:0;bottom:0;width:2px;background:#d9ff70;box-shadow:0 0 9px #d9ff70}.battle-reel-track{height:100%;display:flex;align-items:center;gap:6px;transform:translateX(0);transition:transform 2.25s cubic-bezier(.08,.72,.08,1);will-change:transform;padding:0 4px}.battle-reel-card{flex:0 0 68px;width:68px;height:78px;border:1px solid #344b37;border-radius:9px;background:#17271b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden;padding:3px}.battle-reel-card img{width:55px;height:45px;object-fit:contain}.battle-reel-card small{max-width:100%;font-size:7px;line-height:1.05;text-align:center;color:#b8c8ba;overflow:hidden;max-height:15px}.battle-reel-card b{font-size:8px;color:#d9f56d}.battle-reel-target{border-color:#d9ff70;box-shadow:0 0 15px #b4e95755}.battle-reel-pending{height:100%;display:grid;place-items:center;color:#9eb39f;font-size:10px}.battle-reel-result{display:flex;align-items:center;gap:7px;min-height:27px;color:#dcebdd;font-size:10px;opacity:0;transform:translateY(4px);animation:battleResultAppear .35s ease 2.15s forwards}.battle-reel-result img{width:26px;height:26px;object-fit:contain}.battle-reel-result b{margin-left:auto;color:#d9f56d;font-size:11px}@keyframes battleResultAppear{to{opacity:1;transform:translateY(0)}}
+      .battle-reel-window{position:relative;width:100%;height:100px;margin:10px 0 7px;overflow:hidden;border:1px solid #49633e;border-radius:13px;background:linear-gradient(90deg,#0b140e,#1b2c1e 50%,#0b140e);box-shadow:inset 0 0 18px #0009}.battle-reel-window:before,.battle-reel-window:after{content:'';position:absolute;z-index:2;top:0;bottom:0;width:24px;pointer-events:none}.battle-reel-window:before{left:0;background:linear-gradient(90deg,#101b13,transparent)}.battle-reel-window:after{right:0;background:linear-gradient(270deg,#101b13,transparent)}.battle-reel-marker{position:absolute;z-index:3;left:50%;top:0;bottom:0;width:2px;background:#d9ff70;box-shadow:0 0 9px #d9ff70}.battle-reel-track{height:100%;display:flex;align-items:center;gap:6px;transform:translateX(0);transition:transform 2.25s cubic-bezier(.08,.72,.08,1);will-change:transform;padding:0 4px}.battle-reel-card{flex:0 0 68px;width:68px;height:78px;border:1px solid #344b37;border-radius:9px;background:#17271b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden;padding:3px}.battle-reel-card img{width:55px;height:45px;object-fit:contain}.battle-reel-card small{max-width:100%;font-size:7px;line-height:1.05;text-align:center;color:#b8c8ba;overflow:hidden;max-height:15px}.battle-reel-card b{font-size:8px;color:#d9f56d}.battle-reel-target{border-color:#344b37;box-shadow:none}.battle-reel-target.is-stopped{border-color:#d9ff70;box-shadow:0 0 15px #b4e95755}.battle-reel-pending{height:100%;display:grid;place-items:center;color:#9eb39f;font-size:10px}.battle-reel-result{display:flex;align-items:center;gap:7px;min-height:27px;color:#dcebdd;font-size:10px;opacity:0;transform:translateY(4px);animation:battleResultAppear .35s ease 2.15s forwards}.battle-reel-result img{width:26px;height:26px;object-fit:contain}.battle-reel-result b{margin-left:auto;color:#d9f56d;font-size:11px}@keyframes battleResultAppear{to{opacity:1;transform:translateY(0)}}
       .battle-round-progress{display:flex;gap:6px;margin-top:12px}.battle-round-progress i{height:4px;flex:1;border-radius:5px;background:#344538}.battle-round-progress i.active{background:#d7f56a;box-shadow:0 0 10px #d7f56a88}.battle-round-progress i.done{background:#83c94a}
       .battle-final-report{margin-top:14px}.battle-final-title{text-align:center;font-size:17px;font-weight:950;color:#d9f56d;margin:8px 0 12px}.battle-reveal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.battle-reveal-player{min-width:0;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:12px;overflow:hidden}.battle-reveal-player.winner{border-color:#a6e85b;box-shadow:0 0 22px rgba(166,232,91,.12)}.battle-reveal-player>header{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}.battle-final-items{display:grid;gap:6px}.battle-final-items .battle-room-drop{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:6px;align-items:center;font-size:10px;padding:5px 0}.battle-final-items .battle-room-drop img{width:34px;height:30px;object-fit:contain}.battle-final-items .battle-room-drop span{overflow-wrap:anywhere}.battle-room-pot{margin:12px 0;padding:13px;border-radius:16px;background:#1a2a1e;text-align:center}.battle-room-pot strong{display:block;color:#d8f56a;font-size:15px}.battle-room-pot small{color:#9db19e}
       .battle-room-close{width:44px!important;height:44px!important;right:12px!important;top:10px!important;border-radius:50%!important;display:grid!important;place-items:center!important;padding:0!important;line-height:1!important;font-size:24px!important;border:1px solid #55705b!important;background:#263a2c!important;transform:none!important}
@@ -2479,15 +2477,20 @@ function renderBattleRoom(d){
   box.innerHTML=`<div class="battle-room-heading"><h3>⚔️ БАТЛ #${d.id}</h3><p>${art} ${escapeHtml(d.case_name||d.case_id)} · ${d.rounds} раунд(а)</p></div><div class="battle-room-progress">${slots}</div><div class="battle-room-pot"><small>${phaseLabel} · СУММА ВХОДОВ</small><strong>${money(d.pot_cents)} 🌑</strong><small>${players.length}/${d.max_players} игроков · вход ${money(Number(d.case_price_cents)*Number(d.rounds))} 🌑 за игрока</small></div>${revealHtml}`;
 
   if(revealing && elapsed>=3 && roundIndex<Number(d.rounds||1)){
-    requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
       box.querySelectorAll('.battle-reel-track').forEach(track=>{
-        const win=track.parentElement,first=track.querySelector('.battle-reel-card');
-        if(!first)return;
-        const cardWidth=first.getBoundingClientRect().width+6;
-        const targetCenter=4+Number(track.dataset.targetIndex||18)*cardWidth+first.getBoundingClientRect().width/2;
-        track.style.transform=`translateX(${win.clientWidth/2-targetCenter}px)`;
+        const win=track.parentElement, target=track.querySelector('[data-winning-card="1"]');
+        if(!win||!target||track.dataset.spinStarted==='1')return;
+        track.dataset.spinStarted='1';
+        const winRect=win.getBoundingClientRect();
+        const targetRect=target.getBoundingClientRect();
+        const markerCenter=winRect.left+win.clientWidth/2;
+        const targetCenter=targetRect.left+targetRect.width/2;
+        const offset=markerCenter-targetCenter;
+        track.addEventListener('transitionend',()=>target.classList.add('is-stopped'),{once:true});
+        track.style.transform=`translateX(${offset}px)`;
       });
-    });
+    }));
   }
 }
 async function openBattleRoom(id){const modal=document.getElementById('battleRoomModal');if(!modal)return;modal.style.display='flex';if(battleRoomPoll){clearInterval(battleRoomPoll);battleRoomPoll=null;}const refresh=async()=>{try{const d=await api(`/api/battles/${id}`);renderBattleRoom(d);if(d.status==='finished'&&battleRoomPoll){clearInterval(battleRoomPoll);battleRoomPoll=null;await Promise.all([loadMe(),loadBattles()]);}}catch(e){const box=document.getElementById('battleRoomContent');if(box)box.innerHTML=`<div class="empty">${escapeHtml(e.message||'Не удалось загрузить комнату')}</div>`;}};await refresh();battleRoomPoll=setInterval(refresh,500);}
@@ -2699,8 +2702,6 @@ async function loadMe() {
         const referralsEl=document.getElementById('referrals'); if(referralsEl) referralsEl.textContent=profile.referrals||0;
         const ordersEl=document.getElementById('orders'); if(ordersEl) ordersEl.textContent=profile.orders||0;
 
-        document.getElementById('profileRefs').textContent =
-            profile.referrals || 0;
         ['inviteTotal','inviteActive'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=(id==='inviteTotal'?(profile.referrals_total??profile.referrals):(profile.referrals||0));});
         const ie=document.getElementById('inviteEarned'); if(ie) ie.textContent=money(profile.referral_earned_cents||0)+' 🪙';
 
@@ -2726,8 +2727,6 @@ async function loadMe() {
         document.getElementById('headerAvatar').textContent =
             initial;
 
-        document.getElementById('refLink').textContent =
-            profile.referral_link || 'Ссылка недоступна';
         const raceLink = document.getElementById('raceRefLink');
         if (raceLink) raceLink.textContent = profile.referral_link || 'Ссылка недоступна';
 
