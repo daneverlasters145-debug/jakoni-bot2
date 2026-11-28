@@ -2308,7 +2308,7 @@ async def list_battles(user=Depends(authorized_user)):
                 'case_price_cents':r[3],'max_players':r[4],'rounds':r[5],'status':r[6],
                 'created_at':r[7],'expires_at':r[8],'players':[{'user_id':x[0],'name':x[1]} for x in ps],
                 'players_count':len(ps),'joined':any(int(x[0])==uid for x in ps),'pot_cents':r[9]})
-        cur=await con.execute("SELECT id,case_id,max_players,rounds,pot_cents,fee_cents,payout_cents,result_json,finished_at FROM battles b JOIN battle_players p ON p.battle_id=b.id WHERE p.user_id=? AND b.status='finished' ORDER BY b.id DESC LIMIT 10",(uid,))
+        cur=await con.execute("SELECT b.id,b.case_id,b.max_players,b.rounds,b.pot_cents,b.fee_cents,b.payout_cents,b.result_json,b.finished_at FROM battles b JOIN battle_players p ON p.battle_id=b.id WHERE p.user_id=? AND b.status='finished' ORDER BY b.id DESC LIMIT 10",(uid,))
         history=[]
         for r in await cur.fetchall():
             try: result=json.loads(r[7] or '{}')
