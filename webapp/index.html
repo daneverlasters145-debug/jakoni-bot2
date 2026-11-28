@@ -1556,7 +1556,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opa
         <div class="header-balance"><span id="headerBalance">0.00</span> 🌑</div>
         <button class="header-deposit-btn" type="button" onclick="openDepositModal()">＋ Пополнить</button>
 
-        <button class="avatar" id="headerAvatar" type="button" aria-label="Открыть профиль" onclick="showPage('profile')">J</button>
+        <button class="avatar" id="headerAvatar" type="button" aria-label="Открыть профиль" onclick="toggleAvatarMenu(event)">J</button>
         <div class="avatar-menu" id="avatarMenu"><button onclick="showPage('profile')">👤 Профиль</button><button id="avatarAdminButton" style="display:none" onclick="showPage('admin')">🛠 Админ-панель</button></div>
     </div>
 </header>
@@ -3701,8 +3701,50 @@ setInterval(()=>{if(raceCountdown>0){raceCountdown--;const timer=document.getEle
 init();
 
 applySnow(true);
+
+// JAKONI 2.0: compact avatar menu, keeping existing profile/admin routes.
+function toggleAvatarMenu(event){
+  if(event){event.preventDefault();event.stopPropagation();}
+  const menu=document.getElementById('avatarMenu');
+  if(!menu)return;
+  menu.classList.toggle('open');
+}
+document.addEventListener('click',function(event){
+  const menu=document.getElementById('avatarMenu');
+  const avatar=document.getElementById('headerAvatar');
+  if(menu&&!menu.contains(event.target)&&event.target!==avatar)menu.classList.remove('open');
+});
+document.addEventListener('keydown',function(event){
+  if(event.key==='Escape'){
+    const menu=document.getElementById('avatarMenu');
+    if(menu)menu.classList.remove('open');
+  }
+});
+
 </script>
+
+
+<style id="jakoni-2-theme">
+:root{--bg:#07110c;--panel:#101d15;--panel2:#17251c;--border:rgba(167,220,180,.11);--red:#a8ff45;--red2:#a8ff45;--purple:#8e62ff;--blue:#6c8cff;--green:#a8ff45;--text:#f4fff5;--muted:#91a397;--gold:#ffdf72}
+html,body{background:#07110c!important;color:var(--text)}
+body{background:radial-gradient(ellipse at 50% -18%,rgba(133,255,74,.10),transparent 42%),radial-gradient(ellipse at 100% 45%,rgba(50,120,75,.08),transparent 38%),#07110c!important}
+#app{max-width:760px;padding-bottom:116px}
+.page{min-height:0!important}
+.panel,.bp-card,.home-race-card,.case-card,.upgrade-panel,.upgrade-source-stage{background-color:#101d15!important;border-color:rgba(167,220,180,.12)!important}
+.bottom-nav.rush-nav{padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(13,27,19,.94)!important;border:1px solid rgba(167,220,180,.10)!important;border-radius:24px!important;left:12px;right:12px;bottom:10px;box-shadow:0 12px 35px #0008}
+.nav-inner{display:flex!important;overflow-x:auto;gap:5px;scrollbar-width:none}
+.nav-inner::-webkit-scrollbar{display:none}
+.nav-btn{flex:1 0 76px;min-width:76px;color:#91a397!important;font-size:9px!important;border-radius:15px!important;padding:8px 2px!important}
+.nav-btn.active{color:#b5ff59!important;background:rgba(168,255,69,.12)!important}
+.nav-btn.active .icon{filter:drop-shadow(0 0 8px rgba(168,255,69,.6))!important}
+.primary-btn,.header-deposit-btn,.case-battle-tab.active{background:linear-gradient(135deg,#baff57,#75c92d)!important;color:#07110c!important;border-color:transparent!important}
+.secondary-btn{background:#1b2b21!important;border-color:#344b3a!important;color:#eaffeb!important}
+.avatar-menu{background:#142219!important;border:1px solid #35513b!important;border-radius:16px!important;box-shadow:0 16px 38px #000b!important}
+.avatar-menu button{color:#f3fff2!important}
+.avatar-menu button:active{background:#263d2b!important}
+.header{position:relative}
+@media(max-width:420px){#app{padding-bottom:108px}.bottom-nav.rush-nav{left:8px;right:8px}}
+</style>
 
 </body>
 </html>
-
