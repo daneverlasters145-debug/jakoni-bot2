@@ -23,8 +23,6 @@ from pydantic import BaseModel
 
 
 BOT_TOKEN = os.getenv('BOT_TOKEN', '').strip()
-# Secret Market.CSGO API key is configured only in Railway Variables.
-# It is never returned to the frontend or written to application logs.
 MARKETCSGO_API_KEY = os.getenv('MARKETCSGO_API_KEY', '').strip()
 DB_PATH = os.getenv('DB_PATH', 'jakoni.sqlite3')
 BOT_USERNAME = os.getenv(
@@ -3922,75 +3920,42 @@ def require_admin(user):
     if int(user.get('id', 0)) not in ADMIN_IDS:
         raise HTTPException(403, 'Доступ только для администратора')
 
+
 @app.get('/api/admin/marketcsgo/status')
 async def admin_marketcsgo_status(user=Depends(authorized_user)):
-    """Read-only Market.CSGO API health check; never exposes the secret key."""
+    """Безопасная проверка API Market.CSGO. Ключ никогда не возвращается клиенту."""
     require_admin(user)
     if not MARKETCSGO_API_KEY:
-        return {
-            'configured': False,
-            'connected': False,
-            'message': 'Добавь MARKETCSGO_API_KEY в Railway Variables'
-        }
-
+        return {'configured': False, 'connected': False,
+                'message': 'Не задана переменная MARKETCSGO_API_KEY в Railway.'}
     timeout = aiohttp.ClientTimeout(total=12, connect=5)
     try:
         async with aiohttp.ClientSession(timeout=timeout) as session:
             async with session.get(
                 'https://market.csgo.com/api/v2/get-money',
                 params={'key': MARKETCSGO_API_KEY},
-                headers={'Accept': 'application/json', 'User-Agent': 'JAKONI-UP/1.0'}
             ) as response:
                 if response.status != 200:
-                    return {
-                        'configured': True,
-                        'connected': False,
-                        'message': f'Market.CSGO вернул HTTP {response.status}'
-                    }
+                    return {'configured': True, 'connected': False,
+                            'message': f'Market.CSGO вернул HTTP {response.status}.'}
                 data = await response.json(content_type=None)
-
-        if not isinstance(data, dict) or not data.get('success'):
-            # Do not echo the response: it may contain account-specific data.
-            return {
-                'configured': True,
-                'connected': False,
-                'message': 'Market.CSGO не подтвердил API-ключ. Проверь ключ в настройках аккаунта.'
-            }
-
-        money = data.get('money')
-        settlement = data.get('money_settlement')
-        currency = str(data.get('currency') or '')[:8]
-        try:
-            money_value = round(float(money), 3)
-            settlement_value = round(float(settlement or 0), 3)
-        except (TypeError, ValueError):
-            return {
-                'configured': True,
-                'connected': False,
-                'message': 'Получен неожиданный формат баланса Market.CSGO.'
-            }
-
+        if not isinstance(data, dict) or data.get('success') is not True:
+            return {'configured': True, 'connected': False,
+                    'message': 'Market.CSGO отклонил запрос. Проверьте, включён ли API и верен ли ключ.'}
         return {
-            'configured': True,
-            'connected': True,
-            'currency': currency,
-            'available_balance': money_value,
-            'frozen_balance': settlement_value,
-            'message': 'API подключён. Это только проверка соединения и баланса; торговые операции ещё не включены.'
+            'configured': True, 'connected': True,
+            'currency': str(data.get('currency') or 'неизвестно'),
+            'money': data.get('money'),
+            'money_settlement': data.get('money_settlement', 0),
+            'message': 'Подключение к Market.CSGO успешно.'
         }
     except asyncio.TimeoutError:
-        return {
-            'configured': True,
-            'connected': False,
-            'message': 'Превышено время ожидания Market.CSGO.'
-        }
+        return {'configured': True, 'connected': False,
+                'message': 'Market.CSGO не ответил за 12 секунд. Попробуйте позже.'}
     except Exception as exc:
-        print(f'[JAKONI] Market.CSGO status check failed: {type(exc).__name__}')
-        return {
-            'configured': True,
-            'connected': False,
-            'message': 'Не удалось связаться с Market.CSGO. Проверь доступность сервиса.'
-        }
+        print(f'[Market.CSGO] API status check failed: {type(exc).__name__}')
+        return {'configured': True, 'connected': False,
+                'message': 'Не удалось выполнить проверку API. Подробности доступны в логах сервера без раскрытия ключа.'}
 
 
 async def ensure_app_star_promo_schema(con):
