@@ -446,11 +446,11 @@ def pick_item(case, previous_name=None, exclude_names=None, force_name=None):
 
 
 async def load_image_catalog(force=False):
-    """Load CS2 skin images from the current ByMykel API formats.
+    """Load a compact image index containing at most 1,000 unique CS2 skins.
 
-    skins_not_grouped.json contains market_hash_name variants, while
-    skins.json contains grouped base names and wear variants. We accept both
-    formats and never replace a working cache with an empty/invalid response.
+    Use the grouped feed only: one entry per base skin, rather than storing every
+    wear/market-name variant. get_catalog_image() resolves wear variants through
+    the base-name fallback, so the smaller index remains useful across the app.
     """
     global _catalog_loaded_at, _catalog_images
 
@@ -465,73 +465,46 @@ async def load_image_catalog(force=False):
 
         images = {}
         timeout = aiohttp.ClientTimeout(total=40, connect=10, sock_read=25)
-        # Only dedicated CS2 skin feeds are loaded. all.json is a broad all-items dump
-        # (stickers, agents, cases and other assets) and is intentionally excluded.
-        urls = (STEAM_CATALOG_URL, STEAM_CATALOG_GROUPED_URL)
-
+        # A grouped feed has one base record per skin. Do not load the much larger
+        # ungrouped feed with separate entries for every wear/market variant.
         try:
             async with aiohttp.ClientSession(
                 timeout=timeout,
                 headers={'User-Agent': 'Mozilla/5.0 JAKONI-STARS/2.0'}
             ) as session:
-                for catalog_url in urls:
-                    try:
-                        async with session.get(catalog_url) as resp:
-                            if resp.status != 200:
-                                print(f'[JAKONI] Skin catalog HTTP {resp.status}: {catalog_url}')
-                                continue
-                            data = await resp.json(content_type=None)
-                    except Exception as exc:
-                        print(f'[JAKONI] Skin catalog request failed: {type(exc).__name__}: {exc}')
-                        continue
+                async with session.get(STEAM_CATALOG_GROUPED_URL) as resp:
+                    if resp.status != 200:
+                        print(f'[JAKONI] Skin catalog HTTP {resp.status}: {STEAM_CATALOG_GROUPED_URL}')
+                        return _catalog_images
+                    data = await resp.json(content_type=None)
 
-                    # all.json is an object keyed by item id; normalize it to rows.
-                    if isinstance(data, dict):
-                        rows = [v for v in data.values() if isinstance(v, dict)]
-                    elif isinstance(data, list):
-                        rows = data
-                    else:
-                        continue
+            rows = data if isinstance(data, list) else (
+                [v for v in data.values() if isinstance(v, dict)] if isinstance(data, dict) else []
+            )
+            for item in rows:
+                if len(images) >= 1000:
+                    break
+                if not isinstance(item, dict):
+                    continue
+                name = str(item.get('name') or item.get('market_hash_name') or '').strip()
+                image = str(item.get('image') or item.get('image_url') or item.get('thumbnail') or '').strip()
+                if not name or not image or not image.startswith(('https://', 'http://')):
+                    continue
+                # Store exactly one normalized key per unique base skin.
+                images.setdefault(normalize_item_name(name), image)
 
-                    for item in rows:
-                        if not isinstance(item, dict):
-                            continue
-                        name = str(item.get('market_hash_name') or item.get('name') or '').strip()
-                        image = str(item.get('image') or item.get('image_url') or item.get('thumbnail') or '').strip()
-                        if not name or not image or not image.startswith(('https://', 'http://')):
-                            continue
-
-                        # Exact market name (with wear) and base display name.
-                        images.setdefault(normalize_item_name(name), image)
-                        short_name = re.sub(
-                            r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$',
-                            '', name, flags=re.IGNORECASE
-                        )
-                        images.setdefault(normalize_item_name(short_name), image)
-
-                        # Grouped skins expose wear variants in a separate array.
-                        wears = item.get('wears') or []
-                        if isinstance(wears, list):
-                            for wear in wears:
-                                if isinstance(wear, dict):
-                                    wear_name = str(wear.get('name') or wear.get('market_hash_name') or '').strip()
-                                    wear_image = str(wear.get('image') or image).strip()
-                                else:
-                                    wear_name = str(wear or '').strip()
-                                    wear_image = image
-                                if wear_name:
-                                    variant = wear_name if '(' in wear_name else f'{short_name} ({wear_name})'
-                                    images.setdefault(normalize_item_name(variant), wear_image)
-
-                    # Merge ungrouped, grouped and all-items catalogs: some stickers,
-                    # souvenir and special variants only exist in the secondary feeds.
-
-            if images:
+            if len(images) == 1000:
                 _catalog_images = images
                 _catalog_loaded_at = time.time()
-                print(f'[JAKONI] CS2 skin image catalog loaded: {len(images)} names.')
+                print('[JAKONI] CS2 skin image catalog loaded: 1000 unique names (limit 1000).')
+            elif images:
+                # Keep the available compact catalog if the upstream feed currently
+                # contains fewer than 1,000 valid unique skins.
+                _catalog_images = images
+                _catalog_loaded_at = time.time()
+                print(f'[JAKONI] CS2 skin image catalog loaded: {len(images)} unique names (maximum 1000).')
             else:
-                print('[JAKONI] CS2 skin image catalog returned no usable images.')
+                print('[JAKONI] CS2 skin catalog returned no usable images; keeping previous cache.')
         except asyncio.CancelledError:
             raise
         except Exception as exc:
