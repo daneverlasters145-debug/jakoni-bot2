@@ -435,42 +435,39 @@ def pick_item(case, previous_name=None, exclude_names=None, force_name=None):
 
 
 async def load_image_catalog(force=False):
-    """Resolve images only from the fixed local upgrade_catalog snapshot.
+    """Return only images already saved in the fixed local upgrade_catalog.
 
-    The legacy external image-name download is intentionally removed. The catalog is
-    populated once from LIS-SKINS and its image URLs are kept with each row.
+    Never downloads a 52k external catalogue. Missing images are resolved lazily
+    by /api/skin-image for the individual skin that the WebView actually needs.
     """
     global _catalog_loaded_at, _catalog_images
     now = time.time()
-    if _catalog_images and now - _catalog_loaded_at < 24 * 60 * 60:
+    if _catalog_images and now - _catalog_loaded_at < IMAGE_CACHE_TTL:
         return _catalog_images
     async with _catalog_lock:
         now = time.time()
-        if _catalog_images and now - _catalog_loaded_at < 24 * 60 * 60:
+        if _catalog_images and now - _catalog_loaded_at < IMAGE_CACHE_TTL:
             return _catalog_images
         images = {}
         try:
             async with aiosqlite.connect(DB_PATH) as con:
-                cur = await con.execute(
-                    "SELECT market_hash_name, display_name, image_url FROM upgrade_catalog "
-                    "WHERE TRIM(COALESCE(image_url,''))<>''"
-                )
+                cur = await con.execute("""
+                    SELECT market_hash_name, display_name, image_url
+                    FROM upgrade_catalog
+                    WHERE TRIM(COALESCE(image_url,''))<>''
+                """)
                 rows = await cur.fetchall()
             for market_name, display_name, image_url in rows:
                 image = str(image_url or '').strip()
                 if not image:
                     continue
-                for name in (market_name, display_name):
-                    if name:
-                        images.setdefault(normalize_item_name(name), image)
-                base = re.sub(r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$', '', str(market_name or ''), flags=re.I)
-                if base:
-                    images.setdefault(normalize_item_name(base), image)
-            if images:
-                _catalog_images = images
-                _catalog_loaded_at = now
+                images[normalize_item_name(market_name)] = image
+                if display_name:
+                    images.setdefault(normalize_item_name(display_name), image)
+            _catalog_images = images
+            _catalog_loaded_at = now
         except Exception as exc:
-            print(f'[JAKONI] Local skin image catalog read failed: {type(exc).__name__}: {exc}')
+            print(f'[JAKONI] local image catalog read failed: {type(exc).__name__}: {exc}')
     return _catalog_images
 
 
@@ -537,146 +534,40 @@ async def get_case_image(case_name):
 
 
 async def get_catalog_image(hash_name):
-    """Resolve an image only from the fixed LIS-SKINS upgrade catalogue."""
+    """Resolve one skin image from the fixed DB snapshot, then lazily from Steam."""
     raw_name = str(hash_name or '').strip()
     if not raw_name:
         return ''
     images = await load_image_catalog()
-    candidates = [raw_name]
-    base = re.sub(r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$', '', raw_name, flags=re.I)
-    candidates.extend([
-        base,
-        re.sub(r'^(?:StatTrak™?\s+|Souvenir\s+)', '', base, flags=re.I),
-        re.sub(r'^StatTrak™?\s+', '', raw_name, flags=re.I),
-        re.sub(r'^Souvenir\s+', '', raw_name, flags=re.I),
-    ])
-    for candidate in candidates:
-        image = images.get(normalize_item_name(candidate), '')
-        if image:
-            return await cache_skin_image(image, raw_name)
-    return ''
-
-
-def parse_steam_price(value):
-    if not value:
-        return None
-
-    raw = str(value).replace('\xa0', ' ').replace(' ', '')
-    raw = re.sub(r'[^0-9,.]', '', raw)
-
-    if not raw:
-        return None
-
-    if ',' in raw and '.' in raw:
-        dec = ',' if raw.rfind(',') > raw.rfind('.') else '.'
-        thousands = '.' if dec == ',' else ','
-        raw = raw.replace(thousands, '').replace(dec, '.')
-
-    elif ',' in raw or '.' in raw:
-        sep = ',' if ',' in raw else '.'
-        tail = raw.rsplit(sep, 1)[-1]
-
-        if len(tail) in (1, 2):
-            raw = raw.replace(sep, '.')
-        else:
-            raw = raw.replace(sep, '')
-
+    key = normalize_item_name(raw_name)
+    image = images.get(key, '')
+    if not image:
+        base = re.sub(r'\s+\((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$', '', raw_name, flags=re.I)
+        for candidate in (base,
+                          re.sub(r'^(?:StatTrak™?\s+|Souvenir\s+)', '', base, flags=re.I),
+                          re.sub(r'^StatTrak™?\s+', '', raw_name, flags=re.I),
+                          re.sub(r'^Souvenir\s+', '', raw_name, flags=re.I)):
+            image = images.get(normalize_item_name(candidate), '')
+            if image:
+                break
+    if image:
+        return image
+    # Lazy one-item lookup. This is intentionally NOT a catalogue download.
     try:
-        amount = Decimal(raw)
-
-        if amount <= 0:
-            return None
-
-        return int(amount * 100)
-
-    except Exception:
-        return None
-
-
-async def steam_request_slot():
-    async with _steam_lock:
-        now = time.time()
-
-        while _steam_requests and now - _steam_requests[0] >= 60:
-            _steam_requests.pop(0)
-
-        if len(_steam_requests) >= 18:
-            await asyncio.sleep(
-                max(
-                    0.1,
-                    60 - (now - _steam_requests[0]) + 0.1
-                )
-            )
-
-            now = time.time()
-
-            while _steam_requests and now - _steam_requests[0] >= 60:
-                _steam_requests.pop(0)
-
-        _steam_requests.append(time.time())
-
-
-async def fetch_steam_image(session, hash_name, app_id=STEAM_APP_ID):
-    # Сначала используем публичный Steam Market search/render API.
-    # Он возвращает icon_url даже тогда, когда HTML карточки не содержит og:image.
-    try:
-        search_url = 'https://steamcommunity.com/market/search/render/'
-        params = {
-            'query': str(hash_name), 'start': '0', 'count': '10',
-            'search_descriptions': '0', 'sort_column': 'popular',
-            'sort_dir': 'desc', 'appid': str(int(app_id)),
-            'norender': '1'
-        }
-        async with session.get(
-            search_url, params=params,
-            headers={'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json'},
-            timeout=aiohttp.ClientTimeout(total=12)
-        ) as resp:
-            if resp.status == 200:
-                payload = await resp.json(content_type=None)
-                results = payload.get('results') or [] if isinstance(payload, dict) else []
-                wanted = normalize_item_name(hash_name)
-                chosen = None
-                for result in results:
-                    result_name = result.get('hash_name') or result.get('name') or ''
-                    if normalize_item_name(result_name) == wanted:
-                        chosen = result
-                        break
-                if chosen is None and results:
-                    chosen = results[0]
-                if chosen:
-                    desc = chosen.get('asset_description') or {}
-                    icon = desc.get('icon_url') or chosen.get('icon_url') or ''
-                    if not icon:
-                        assets = chosen.get('assets') or {}
-                        app_assets = assets.get(str(int(app_id))) or assets.get(int(app_id)) or {}
-                        for context in app_assets.values() if isinstance(app_assets, dict) else []:
-                            if isinstance(context, dict):
-                                for asset in context.values():
-                                    if isinstance(asset, dict):
-                                        icon = (asset.get('description') or {}).get('icon_url', '')
-                                        if icon:
-                                            break
-                            if icon:
-                                break
-                    if icon:
-                        return 'https://community.cloudflare.steamstatic.com/economy/image/' + icon.lstrip('/')
+        timeout = aiohttp.ClientTimeout(total=12)
+        async with aiohttp.ClientSession(timeout=timeout, headers={'User-Agent':'Mozilla/5.0 JAKONI-UP/6.0'}) as session:
+            remote = await fetch_steam_image(session, raw_name)
+        if remote:
+            local = await cache_skin_image(remote, raw_name)
+            if local:
+                async with aiosqlite.connect(DB_PATH) as con:
+                    await con.execute('UPDATE upgrade_catalog SET image_url=? WHERE market_hash_name=? OR display_name=?', (local, raw_name, raw_name))
+                    await con.commit()
+                _catalog_images[normalize_item_name(raw_name)] = local
+                return local
     except Exception:
         pass
-
-    # Резерв: HTML страницы конкретного лота.
-    url = f'https://steamcommunity.com/market/listings/{int(app_id)}/{quote(hash_name, safe="")}'
-    try:
-        async with session.get(url, headers={'User-Agent': 'Mozilla/5.0', 'Accept-Language': 'en-US,en;q=0.9'}, timeout=aiohttp.ClientTimeout(total=12)) as resp:
-            if resp.status != 200:
-                return ''
-            page = await resp.text(errors='ignore')
-            match = re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)', page, re.I)
-            if not match:
-                match = re.search(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image', page, re.I)
-            return match.group(1).replace('&amp;', '&') if match else ''
-    except Exception:
-        return ''
+    return ''
 
 
 async def get_steam_market_data(hash_name):
@@ -2608,6 +2499,17 @@ async def skin_image_proxy(name: str):
         raise HTTPException(404, 'Изображение не найдено')
     if image.startswith('/static/'):
         return RedirectResponse(url=image)
+    # Never hotlink external CDN images from Telegram WebView when we can avoid it.
+    # Cache the image on the bot server and return the local static file.
+    try:
+        local = await cache_skin_image(image, name)
+        if local and local.startswith('/static/'):
+            async with aiosqlite.connect(DB_PATH) as con:
+                await con.execute('UPDATE upgrade_catalog SET image_url=? WHERE market_hash_name=? OR display_name=?', (local, name, name))
+                await con.commit()
+            return RedirectResponse(url=local)
+    except Exception:
+        pass
     return RedirectResponse(url=image, status_code=307)
 
 
@@ -2703,13 +2605,13 @@ async def case_detail(
             'display_name': name,
             'image_url': (await get_catalog_image(name)) or ('/api/skin-image?name=' + quote(name, safe='')),
             'price_cents': fallback_value(item),
-            'price_text': 'LIS-SKINS fixed RUB v3',
+            'price_text': 'LIS-SKINS fixed RUB v5',
             'price_source': 'lis_skins_fixed_rub'
         })
 
     chances = case_item_chances(case)
     for i, record in enumerate(records):
-        record['price_cents'] = fallback_value(case['items'][i])
+        record['price_cents'] = int(case['items'][i][2])
         record['chance_percent'] = round(chances[i], 3)
     prices = [int(x[2]) for x in case['items']] + [int(x[3]) for x in case['items']]
 
@@ -3161,7 +3063,7 @@ async def populate_upgrade_catalog():
                 WHERE price_cents BETWEEN 1000 AND 1000000
                   AND market_hash_name NOT LIKE 'DOTA2::%'
                   AND TRIM(COALESCE(display_name,''))<>''
-                  AND price_text = 'LIS-SKINS fixed RUB v3'
+                  AND price_text = 'LIS-SKINS fixed RUB v5'
             """)
             existing = int((await cur.fetchone())[0] or 0)
         # Old snapshots used USD values directly as JAKONI Moon. Rebuild that
@@ -3237,7 +3139,12 @@ async def populate_upgrade_catalog():
             if cur in ('RUB','RUR'):
                 rub = value / 100.0 if value > 10000 else value
             else:
-                usd = (value / 100.0) if value > 1000 else value
+                # The public grouped export is normally decimal USD (e.g. 49.38).
+                # Treat very large integer values as minor units only when they have
+                # no decimal point and are clearly in cents format.
+                raw_text = str(v).strip()
+                is_integer_text = re.fullmatch(r'\d+', raw_text.replace(' ', '')) is not None
+                usd = (value / 100.0) if is_integer_text and value >= 1000 else value
                 rub = usd * usd_rub
             if rub <= 0 or rub > 10000:
                 return None
@@ -3262,12 +3169,13 @@ async def populate_upgrade_catalog():
             if not wear_re.search(name):
                 continue
 
-            price_raw = row.get('price')
-            if price_raw is None:
-                for key in ('min_price','lowest_price','lowest_ask','sell_price','amount','price_usd','usd_price'):
-                    if row.get(key) is not None:
-                        price_raw = row.get(key)
-                        break
+            # Prefer an actual average when the export/API provides one; otherwise
+            # use the real current LIS-SKINS lowest ask from the grouped export.
+            price_raw = None
+            for key in ('avg_30d','average_30d','avg_price','average_price','avg_7d','average','price','min_price','lowest_price','lowest_ask','sell_price','amount','price_usd','usd_price'):
+                if row.get(key) is not None:
+                    price_raw = row.get(key)
+                    break
             row_currency = row.get('currency') or row.get('price_currency') or row.get('currency_code') or 'USD'
             price = price_to_moon_cents(price_raw, row_currency)
             if price is None or not 1000 <= price <= 1000000:
@@ -3292,7 +3200,7 @@ async def populate_upgrade_catalog():
 
         selected = sorted(candidates.values(), key=lambda x: (x[3], normalize_item_name(x[1])))[:1000]
         now = time.time()
-        entries = [(name, display, image, price, 'LIS-SKINS fixed RUB v2', now) for name, display, image, price in selected]
+        entries = [(name, display, image, price, 'LIS-SKINS fixed RUB v5', now) for name, display, image, price in selected]
 
         async with aiosqlite.connect(DB_PATH) as con:
             await con.execute('BEGIN IMMEDIATE')
@@ -3311,7 +3219,11 @@ async def populate_upgrade_catalog():
 
 
 async def ensure_paid_case_catalog():
-    """Build the paid case contents from the fixed LIS-SKINS snapshot once."""
+    """Build paid cases only from the fixed real-price LIS-SKINS snapshot.
+
+    Each drop keeps the actual catalog price. The requested case bands control
+    which real skins are selected; no synthetic/fallback price is ever assigned.
+    """
     global CASES
     if getattr(ensure_paid_case_catalog, '_ready', False):
         return
@@ -3329,51 +3241,63 @@ async def ensure_paid_case_catalog():
     if len(rows) < 100:
         return
 
-
+    # (id, name, emoji, case price, color, premium band, mid band, ordinary band, art)
     specs = [
-        ('starter','ПЕРВЫЙ ДРОП','🟣',4200,'#8065ff',80,60,(5,30), 'case1.png'),
-        ('bronze','БРОНЗОВЫЙ РЕЙД','🥉',8700,'#b9784b',150,100,(10,50), 'case2.png'),
-        ('silver','СЕРЕБРЯНЫЙ АРСЕНАЛ','🥈',18000,'#9aa7c7',350,180,(40,120), 'case3.png'),
-        ('gold','ЗОЛОТОЙ СЕЙФ','🥇',36000,'#e7b85c',700,470,(80,260), 'case4.png'),
-        ('platinum','ПЛАТИНОВЫЙ КОНТРАКТ','💠',95000,'#6ed8e7',1800,1200,(330,700), 'case5.png'),
-        ('diamond','АЛМАЗНЫЙ УРОВЕНЬ','💎',140000,'#67c9ff',2200,1400,(330,900), 'case6.png'),
-        ('elite','ЭЛИТНЫЙ ЛУТ','👑',390000,'#e58bff',7000,3000,(600,1200), 'case7.png'),
+        ('starter','ПЕРВЫЙ ДРОП','🟣',4200,'#8065ff',(70,80),(50,70),(5,30),'case1.png'),
+        ('bronze','БРОНЗОВЫЙ РЕЙД','🥉',8700,'#b9784b',(135,150),(90,110),(10,50),'case2.png'),
+        ('silver','СЕРЕБРЯНЫЙ АРСЕНАЛ','🥈',18000,'#9aa7c7',(315,350),(160,200),(40,120),'case3.png'),
+        ('gold','ЗОЛОТОЙ СЕЙФ','🥇',36000,'#e7b85c',(630,700),(430,500),(80,260),'case4.png'),
+        ('platinum','ПЛАТИНОВЫЙ КОНТРАКТ','💠',95000,'#6ed8e7',(1620,1800),(1080,1320),(330,700),'case5.png'),
+        ('diamond','АЛМАЗНЫЙ УРОВЕНЬ','💎',140000,'#67c9ff',(1980,2200),(1260,1540),(330,900),'case6.png'),
+        ('elite','ЭЛИТНЫЙ ЛУТ','👑',390000,'#e58bff',(6300,7000),(2700,3300),(600,1200),'case7.png'),
     ]
-    used=set()
-    rebuilt=[]
-    def choose(target, lo, hi, count):
-        pool=[r for r in rows if lo*100 <= int(r[3]) <= hi*100 and r[0] not in used]
-        if len(pool)<count:
-            pool=[r for r in rows if r[0] not in used]
-        pool.sort(key=lambda r: (abs(int(r[3]) - target*100), normalize_item_name(r[1] or r[0])))
+
+    def pick_band(pool, lo, hi, count, used):
+        band=[r for r in pool if lo*100 <= int(r[3]) <= hi*100 and r[0] not in used]
+        if len(band) < count:
+            return []
+        # Spread selections through the band rather than always taking the same prices.
+        band.sort(key=lambda r: (int(r[3]), normalize_item_name(r[1] or r[0])))
+        if count == 1:
+            idx=len(band)//2
+            chosen=[band[idx]]
+        else:
+            chosen=[band[round(i*(len(band)-1)/(count-1))] for i in range(count)]
         out=[]
-        for r in pool:
-            if r[0] not in used:
-                used.add(r[0]); out.append(r)
-                if len(out)==count: break
-        return out
-    for cid,name,emoji,case_price,color,top,mid,ordinary,art in specs:
+        seen=set()
+        for r in chosen:
+            if r[0] not in seen and r[0] not in used:
+                seen.add(r[0]); out.append(r)
+        if len(out) < count:
+            for r in band:
+                if r[0] not in seen and r[0] not in used:
+                    seen.add(r[0]); out.append(r)
+                    if len(out)==count: break
+        return out if len(out)==count else []
+
+    rebuilt=[]
+    for cid,name,emoji,case_price,color,premium,mid,ordinary,art in specs:
+        used=set()
         picks=[]
-        picks += choose(top, max(top*.75, ordinary[1]), top*1.25, 1)
-        picks += choose(mid, max(mid*.75, ordinary[1]), max(mid*1.25, top*.5), 2)
-        picks += choose(sum(ordinary)/2, ordinary[0], ordinary[1], 12)
-        if len(picks)<15:
-            raise HTTPException(503, f'Не удалось собрать 15 уникальных предметов для {name}')
-        items=[]
-        # IMPORTANT: the drop value is the real fixed LIS-SKINS snapshot price,
-        # never a generated/random number. The selection above chooses real
-        # skins close to the requested case tiers, while the stored value is
-        # always the actual catalog price of that skin.
-        for r in picks:
-            actual_value = int(r[3])
-            items.append((str(r[1] or r[0]), 'Skin', actual_value, actual_value))
-        rebuilt.append({'id':cid,'case_image_url':f'/static/cases/{art}','name':name,'emoji':emoji,'case_market_name':'','price':case_price,'lo':ordinary[0]*100,'hi':top*100,'color':color,'items':items})
-    # Farm remains unchanged, per the original requirement.
+        picks += pick_band(rows, *premium, 1, used)
+        used.update(r[0] for r in picks)
+        picks += pick_band(rows, *mid, 2, used)
+        used.update(r[0] for r in picks)
+        picks += pick_band(rows, *ordinary, 12, used)
+        if len(picks) < 15:
+            raise HTTPException(503, f'Не удалось найти 15 реальных уникальных скинов в заданных диапазонах для {name}')
+        items=[(str(r[1] or r[0]), 'Skin', int(r[3]), int(r[3])) for r in picks]
+        rebuilt.append({
+            'id':cid,'case_image_url':f'/static/cases/{art}','name':name,'emoji':emoji,
+            'case_market_name':'','price':case_price,'lo':ordinary[0]*100,'hi':premium[1]*100,
+            'color':color,'items':items
+        })
+
     farm=next((c for c in CASES if c.get('id')=='farm'), None)
     jackpot=next((c for c in CASES if c.get('id')=='jackpot'), None)
-    CASES=rebuilt + [jackpot, farm] if jackpot and farm else rebuilt + [c for c in CASES if c.get('id') not in {x[0] for x in specs}]
+    CASES=rebuilt + ([jackpot] if jackpot else []) + ([farm] if farm else [])
     ensure_paid_case_catalog._ready=True
-    print(f'[JAKONI] Paid case catalog ready: {len(rebuilt)} LIS-SKINS cases, {sum(len(c.get("items", [])) for c in rebuilt)} fixed drops.')
+    print(f'[JAKONI] Paid case catalog ready: {len(rebuilt)} cases, real fixed prices from LIS-SKINS.')
 
 
 # =========================================================
@@ -3416,10 +3340,12 @@ async def upgrade_targets(user=Depends(authorized_user)):
     target_rows=[]
     for r in rows:
         image=(r[4] or '').strip() or image_map.get(normalize_item_name(r[0]), '') or image_map.get(normalize_item_name(r[1] or r[0]), '')
+        if image and not image.startswith('/static/'):
+            image = '/api/skin-image?name=' + quote(str(r[0]), safe='')
         if not image:
             image = '/api/skin-image?name=' + quote(str(r[0]), safe='')
         target_rows.append({'name':r[0],'display_name':r[1],'value_cents':int(r[2]),'price_text':r[3],'image_url':image,'price_source':'lis_skins_fixed_rub'})
-    return {'targets':target_rows,'catalog_count':len(target_rows),'catalog_goal':1000,'catalog_loading':len(target_rows)<1000,'catalog_partial':len(target_rows)<1000}
+    return {'targets':target_rows,'catalog_count':len(target_rows),'catalog_goal':1000,'catalog_loading': (_upgrade_population_task is not None and not _upgrade_population_task.done()) or len(target_rows)<1000, 'catalog_partial':len(target_rows)<1000}
 
 
 # =========================================================
