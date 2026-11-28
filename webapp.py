@@ -2620,6 +2620,13 @@ async def cases(user=Depends(authorized_user)):
             pass
     await ensure_paid_case_catalog()
     await ensure_free_case_catalog()
+    if not getattr(ensure_paid_case_catalog, '_ready', False):
+        return {
+            'daily_free_status': {'can_open': True, 'remaining_seconds': 0, 'next_available_at': None},
+            'cases': [],
+            'catalog_loading': True,
+            'message': 'Каталог LIS-SKINS ещё готовится. Попробуйте открыть кейсы через несколько секунд.'
+        }
     # The storefront uses real CS case artwork from Steam's public market pages.
     # Cache the resolved CDN URLs so opening the home page does not hit Steam on every refresh.
     async def resolve_case_image(case):
@@ -2694,9 +2701,9 @@ async def case_detail(
         records.append({
             'name': name,
             'display_name': name,
-            'image_url': await get_catalog_image(name),
+            'image_url': (await get_catalog_image(name)) or ('/api/skin-image?name=' + quote(name, safe='')),
             'price_cents': fallback_value(item),
-            'price_text': 'LIS-SKINS fixed RUB v2',
+            'price_text': 'LIS-SKINS fixed RUB v3',
             'price_source': 'lis_skins_fixed_rub'
         })
 
@@ -3144,7 +3151,7 @@ async def populate_upgrade_catalog():
     """Create the fixed 1000-item LIS-SKINS snapshot once.
 
     The JSON export is a price snapshot, so the database becomes the source of
-    truth after the first successful import. The parser accepts both list-style
+    truth after the first successful import. Version v3 stores RUB prices (1 Moon = 1 RUB). The parser accepts both list-style
     rows and the keyed-object format used by LIS-SKINS price exports.
     """
     try:
@@ -3154,7 +3161,7 @@ async def populate_upgrade_catalog():
                 WHERE price_cents BETWEEN 1000 AND 1000000
                   AND market_hash_name NOT LIKE 'DOTA2::%'
                   AND TRIM(COALESCE(display_name,''))<>''
-                  AND price_text = 'LIS-SKINS fixed RUB v2'
+                  AND price_text = 'LIS-SKINS fixed RUB v3'
             """)
             existing = int((await cur.fetchone())[0] or 0)
         # Old snapshots used USD values directly as JAKONI Moon. Rebuild that
@@ -3320,7 +3327,8 @@ async def ensure_paid_case_catalog():
         """)
         rows = await cur.fetchall()
     if len(rows) < 100:
-        raise HTTPException(503, 'Каталог LIS-SKINS ещё загружается. Попробуй открыть кейсы через несколько секунд.')
+        return
+
 
     specs = [
         ('starter','ПЕРВЫЙ ДРОП','🟣',4200,'#8065ff',80,60,(5,30), 'case1.png'),
@@ -3352,14 +3360,13 @@ async def ensure_paid_case_catalog():
         if len(picks)<15:
             raise HTTPException(503, f'Не удалось собрать 15 уникальных предметов для {name}')
         items=[]
-        vals=[top,mid,mid]
-        for i,r in enumerate(picks):
-            if i<3:
-                value=vals[i]
-            else:
-                a,b=ordinary
-                value=a + ((i-3)*7919 % (b-a+1))
-            items.append((str(r[1] or r[0]), 'Skin', int(value*100), int(value*100)))
+        # IMPORTANT: the drop value is the real fixed LIS-SKINS snapshot price,
+        # never a generated/random number. The selection above chooses real
+        # skins close to the requested case tiers, while the stored value is
+        # always the actual catalog price of that skin.
+        for r in picks:
+            actual_value = int(r[3])
+            items.append((str(r[1] or r[0]), 'Skin', actual_value, actual_value))
         rebuilt.append({'id':cid,'case_image_url':f'/static/cases/{art}','name':name,'emoji':emoji,'case_market_name':'','price':case_price,'lo':ordinary[0]*100,'hi':top*100,'color':color,'items':items})
     # Farm remains unchanged, per the original requirement.
     farm=next((c for c in CASES if c.get('id')=='farm'), None)
@@ -3409,6 +3416,8 @@ async def upgrade_targets(user=Depends(authorized_user)):
     target_rows=[]
     for r in rows:
         image=(r[4] or '').strip() or image_map.get(normalize_item_name(r[0]), '') or image_map.get(normalize_item_name(r[1] or r[0]), '')
+        if not image:
+            image = '/api/skin-image?name=' + quote(str(r[0]), safe='')
         target_rows.append({'name':r[0],'display_name':r[1],'value_cents':int(r[2]),'price_text':r[3],'image_url':image,'price_source':'lis_skins_fixed_rub'})
     return {'targets':target_rows,'catalog_count':len(target_rows),'catalog_goal':1000,'catalog_loading':len(target_rows)<1000,'catalog_partial':len(target_rows)<1000}
 
