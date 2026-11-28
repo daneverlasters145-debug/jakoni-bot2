@@ -1499,12 +1499,45 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opa
 .battle-list-heading i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#48e69a;box-shadow:0 0 10px #48e69a;margin-right:5px}
 #battleRooms .arena-card,#battleHistory .arena-card{margin:10px 0;padding:14px;border:1px solid #453452;border-radius:18px;background:linear-gradient(145deg,#21172e,#11101a)}
 #battleRooms .primary-btn{width:100%;margin-top:10px}
-#upgradeAnimation,#upgradeAddBalance,.upgrade-wheel-wrap,.upgrade-balance-slider,.upgrade-launch-btn{display:none}
+.upgrade-wheel-wrap,.upgrade-balance-slider,.upgrade-launch-btn{display:none}
 #upgradeTargetStage{scroll-margin-top:16px}
 @media(max-width:430px){.battle-create-card{padding:15px 11px}.battle-case-grid{grid-auto-columns:118px}.battle-options-row{gap:8px}.battle-create-title{font-size:21px}}
 .daily-task-focus{outline:2px solid #ff4d8c!important;box-shadow:0 0 0 5px #ff4d8c22,0 0 28px #ff4d8c55!important;transition:box-shadow .25s ease}
 </style>
 
+<style id="jakoni-layout-fix-v2">
+/* Seven equal destinations: profile is opened from the header avatar. */
+.rush-nav .nav-inner{grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.rush-nav .nav-btn{min-width:0;padding:7px 1px;gap:3px;font-size:clamp(6px,1.8vw,8px);white-space:nowrap}
+.rush-nav .nav-btn .icon{font-size:18px;line-height:20px}
+@media(max-width:370px){.rush-nav .nav-btn{font-size:6px}.rush-nav .nav-btn .icon{font-size:16px}}
+/* Remove accumulated top gaps: the actual feature begins immediately below the header. */
+.page{padding-top:2px}
+.page>.section-title:first-child,.page>.upgrade-banner:first-child{margin-top:5px}
+.page>.section-title:first-child{margin-bottom:10px}
+#page-upgrade .upgrade-banner{margin:4px 0 10px}
+#page-upgrade .upgrade-layout{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:8px}
+#page-upgrade .upgrade-panel{padding:8px}
+#page-upgrade .upgrade-panel-title{font-size:9px;min-height:25px;line-height:1.25}
+#page-upgrade .upgrade-list{max-height:310px;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#page-upgrade .upgrade-item{padding:5px 3px}
+#page-upgrade .upgrade-item .skin-visual{height:65px}
+#page-upgrade .upgrade-item b{font-size:7px;line-height:1.25;height:28px}
+#page-upgrade .trade-input{margin:5px 0 8px;padding:9px 7px;font-size:10px}
+#page-upgrade .upgrade-wheel-wrap{margin:12px auto 10px}
+#page-upgrade .upgrade-balance-slider{margin:8px 0!important}
+#page-upgrade .upgrade-launch-btn{margin:8px auto 5px}
+@media(max-width:390px){#page-upgrade .upgrade-layout{gap:6px}#page-upgrade .upgrade-panel{padding:6px}#page-upgrade .upgrade-list{grid-template-columns:1fr}}
+.battle-room-case{display:flex;align-items:center;gap:12px;padding:9px 10px;margin-bottom:10px;border:1px solid rgba(126,91,157,.35);border-radius:13px;background:linear-gradient(110deg,rgba(101,65,136,.2),rgba(22,18,32,.8))}
+.battle-room-case img{width:72px;height:62px;object-fit:contain;flex:0 0 72px;filter:drop-shadow(0 5px 10px #0008)}
+.battle-room-case>span{width:72px;flex:0 0 72px;text-align:center;font-size:36px}
+.battle-room-case b{display:block;font-size:12px;line-height:1.3}
+.battle-room-case small{display:block;margin-top:5px;color:#c4a8df;font-size:10px}
+#battleCaseCards .battle-case-art img{width:100%;height:70px;object-fit:contain}
+#page-cases .case-battle-switch{margin:3px 0 10px}
+#caseBattlesMount{margin-top:0}
+#caseBattlesMount .battle-create-card{margin-top:0}
+</style>
 </head>
 
 <body>
@@ -1523,8 +1556,8 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opa
         <div class="header-balance"><span id="headerBalance">0.00</span> 🌑</div>
         <button class="header-deposit-btn" type="button" onclick="openDepositModal()">＋ Пополнить</button>
 
-        <button class="avatar" id="headerAvatar" type="button" aria-label="Меню пользователя" onclick="toggleAvatarMenu()">J</button>
-        <div class="avatar-menu" id="avatarMenu"><button onclick="showPage('inventory');toggleAvatarMenu(true)">🎒 Инвентарь</button><button id="avatarAdminButton" style="display:none" onclick="showPage('admin');toggleAvatarMenu(true)">🛠 Админ-панель</button></div>
+        <button class="avatar" id="headerAvatar" type="button" aria-label="Открыть профиль" onclick="showPage('profile')">J</button>
+        <div class="avatar-menu" id="avatarMenu"><button onclick="showPage('profile')">👤 Профиль</button><button id="avatarAdminButton" style="display:none" onclick="showPage('admin')">🛠 Админ-панель</button></div>
     </div>
 </header>
 
@@ -1645,26 +1678,25 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opa
 </section>
 
 
-<!-- UPGRADE -->
+<!-- UPGRADE: classic two-panel layout -->
 <section class="page" id="page-upgrade">
-  <div class="upgrade-banner"><h2>⚡ АПГРЕЙД</h2><p>ВЫБЕРИ СВОЙ СКИН, ЗАТЕМ ЦЕЛЬ И ЗАПУСКАЙ АПГРЕЙД</p></div>
-  <div class="upgrade-stage-head"><div><b>1. МОИ СКИНЫ</b><small>Выбери предмет из инвентаря</small></div><button class="secondary-btn" onclick="showPage('inventory')">МОЙ ИНВЕНТАРЬ ↗</button></div>
-  <div class="upgrade-panel upgrade-source-stage"><div class="upgrade-panel-title">📥 ТВОЙ ИНВЕНТАРЬ <span id="upgradeSourceCount"></span></div>
-    <select class="trade-input" id="sourceSort" onchange="sortUpgradeLists()"><option value="asc">Дешевле → дороже</option><option value="desc">Дороже → дешевле</option></select>
-    <div class="upgrade-list" id="upgradeSources"><div class="empty">Загрузка...</div></div>
-  </div>
-  <div class="upgrade-stage-actions"><button class="primary-btn" id="upgradeTargetToggle" onclick="showUpgradeTargets()">🎯 ЦЕЛЬ</button></div>
-  <div id="upgradeTargetStage" style="display:none">
-    <div class="upgrade-stage-head"><div><b>2. ВЫБЕРИ ЦЕЛЬ</b><small>Каталог скинов для апгрейда</small></div><span class="upgrade-catalog-badge" id="upgradeCatalogCount">0/500</span></div>
-    <div class="upgrade-panel"><div class="upgrade-panel-title">🎯 КАТАЛОГ CS2</div>
+  <div class="upgrade-banner"><h2>⚡ АПГРЕЙД</h2><p>ВЫБЕРИ ПРЕДМЕТ ИЗ ИНВЕНТАРЯ И ЦЕЛЕВОЙ СКИН</p></div>
+  <div class="upgrade-layout">
+    <div class="upgrade-panel">
+      <div class="upgrade-panel-title">📥 МОИ СКИНЫ <span id="upgradeSourceCount"></span></div>
+      <select class="trade-input" id="sourceSort" onchange="sortUpgradeLists()"><option value="asc">Дешевле → дороже</option><option value="desc">Дороже → дешевле</option></select>
+      <div class="upgrade-list" id="upgradeSources"><div class="empty">Загрузка инвентаря...</div></div>
+    </div>
+    <div class="upgrade-panel">
+      <div class="upgrade-panel-title">🎯 ЦЕЛЬ <span class="upgrade-catalog-badge" id="upgradeCatalogCount">0/500</span></div>
       <select class="trade-input" id="targetSort" onchange="sortUpgradeLists()"><option value="asc">Дешевле → дороже</option><option value="desc">Дороже → дешевле</option></select>
       <select class="trade-input" id="targetCategory" onchange="renderTargets()"><option value="all">Все виды оружия</option></select>
-      <div class="upgrade-list" id="upgradeTargets"><div class="empty">Загружаем каталог Steam...</div></div>
+      <div class="upgrade-list" id="upgradeTargets"><div class="empty">Загружаем каталог...</div></div>
     </div>
   </div>
-  <div class="upgrade-wheel-wrap"><div class="upgrade-wheel" id="upgradeAnimation" style="--chance-angle:0deg"><div class="wheel-success-zone" id="wheelSuccessZone"></div><div class="wheel-pointer" id="wheelPointer"><i></i></div><div class="wheel-center"><strong id="wheelChance">0%</strong><small>ШАНС ПОБЕДЫ</small></div></div></div>
-  <div class="upgrade-balance-slider panel"><div class="upgrade-slider-head"><label for="upgradeAddBalance">ДОБАВИТЬ К СТАВКЕ</label><b><span id="upgradeAddBalanceLabel">0</span> 🌑</b></div><input id="upgradeAddBalance" type="range" min="0" max="50000" step="100" value="0" oninput="updateChance()"><div class="upgrade-slider-scale"><span>0 🌑</span><span id="upgradeSliderMax">500 🌑</span></div></div>
-  <button class="primary-btn upgrade-launch-btn" id="upgradeBtn" onclick="doUpgrade()">⚡ ЗАПУСТИТЬ АПГРЕЙД</button>
+  <div class="upgrade-wheel-wrap" style="display:none"><div class="upgrade-wheel" id="upgradeAnimation" style="--chance-angle:0deg"><div class="wheel-success-zone" id="wheelSuccessZone"></div><div class="wheel-pointer" id="wheelPointer"><i></i></div><div class="wheel-center"><strong id="wheelChance">0%</strong><small>ШАНС ПОБЕДЫ</small></div></div></div>
+  <div class="upgrade-balance-slider panel" style="display:none"><div class="upgrade-slider-head"><label for="upgradeAddBalance">ДОБАВИТЬ К СТАВКЕ</label><b><span id="upgradeAddBalanceLabel">0</span> 🌑</b></div><input id="upgradeAddBalance" type="range" min="0" max="50000" step="100" value="0" oninput="updateChance()"><div class="upgrade-slider-scale"><span>0 🌑</span><span id="upgradeSliderMax">500 🌑</span></div></div>
+  <button class="primary-btn upgrade-launch-btn" id="upgradeBtn" style="display:none" onclick="doUpgrade()">⚡ ЗАПУСТИТЬ АПГРЕЙД</button>
 </section>
 
 
@@ -1923,7 +1955,6 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opa
     <button class="nav-btn" data-page="upgrade" onclick="showPage('upgrade')"><span class="icon">ϟ</span><span>АПГРЕЙД</span></button>
     <button class="nav-btn" data-page="contracts" onclick="showPage('contracts')"><span class="icon">▧</span><span>КОНТРАКТ</span></button>
     <button class="nav-btn" data-page="inventory" onclick="showPage('inventory')"><span class="icon">▣</span><span>ИНВЕНТАРЬ</span></button>
-    <button class="nav-btn" data-page="profile" onclick="showPage('profile')"><span class="icon">♙</span><span>ПРОФИЛЬ</span></button>
   </div>
 </nav>
 
@@ -2234,7 +2265,7 @@ function renderBattleCaseCards(){
   if(!battleCases.length){el.innerHTML='<div class="empty">Нет доступных кейсов для батлов</div>';return;}
   el.innerHTML=battleCases.map(x=>{
     const id=String(x.id),price=Number(x.price_cents||x.price||0);
-    const art=x.image_url||x.image||x.cover_url;
+    const art=x.case_image_url||x.image_url||x.image||x.cover_url;
     return `<button type="button" class="battle-case-card ${id===battleSelectedCase?'selected':''}" onclick="selectBattleCase('${escapeHtml(id)}')"><div class="battle-case-art">${art?`<img src="${escapeHtml(art)}" alt="" style="max-width:100%;max-height:68px;object-fit:contain">`:escapeHtml(x.emoji||'🎁')}</div><b>${escapeHtml(x.name||id)}</b><small>${money(price)} 🌑</small></button>`;
   }).join('');
 }
@@ -2267,8 +2298,8 @@ async function loadBattles(){
   const rooms=document.getElementById('battleRooms'),hist=document.getElementById('battleHistory');if(!rooms)return;
   try{
     const d=await api('/api/battles');
-    rooms.innerHTML=(d.rooms||[]).length?d.rooms.map(x=>`<div class="arena-card"><div class="arena-row"><b>⚔️ БАТЛ #${x.id}</b><span class="muted">${x.players_count}/${x.max_players} игроков</span></div><div style="margin:8px 0"><b>${escapeHtml(x.case_name)}</b><div class="arena-muted">${x.rounds} раунд(а) · вход ${money(x.case_price_cents*x.rounds)} 🌑 · банк ${money(x.pot_cents)} 🌑</div></div><div>${(x.players||[]).map(p=>`<span class="arena-player">${escapeHtml(p.name)}</span>`).join('')}</div>${x.joined?'<button class="secondary-btn" disabled style="width:100%;margin-top:9px">ТЫ В КОМНАТЕ</button>':`<button class="primary-btn" style="margin-top:9px" onclick="joinBattleRoom(${x.id})">ВОЙТИ В БАТЛ</button>`}</div>`).join(''):'<div class="empty">Открытых батлов нет — создай свой 👆</div>';
-    if(hist)hist.innerHTML=(d.history||[]).length?d.history.map(x=>`<div class="arena-card"><b>БАТЛ #${x.id}</b><div class="arena-muted">${escapeHtml(x.case_id)} · ${x.max_players} игроков · ${x.rounds} раунд(а)</div><div class="arena-muted">Банк ${money(x.pot_cents)} 🌑 · комиссия ${money(x.fee_cents)} 🌑 · выплата ${money(x.payout_cents)} 🌑</div><button class="secondary-btn" style="width:100%;margin-top:8px" onclick="repeatBattle('${escapeHtml(x.case_id)}',${x.max_players},${x.rounds})">ПОВТОРИТЬ БАТЛ</button></div>`).join(''):'<div class="empty">Пока нет завершённых батлов</div>';
+    rooms.innerHTML=(d.rooms||[]).length?d.rooms.map(x=>{const c=battleCases.find(z=>String(z.id)===String(x.case_id));const art=x.case_image_url||c?.case_image_url||c?.image_url||'';return `<div class="arena-card"><div class="battle-room-case">${art?`<img src="${escapeHtml(art)}" alt="" onerror="this.style.display='none'">`:`<span>${escapeHtml(x.case_emoji||c?.emoji||'🎁')}</span>`}<div><b>${escapeHtml(x.case_name||c?.name||x.case_id)}</b><small>${money(Number(c?.price_cents||x.case_price_cents||0))} 🌑 за кейс</small></div></div><div class="arena-row"><b>⚔️ БАТЛ #${x.id}</b><span class="muted">${x.players_count}/${x.max_players} игроков</span></div><div style="margin:8px 0"><div class="arena-muted">${x.rounds} раунд(а) · вход ${money(x.case_price_cents*x.rounds)} 🌑 · банк ${money(x.pot_cents)} 🌑</div></div><div>${(x.players||[]).map(p=>`<span class="arena-player">${escapeHtml(p.name)}</span>`).join('')}</div>${x.joined?'<button class="secondary-btn" disabled style="width:100%;margin-top:9px">ТЫ В КОМНАТЕ</button>':`<button class="primary-btn" style="margin-top:9px" onclick="joinBattleRoom(${x.id})">ВОЙТИ В БАТЛ</button>`}</div>`}).join(''):'<div class="empty">Открытых батлов нет — создай свой 👆</div>';
+    if(hist)hist.innerHTML=(d.history||[]).length?d.history.map(x=>{const c=battleCases.find(z=>String(z.id)===String(x.case_id));const art=x.case_image_url||c?.case_image_url||c?.image_url||'';return `<div class="arena-card"><div class="battle-room-case">${art?`<img src="${escapeHtml(art)}" alt="" onerror="this.style.display='none'">`:`<span>${escapeHtml(x.case_emoji||c?.emoji||'🎁')}</span>`}<div><b>${escapeHtml(x.case_name||c?.name||x.case_id)}</b><small>${money(Number(c?.price_cents||0))} 🌑 за кейс</small></div></div><b>БАТЛ #${x.id}</b><div class="arena-muted">${escapeHtml(x.case_name||c?.name||x.case_id)} · ${x.max_players} игроков · ${x.rounds} раунд(а)</div><div class="arena-muted">Банк ${money(x.pot_cents)} 🌑 · комиссия ${money(x.fee_cents)} 🌑 · выплата ${money(x.payout_cents)} 🌑</div><button class="secondary-btn" style="width:100%;margin-top:8px" onclick="repeatBattle('${escapeHtml(x.case_id)}',${x.max_players},${x.rounds})">ПОВТОРИТЬ БАТЛ</button></div>`}).join(''):'<div class="empty">Пока нет завершённых батлов</div>';
   }catch(e){rooms.innerHTML=`<div class="empty">Не удалось загрузить батлы: ${escapeHtml(e.message)}</div>`;if(hist)hist.innerHTML='';}
 }
 async function runBotPractice(){const box=document.getElementById('botPracticeResult');try{const r=await api('/api/battles/bot-practice','POST',{case_id:document.getElementById('battleCase').value,rounds:Number(document.getElementById('battleRounds').value)});box.innerHTML=`<div class="arena-result"><b>${r.winner==='you'?'🏆 ТЫ ПОБЕДИЛ БОТА':r.winner==='bot'?'🤖 БОТ ПОБЕДИЛ':'🤝 НИЧЬЯ'}</b><div class="arena-muted">Твой результат: ${money(r.my_score_cents)} 🌑 · Бот: ${money(r.bot_score_cents)} 🌑</div><div class="arena-muted">Тренировка бесплатная, баланс не менялся.</div></div>`;}catch(e){notify(e.message)}}
@@ -2284,20 +2315,18 @@ async function createArenaEvent(){try{await api('/api/admin/events','POST',{titl
 ===================================================== */
 
 
-function switchCaseBattle(mode){
+async function switchCaseBattle(mode){
   const battles=mode==='battles';
   document.querySelectorAll('.case-battle-tab').forEach(b=>b.classList.toggle('active',b.dataset.caseMode===(battles?'battles':'cases')));
   const main=document.getElementById('caseMainContent'), mount=document.getElementById('caseBattlesMount'), arena=document.getElementById('arenaBattles');
   if(main)main.style.display=battles?'none':'block';
   if(mount&&arena&&arena.parentElement!==mount)mount.appendChild(arena);
   if(mount)mount.style.display=battles?'block':'none';
-  if(battles&&typeof loadBattles==='function'){loadBattleCases();loadBattles();}
+  if(battles&&typeof loadBattles==='function'){await loadBattleCases();await loadBattles();}
 }
 function showUpgradeTargets(){
   if(!selectedSource){notify('Сначала выбери свой скин из инвентаря');return;}
-  const stage=document.getElementById('upgradeTargetStage');if(stage)stage.style.display='block';
-  document.getElementById('upgradeTargetToggle')?.classList.add('active');
-  stage?.scrollIntoView({behavior:'smooth',block:'start'});
+  document.getElementById('upgradeTargets')?.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function initJAKONIReferenceLayout(){
   const invite=document.getElementById('inventoryInviteCard'), mount=document.getElementById('friendsInviteMount');
@@ -2308,6 +2337,7 @@ function initJAKONIReferenceLayout(){
 }
 function showPage(name) {
     if(name==='home') name='tasks';
+    const avatarMenu=document.getElementById('avatarMenu');if(avatarMenu)avatarMenu.classList.remove('open');
     if(name==='admin' && !profile?.is_admin){notify('Нет доступа');return;}
     if(name==='cases') switchCaseBattle('cases');
     else {
@@ -2347,8 +2377,8 @@ function showPage(name) {
     if (name === 'upgrade') {
         selectedSource=null;selectedTarget=null;
         loadInventory(); loadTargets();
-        const stage=document.getElementById('upgradeTargetStage');if(stage)stage.style.display='none';
         const bal=document.getElementById('upgradeAddBalance');if(bal){bal.max=String(Math.max(0,Number(profile?.balance_cents||0)));bal.value='0';}
+        const maxLabel=document.getElementById('upgradeSliderMax');if(maxLabel)maxLabel.textContent=money(Number(profile?.balance_cents||0))+' 🌑';
         updateChance();
     }
 
@@ -3029,9 +3059,6 @@ function selectSource(id) {
 
     selectedSource = inventory.find(x => x.id === id);
     selectedTarget = null;
-    const targetStage=document.getElementById('upgradeTargetStage');
-    if(targetStage)targetStage.style.display='none';
-    document.getElementById('upgradeTargetToggle')?.classList.remove('active');
     renderUpgradeSources();
     updateChance();
 }
@@ -3678,3 +3705,4 @@ applySnow(true);
 
 </body>
 </html>
+
