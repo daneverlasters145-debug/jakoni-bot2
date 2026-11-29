@@ -4019,19 +4019,61 @@ async def sell_all_inventory(user=Depends(authorized_user)):
 # WITHDRAW
 # =========================================================
 
-# Market.CSGO automatic withdrawal helpers
+# Market.CSGO load protection.
+# At most two complete withdrawal workflows run simultaneously in this process.
+WITHDRAW_WORKFLOW_LIMIT = 2
+WITHDRAW_API_MIN_INTERVAL = 0.40  # minimum gap between outgoing Market.CSGO API calls
+_market_withdraw_semaphore = asyncio.Semaphore(WITHDRAW_WORKFLOW_LIMIT)
+_market_api_lock = asyncio.Lock()
+_market_api_last_call = 0.0
+
+
 async def market_request(method: str, params: dict):
+    """Rate-limited Market.CSGO request.
+
+    Safe read/search endpoints get a few bounded retries on temporary throttling
+    or server errors. buy-for is deliberately never retried automatically:
+    repeating a purchase after a timeout could create a duplicate order.
+    """
+    global _market_api_last_call
     if not MARKETCSGO_API_KEY:
         raise HTTPException(503, 'Автоматический вывод временно недоступен: не настроен MarketCSGO API.')
     query = dict(params)
     query['key'] = MARKETCSGO_API_KEY
     timeout = aiohttp.ClientTimeout(total=18, connect=6)
-    async with aiohttp.ClientSession(timeout=timeout) as session:
-        async with session.get(f'https://market.csgo.com/api/v2/{method}', params=query) as response:
-            data = await response.json(content_type=None)
-            if response.status != 200 or not isinstance(data, dict):
-                raise HTTPException(502, 'MarketCSGO временно не ответил корректно. Попробуй позже.')
-            return data
+    safe_to_retry = method in {
+        'get-money', 'search-item-by-hash-name-specific',
+        'get-buy-info-by-custom-id'
+    }
+    attempts = 3 if safe_to_retry else 1
+    last_error = None
+
+    for attempt in range(attempts):
+        async with _market_api_lock:
+            wait_for = WITHDRAW_API_MIN_INTERVAL - (time.monotonic() - _market_api_last_call)
+            if wait_for > 0:
+                await asyncio.sleep(wait_for)
+            _market_api_last_call = time.monotonic()
+
+        try:
+            async with aiohttp.ClientSession(timeout=timeout) as session:
+                async with session.get(f'https://market.csgo.com/api/v2/{method}', params=query) as response:
+                    data = await response.json(content_type=None)
+                    if response.status == 200 and isinstance(data, dict):
+                        return data
+                    if response.status not in (429, 500, 502, 503, 504) or attempt + 1 >= attempts:
+                        raise HTTPException(502, 'MarketCSGO временно не ответил корректно. Попробуй позже.')
+                    last_error = f'HTTP {response.status}'
+        except HTTPException:
+            raise
+        except (aiohttp.ClientError, asyncio.TimeoutError) as exc:
+            last_error = type(exc).__name__
+            if attempt + 1 >= attempts:
+                raise HTTPException(502, 'Нет ответа от MarketCSGO. Результат операции будет дополнительно проверен.')
+        if attempt + 1 < attempts:
+            await asyncio.sleep(0.7 * (2 ** attempt))
+
+    raise HTTPException(502, f'MarketCSGO временно недоступен ({last_error or "ошибка запроса"}).')
 
 
 def parse_steam_trade_url(value: str):
@@ -4227,6 +4269,18 @@ async def withdraw(payload: dict, user=Depends(authorized_user)):
         await con.execute('INSERT INTO withdraw_limits(user_id,last_requested_at) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET last_requested_at=excluded.last_requested_at',(uid,now_ts))
         await con.commit()
 
+    # Queue: no more than two full withdrawal workflows use Market.CSGO at once.
+    # Other requests wait here; their item is already marked as processing in DB.
+    try:
+        async with _market_withdraw_semaphore:
+            return await _process_market_withdrawal(
+                uid, item_id, item, custom_id, partner, token
+            )
+    except HTTPException:
+        raise
+
+
+async def _process_market_withdrawal(uid, item_id, item, custom_id, partner, token):
     # Проверяем баланс и доступные предложения до покупки. Цена из инвентаря не считается рыночной ценой.
     try:
         balance = await market_request('get-money', {})
