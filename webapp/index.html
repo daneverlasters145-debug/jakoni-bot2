@@ -1360,7 +1360,7 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(34,119,190,.28),transpa
 
 
 /* JAKONI ARENA additions */
-.arena-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}.arena-tab{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:12px;padding:11px 5px;font-weight:900;font-size:10px}.arena-tab.active{background:linear-gradient(135deg,#168ed0,#2457a5);border-color:#48b9ef}.arena-card{padding:14px;margin:10px 0;border:1px solid var(--border);border-radius:16px;background:linear-gradient(145deg,var(--panel),var(--panel2));box-shadow:0 8px 22px #0003}.arena-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.arena-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.arena-input{width:100%;padding:11px;border:1px solid var(--border);border-radius:11px;background:var(--panel2);color:var(--text);margin:5px 0 10px}.arena-muted{font-size:10px;color:var(--muted);line-height:1.5}.arena-stat{padding:10px;border-radius:12px;background:#ffffff08;text-align:center}.arena-stat b{display:block;font-size:18px}.arena-player{display:inline-flex;padding:6px 9px;border-radius:9px;background:#ffffff0b;margin:3px;font-size:10px}.arena-result{border:1px solid rgba(72,185,239,.35);background:rgba(30,120,190,.1);padding:12px;border-radius:12px;margin-top:10px}.inventory-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}.inventory-filter{padding:10px 4px;border:1px solid var(--border);border-radius:10px;background:var(--panel);color:var(--text);font-size:10px;font-weight:800}.inventory-filter.active{border-color:var(--blue);background:#258bd322}
+.arena-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}.arena-tab{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:12px;padding:11px 5px;font-weight:900;font-size:10px}.arena-tab.active{background:linear-gradient(135deg,#168ed0,#2457a5);border-color:#48b9ef}.arena-card{padding:14px;margin:10px 0;border:1px solid var(--border);border-radius:16px;background:linear-gradient(145deg,var(--panel),var(--panel2));box-shadow:0 8px 22px #0003}.arena-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.arena-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.arena-input{width:100%;padding:11px;border:1px solid var(--border);border-radius:11px;background:var(--panel2);color:var(--text);margin:5px 0 10px}.arena-muted{font-size:10px;color:var(--muted);line-height:1.5}.arena-stat{padding:10px;border-radius:12px;background:#ffffff08;text-align:center}.arena-stat b{display:block;font-size:18px}.arena-player{display:inline-flex;padding:6px 9px;border-radius:9px;background:#ffffff0b;margin:3px;font-size:10px}.arena-result{border:1px solid rgba(72,185,239,.35);background:rgba(30,120,190,.1);padding:12px;border-radius:12px;margin-top:10px}.inventory-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0}.inventory-filter{padding:10px 4px;border:1px solid var(--border);border-radius:10px;background:var(--panel);color:var(--text);font-size:10px;font-weight:800}.inventory-filter.active{border-color:var(--blue);background:#258bd322}
 
 
 /* =====================================================
@@ -1449,7 +1449,7 @@ button:active{transform:scale(.97)}
 .friends-how h3{margin:0 0 12px;font-size:13px}
 .friends-step{display:flex;align-items:center;gap:10px;margin:10px 0;color:#d9d4e4;font-size:12px}
 .friends-step b{width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:#7c3ca2;color:white;flex:none}
-#page-inventory .inventory-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:6px;background:#171421;border-radius:15px}
+#page-inventory .inventory-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:6px;background:#171421;border-radius:15px}
 #page-inventory .inventory-filter{padding:10px 4px;font-size:10px}
 #page-inventory .inventory-filter.active{background:linear-gradient(110deg,#ff4b83,#a53a9b)!important;color:#fff}
 #page-inventory #inventoryList{margin-top:12px}
@@ -1842,6 +1842,7 @@ body { overflow-y: auto !important; }
     <select class="trade-input" id="adminTaskType" onchange="toggleTaskChannel()">
       <option value="manual">Обычное задание</option>
       <option value="telegram_subscription">Проверка подписки на Telegram-канал</option>
+      <option value="telegram_username">Проверка @jakonigifts_bot в имени / username</option>
       <option value="telegram_vote">Голос за канал (ссылка + ручная проверка)</option>
       <option value="telegram_boost">Буст канала (автопроверка)</option>
       <option value="giveaway">Принять участие в розыгрыше (регистрация в JAKONI)</option>
@@ -1987,10 +1988,8 @@ body { overflow-y: auto !important; }
     <div class="inventory-tabs">
       <button class="inventory-filter active" data-inv-tab="skins" onclick="setInventoryTab('skins')">🎒 МОИ СКИНЫ</button>
       <button class="inventory-filter" data-inv-tab="market" onclick="setInventoryTab('market')">🛒 МАРКЕТ ИГРОКОВ</button>
-      <button class="inventory-filter" data-inv-tab="catalog" onclick="setInventoryTab('catalog')">📊 LIS-SKINS</button>
-      <button class="inventory-filter" data-inv-tab="gifts" onclick="setInventoryTab('gifts')">🎁 ПОДАРКИ</button>
     </div>
-    <input class="trade-input" id="inventorySearch" placeholder="🔎 Поиск предмета..." oninput="inventoryTab==='market'?loadMarketplace():inventoryTab==='catalog'?loadSkinCatalog():renderInventory()">
+    <input class="trade-input" id="inventorySearch" placeholder="🔎 Поиск предмета..." oninput="inventoryTab==='market'?loadMarketplace():renderInventory()">
     <div id="inventoryList">
         <div class="empty">Загрузка инвентаря...</div>
     </div>
@@ -2022,7 +2021,7 @@ body { overflow-y: auto !important; }
         </button>
 
         <p style="font-size:9px;color:var(--muted);line-height:1.5">
-            Минимальный вывод от 85 🌑. Один вывод на пользователя каждые 24 часа.
+            Минимальный вывод от 10 🌑. Один вывод на пользователя каждые 24 часа.
         </p>
     </div>
 
@@ -2167,8 +2166,11 @@ function escapeHtml(s) {
 
 function notify(text) {
     const el = document.getElementById('toast');
-
-    el.textContent = text;
+    if (text && typeof text === 'object') {
+        text = text.message || text.msg || text.detail || text.error || text.description || JSON.stringify(text);
+    }
+    if (text == null || text === '') text = 'Не удалось выполнить действие. Попробуй ещё раз.';
+    el.textContent = String(text);
     el.classList.add('show');
 
     clearTimeout(window.toastTimer);
@@ -2261,7 +2263,20 @@ async function api(path, method='GET', body=null) {
     } catch(e) {}
 
     if (!response.ok) {
-        throw new Error(data.detail || data.message || `Ошибка сервера (HTTP ${response.status})`);
+        const rawError = data.detail ?? data.message;
+        let errorMessage = `Ошибка сервера (HTTP ${response.status})`;
+        if (typeof rawError === 'string' && rawError.trim()) {
+            errorMessage = rawError;
+        } else if (Array.isArray(rawError)) {
+            errorMessage = rawError.map(item => {
+                if (typeof item === 'string') return item;
+                if (item && typeof item === 'object') return item.msg || item.message || JSON.stringify(item);
+                return String(item);
+            }).filter(Boolean).join('; ') || errorMessage;
+        } else if (rawError && typeof rawError === 'object') {
+            errorMessage = rawError.message || rawError.msg || rawError.error || JSON.stringify(rawError);
+        }
+        throw new Error(errorMessage);
     }
 
     return data;
@@ -3016,7 +3031,7 @@ async function loadInventory() {
 
 let inventoryTab='skins';
 let skinCatalogOffset=0;
-function setInventoryTab(tab){inventoryTab=tab;document.querySelectorAll('.inventory-filter').forEach(x=>x.classList.toggle('active',x.dataset.invTab===tab));if(tab==='gifts')loadInventoryGifts();else if(tab==='market')loadMarketplace();else if(tab==='catalog'){skinCatalogOffset=0;loadSkinCatalog();}else renderInventory();}
+function setInventoryTab(tab){inventoryTab=tab==='market'?'market':'skins';document.querySelectorAll('.inventory-filter').forEach(x=>x.classList.toggle('active',x.dataset.invTab===inventoryTab));if(inventoryTab==='market')loadMarketplace();else renderInventory();}
 async function loadSkinCatalog(append=false){
   const el=document.getElementById('inventoryList');if(!el)return;
   const q=String(document.getElementById('inventorySearch')?.value||'').trim();
@@ -3034,8 +3049,6 @@ async function loadSkinCatalog(append=false){
   }catch(e){el.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`;}
 }
 
-async function giftItem(id){const username=prompt('Введи Telegram username получателя (без @):');if(!username)return;try{const r=await api(`/api/inventory/${id}/gift`,'POST',{username});notify(`Подарок отправлен: ${r.item_name}`);await Promise.all([loadInventory(),loadMe()]);}catch(e){notify(e.message)}}
-async function loadInventoryGifts(){const el=document.getElementById('inventoryList');if(!el)return;try{const d=await api('/api/gifts');const rows=d.gifts||[];el.innerHTML=rows.length?rows.map(x=>`<div class="inventory-card"><div class="inventory-details"><b>${escapeHtml(x.item_name)}</b><small>${money(x.value_cents)} 🌑</small><div class="muted" style="font-size:10px">${x.direction==='sent'?`Отправлен игроку ${escapeHtml(x.recipient_name)}`:`Получен от ${escapeHtml(x.sender_name)}`}</div></div></div>`).join(''):'<div class="panel empty">Подарков пока нет. Отправляй скины друзьям по Telegram username.</div>';}catch(e){el.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`}}
 async function listSkinOnMarket(id){const raw=prompt('Цена лота в 🌑 (например 25.50):');if(raw===null)return;const price=Math.round(Number(String(raw).replace(',','.'))*100);if(!Number.isSafeInteger(price)||price<100){notify('Укажи цену не меньше 1 🌑');return;}try{const r=await api('/api/market/list','POST',{item_id:id,price_cents:price});notify(`Лот выставлен: ${r.item_name}`);await loadInventory();}catch(e){notify(e.message)}}
 async function loadMarketplace(){const el=document.getElementById('inventoryList');if(!el)return;const q=String(document.getElementById('inventorySearch')?.value||'').trim();try{const d=await api('/api/market?q='+encodeURIComponent(q));const rows=d.listings||[];el.innerHTML=rows.length?rows.map(x=>`<div class="inventory-card">${imageHtml(x.image,x.name)}<div class="inventory-details"><b>${escapeHtml(x.name)}</b><small>Цена: ${money(x.price_cents)} 🌑</small><div class="muted" style="font-size:10px">${x.own?'ТВОЙ ЛОТ':`Продавец: ${escapeHtml(x.seller_name)}`}</div></div><div class="inventory-actions">${x.own?`<button onclick="cancelMarketListing(${x.id})">СНЯТЬ ЛОТ</button>`:`<button onclick="buyMarketListing(${x.id})">КУПИТЬ</button>`}</div></div>`).join(''):'<div class="panel empty">На маркете пока нет подходящих лотов.</div>';}catch(e){el.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`}}
 async function buyMarketListing(id){if(!confirm('Купить этот предмет по указанной цене?'))return;try{const r=await api(`/api/market/${id}/buy`,'POST',{});notify(`Куплено: ${r.item_name}`);await Promise.all([loadMarketplace(),loadMe(),loadInventory()]);}catch(e){notify(e.message)}}
@@ -3046,9 +3059,7 @@ function renderInventory() {
     const el = document.getElementById('inventoryList');
 
     const stats = window.inventoryStats || {opened_cases:0,upgrades:0,activated_promocodes:0};
-    if(inventoryTab==='gifts'){loadInventoryGifts();return;}
     if(inventoryTab==='market'){loadMarketplace();return;}
-    if(inventoryTab==='catalog'){loadSkinCatalog();return;}
     const q=String(document.getElementById('inventorySearch')?.value||'').trim().toLowerCase();
     const visible=inventory.filter(x=>String(x.name||'').toLowerCase().includes(q));
     if (!inventory.length) {
@@ -3083,11 +3094,10 @@ function renderInventory() {
                     ${x.status === 'available' ? `
                         <button onclick="sellItem(${x.id})">ПРОДАТЬ</button>
                         <button onclick="exchangeItem(${x.id})">ОБМЕНЯТЬ</button>
-                        <button onclick="giftItem(${x.id})">🎁 ПОДАРИТЬ</button>
                         <button onclick="listSkinOnMarket(${x.id})">🛒 НА МАРКЕТ</button>
-                        ${Number(x.value_cents||0) >= 8500
+                        ${Number(x.value_cents||0) >= 1000
                             ? `<button onclick="withdraw(${x.id})">ВЫВЕСТИ</button>`
-                            : `<button disabled title="Минимальная стоимость — 85 🌑">МИНИМУМ 85 🌑</button>`}
+                            : `<button disabled title="Минимальная стоимость — 10 🌑">МИНИМУМ 10 🌑</button>`}
                     ` : ''}
 
                 </div>
@@ -3815,11 +3825,24 @@ function openDailyReward(){
 async function loadDailyUsernameTask(){
  const el=document.getElementById('dailyUsernameTask'); if(!el)return;
  try{const d=await api('/api/tasks/daily-username');
-  const status=d.claimed?'Награда за сегодня получена':(d.eligible?'Имя подходит — забирай награду':'Добавь @jakonigifts_bot в имя или фамилию Telegram');
-  el.innerHTML=`<div class="daily-name-row"><div class="task-channel-avatar task-channel-fallback">🌑</div><div class="daily-name-copy"><b>ЕЖЕДНЕВНЫЙ ФАРМ</b><p class="muted">Ежедневная награда +10 🌑. Для проверки добавь @jakonigifts_bot в имя или фамилию Telegram.</p><strong>+10 🌑 ежедневно</strong><small>${escapeHtml(d.claimed?'Сегодня уже получено':(d.eligible?'Имя подходит — можно забрать':'Нажми «Проверить» после изменения имени'))}</small></div><button class="secondary-btn daily-name-action" onclick="${d.claimed?'loadDailyUsernameTask()':(d.eligible?'claimDailyUsernameTask()':'checkDailyUsernameTask()')}">${d.claimed?'ГОТОВО':(d.eligible?'ЗАБРАТЬ':'ПРОВЕРИТЬ')}</button></div>`;
+  const status=d.claimed?'Награда за сегодня получена':(d.eligible?'Имя подходит — забирай награду':'Добавь @jakonigifts_bot в имя, фамилию или username Telegram');
+  el.innerHTML=`<div class="daily-name-row"><div class="task-channel-avatar task-channel-fallback">🌑</div><div class="daily-name-copy"><b>ЕЖЕДНЕВНЫЙ ФАРМ</b><p class="muted">Ежедневная награда +10 🌑. Для проверки добавь @jakonigifts_bot в имя, фамилию или username Telegram.</p><strong>+10 🌑 ежедневно</strong><small>${escapeHtml(d.claimed?'Сегодня уже получено':(d.eligible?'Имя подходит — можно забрать':'Нажми «Проверить» после изменения имени'))}</small></div><button class="secondary-btn daily-name-action" onclick="${d.claimed?'loadDailyUsernameTask()':(d.eligible?'claimDailyUsernameTask()':'checkDailyUsernameTask()')}">${d.claimed?'ГОТОВО':(d.eligible?'ЗАБРАТЬ':'ПРОВЕРИТЬ')}</button></div>`;
  }catch(e){el.innerHTML=`<div class="muted">Не удалось проверить ежедневное задание: ${escapeHtml(e.message)}</div>`;}
 }
-async function checkDailyUsernameTask(){try{const d=await api('/api/tasks/daily-username');if(d.claimed){notify('Награда за сегодня уже получена');}else if(d.eligible){notify('Имя подходит — нажми «Забрать»');}else{notify('Telegram ещё не передал обновлённое имя. Закрой Mini App и открой заново после изменения имени или фамилии.');}await loadDailyUsernameTask();}catch(e){notify(e.message);}}
+async function checkDailyUsernameTask(){
+ try{
+  const status=await api('/api/tasks/daily-username');
+  if(status.claimed){notify('Награда за сегодня уже получена');}
+  else if(status.eligible){
+   const reward=await api('/api/tasks/daily-username/claim','POST',{});
+   notify('Условие выполнено! Начислено +'+money(reward.reward_cents)+' 🌑');
+   await loadMe();
+  }else{
+   notify('Тег @jakonigifts_bot не найден. Добавь его в имя, фамилию или username Telegram и заново открой Mini App.');
+  }
+  await loadDailyUsernameTask();
+ }catch(e){notify(e.message||'Не удалось проверить задание');await loadDailyUsernameTask();}
+}
 async function claimDailyUsernameTask(){try{const d=await api('/api/tasks/daily-username/claim','POST',{});notify('Начислено +'+money(d.reward_cents)+' 🌑');await loadMe();await loadDailyUsernameTask();}catch(e){notify(e.message);}}
 
 async function claimTask(id, button=null) {
