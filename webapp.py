@@ -4215,7 +4215,12 @@ async def refresh_market_withdrawal(con, row):
         info = await market_request('get-buy-info-by-custom-id', {'custom_id': custom_id})
     except Exception:
         return status
-    stage = info.get('stage')
+    # Market.CSGO обычно возвращает поля покупки внутри объекта data.
+    # Раньше stage читался только из корня ответа, поэтому stage=2/5
+    # оставался незамеченным и предмет навсегда зависал в статусе отправки.
+    payload = info.get('data') if isinstance(info, dict) else None
+    details = payload if isinstance(payload, dict) else info
+    stage = details.get('stage') if isinstance(details, dict) else None
     now = time.time()
     if str(stage) == '2':
         # Market.CSGO stage=2 means the withdrawal operation completed successfully.
