@@ -2021,7 +2021,7 @@ body { overflow-y: auto !important; }
         </button>
 
         <p style="font-size:9px;color:var(--muted);line-height:1.5">
-            Минимальный вывод от 10 🌑. Один вывод на пользователя каждые 24 часа.
+            Минимальный вывод от 10 🌑. До 3 предметов за каждые 24 часа.
         </p>
     </div>
 
@@ -3217,7 +3217,7 @@ async function saveTrade() {
 
 async function withdraw(id) {
 
-    if (!confirm('Автоматически купить этот предмет на MarketCSGO и отправить его на сохранённый Steam Trade URL?')) {
+    if (!confirm('Купить исходный скин на MarketCSGO или автоматически подобрать замену сопоставимой стоимости и отправить её на сохранённый Steam Trade URL?')) {
         return;
     }
 
