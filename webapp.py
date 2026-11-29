@@ -2814,7 +2814,7 @@ async def case_detail(
             'display_name': name,
             'image_url': (await get_catalog_image(name)) or ('/api/skin-image?name=' + quote(name, safe='')),
             'price_cents': fallback_value(item),
-            'price_text': 'LIS-SKINS fixed RUB v5',
+            'price_text': 'LIS-SKINS fixed RUB v6',
             'price_source': 'lis_skins_fixed_rub'
         })
 
@@ -3272,7 +3272,7 @@ async def populate_upgrade_catalog():
                 WHERE price_cents BETWEEN 1000 AND 1000000
                   AND market_hash_name NOT LIKE 'DOTA2::%'
                   AND TRIM(COALESCE(display_name,''))<>''
-                  AND price_text = 'LIS-SKINS fixed RUB v5'
+                  AND price_text = 'LIS-SKINS fixed RUB v6'
             """)
             existing = int((await cur.fetchone())[0] or 0)
         # Old snapshots used USD values directly as JAKONI Moon. Rebuild that
@@ -3407,9 +3407,19 @@ async def populate_upgrade_catalog():
                 f'LIS-SKINS export contains only {len(candidates)} valid unique Field-Tested/Well-Worn/Battle-Scarred skins; 1000 required'
             )
 
-        selected = sorted(candidates.values(), key=lambda x: (x[3], normalize_item_name(x[1])))[:1000]
+        # Keep the full requested 10..10000 RUB span. The previous [:1000]
+        # selected only the cheapest records, which compressed the visible
+        # upgrade catalogue into roughly 10..28 RUB and starved paid cases.
+        ordered = sorted(candidates.values(), key=lambda x: (x[3], normalize_item_name(x[1])))
+        if len(ordered) <= 1000:
+            selected = ordered
+        else:
+            # Evenly sample the complete sorted price distribution, including
+            # its cheapest and most expensive valid skins.
+            indices = [round(i * (len(ordered) - 1) / 999) for i in range(1000)]
+            selected = [ordered[i] for i in indices]
         now = time.time()
-        entries = [(name, display, image, price, 'LIS-SKINS fixed RUB v5', now) for name, display, image, price in selected]
+        entries = [(name, display, image, price, 'LIS-SKINS fixed RUB v6', now) for name, display, image, price in selected]
 
         async with aiosqlite.connect(DB_PATH) as con:
             await con.execute('BEGIN IMMEDIATE')
@@ -3463,22 +3473,36 @@ async def ensure_paid_case_catalog():
 
     def pick_band(pool, lo, hi, count, used):
         band=[r for r in pool if lo*100 <= int(r[3]) <= hi*100 and r[0] not in used]
+        band.sort(key=lambda r: (int(r[3]), normalize_item_name(r[1] or r[0])))
+        # A 1000-item representative snapshot can have fewer than 12 skins in
+        # a narrow low-price tier. Fill the shortage with the nearest real
+        # catalogue prices; never invent or rewrite a skin price.
+        if len(band) < count:
+            midpoint = (lo + hi) / 2 * 100
+            expanded = [r for r in pool if r[0] not in used and r not in band]
+            expanded.sort(key=lambda r: (abs(int(r[3]) - midpoint), int(r[3]), normalize_item_name(r[1] or r[0])))
+            band.extend(expanded[:count-len(band)])
         if len(band) < count:
             return []
-        # Spread selections through the band rather than always taking the same prices.
-        band.sort(key=lambda r: (int(r[3]), normalize_item_name(r[1] or r[0])))
         if count == 1:
-            idx=len(band)//2
-            chosen=[band[idx]]
+            return [band[len(band)//2]]
+        # Spread the picks over the preferred band first, then the nearest
+        # fallback records if that band did not contain enough unique skins.
+        preferred=[r for r in band if lo*100 <= int(r[3]) <= hi*100]
+        fallback=[r for r in band if r not in preferred]
+        if len(preferred) >= count:
+            source=preferred
         else:
-            chosen=[band[round(i*(len(band)-1)/(count-1))] for i in range(count)]
-        out=[]
-        seen=set()
+            source=preferred + fallback
+        if len(source) <= count:
+            return source[:count]
+        chosen=[source[round(i*(len(source)-1)/(count-1))] for i in range(count)]
+        out=[]; seen=set()
         for r in chosen:
             if r[0] not in seen and r[0] not in used:
                 seen.add(r[0]); out.append(r)
-        if len(out) < count:
-            for r in band:
+        if len(out)<count:
+            for r in source:
                 if r[0] not in seen and r[0] not in used:
                     seen.add(r[0]); out.append(r)
                     if len(out)==count: break
@@ -5090,14 +5114,13 @@ async def admin_update_task(task_id:int,payload:dict,user=Depends(authorized_use
 async def race_skin_catalog(user=Depends(authorized_user)):
     # Only administrators need the prize picker; ordinary users see prizes in the leaderboard.
     require_admin(user)
-    # Startup fills the upgrade catalog in the background; wait for it before
-    # preparing the fixed 50-item prize gallery so the first click cannot race it.
     global _upgrade_population_task
     if _upgrade_population_task is not None and not _upgrade_population_task.done():
         try:
-            await _upgrade_population_task
+            await asyncio.wait_for(asyncio.shield(_upgrade_population_task), timeout=120)
         except Exception as exc:
             print(f'[JAKONI] waiting for upgrade catalog failed: {type(exc).__name__}: {exc}')
+
     async with aiosqlite.connect(DB_PATH) as con:
         await con.execute("""CREATE TABLE IF NOT EXISTS race_skin_catalog (
             market_hash_name TEXT PRIMARY KEY,
@@ -5106,42 +5129,45 @@ async def race_skin_catalog(user=Depends(authorized_user)):
         )""")
         cur = await con.execute("""SELECT COUNT(*) FROM race_skin_catalog
             WHERE TRIM(image_url)<>'' AND TRIM(display_name)<>''""")
-        count = int((await cur.fetchone())[0] or 0)
-        if count < 50:
-            # Rebuild an incomplete legacy cache from the full CS2 upgrade catalog.
-            await con.execute('DELETE FROM race_skin_catalog')
-            cur = await con.execute("""SELECT market_hash_name,display_name,image_url
+        cached_count = int((await cur.fetchone())[0] or 0)
+        if cached_count != 150:
+            # Rebuild old 50-skin caches and any incomplete cache. Select across
+            # the full 100..5000 RUB interval, not merely the cheapest items.
+            cur = await con.execute("""SELECT market_hash_name,display_name,image_url,price_cents
                 FROM upgrade_catalog
                 WHERE market_hash_name NOT LIKE 'DOTA2::%'
+                  AND price_cents BETWEEN 10000 AND 500000
                   AND TRIM(COALESCE(display_name,''))<>''
-                ORDER BY display_name COLLATE NOCASE""")
+                ORDER BY price_cents ASC, display_name COLLATE NOCASE ASC""")
             candidates = await cur.fetchall()
+            if len(candidates) < 150:
+                await con.rollback()
+                raise HTTPException(503, f'Для реферальной гонки нужно 150 скинов от 100 до 5000 ₽. В каталоге найдено {len(candidates)}.')
+            if len(candidates) > 150:
+                indices = [round(i * (len(candidates)-1) / 149) for i in range(150)]
+                candidates = [candidates[i] for i in indices]
             prepared = []
-            for market_name, display_name, image_url in candidates:
+            image_map = await load_image_catalog()
+            for market_name, display_name, image_url, price_cents in candidates:
                 image = str(image_url or '').strip()
                 if not image:
-                    try:
-                        image = await get_catalog_image(market_name)
-                    except Exception as exc:
-                        print(f'[JAKONI] race skin image lookup failed for {market_name}: {type(exc).__name__}: {exc}')
-                        image = ''
-                if image:
-                    prepared.append((market_name, display_name, image))
-                if len(prepared) >= 50:
-                    break
-            if len(prepared) < 50:
-                await con.rollback()
-                raise HTTPException(503, f'Не удалось подготовить каталог из 50 скинов: доступно {len(prepared)} изображений. Проверь загрузку upgrade_catalog и каталога изображений.')
+                    image = image_map.get(normalize_item_name(market_name), '') or image_map.get(normalize_item_name(display_name), '')
+                # The image proxy resolves and caches artwork on demand. Do not
+                # block the prize picker while serially requesting 150 images.
+                if not image or not image.startswith('/static/'):
+                    image = '/api/skin-image?name=' + quote(str(market_name), safe='')
+                prepared.append((market_name, display_name, image))
+            await con.execute('DELETE FROM race_skin_catalog')
             await con.executemany('INSERT OR REPLACE INTO race_skin_catalog(market_hash_name,display_name,image_url) VALUES(?,?,?)', prepared)
             await con.commit()
         cur = await con.execute("""SELECT market_hash_name,display_name,image_url
             FROM race_skin_catalog
             WHERE TRIM(image_url)<>'' AND TRIM(display_name)<>''
-            ORDER BY display_name COLLATE NOCASE LIMIT 50""")
+            ORDER BY display_name COLLATE NOCASE LIMIT 150""")
         rows = await cur.fetchall()
-    if len(rows) != 50:
-        raise HTTPException(503, f'В каталоге должно быть 50 скинов, сейчас доступно {len(rows)}')
-    return {'skins':[{'id':r[0],'name':r[1],'image':r[2]} for r in rows], 'count':50}
+    if len(rows) != 150:
+        raise HTTPException(503, f'В каталоге реферальной гонки должно быть 150 скинов, сейчас доступно {len(rows)}')
+    return {'skins':[{'id':r[0],'name':r[1],'image':r[2]} for r in rows], 'count':150, 'min_price_rub':100, 'max_price_rub':5000}
 
 
 @app.post('/api/admin/race/timer/start')
