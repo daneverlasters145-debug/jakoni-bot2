@@ -4029,58 +4029,69 @@ async def ensure_market_withdrawals_schema(con):
 
 
 async def find_market_offers(hash_name: str):
-    """Return normalized live offers, preserving the currency reported by MarketCSGO.
+    """Получает реальные лоты с ID, пригодными для buy-for.
 
-    MarketCSGO prices are integer minor units (e.g. 2218 = 22.18 in the
-    response currency). Never assume that the response currency is RUB.
+    Важно: search-item-by-hash-name возвращает агрегированную информацию
+    о названии (например, цену/количество), но не гарантирует ID каждого
+    продаваемого лота. Для покупки нужен search-item-by-hash-name-specific.
     """
     data = await market_request(
-        'search-item-by-hash-name',
+        'search-item-by-hash-name-specific',
         {'hash_name': hash_name, 'with_alfaskins': 1}
     )
     if data.get('success') is not True:
-        print(f"[Market.CSGO] search returned success=false for {hash_name}: {data.get('error', 'no error field')}")
+        print(
+            f'[Market.CSGO] specific search rejected: '
+            f'name={hash_name!r}, success={data.get("success")!r}, '
+            f'error={str(data.get("error") or data.get("message") or "")[:180]}'
+        )
         return []
-    response_currency = str(data.get('currency') or '').strip().upper()
-    raw = data.get('data') if data.get('data') is not None else data.get('items', [])
+
+    raw = data.get('data')
     candidates = []
-
-    def collect(value):
-        if isinstance(value, dict):
-            # Documented response: data is a list of {id, market_hash_name, price, source}.
-            if value.get('id') is not None and value.get('price') is not None:
+    if isinstance(raw, list):
+        candidates = [x for x in raw if isinstance(x, dict)]
+    elif isinstance(raw, dict):
+        # Некоторые ответы API могут оборачивать список лотов по имени.
+        for value in raw.values():
+            if isinstance(value, list):
+                candidates.extend(x for x in value if isinstance(x, dict))
+            elif isinstance(value, dict):
                 candidates.append(value)
-            else:
-                for nested in value.values():
-                    collect(nested)
-        elif isinstance(value, list):
-            for nested in value:
-                collect(nested)
 
-    collect(raw)
     offers = []
+    wanted = normalize_item_name(hash_name)
     for offer in candidates:
+        item_name = str(offer.get('market_hash_name') or hash_name).strip()
+        if normalize_item_name(item_name) != wanted:
+            continue
+        item_id = offer.get('id') or offer.get('item_id')
+        if item_id is None:
+            continue
         try:
             price = int(Decimal(str(offer.get('price', 0))))
-            offer_id = offer.get('id')
-            if price > 0 and offer_id is not None:
-                offers.append({
-                    'price': price,
-                    'id': str(offer_id),
-                    'source': str(offer.get('source') or '').upper(),
-                    'hash_name': str(offer.get('market_hash_name') or hash_name),
-                    'currency': response_currency,
-                })
-        except (ValueError, TypeError, ArithmeticError):
+        except Exception:
             continue
+        if price <= 0:
+            continue
+        offers.append({
+            'price': price,
+            'id': str(item_id),
+            'source': str(offer.get('source') or 'STEAM'),
+            'hash_name': item_name
+        })
+
+    offers.sort(key=lambda x: x['price'])
     print(
-        f"[Market.CSGO] search parsed: hash={hash_name!r}, "
-        f"currency={response_currency or 'MISSING'}, offers={len(offers)}"
+        f'[Market.CSGO] specific search parsed: hash={hash_name!r}, '
+        f'currency={data.get("currency", "unknown")}, '
+        f'raw_type={type(raw).__name__}, raw_count={len(candidates)}, '
+        f'valid_offers={len(offers)}'
     )
     return offers
 
 
-async def choose_market_withdraw_offer(original_hash: str, budget_cents: int, expected_currency: str):
+async def choose_market_withdraw_offer(original_hash: str, budget_cents: int):
     """Find the exact skin first, then progressively widen substitute price bands.
 
     The stored upgrade catalogue is only a candidate-name source. Every candidate
@@ -4124,7 +4135,7 @@ async def choose_market_withdraw_offer(original_hash: str, budget_cents: int, ex
             available = []
             for offers in batches:
                 for offer in offers:
-                    if offer.get('currency') == expected_currency and low <= offer['price'] <= budget_cents:
+                    if low <= offer['price'] <= budget_cents:
                         available.append(offer)
             if available:
                 selected = max(available, key=lambda x: x['price'])
@@ -4193,10 +4204,7 @@ async def withdraw(payload: dict, user=Depends(authorized_user)):
         balance = await market_request('get-money', {})
         if balance.get('success') is not True or str(balance.get('currency','')).upper() != 'RUB':
             raise HTTPException(503, 'Не удалось подтвердить RUB-баланс MarketCSGO. Покупка не запускалась.')
-        market_currency = str(balance.get('currency') or '').strip().upper()
-        if market_currency != 'RUB':
-            raise HTTPException(503, f'Баланс MarketCSGO настроен в валюте {market_currency or "UNKNOWN"}, а бюджет JAKONI хранится в рублях. Автоматическая покупка остановлена; настрой RUB в MarketCSGO.')
-        selected, substituted = await choose_market_withdraw_offer(item[0], int(item[2] or 0), market_currency)
+        selected, substituted = await choose_market_withdraw_offer(item[0], int(item[2] or 0))
         if not selected:
             raise HTTPException(404, f'На MarketCSGO нет исходного скина или подходящей замены в пределах {int(item[2] or 0)/100:.2f} 🌑. Предмет остался в инвентаре.')
         price = selected['price']
