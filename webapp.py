@@ -4405,7 +4405,7 @@ async def get_tasks(user=Depends(authorized_user)):
         raise HTTPException(500, 'Не удалось загрузить задания. Проверь схему app_tasks/task_claims в SQLite.')
 
 
-@app.post('/api/tasks/{task_id}/claim')
+@app.post('/api/tasks/{task_id:int}/claim')
 async def claim_task(task_id: int, user=Depends(authorized_user)):
     uid = int(user['id'])
     async with aiosqlite.connect(DB_PATH) as con:
