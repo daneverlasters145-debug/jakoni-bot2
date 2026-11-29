@@ -8,13 +8,16 @@ import uuid
 import secrets
 import re
 import aiohttp
+import sqlite3
+import tempfile
+from datetime import datetime, timezone
 
 import aiosqlite
 from aiogram import Bot, Dispatcher, F
 from aiogram.filters import Command, CommandStart
 from aiogram.types import (
     Message, CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton,
-    ReplyKeyboardMarkup, KeyboardButton, LabeledPrice, WebAppInfo
+    ReplyKeyboardMarkup, KeyboardButton, LabeledPrice, WebAppInfo, FSInputFile
 )
 from aiogram.utils.deep_linking import create_start_link
 from dotenv import load_dotenv
@@ -1389,6 +1392,67 @@ async def admin_disable_promo(message: Message):
 
 
 # -------------------------
+# Резервная копия SQLite
+# -------------------------
+
+@dp.message(Command("backup"))
+async def backup_database(message: Message):
+    """Create a consistent SQLite snapshot and send it only to an admin."""
+    if not message.from_user or not is_admin(message.from_user.id):
+        return
+
+    source_path = DB_PATH.resolve()
+    if not source_path.is_file():
+        await message.answer(
+            "❌ Файл базы данных не найден по текущему пути:\n"
+            f"<code>{html.escape(str(source_path))}</code>\n\n"
+            "Ничего не создавалось и данные не изменялись.",
+            parse_mode="HTML"
+        )
+        return
+
+    backup_path = None
+    try:
+        # SQLite backup API safely copies a live database, including committed WAL data.
+        with tempfile.NamedTemporaryFile(prefix="jakoni_backup_", suffix=".sqlite3", delete=False) as tmp:
+            backup_path = Path(tmp.name)
+
+        with sqlite3.connect(f"file:{source_path.as_posix()}?mode=ro", uri=True, timeout=30) as source:
+            with sqlite3.connect(str(backup_path), timeout=30) as destination:
+                source.backup(destination)
+                check = destination.execute("PRAGMA integrity_check").fetchone()
+                if not check or check[0] != "ok":
+                    raise RuntimeError(f"SQLite integrity_check: {check[0] if check else 'no result'}")
+
+        timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d_%H-%M-%S_UTC")
+        filename = f"jakoni_backup_{timestamp}.sqlite3"
+        await message.answer_document(
+            document=FSInputFile(str(backup_path), filename=filename),
+            caption=(
+                "✅ <b>Резервная копия базы JAKONI создана</b>\n\n"
+                f"📦 Размер: <b>{backup_path.stat().st_size / 1024 / 1024:.2f} МБ</b>\n"
+                "🔒 Проверка целостности SQLite: OK\n"
+                "Храни этот файл в надёжном месте. В нём содержатся данные пользователей и балансы."
+            ),
+            parse_mode="HTML"
+        )
+    except Exception as exc:
+        logging.exception("SQLite backup failed")
+        await message.answer(
+            "❌ Не удалось создать резервную копию.\n"
+            f"Причина: <code>{html.escape(type(exc).__name__ + ': ' + str(exc))}</code>\n"
+            "Исходная база не изменялась.",
+            parse_mode="HTML"
+        )
+    finally:
+        if backup_path is not None:
+            try:
+                backup_path.unlink(missing_ok=True)
+            except Exception:
+                logging.warning("Could not remove temporary SQLite backup: %s", backup_path)
+
+
+# -------------------------
 # Админ-панель
 # -------------------------
 
@@ -1407,7 +1471,8 @@ async def admin_panel(message: Message):
         "Удалить товар: <code>/delproduct ID</code>\n"
         "Заблокировать: <code>/block USER_ID причина</code>\n"
         "Разблокировать: <code>/unblock USER_ID</code>\n"
-        "Статистика: <code>/stats</code>\n\n"
+        "Статистика: <code>/stats</code>\n"
+        "Резервная копия базы: <code>/backup</code> (файл придёт только администратору)\n\n"
         "Промокод: <code>/createpromo КОД СУММА_ЗА_АКТИВАЦИЮ КОЛИЧЕСТВО</code>\n"
         "Чек: <code>/createcheck ОБЩАЯ_СУММА КОЛИЧЕСТВО [КОД]</code>\n"
         "Список: <code>/promos</code> · Отключить: <code>/disablepromo КОД</code>",
