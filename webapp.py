@@ -3616,10 +3616,13 @@ async def upgrade(
         image = await cache_skin_image(image, target_display_name)
     price_source = 'fixed_catalog'
 
-    if target_value < 3000 or target_value > 200000:
+    # Upgrade target prices are stored in cents: 10 Moon = 1000,
+    # 10,000 Moon = 1,000,000. Keep this server-side validation in sync
+    # with the full catalog range exposed by /api/upgrade/targets.
+    if target_value < 1000 or target_value > 1000000:
         raise HTTPException(
             400,
-            'Для апгрейда доступны цели стоимостью от 30 до 2000 JAKONI Moon'
+            'Для апгрейда доступны цели стоимостью от 10 до 10000 JAKONI Moon'
         )
 
     async with aiosqlite.connect(DB_PATH) as con:
