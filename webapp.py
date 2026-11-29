@@ -4056,43 +4056,56 @@ async def find_market_offers(hash_name: str):
 
 
 async def choose_market_withdraw_offer(original_hash: str, budget_cents: int):
-    """Try the won skin first, then an equivalent CS2 skin below the payout budget.
+    """Find the exact skin first, then progressively widen substitute price bands.
 
-    Cached upgrade-catalog prices only nominate substitutes; every candidate is
-    rechecked against live MarketCSGO offers before it can be purchased.
+    The stored upgrade catalogue is only a candidate-name source. Every candidate
+    is checked against live MarketCSGO offers before it can be purchased.
     """
     exact = await find_market_offers(original_hash)
-    exact = [x for x in exact if x['price'] <= budget_cents]
+    exact = [x for x in exact if 0 < x['price'] <= budget_cents]
     if exact:
         return min(exact, key=lambda x: x['price']), False
 
-    low = max(1, int(budget_cents * 0.90))
-    async with aiosqlite.connect(DB_PATH) as con:
-        cur = await con.execute(
-            """SELECT market_hash_name FROM upgrade_catalog
-               WHERE market_hash_name != ? AND market_hash_name NOT LIKE 'DOTA2::%'
-                 AND price_cents BETWEEN ? AND ?
-               ORDER BY ABS(price_cents - ?) ASC LIMIT 35""",
-            (original_hash, low, budget_cents, budget_cents)
-        )
-        alternatives = [r[0] for r in await cur.fetchall()]
+    # Try the closest price band first. If it has no live offers, widen the
+    # search gradually while never exceeding the user's original item value.
+    bands = (0.90, 0.80, 0.70)
+    checked_names = set()
+    semaphore = asyncio.Semaphore(5)
 
-    available = []
-    for candidate_name in alternatives[:20]:
-        try:
-            offers = await find_market_offers(candidate_name)
-        except Exception as exc:
-            print(f'[Market.CSGO] substitute lookup failed for {candidate_name}: {type(exc).__name__}')
-            continue
-        for offer in offers:
-            if low <= offer['price'] <= budget_cents:
-                available.append(offer)
-        if len(available) >= 5:
-            break
-    if not available:
-        return None, False
-    selected = min(available, key=lambda x: (budget_cents - x['price'], x['price']))
-    return selected, True
+    async def lookup_candidate(name):
+        async with semaphore:
+            try:
+                return await find_market_offers(name)
+            except Exception as exc:
+                print(f'[Market.CSGO] substitute lookup failed for {name}: {type(exc).__name__}: {exc}')
+                return []
+
+    async with aiosqlite.connect(DB_PATH) as con:
+        for floor_ratio in bands:
+            low = max(1, int(budget_cents * floor_ratio))
+            cur = await con.execute(
+                """SELECT market_hash_name FROM upgrade_catalog
+                   WHERE market_hash_name != ? AND market_hash_name NOT LIKE 'DOTA2::%'
+                     AND price_cents BETWEEN ? AND ?
+                   ORDER BY ABS(price_cents - ?) ASC LIMIT 120""",
+                (original_hash, low, budget_cents, budget_cents)
+            )
+            names = [r[0] for r in await cur.fetchall() if r[0] not in checked_names]
+            checked_names.update(names)
+            names = names[:60]
+            if not names:
+                continue
+            batches = await asyncio.gather(*(lookup_candidate(name) for name in names))
+            available = []
+            for offers in batches:
+                for offer in offers:
+                    if low <= offer['price'] <= budget_cents:
+                        available.append(offer)
+            if available:
+                selected = max(available, key=lambda x: x['price'])
+                return selected, True
+
+    return None, False
 
 
 async def refresh_market_withdrawal(con, row):
