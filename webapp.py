@@ -1226,6 +1226,7 @@ async def startup():
             await con.execute('ALTER TABLE user_settings ADD COLUMN telegram_notifications INTEGER NOT NULL DEFAULT 0')
 
         await con.execute('CREATE TABLE IF NOT EXISTS withdraw_limits (user_id INTEGER PRIMARY KEY, last_requested_at REAL NOT NULL)')
+        await con.execute("CREATE TABLE IF NOT EXISTS market_withdrawals (id INTEGER PRIMARY KEY AUTOINCREMENT, custom_id TEXT NOT NULL UNIQUE, item_id INTEGER NOT NULL, user_id INTEGER NOT NULL, hash_name TEXT NOT NULL, market_item_id TEXT NOT NULL DEFAULT '', price INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL DEFAULT 'processing', market_response TEXT NOT NULL DEFAULT '{}', created_at REAL NOT NULL, updated_at REAL NOT NULL)")
         await con.execute("CREATE TABLE IF NOT EXISTS economy_events (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, event_type TEXT NOT NULL, amount_cents INTEGER NOT NULL DEFAULT 0, details_json TEXT NOT NULL DEFAULT '{}', created_at REAL NOT NULL)")
 
         await con.execute('''
@@ -2988,7 +2989,7 @@ async def inventory(user=Depends(authorized_user)):
                 status,
                 created_at
             FROM user_inventory
-            WHERE user_id=? AND status IN ('available','withdraw_requested')
+            WHERE user_id=? AND status IN ('available','withdraw_requested','withdraw_processing')
             ORDER BY id DESC
             LIMIT 100
             ''',
@@ -3996,141 +3997,141 @@ async def sell_all_inventory(user=Depends(authorized_user)):
 # WITHDRAW
 # =========================================================
 
+# Market.CSGO automatic withdrawal helpers
+async def market_request(method: str, params: dict):
+    if not MARKETCSGO_API_KEY:
+        raise HTTPException(503, 'Автоматический вывод временно недоступен: не настроен MarketCSGO API.')
+    query = dict(params)
+    query['key'] = MARKETCSGO_API_KEY
+    timeout = aiohttp.ClientTimeout(total=18, connect=6)
+    async with aiohttp.ClientSession(timeout=timeout) as session:
+        async with session.get(f'https://market.csgo.com/api/v2/{method}', params=query) as response:
+            data = await response.json(content_type=None)
+            if response.status != 200 or not isinstance(data, dict):
+                raise HTTPException(502, 'MarketCSGO временно не ответил корректно. Попробуй позже.')
+            return data
+
+
+def parse_steam_trade_url(value: str):
+    m = re.fullmatch(r'https://steamcommunity\.com/tradeoffer/new/\?partner=(\d+)&token=([A-Za-z0-9_-]+)', str(value or '').strip())
+    if not m:
+        raise HTTPException(400, 'Steam Trade URL некорректна. Сохрани ссылку заново в инвентаре.')
+    return m.group(1), m.group(2)
+
+
+async def ensure_market_withdrawals_schema(con):
+    await con.execute("CREATE TABLE IF NOT EXISTS market_withdrawals (id INTEGER PRIMARY KEY AUTOINCREMENT, custom_id TEXT NOT NULL UNIQUE, item_id INTEGER NOT NULL, user_id INTEGER NOT NULL, hash_name TEXT NOT NULL, market_item_id TEXT NOT NULL DEFAULT '', price INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL DEFAULT 'processing', market_response TEXT NOT NULL DEFAULT '{}', created_at REAL NOT NULL, updated_at REAL NOT NULL)")
+
+
+async def refresh_market_withdrawal(con, row):
+    custom_id, item_id, user_id, hash_name, status = row
+    if status not in ('processing', 'pending'):
+        return status
+    try:
+        info = await market_request('get-buy-info-by-custom-id', {'custom_id': custom_id})
+    except Exception:
+        return status
+    stage = info.get('stage')
+    now = time.time()
+    if str(stage) == '2':
+        new_status = 'sent'
+        await con.execute("UPDATE user_inventory SET status='withdrawn' WHERE id=? AND user_id=? AND status='withdraw_processing'", (item_id, user_id))
+    elif str(stage) == '5':
+        new_status = 'failed'
+        await con.execute("UPDATE user_inventory SET status='available' WHERE id=? AND user_id=? AND status='withdraw_processing'", (item_id, user_id))
+    else:
+        new_status = 'pending'
+    await con.execute('UPDATE market_withdrawals SET status=?,market_response=?,updated_at=? WHERE custom_id=?', (new_status, json.dumps(info, ensure_ascii=False), now, custom_id))
+    return new_status
+
+
 @app.post('/api/withdraw')
-async def withdraw(
-    payload: dict,
-    user=Depends(authorized_user)
-):
-    uid = int(user['id'])
-
-    item_id = int(
-        payload.get('item_id', 0)
-    )
-
+async def withdraw(payload: dict, user=Depends(authorized_user)):
+    uid = int(user['id']); item_id = int(payload.get('item_id', 0)); now_ts = time.time()
+    if not MARKETCSGO_API_KEY:
+        raise HTTPException(503, 'Автоматический вывод пока не настроен. Сообщи администратору.')
     async with aiosqlite.connect(DB_PATH) as con:
-
         await con.execute('BEGIN IMMEDIATE')
-
-        cur = await con.execute(
-            'SELECT last_requested_at FROM withdraw_limits WHERE user_id=?',
-            (uid,)
-        )
-        cooldown_row = await cur.fetchone()
-        now_ts = time.time()
-        if cooldown_row and now_ts - float(cooldown_row[0]) < WITHDRAW_COOLDOWN_SECONDS:
-            remaining = int(WITHDRAW_COOLDOWN_SECONDS - (now_ts - float(cooldown_row[0])))
-            await con.rollback()
-            hours, rem = divmod(remaining, 3600)
-            minutes = rem // 60
-            raise HTTPException(429, f'Вывод доступен один раз в 24 часа. Повтори через {hours} ч. {minutes} мин.')
-
-        cur = await con.execute(
-            '''
-            SELECT steam_trade_url
-            FROM user_settings
-            WHERE user_id=?
-            ''',
-            (uid,)
-        )
-
-        s = await cur.fetchone()
-
-        if not s or not s[0]:
-            await con.rollback()
-
-            raise HTTPException(
-                400,
-                'Сначала сохрани Steam Trade URL в инвентаре'
-            )
-
-        cur = await con.execute(
-            '''
-            SELECT item_name,status,value_cents
-            FROM user_inventory
-            WHERE id=? AND user_id=?
-            ''',
-            (
-                item_id,
-                uid
-            )
-        )
-
-        it = await cur.fetchone()
-
-        if not it or it[1] != 'available':
-            await con.rollback()
-
-            raise HTTPException(
-                404,
-                'Предмет недоступен для вывода'
-            )
-
-        if int(it[2] or 0) < WITHDRAW_MIN_VALUE_CENTS:
-            await con.rollback()
-            raise HTTPException(
-                400,
-                'Минимальная стоимость предмета для вывода — 10 🌑.'
-            )
-
-        await con.execute(
-            '''
-            UPDATE user_inventory
-            SET status='withdraw_requested'
-            WHERE id=? AND user_id=? AND status='available'
-            ''',
-            (item_id, uid)
-        )
-
-        await con.execute(
-            'INSERT INTO withdraw_limits(user_id,last_requested_at) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET last_requested_at=excluded.last_requested_at',
-            (uid, now_ts)
-        )
-
-        await con.execute(
-            'INSERT INTO economy_events(user_id,event_type,amount_cents,details_json,created_at) VALUES(?,?,?,?,?)',
-            (uid, 'withdraw_request', int(it[2] or 0), json.dumps({'item_id': item_id}, ensure_ascii=False), now_ts)
-        )
-
-        await con.execute(
-            '''
-            INSERT INTO game_actions(
-                user_id,
-                game,
-                amount,
-                detail
-            )
-            VALUES(?,?,?,?)
-            ''',
-            (
-                uid,
-                'withdraw',
-                0,
-                json.dumps(
-                    {
-                        'item_id': item_id,
-                        'item': it[0]
-                    },
-                    ensure_ascii=False
-                )
-            )
-        )
-
+        await ensure_market_withdrawals_schema(con)
+        cur = await con.execute('SELECT last_requested_at FROM withdraw_limits WHERE user_id=?', (uid,)); cooldown = await cur.fetchone()
+        if cooldown and now_ts - float(cooldown[0]) < WITHDRAW_COOLDOWN_SECONDS:
+            remain = int(WITHDRAW_COOLDOWN_SECONDS - (now_ts - float(cooldown[0])))
+            await con.rollback(); hours, rem = divmod(remain, 3600)
+            raise HTTPException(429, f'Вывод доступен один раз в 24 часа. Повтори через {hours} ч. {rem//60} мин.')
+        cur = await con.execute('SELECT steam_trade_url FROM user_settings WHERE user_id=?', (uid,)); setting = await cur.fetchone()
+        if not setting or not setting[0]:
+            await con.rollback(); raise HTTPException(400, 'Сначала сохрани Steam Trade URL в инвентаре.')
+        partner, token = parse_steam_trade_url(setting[0])
+        cur = await con.execute('SELECT item_name,status,value_cents FROM user_inventory WHERE id=? AND user_id=?', (item_id, uid)); item = await cur.fetchone()
+        if not item or item[1] != 'available':
+            await con.rollback(); raise HTTPException(404, 'Предмет недоступен для вывода.')
+        if int(item[2] or 0) < WITHDRAW_MIN_VALUE_CENTS:
+            await con.rollback(); raise HTTPException(400, 'Минимальная стоимость предмета для вывода — 10 🌑.')
+        custom_id = 'jakoni_' + secrets.token_hex(16)
+        cur = await con.execute("UPDATE user_inventory SET status='withdraw_processing' WHERE id=? AND user_id=? AND status='available'", (item_id, uid))
+        if cur.rowcount != 1:
+            await con.rollback(); raise HTTPException(409, 'Предмет уже обрабатывается.')
+        await con.execute("INSERT INTO market_withdrawals(custom_id,item_id,user_id,hash_name,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?)", (custom_id,item_id,uid,item[0],'processing',now_ts,now_ts))
+        await con.execute('INSERT INTO withdraw_limits(user_id,last_requested_at) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET last_requested_at=excluded.last_requested_at',(uid,now_ts))
         await con.commit()
 
-    # Уведомляем администратора после фиксации заявки в базе.
-    if BOT_TOKEN:
-        try:
-            text_msg = (f"📦 Заявка на вывод\nПользователь: {user.get('first_name','Игрок')}\n"
-                        f"Telegram ID: {uid}\nПредмет: {it[0]}\nTrade URL: {s[0]}\n"
-                        f"ID предмета: {item_id}\nПроверь заявку в админ-панели Mini App.")
-            timeout = aiohttp.ClientTimeout(total=8)
-            async with aiohttp.ClientSession(timeout=timeout) as session:
-                await session.post(f'https://api.telegram.org/bot{BOT_TOKEN}/sendMessage',
-                                   json={'chat_id': ADMIN_ID, 'text': text_msg, 'disable_web_page_preview': True})
-        except Exception:
-            pass
+    # Проверяем баланс и доступные предложения до покупки. Цена из инвентаря не считается рыночной ценой.
+    try:
+        balance = await market_request('get-money', {})
+        if balance.get('success') is not True or str(balance.get('currency','')).upper() != 'RUB':
+            raise HTTPException(503, 'Не удалось подтвердить RUB-баланс MarketCSGO. Покупка не запускалась.')
+        offers = await market_request('search-item-by-hash-name', {'hash_name': item[0]})
+        candidates = offers.get('data') or offers.get('items') or []
+        if isinstance(candidates, dict): candidates = list(candidates.values())
+        valid = []
+        for offer in candidates if isinstance(candidates, list) else []:
+            try:
+                price = int(float(offer.get('price', 0)))
+                if price > 0 and offer.get('id') is not None: valid.append((price, str(offer['id'])))
+            except (TypeError, ValueError): pass
+        if not valid:
+            raise HTTPException(404, 'Предмет сейчас отсутствует на MarketCSGO. Он остался в твоём инвентаре.')
+        price, market_item_id = min(valid, key=lambda x:x[0])
+        if float(balance.get('money', 0)) * 100 < price:
+            raise HTTPException(400, 'На балансе MarketCSGO недостаточно средств для покупки этого предмета.')
+        # buy-for выполняется по hash_name, price передаётся в минимальных денежных единицах.
+        result = await market_request('buy-for', {'hash_name':item[0], 'price':price, 'partner':partner, 'token':token, 'custom_id':custom_id})
+        if result.get('success') is not True:
+            # Не считаем отказ окончательным, пока не проверим custom_id: запрос мог пройти на стороне маркета.
+            check = await market_request('get-buy-info-by-custom-id', {'custom_id':custom_id})
+            if check.get('success') is not True and not check.get('stage'):
+                async with aiosqlite.connect(DB_PATH) as con:
+                    await con.execute("UPDATE user_inventory SET status='available' WHERE id=? AND user_id=? AND status='withdraw_processing'", (item_id,uid))
+                    await con.execute("UPDATE market_withdrawals SET status='failed',market_response=?,updated_at=? WHERE custom_id=?", (json.dumps({'buy':result,'check':check},ensure_ascii=False),time.time(),custom_id)); await con.commit()
+                raise HTTPException(502, 'MarketCSGO отклонил покупку. Предмет возвращён в инвентарь.')
+            result = check
+        async with aiosqlite.connect(DB_PATH) as con:
+            await con.execute('UPDATE market_withdrawals SET market_item_id=?,price=?,status=?,market_response=?,updated_at=? WHERE custom_id=?', (market_item_id,price,'pending',json.dumps(result,ensure_ascii=False),time.time(),custom_id)); await con.commit()
+        return {'ok':True,'status':'pending','message':'Покупка оформлена. MarketCSGO отправляет предмет в Steam. Статус обновится автоматически; не создавай повторную заявку.'}
+    except HTTPException as exc:
+        # Для понятного отказа до фактической покупки возвращаем предмет; неоднозначные сетевые сбои оставляем на проверку.
+        if exc.status_code in (400,404,503):
+            async with aiosqlite.connect(DB_PATH) as con:
+                await con.execute("UPDATE user_inventory SET status='available' WHERE id=? AND user_id=? AND status='withdraw_processing'", (item_id,uid))
+                await con.execute("UPDATE market_withdrawals SET status='failed',market_response=?,updated_at=? WHERE custom_id=?", (json.dumps({'error':str(exc.detail)},ensure_ascii=False),time.time(),custom_id)); await con.commit()
+        raise
+    except Exception as exc:
+        print(f'[Market.CSGO] withdrawal uncertain: {type(exc).__name__}')
+        async with aiosqlite.connect(DB_PATH) as con:
+            await con.execute("UPDATE market_withdrawals SET status='pending',market_response=?,updated_at=? WHERE custom_id=?", (json.dumps({'error':'uncertain_network_result'},ensure_ascii=False),time.time(),custom_id)); await con.commit()
+        return {'ok':True,'status':'pending','message':'Запрос отправлен, подтверждаем результат у MarketCSGO. Не нажимай вывод повторно; статус появится после проверки.'}
 
-    return {'ok': True, 'message': 'Заявка создана. Она будет обработана вручную в течение 24-х часов.'}
+
+@app.get('/api/withdraw/status')
+async def user_withdraw_status(user=Depends(authorized_user)):
+    uid=int(user['id']); results=[]
+    async with aiosqlite.connect(DB_PATH) as con:
+        await ensure_market_withdrawals_schema(con)
+        cur=await con.execute("SELECT custom_id,item_id,user_id,hash_name,status FROM market_withdrawals WHERE user_id=? ORDER BY id DESC LIMIT 10",(uid,)); rows=await cur.fetchall()
+        for row in rows:
+            state=await refresh_market_withdrawal(con,row); results.append({'item_id':row[1],'name':row[3],'status':state})
+        await con.commit()
+    return {'items':results}
 
 # =========================================================
 # TASKS, REFERRAL RACE AND ADMIN
@@ -4198,32 +4199,15 @@ async def ensure_app_star_promo_schema(con):
 async def admin_withdrawals(user=Depends(authorized_user)):
     require_admin(user)
     async with aiosqlite.connect(DB_PATH) as con:
-        cur = await con.execute("""SELECT i.id,i.user_id,i.item_name,i.value_cents,
-            COALESCE(u.first_name,'Игрок'),COALESCE(s.steam_trade_url,'')
-            FROM user_inventory i LEFT JOIN users u ON u.user_id=i.user_id
-            LEFT JOIN user_settings s ON s.user_id=i.user_id
-            WHERE i.status='withdraw_requested' ORDER BY i.id DESC LIMIT 100""")
+        await ensure_market_withdrawals_schema(con)
+        cur=await con.execute("SELECT w.id,w.item_id,w.user_id,w.hash_name,w.price,w.status,w.custom_id,COALESCE(u.first_name,'Игрок'),COALESCE(s.steam_trade_url,'') FROM market_withdrawals w LEFT JOIN users u ON u.user_id=w.user_id LEFT JOIN user_settings s ON s.user_id=w.user_id ORDER BY w.id DESC LIMIT 100")
         rows=await cur.fetchall()
-    return {'items':[{'id':r[0],'user_id':r[1],'name':r[2],'value_cents':r[3],'user_name':r[4],'trade_url':r[5]} for r in rows]}
-
-
-@app.post('/api/admin/withdrawals/{item_id}')
-async def admin_review_withdrawal(item_id:int,payload:dict,user=Depends(authorized_user)):
-    require_admin(user)
-    action=str(payload.get('action','')).lower()
-    if action not in ('approve','reject'):
-        raise HTTPException(400,'Неизвестное действие')
-    new_status='withdraw_approved' if action=='approve' else 'available'
-    async with aiosqlite.connect(DB_PATH) as con:
-        await con.execute('BEGIN IMMEDIATE')
-        cur=await con.execute("UPDATE user_inventory SET status=? WHERE id=? AND status='withdraw_requested'",(new_status,item_id))
-        if cur.rowcount != 1:
-            await con.rollback(); raise HTTPException(404,'Заявка уже обработана или не найдена')
-        await con.execute('INSERT INTO game_actions(user_id,game,amount,detail) SELECT user_id,?,?,? FROM user_inventory WHERE id=?',
-                          ('withdraw_'+action,0,json.dumps({'item_id':item_id},ensure_ascii=False),item_id))
+        out=[]
+        for r in rows:
+            state=await refresh_market_withdrawal(con,(r[6],r[1],r[2],r[3],r[5]))
+            out.append({'id':r[0],'item_id':r[1],'user_id':r[2],'name':r[3],'price':r[4],'status':state,'custom_id':r[6],'user_name':r[7],'trade_url':r[8]})
         await con.commit()
-    return {'ok':True,'status':new_status}
-
+    return {'items':out}
 
 @app.post('/api/star-promocode/redeem')
 async def redeem_star_promocode(payload:dict,user=Depends(authorized_user)):
