@@ -171,7 +171,7 @@ _upgrade_image_retry_at = 0
 PAID_CASE_TARGET_RTP = 0.50       # обычный пул: среднее около 50% цены кейса
 UPGRADE_TARGET_RTP = 0.70
 UPGRADE_COMMISSION = 0.0
-WITHDRAW_MIN_VALUE_CENTS = 8500
+WITHDRAW_MIN_VALUE_CENTS = 1000
 WITHDRAW_COOLDOWN_SECONDS = 24 * 60 * 60
 
 
@@ -4066,7 +4066,7 @@ async def withdraw(
             await con.rollback()
             raise HTTPException(
                 400,
-                'Минимальная стоимость предмета для вывода — 85 🌑.'
+                'Минимальная стоимость предмета для вывода — 10 🌑.'
             )
 
         await con.execute(
@@ -4420,6 +4420,21 @@ async def claim_task(task_id: int, user=Depends(authorized_user)):
 
         task_type = str(task[4] or 'manual')
         channel = str(task[5] or '').strip()
+        task_title = str(task[1] or '')
+        task_description = str(task[2] or '')
+        task_text = f"{task_title} {task_description}".casefold()
+        task_text_compact = re.sub(r'[^a-z0-9]', '', task_text)
+        # Older versions allowed this task to be created as a generic/manual task.
+        # Detect it by the required bot tag as well as supporting an explicit type.
+        requires_jakoni_tag = (
+            task_type in ('telegram_username', 'username_tag', 'telegram_name')
+            or 'jakonigiftsbot' in task_text_compact
+        )
+        if requires_jakoni_tag and not has_jakoni_bot_tag(user):
+            raise HTTPException(
+                403,
+                'Не найден @jakonigifts_bot в имени, фамилии или username Telegram. Добавь тег и заново открой Mini App.'
+            )
 
         # All Telegram checks happen before the reward transaction. A failed check
         # never creates a claim and never changes the user's balance.
@@ -4610,11 +4625,26 @@ async def claim_referral_50_milestone(user=Depends(authorized_user)):
     return {'ok':True,'reward_cents':reward,'claimed':True}
 
 
+def has_jakoni_bot_tag(user):
+    """Check the required @jakonigifts_bot tag in Telegram profile fields."""
+    if not isinstance(user, dict):
+        return False
+    for field in ('first_name', 'last_name', 'username'):
+        value = user.get(field)
+        if value is None:
+            continue
+        # Telegram profile fields are strings; tolerate harmless formatting
+        # differences such as @, underscore, dots, spaces and letter case.
+        normalized = re.sub(r'[^a-z0-9]', '', str(value).casefold())
+        if 'jakonigiftsbot' in normalized:
+            return True
+    return False
+
+
 @app.get('/api/tasks/daily-username')
 async def daily_username_status(user=Depends(authorized_user)):
     uid = int(user['id'])
-    name = ' '.join(str(user.get(k) or '').strip() for k in ('first_name','last_name')).strip()
-    eligible = 'jakonigiftsbot' in re.sub(r'[^a-z0-9]', '', name.lower())
+    eligible = has_jakoni_bot_tag(user)
     today = time.strftime('%Y-%m-%d', time.gmtime())
     async with aiosqlite.connect(DB_PATH) as con:
         await ensure_task_schema(con)
@@ -4626,9 +4656,8 @@ async def daily_username_status(user=Depends(authorized_user)):
 @app.post('/api/tasks/daily-username/claim')
 async def claim_daily_username(user=Depends(authorized_user)):
     uid = int(user['id'])
-    name = ' '.join(str(user.get(k) or '').strip() for k in ('first_name','last_name')).strip()
-    if 'jakonigiftsbot' not in re.sub(r'[^a-z0-9]', '', name.lower()):
-        raise HTTPException(403, 'Добавь @jakonigifts_bot в имя или фамилию Telegram, затем перезапусти Mini App')
+    if not has_jakoni_bot_tag(user):
+        raise HTTPException(403, 'Добавь @jakonigifts_bot в имя, фамилию или username Telegram, затем полностью закрой и заново открой Mini App')
     today = time.strftime('%Y-%m-%d', time.gmtime())
     reward = 1000
     async with aiosqlite.connect(DB_PATH) as con:
