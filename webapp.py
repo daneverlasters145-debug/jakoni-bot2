@@ -2979,6 +2979,27 @@ async def open_case(
 @app.get('/api/inventory')
 async def inventory(user=Depends(authorized_user)):
     async with aiosqlite.connect(DB_PATH) as con:
+        # "Обмен принят" is intentionally visible for a few seconds so the
+        # player sees the confirmed result. After that the skin is removed
+        # from the bot inventory permanently.
+        accepted_cutoff = time.time() - 3.0
+        await con.execute(
+            """
+            UPDATE user_inventory
+            SET status='withdrawn'
+            WHERE user_id=?
+              AND status='trade_accepted'
+              AND id IN (
+                  SELECT item_id
+                  FROM market_withdrawals
+                  WHERE user_id=?
+                    AND status='accepted'
+                    AND updated_at < ?
+              )
+            """,
+            (int(user['id']), int(user['id']), accepted_cutoff)
+        )
+        await con.commit()
 
         cur = await con.execute(
             '''
@@ -2990,7 +3011,7 @@ async def inventory(user=Depends(authorized_user)):
                 status,
                 created_at
             FROM user_inventory
-            WHERE user_id=? AND status IN ('available','withdraw_requested','withdraw_processing')
+            WHERE user_id=? AND status IN ('available','withdraw_requested','withdraw_processing','trade_accepted')
             ORDER BY id DESC
             LIMIT 100
             ''',
@@ -4155,8 +4176,15 @@ async def refresh_market_withdrawal(con, row):
     stage = info.get('stage')
     now = time.time()
     if str(stage) == '2':
-        new_status = 'sent'
-        await con.execute("UPDATE user_inventory SET status='withdrawn' WHERE id=? AND user_id=? AND status='withdraw_processing'", (item_id, user_id))
+        # Market.CSGO stage=2 means the withdrawal operation completed successfully.
+        # Keep the item in the UI for a short moment as "Обмен принят", then
+        # the inventory endpoint will hide it permanently.
+        new_status = 'accepted'
+        await con.execute(
+            "UPDATE user_inventory SET status='trade_accepted' "
+            "WHERE id=? AND user_id=? AND status='withdraw_processing'",
+            (item_id, user_id)
+        )
     elif str(stage) == '5':
         new_status = 'failed'
         await con.execute("UPDATE user_inventory SET status='available' WHERE id=? AND user_id=? AND status='withdraw_processing'", (item_id, user_id))
