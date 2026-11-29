@@ -3237,31 +3237,36 @@ async function withdraw(id) {
 
         await loadInventory();
 
-        setTimeout(async()=>{
+        // Не ограничиваемся одной проверкой: Steam/Market.CSGO может
+        // подтвердить принятие трейда не сразу. Проверяем статус до 10 минут.
+        let finalStatus = null;
+        for(let attempt=0; attempt<120; attempt++){
+            await new Promise(resolve=>setTimeout(resolve,5000));
             try{
                 const st=await api('/api/withdraw/status');
                 const row=(st.items||[]).find(x=>Number(x.item_id)===Number(id));
-
-                if(row){
-                    if(row.status==='accepted'){
-                        notify('Обмен принят');
-                        await loadInventory();
-
-                        // The backend keeps "Обмен принят" visible for ~3 seconds.
-                        // After that refresh it is removed from the inventory.
-                        setTimeout(async()=>{
-                            try{ await loadInventory(); }catch(e){}
-                        },1800);
-                    }else if(row.status==='failed'){
-                        notify('Вывод не состоялся — предмет возвращён в инвентарь.');
-                        await loadInventory();
-                    }else{
-                        notify('Предмет ещё отправляется.');
-                        await loadInventory();
-                    }
+                if(!row) continue;
+                if(row.status==='accepted'){
+                    finalStatus='accepted';
+                    notify('Обмен принят');
+                    await loadInventory();
+                    // Даём карточке побыть со статусом «Обмен принят»,
+                    // затем сервер окончательно убирает предмет из инвентаря.
+                    await new Promise(resolve=>setTimeout(resolve,3500));
+                    await loadInventory();
+                    break;
                 }
-            }catch(e){}
-        },2500);
+                if(row.status==='failed'){
+                    finalStatus='failed';
+                    notify('Вывод не состоялся — предмет возвращён в инвентарь.');
+                    await loadInventory();
+                    break;
+                }
+            }catch(e){ /* следующая проверка повторит запрос */ }
+        }
+        if(!finalStatus){
+            notify('Обмен ещё обрабатывается. Статус обновится автоматически при следующей проверке.');
+        }
 
     } catch(e) {
         notify(e.message);
