@@ -3070,9 +3070,7 @@ function renderInventory() {
     const statsHtml = `<div class="panel" style="padding:12px;margin:10px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center"><div><b>${Number(stats.opened_cases||0)}</b><small class="muted" style="display:block">Открыто кейсов</small></div><div><b>${Number(stats.upgrades||0)}</b><small class="muted" style="display:block">Апгрейдов</small></div><div><b>${Number(stats.activated_promocodes||0)}</b><small class="muted" style="display:block">Промокодов</small></div></div>`;
     el.innerHTML = statsHtml + `<button class="primary-btn inventory-sell-all" onclick="sellAllItems()">💰 ПРОДАТЬ ВСЁ</button>` + visible.map(x => {
 
-        const status = x.status === 'available'
-            ? 'Доступен'
-            : 'Заявка на вывод';
+        const status = x.status === 'available' ? 'Доступен' : (x.status === 'withdraw_processing' ? 'Покупка / отправка...' : (x.status === 'withdrawn' ? 'Выведен' : 'Вывод обрабатывается'));
 
         return `
             <div class="inventory-card">
@@ -3219,7 +3217,7 @@ async function saveTrade() {
 
 async function withdraw(id) {
 
-    if (!confirm('Создать заявку на вывод этого предмета?')) {
+    if (!confirm('Автоматически купить этот предмет на MarketCSGO и отправить его на сохранённый Steam Trade URL?')) {
         return;
     }
 
@@ -3229,9 +3227,10 @@ async function withdraw(id) {
             item_id:id
         });
 
-        notify(result.message || 'Заявка создана');
+        notify(result.message || 'Вывод запущен');
 
         await loadInventory();
+        setTimeout(async()=>{try{const st=await api('/api/withdraw/status');const row=(st.items||[]).find(x=>Number(x.item_id)===Number(id));if(row)notify(row.status==='sent'?'Предмет отправлен!':row.status==='failed'?'Вывод не состоялся — предмет возвращён в инвентарь.':'Предмет ещё отправляется.');await loadInventory();}catch(e){}},2500);
 
     } catch(e) {
         notify(e.message);
@@ -3791,8 +3790,7 @@ async function checkMarketCsgoApi(){
   }catch(e){el.textContent='❌ Ошибка проверки: '+(e.message||'неизвестная ошибка');}
 }
 
-async function loadAdminWithdrawals(){const el=document.getElementById('adminWithdrawList');if(!el||!profile?.is_admin)return;try{const d=await api('/api/admin/withdrawals');el.innerHTML=d.items.map(x=>`<div class="admin-task-row"><div><b>${escapeHtml(x.name)}</b><small>${escapeHtml(x.user_name)} · ID ${x.user_id} · ${money(x.value_cents)} 🌑<br><a href="${escapeHtml(x.trade_url)}" target="_blank">Steam Trade URL</a></small></div><div class="admin-task-actions"><button onclick="reviewWithdrawal(${x.id},'approve')">ОДОБРИТЬ</button><button onclick="reviewWithdrawal(${x.id},'reject')">ОТКЛОНИТЬ</button></div></div>`).join('')||'Новых заявок нет';}catch(e){el.textContent=e.message;}}
-async function reviewWithdrawal(id,action){if(!confirm(action==='approve'?'Подтвердить заявку? Предмет нужно будет отправить вручную в Steam.':'Отклонить заявку и вернуть предмет в инвентарь?'))return;try{await api('/api/admin/withdrawals/'+id,'POST',{action});notify('Заявка обработана');await loadAdminWithdrawals();await loadInventory();}catch(e){notify(e.message);}}
+async function loadAdminWithdrawals(){const el=document.getElementById('adminWithdrawList');if(!el||!profile?.is_admin)return;try{const d=await api('/api/admin/withdrawals');const labels={processing:'Покупка',pending:'Ожидает отправки',sent:'Отправлен',failed:'Ошибка'};el.innerHTML=(d.items||[]).map(x=>`<div class="admin-task-row"><div><b>${escapeHtml(x.name)}</b><small>${escapeHtml(x.user_name)} · ID ${x.user_id}<br>MarketCSGO: ${labels[x.status]||x.status} · Цена: ${money(x.price||0)} 🌑<br><a href="${escapeHtml(x.trade_url)}" target="_blank">Steam Trade URL</a><br><small>ID: ${escapeHtml(x.custom_id)}</small></small></div></div>`).join('')||'Операций пока нет';}catch(e){el.textContent=e.message;}}
 
 
 async function loadReferralMilestone(){
