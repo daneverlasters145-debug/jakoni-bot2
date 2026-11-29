@@ -3070,7 +3070,13 @@ function renderInventory() {
     const statsHtml = `<div class="panel" style="padding:12px;margin:10px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center"><div><b>${Number(stats.opened_cases||0)}</b><small class="muted" style="display:block">Открыто кейсов</small></div><div><b>${Number(stats.upgrades||0)}</b><small class="muted" style="display:block">Апгрейдов</small></div><div><b>${Number(stats.activated_promocodes||0)}</b><small class="muted" style="display:block">Промокодов</small></div></div>`;
     el.innerHTML = statsHtml + `<button class="primary-btn inventory-sell-all" onclick="sellAllItems()">💰 ПРОДАТЬ ВСЁ</button>` + visible.map(x => {
 
-        const status = x.status === 'available' ? 'Доступен' : (x.status === 'withdraw_processing' ? 'Покупка / отправка...' : (x.status === 'withdrawn' ? 'Выведен' : 'Вывод обрабатывается'));
+        const status = x.status === 'available'
+            ? 'Доступен'
+            : (x.status === 'withdraw_processing'
+                ? 'Покупка / отправка...'
+                : (x.status === 'trade_accepted'
+                    ? 'Обмен принят'
+                    : (x.status === 'withdrawn' ? 'Выведен' : 'Вывод обрабатывается')));
 
         return `
             <div class="inventory-card">
@@ -3230,7 +3236,32 @@ async function withdraw(id) {
         notify(result.message || 'Вывод запущен');
 
         await loadInventory();
-        setTimeout(async()=>{try{const st=await api('/api/withdraw/status');const row=(st.items||[]).find(x=>Number(x.item_id)===Number(id));if(row)notify(row.status==='sent'?'Предмет отправлен!':row.status==='failed'?'Вывод не состоялся — предмет возвращён в инвентарь.':'Предмет ещё отправляется.');await loadInventory();}catch(e){}},2500);
+
+        setTimeout(async()=>{
+            try{
+                const st=await api('/api/withdraw/status');
+                const row=(st.items||[]).find(x=>Number(x.item_id)===Number(id));
+
+                if(row){
+                    if(row.status==='accepted'){
+                        notify('Обмен принят');
+                        await loadInventory();
+
+                        // The backend keeps "Обмен принят" visible for ~3 seconds.
+                        // After that refresh it is removed from the inventory.
+                        setTimeout(async()=>{
+                            try{ await loadInventory(); }catch(e){}
+                        },1800);
+                    }else if(row.status==='failed'){
+                        notify('Вывод не состоялся — предмет возвращён в инвентарь.');
+                        await loadInventory();
+                    }else{
+                        notify('Предмет ещё отправляется.');
+                        await loadInventory();
+                    }
+                }
+            }catch(e){}
+        },2500);
 
     } catch(e) {
         notify(e.message);
