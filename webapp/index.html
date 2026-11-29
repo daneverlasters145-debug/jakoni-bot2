@@ -1914,7 +1914,7 @@ body { overflow-y: auto !important; }
     <div id="adminRacePanel" class="panel" style="display:none;padding:14px;margin-top:16px">
     <h3 style="margin:0 0 8px">🛠 УПРАВЛЕНИЕ РЕФЕРАЛЬНОЙ ГОНКОЙ</h3>
     <div class="race-admin-timer"><b id="raceAdminTimerStatus">Гонка не запущена</b><div><button class="primary-btn" onclick="adminStartRaceTimer()">ЗАПУСТИТЬ НА 7 ДНЕЙ</button><button class="secondary-btn" onclick="adminStopRaceTimer()">ОСТАНОВИТЬ</button></div></div>
-    <h3 style="margin:16px 0 8px">🎁 ПРИЗЫ ТОП-10</h3><p class="muted">Для каждого места выбери монеты или скин из отдельного каталога из 50 предметов.</p>
+    <h3 style="margin:16px 0 8px">🎁 ПРИЗЫ ТОП-10</h3><p class="muted">Для каждого места выбери монеты или скин из отдельного каталога из 150 предметов.</p>
     <div id="racePrizeInputs"></div>
     <button class="primary-btn" onclick="adminSavePrizes()">СОХРАНИТЬ ПРИЗЫ</button>
   </div>
@@ -2077,7 +2077,7 @@ body { overflow-y: auto !important; }
 </nav>
 
 
-<div class="modal race-skin-overlay" id="raceSkinModal" onclick="if(event.target===this)closeRaceSkinPicker()"><div class="modal-box race-skin-modal"><div class="race-skin-modal-head"><div><h2>🎁 ВЫБОР ПРИЗА</h2><p>50 скинов · без цен</p></div><button class="race-skin-close" onclick="closeRaceSkinPicker()">✕</button></div><div id="raceSkinCatalog" class="race-skin-grid"><div class="empty">Загружаем каталог...</div></div></div></div>
+<div class="modal race-skin-overlay" id="raceSkinModal" onclick="if(event.target===this)closeRaceSkinPicker()"><div class="modal-box race-skin-modal"><div class="race-skin-modal-head"><div><h2>🎁 ВЫБОР ПРИЗА</h2><p>150 скинов · 100–5000 ₽</p></div><button class="race-skin-close" onclick="closeRaceSkinPicker()">✕</button></div><div id="raceSkinCatalog" class="race-skin-grid"><div class="empty">Загружаем каталог...</div></div></div></div>
 
 <!-- RESULT MODAL -->
 
@@ -3875,8 +3875,8 @@ function toggleRacePrizeType(place){const kind=document.getElementById('racePriz
 let raceSkinTargetPlace=0;let raceCountdown=0;let raceSkinCatalogCache=[];
 async function openRaceSkinPicker(place){
  raceSkinTargetPlace=Number(place)||0;const modal=document.getElementById('raceSkinModal'),el=document.getElementById('raceSkinCatalog');if(!modal||!el)return;
- modal.classList.add('show');document.body.style.overflow='hidden';el.innerHTML='<div class="empty">Загружаем 50 скинов...</div>';
- try{const d=await api('/api/race/skin-catalog');raceSkinCatalogCache=(d.skins||[]).slice(0,50);if(raceSkinCatalogCache.length!==50)throw new Error('Каталог загрузился не полностью: найдено '+raceSkinCatalogCache.length+' из 50 скинов. Обнови страницу или проверь каталог в базе.');
+ modal.classList.add('show');document.body.style.overflow='hidden';el.innerHTML='<div class="empty">Загружаем 150 скинов...</div>';
+ try{const d=await api('/api/race/skin-catalog');raceSkinCatalogCache=(d.skins||[]).slice(0,150);if(raceSkinCatalogCache.length!==150)throw new Error('Каталог загрузился не полностью: найдено '+raceSkinCatalogCache.length+' из 150 скинов. Обнови страницу или проверь каталог в базе.');
  el.innerHTML=raceSkinCatalogCache.map((x,i)=>`<button type="button" class="race-skin-choice" data-skin-index="${i}"><img src="${escapeHtml(x.image)}" loading="lazy" onerror="this.style.opacity='.15'"><b>${escapeHtml(x.name)}</b></button>`).join('');
  el.querySelectorAll('[data-skin-index]').forEach(btn=>btn.addEventListener('click',()=>selectRaceSkin(Number(btn.dataset.skinIndex))));
  }catch(e){el.innerHTML=`<div class="empty">${escapeHtml(e.message)}</div>`;}
